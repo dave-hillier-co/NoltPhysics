@@ -39,10 +39,7 @@ public struct AABox : ISupport
 	/// <summary>
 	/// Create box from 2 points
 	/// </summary>
-	public static AABox sFromTwoPoints(Vec3Arg inP1, Vec3Arg inP2)
-	{
-		return new AABox(Vec3.sMin(inP1, inP2), Vec3.sMax(inP1, inP2));
-	}
+	public static AABox sFromTwoPoints(Vec3Arg inP1, Vec3Arg inP2) => new AABox(Vec3.sMin(inP1, inP2), Vec3.sMax(inP1, inP2));
 
 	/// <summary>
 	/// Create box from indexed triangle
@@ -57,34 +54,19 @@ public struct AABox : ISupport
 	/// <summary>
 	/// Get bounding box of size FLT_MAX
 	/// </summary>
-	public static AABox sBiggest()
-	{
-		/// Max half extent of AABox is 0.5 * FLT_MAX so that GetSize() remains finite
-		return new AABox(Vec3.sReplicate(-0.5f * FLT_MAX), Vec3.sReplicate(0.5f * FLT_MAX));
-	}
+	// Max half extent of AABox is 0.5 * FLT_MAX so that GetSize() remains finite
+	public static AABox sBiggest() => new AABox(Vec3.sReplicate(-0.5f * FLT_MAX), Vec3.sReplicate(0.5f * FLT_MAX));
 
 	/// <summary>
 	/// Comparison operators
 	/// </summary>
-	public static bool operator ==(in AABox inLHS, in AABox inRHS)
-	{
-		return inLHS.mMin == inRHS.mMin && inLHS.mMax == inRHS.mMax;
-	}
+	public static bool operator ==(in AABox inLHS, in AABox inRHS) => inLHS.mMin == inRHS.mMin && inLHS.mMax == inRHS.mMax;
 
-	public static bool operator !=(in AABox inLHS, in AABox inRHS)
-	{
-		return inLHS.mMin != inRHS.mMin || inLHS.mMax != inRHS.mMax;
-	}
+	public static bool operator !=(in AABox inLHS, in AABox inRHS) => inLHS.mMin != inRHS.mMin || inLHS.mMax != inRHS.mMax;
 
-	public override readonly bool Equals(object obj)
-	{
-		return obj is AABox other && this == other;
-	}
+	public override readonly bool Equals(object obj) => obj is AABox other && this == other;
 
-	public override int GetHashCode()
-	{
-		throw new NotSupportedException();
-	}
+	public override int GetHashCode() => throw new NotSupportedException();
 
 	/// <summary>
 	/// Reset the bounding box to an empty bounding box
@@ -98,10 +80,7 @@ public struct AABox : ISupport
 	/// <summary>
 	/// Check if the bounding box is valid (max &gt;= min)
 	/// </summary>
-	public readonly bool IsValid()
-	{
-		return mMin.GetX() <= mMax.GetX() && mMin.GetY() <= mMax.GetY() && mMin.GetZ() <= mMax.GetZ();
-	}
+	public readonly bool IsValid() => mMin.GetX() <= mMax.GetX() && mMin.GetY() <= mMax.GetY() && mMin.GetZ() <= mMax.GetZ();
 
 	/// <summary>
 	/// Encapsulate point in bounding box
@@ -146,10 +125,7 @@ public struct AABox : ISupport
 	/// <summary>
 	/// Intersect this bounding box with inOther, returns the intersection
 	/// </summary>
-	public readonly AABox Intersect(in AABox inOther)
-	{
-		return new AABox(Vec3.sMax(mMin, inOther.mMin), Vec3.sMin(mMax, inOther.mMax));
-	}
+	public readonly AABox Intersect(in AABox inOther) => new AABox(Vec3.sMax(mMin, inOther.mMin), Vec3.sMin(mMax, inOther.mMax));
 
 	/// <summary>
 	/// Make sure that each edge of the bounding box has a minimal length
@@ -172,26 +148,17 @@ public struct AABox : ISupport
 	/// <summary>
 	/// Get center of bounding box
 	/// </summary>
-	public readonly Vec3 GetCenter()
-	{
-		return 0.5f * (mMin + mMax);
-	}
+	public readonly Vec3 GetCenter() => 0.5f * (mMin + mMax);
 
 	/// <summary>
 	/// Get extent of bounding box (half of the size)
 	/// </summary>
-	public readonly Vec3 GetExtent()
-	{
-		return 0.5f * (mMax - mMin);
-	}
+	public readonly Vec3 GetExtent() => 0.5f * (mMax - mMin);
 
 	/// <summary>
 	/// Get size of bounding box
 	/// </summary>
-	public readonly Vec3 GetSize()
-	{
-		return mMax - mMin;
-	}
+	public readonly Vec3 GetSize() => mMax - mMin;
 
 	/// <summary>
 	/// Get surface area of bounding box
@@ -214,35 +181,23 @@ public struct AABox : ISupport
 	/// <summary>
 	/// Check if this box contains another box
 	/// </summary>
-	public readonly bool Contains(in AABox inOther)
-	{
-		return UVec4.sAnd(Vec3.sLessOrEqual(mMin, inOther.mMin), Vec3.sGreaterOrEqual(mMax, inOther.mMax)).TestAllXYZTrue();
-	}
+	public readonly bool Contains(in AABox inOther) => UVec4.sAnd(Vec3.sLessOrEqual(mMin, inOther.mMin), Vec3.sGreaterOrEqual(mMax, inOther.mMax)).TestAllXYZTrue();
 
 	/// <summary>
 	/// Check if this box contains a point
 	/// </summary>
-	public readonly bool Contains(Vec3Arg inOther)
-	{
-		return UVec4.sAnd(Vec3.sLessOrEqual(mMin, inOther), Vec3.sGreaterOrEqual(mMax, inOther)).TestAllXYZTrue();
-	}
+	public readonly bool Contains(Vec3Arg inOther) => UVec4.sAnd(Vec3.sLessOrEqual(mMin, inOther), Vec3.sGreaterOrEqual(mMax, inOther)).TestAllXYZTrue();
 
 	/// <summary>
 	/// Check if this box contains a point
 	/// </summary>
-	public readonly bool Contains(DVec3Arg inOther)
-	{
-		return Contains((Vec3)inOther);
-	}
+	public readonly bool Contains(DVec3Arg inOther) => Contains((Vec3)inOther);
 
 	/// <summary>
 	/// Check if this box overlaps with another box
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)] // Perf: JPH_INLINE-sized, a call in the per-triangle early out of the mesh and height field visitors
-	public readonly bool Overlaps(in AABox inOther)
-	{
-		return !UVec4.sOr(Vec3.sGreater(mMin, inOther.mMax), Vec3.sLess(mMax, inOther.mMin)).TestAnyXYZTrue();
-	}
+	public readonly bool Overlaps(in AABox inOther) => !UVec4.sOr(Vec3.sGreater(mMin, inOther.mMax), Vec3.sLess(mMax, inOther.mMin)).TestAnyXYZTrue();
 
 	/// <summary>
 	/// Check if this box overlaps with a plane
@@ -324,18 +279,12 @@ public struct AABox : ISupport
 	/// <summary>
 	/// Scale this bounding box, can handle non-uniform and negative scaling
 	/// </summary>
-	public readonly AABox Scaled(Vec3Arg inScale)
-	{
-		return AABox.sFromTwoPoints(mMin * inScale, mMax * inScale);
-	}
+	public readonly AABox Scaled(Vec3Arg inScale) => AABox.sFromTwoPoints(mMin * inScale, mMax * inScale);
 
 	/// <summary>
 	/// Calculate the support vector for this convex shape.
 	/// </summary>
-	public readonly Vec3 GetSupport(Vec3Arg inDirection)
-	{
-		return Vec3.sSelect(mMax, mMin, Vec3.sLess(inDirection, Vec3.sZero()));
-	}
+	public readonly Vec3 GetSupport(Vec3Arg inDirection) => Vec3.sSelect(mMax, mMin, Vec3.sLess(inDirection, Vec3.sZero()));
 
 	/// <summary>
 	/// Get the vertices of the face that faces inDirection the most
@@ -405,18 +354,12 @@ public struct AABox : ISupport
 	/// <summary>
 	/// Get the closest point on or in this box to inPoint
 	/// </summary>
-	public readonly Vec3 GetClosestPoint(Vec3Arg inPoint)
-	{
-		return Vec3.sMin(Vec3.sMax(inPoint, mMin), mMax);
-	}
+	public readonly Vec3 GetClosestPoint(Vec3Arg inPoint) => Vec3.sMin(Vec3.sMax(inPoint, mMin), mMax);
 
 	/// <summary>
 	/// Get the squared distance between inPoint and this box (will be 0 if in Point is inside the box)
 	/// </summary>
-	public readonly float GetSqDistanceTo(Vec3Arg inPoint)
-	{
-		return (GetClosestPoint(inPoint) - inPoint).LengthSq();
-	}
+	public readonly float GetSqDistanceTo(Vec3Arg inPoint) => (GetClosestPoint(inPoint) - inPoint).LengthSq();
 
 	/// <summary>
 	/// Bounding box min and max

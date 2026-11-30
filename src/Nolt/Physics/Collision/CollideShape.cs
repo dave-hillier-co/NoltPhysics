@@ -36,7 +36,7 @@ public struct CollideShapeResult : ICollisionCollectorResult
 	/// <summary>
 	/// Function required by the CollisionCollector. A smaller fraction is considered to be a 'better hit'. We use -penetration depth to get the hit with the biggest penetration depth
 	/// </summary>
-	public readonly float GetEarlyOutFraction() { return -mPenetrationDepth; }
+	public readonly float GetEarlyOutFraction() => -mPenetrationDepth;
 
 	/// <summary>
 	/// Reverses the hit result, swapping contact point 1 with contact point 2 etc.

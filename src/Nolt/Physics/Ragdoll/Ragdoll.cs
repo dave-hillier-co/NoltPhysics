@@ -9,8 +9,8 @@ namespace Nolt;
 /// </summary>
 public class RagdollSettings
 {
-	private static T min<T>(T a, T b) where T : System.Numerics.IComparisonOperators<T, T, bool> { return (b < a ? b : a); }
-	private static T max<T>(T a, T b) where T : System.Numerics.IComparisonOperators<T, T, bool> { return (a < b ? b : a); }
+	private static T min<T>(T a, T b) where T : System.Numerics.IComparisonOperators<T, T, bool> => (b < a ? b : a);
+	private static T max<T>(T a, T b) where T : System.Numerics.IComparisonOperators<T, T, bool> => (a < b ? b : a);
 
 	/// <summary>
 	/// Principal moments of inertia of one part, hoisted from the local struct Principal in Stabilize.
@@ -492,10 +492,7 @@ public class RagdollSettings
 	/// <summary>
 	/// Access to the skeleton of this ragdoll
 	/// </summary>
-	public Skeleton GetSkeleton()
-	{
-		return mSkeleton;
-	}
+	public Skeleton GetSkeleton() => mSkeleton;
 
 	// Skeleton * GetSkeleton() { return mSkeleton; }
 
@@ -503,18 +500,12 @@ public class RagdollSettings
 	/// Get table that maps a body index to the constraint index with which it is connected to its parent. -1 if there is no constraint associated with the body.
 	/// Note that this will only tell you which constraint connects the body to its parent, it will not look in the additional constraint list.
 	/// </summary>
-	public List<int> GetBodyIndexToConstraintIndex()
-	{
-		return mBodyIndexToConstraintIndex;
-	}
+	public List<int> GetBodyIndexToConstraintIndex() => mBodyIndexToConstraintIndex;
 
 	/// <summary>
 	/// Map a single body index to a constraint index
 	/// </summary>
-	public int GetConstraintIndexForBodyIndex(int inBodyIndex)
-	{
-		return mBodyIndexToConstraintIndex[inBodyIndex];
-	}
+	public int GetConstraintIndexForBodyIndex(int inBodyIndex) => mBodyIndexToConstraintIndex[inBodyIndex];
 
 	/// <summary>
 	/// Calculate the map needed for GetConstraintIndexToBodyIdxPair()
@@ -547,18 +538,12 @@ public class RagdollSettings
 	/// <summary>
 	/// Table that maps a constraint index (index in mConstraints) to the indices of the bodies that the constraint is connected to (index in mBodyIDs)
 	/// </summary>
-	public List<System.ValueTuple<int, int>> GetConstraintIndexToBodyIdxPair()
-	{
-		return mConstraintIndexToBodyIdxPair;
-	}
+	public List<System.ValueTuple<int, int>> GetConstraintIndexToBodyIdxPair() => mConstraintIndexToBodyIdxPair;
 
 	/// <summary>
 	/// Map a single constraint index (index in mConstraints) to the indices of the bodies that the constraint is connected to (index in mBodyIDs)
 	/// </summary>
-	public System.ValueTuple<int, int> GetBodyIndicesForConstraintIndex(int inConstraintIndex)
-	{
-		return mConstraintIndexToBodyIdxPair[inConstraintIndex];
-	}
+	public System.ValueTuple<int, int> GetBodyIndicesForConstraintIndex(int inConstraintIndex) => mConstraintIndexToBodyIdxPair[inConstraintIndex];
 
 	/// <summary>
 	/// A single rigid body sub part of the ragdoll
@@ -655,18 +640,12 @@ public class Ragdoll : IDisposable
 	/// <summary>
 	/// Access the body interface, locked or unlocked
 	/// </summary>
-	private static BodyInterface sRagdollGetBodyInterface(PhysicsSystem inSystem, bool inLockBodies)
-	{
-		return inLockBodies ? inSystem.GetBodyInterface() : inSystem.GetBodyInterfaceNoLock();
-	}
+	private static BodyInterface sRagdollGetBodyInterface(PhysicsSystem inSystem, bool inLockBodies) => inLockBodies ? inSystem.GetBodyInterface() : inSystem.GetBodyInterfaceNoLock();
 
 	/// <summary>
 	/// Access the body lock interface, locked or unlocked
 	/// </summary>
-	private static BodyLockInterface sRagdollGetBodyLockInterface(PhysicsSystem inSystem, bool inLockBodies)
-	{
-		return inLockBodies ? (BodyLockInterface)inSystem.GetBodyLockInterface() : (BodyLockInterface)inSystem.GetBodyLockInterfaceNoLock();
-	}
+	private static BodyLockInterface sRagdollGetBodyLockInterface(PhysicsSystem inSystem, bool inLockBodies) => inLockBodies ? (BodyLockInterface)inSystem.GetBodyLockInterface() : (BodyLockInterface)inSystem.GetBodyLockInterfaceNoLock();
 
 	/// <summary>
 	/// Constructor
@@ -679,11 +658,9 @@ public class Ragdoll : IDisposable
 	/// <summary>
 	/// Destructor
 	/// </summary>
-	public void Dispose()
-	{
+	public void Dispose() =>
 		// Destroy all bodies
 		mSystem.GetBodyInterface().DestroyBodies(CollectionsMarshal.AsSpan(mBodyIDs));
-	}
 
 	/// <summary>
 	/// Add bodies and constraints to the system and optionally activate the bodies
@@ -738,10 +715,7 @@ public class Ragdoll : IDisposable
 	/// <summary>
 	/// Wake up all bodies in the ragdoll
 	/// </summary>
-	public void Activate(bool inLockBodies = true)
-	{
-		sRagdollGetBodyInterface(mSystem, inLockBodies).ActivateBodies(CollectionsMarshal.AsSpan(mBodyIDs));
-	}
+	public void Activate(bool inLockBodies = true) => sRagdollGetBodyInterface(mSystem, inLockBodies).ActivateBodies(CollectionsMarshal.AsSpan(mBodyIDs));
 
 	/// <summary>
 	/// Check if one or more of the bodies in the ragdoll are active.
@@ -1031,42 +1005,27 @@ public class Ragdoll : IDisposable
 	/// <summary>
 	/// Get number of bodies in the ragdoll
 	/// </summary>
-	public size_t GetBodyCount()
-	{
-		return (size_t)mBodyIDs.Count;
-	}
+	public size_t GetBodyCount() => (size_t)mBodyIDs.Count;
 
 	/// <summary>
 	/// Access a body ID
 	/// </summary>
-	public BodyID GetBodyID(int inBodyIndex)
-	{
-		return mBodyIDs[inBodyIndex];
-	}
+	public BodyID GetBodyID(int inBodyIndex) => mBodyIDs[inBodyIndex];
 
 	/// <summary>
 	/// Access to the array of body IDs
 	/// </summary>
-	public List<BodyID> GetBodyIDs()
-	{
-		return mBodyIDs;
-	}
+	public List<BodyID> GetBodyIDs() => mBodyIDs;
 
 	/// <summary>
 	/// Get number of constraints in the ragdoll
 	/// </summary>
-	public size_t GetConstraintCount()
-	{
-		return (size_t)mConstraints.Count;
-	}
+	public size_t GetConstraintCount() => (size_t)mConstraints.Count;
 
 	/// <summary>
 	/// Access a constraint by index
 	/// </summary>
-	public TwoBodyConstraint GetConstraint(int inConstraintIndex)
-	{
-		return mConstraints[inConstraintIndex];
-	}
+	public TwoBodyConstraint GetConstraint(int inConstraintIndex) => mConstraints[inConstraintIndex];
 
 	// const TwoBodyConstraint *GetConstraint(int inConstraintIndex) const { return mConstraints[inConstraintIndex]; }
 
@@ -1093,10 +1052,7 @@ public class Ragdoll : IDisposable
 	/// <summary>
 	/// Get the settings object that created this ragdoll
 	/// </summary>
-	public RagdollSettings GetRagdollSettings()
-	{
-		return mRagdollSettings;
-	}
+	public RagdollSettings GetRagdollSettings() => mRagdollSettings;
 
 	// For RagdollSettings::CreateRagdoll function
 	// (the friend declaration is removed; the private members below are internal)

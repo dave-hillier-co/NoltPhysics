@@ -23,10 +23,7 @@ public class TriangleSplitterBinning : TriangleSplitter
 	}
 
 	// See TriangleSplitter::GetStats
-	public override void GetStats(ref Stats outStats)
-	{
-		outStats.mSplitterName = "TriangleSplitterBinning";
-	}
+	public override void GetStats(ref Stats outStats) => outStats.mSplitterName = "TriangleSplitterBinning";
 
 	// See TriangleSplitter::Split
 	public override bool Split(in Range inTriangles, out Range outLeft, out Range outRight)

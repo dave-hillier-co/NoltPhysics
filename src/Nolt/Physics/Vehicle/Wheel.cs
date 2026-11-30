@@ -160,82 +160,52 @@ public class Wheel
 	/// <summary>
 	/// Get settings for the wheel
 	/// </summary>
-	public WheelSettings GetSettings()
-	{
-		return mSettings;
-	}
+	public WheelSettings GetSettings() => mSettings;
 
 	/// <summary>
 	/// Get the angular velocity (rad/s) for this wheel, note that positive means the wheel is rotating such that the car moves forward
 	/// </summary>
-	public float GetAngularVelocity()
-	{
-		return mAngularVelocity;
-	}
+	public float GetAngularVelocity() => mAngularVelocity;
 
 	/// <summary>
 	/// Update the angular velocity (rad/s)
 	/// </summary>
-	public void SetAngularVelocity(float inVel)
-	{
-		mAngularVelocity = inVel;
-	}
+	public void SetAngularVelocity(float inVel) => mAngularVelocity = inVel;
 
 	/// <summary>
 	/// Get the current rotation angle of the wheel in radians [0, 2 pi]
 	/// </summary>
-	public float GetRotationAngle()
-	{
-		return mAngle;
-	}
+	public float GetRotationAngle() => mAngle;
 
 	/// <summary>
 	/// Set the current rotation angle of the wheel in radians [0, 2 pi]
 	/// </summary>
-	public void SetRotationAngle(float inAngle)
-	{
-		mAngle = inAngle;
-	}
+	public void SetRotationAngle(float inAngle) => mAngle = inAngle;
 
 	/// <summary>
 	/// Get the current steer angle of the wheel in radians [-pi, pi], positive is to the left
 	/// </summary>
-	public float GetSteerAngle()
-	{
-		return mSteerAngle;
-	}
+	public float GetSteerAngle() => mSteerAngle;
 
 	/// <summary>
 	/// Set the current steer angle of the wheel in radians [-pi, pi]
 	/// </summary>
-	public void SetSteerAngle(float inAngle)
-	{
-		mSteerAngle = inAngle;
-	}
+	public void SetSteerAngle(float inAngle) => mSteerAngle = inAngle;
 
 	/// <summary>
 	/// Returns true if the wheel is touching an object
 	/// </summary>
-	public bool HasContact()
-	{
-		return !mContactBodyID.IsInvalid();
-	}
+	public bool HasContact() => !mContactBodyID.IsInvalid();
 
 	/// <summary>
 	/// Returns the body ID of the body that this wheel is touching
 	/// </summary>
-	public BodyID GetContactBodyID()
-	{
-		return mContactBodyID;
-	}
+	public BodyID GetContactBodyID() => mContactBodyID;
 
 	/// <summary>
 	/// Returns the sub shape ID where we're contacting the body
 	/// </summary>
-	public SubShapeID GetContactSubShapeID()
-	{
-		return mContactSubShapeID;
-	}
+	public SubShapeID GetContactSubShapeID() => mContactSubShapeID;
 
 	/// <summary>
 	/// Returns the current contact position in world space (note by the time you call this the vehicle has moved)
@@ -285,58 +255,37 @@ public class Wheel
 	/// <summary>
 	/// Get the length of the suspension for a wheel (m) relative to the suspension attachment point (hard point)
 	/// </summary>
-	public float GetSuspensionLength()
-	{
-		return mSuspensionLength;
-	}
+	public float GetSuspensionLength() => mSuspensionLength;
 
 	/// <summary>
 	/// Check if the suspension hit its upper limit
 	/// </summary>
-	public bool HasHitHardPoint()
-	{
-		return mSuspensionMaxUpPart.IsActive();
-	}
+	public bool HasHitHardPoint() => mSuspensionMaxUpPart.IsActive();
 
 	/// <summary>
 	/// Get the total impulse (N s) that was applied by the suspension
 	/// </summary>
-	public float GetSuspensionLambda()
-	{
-		return mSuspensionPart.GetTotalLambda() + mSuspensionMaxUpPart.GetTotalLambda();
-	}
+	public float GetSuspensionLambda() => mSuspensionPart.GetTotalLambda() + mSuspensionMaxUpPart.GetTotalLambda();
 
 	/// <summary>
 	/// Get total impulse (N s) applied along the forward direction of the wheel
 	/// </summary>
-	public float GetLongitudinalLambda()
-	{
-		return mLongitudinalPart.GetTotalLambda();
-	}
+	public float GetLongitudinalLambda() => mLongitudinalPart.GetTotalLambda();
 
 	/// <summary>
 	/// Get total impulse (N s) applied along the sideways direction of the wheel
 	/// </summary>
-	public float GetLateralLambda()
-	{
-		return mLateralPart.GetTotalLambda();
-	}
+	public float GetLateralLambda() => mLateralPart.GetTotalLambda();
 
 	/// <summary>
 	/// Internal function that should only be called by the controller. Used to apply impulses in the forward direction of the vehicle.
 	/// </summary>
-	public bool SolveLongitudinalConstraintPart(VehicleConstraint inConstraint, float inMinImpulse, float inMaxImpulse)
-	{
-		return mLongitudinalPart.SolveVelocityConstraint(inConstraint.GetVehicleBody(), mContactBody, -mContactLongitudinal, inMinImpulse, inMaxImpulse);
-	}
+	public bool SolveLongitudinalConstraintPart(VehicleConstraint inConstraint, float inMinImpulse, float inMaxImpulse) => mLongitudinalPart.SolveVelocityConstraint(inConstraint.GetVehicleBody(), mContactBody, -mContactLongitudinal, inMinImpulse, inMaxImpulse);
 
 	/// <summary>
 	/// Internal function that should only be called by the controller. Used to apply impulses in the sideways direction of the vehicle.
 	/// </summary>
-	public bool SolveLateralConstraintPart(VehicleConstraint inConstraint, float inMinImpulse, float inMaxImpulse)
-	{
-		return mLateralPart.SolveVelocityConstraint(inConstraint.GetVehicleBody(), mContactBody, -mContactLateral, inMinImpulse, inMaxImpulse);
-	}
+	public bool SolveLateralConstraintPart(VehicleConstraint inConstraint, float inMinImpulse, float inMaxImpulse) => mLateralPart.SolveVelocityConstraint(inConstraint.GetVehicleBody(), mContactBody, -mContactLateral, inMinImpulse, inMaxImpulse);
 
 	/// <summary>
 	/// Configuration settings for this wheel

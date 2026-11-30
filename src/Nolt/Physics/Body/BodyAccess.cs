@@ -48,10 +48,7 @@ public struct BodyAccess
 	/// <summary>
 	/// Check if we have permission
 	/// </summary>
-	public static bool sCheckRights(EAccess inRights, EAccess inDesiredRights)
-	{
-		return ((uint8)inRights & (uint8)inDesiredRights) == (uint8)inDesiredRights;
-	}
+	public static bool sCheckRights(EAccess inRights, EAccess inDesiredRights) => ((uint8)inRights & (uint8)inDesiredRights) == (uint8)inDesiredRights;
 
 	[ThreadStatic]
 	private static bool sVelocityAccess_sInitialised;

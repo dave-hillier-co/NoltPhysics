@@ -12,10 +12,7 @@ namespace Nolt;
 /// </summary>
 public class CharacterVirtualScene : PerformanceTestScene
 {
-	public override string GetName()
-	{
-		return "CharacterVirtual";
-	}
+	public override string GetName() => "CharacterVirtual";
 
 	public override bool Load(string inAssetPath)
 	{
@@ -258,12 +255,12 @@ public class CharacterVirtualScene : PerformanceTestScene
 
 		public ContactListener(CharacterVirtualScene inScene) { mScene = inScene; }
 
-		public override void OnContactAdded(CharacterVirtual inCharacter, in CharacterContact inContact, ref CharacterContactSettings ioSettings) { mScene.OnContactAdded(inCharacter, inContact, ref ioSettings); }
-		public override void OnContactPersisted(CharacterVirtual inCharacter, in CharacterContact inContact, ref CharacterContactSettings ioSettings) { mScene.OnContactPersisted(inCharacter, inContact, ref ioSettings); }
-		public override void OnContactRemoved(CharacterVirtual inCharacter, in BodyID inBodyID2, in SubShapeID inSubShapeID2) { mScene.OnContactRemoved(inCharacter, inBodyID2, inSubShapeID2); }
-		public override void OnCharacterContactAdded(CharacterVirtual inCharacter, in CharacterContact inContact, ref CharacterContactSettings ioSettings) { mScene.OnCharacterContactAdded(inCharacter, inContact, ref ioSettings); }
-		public override void OnCharacterContactPersisted(CharacterVirtual inCharacter, in CharacterContact inContact, ref CharacterContactSettings ioSettings) { mScene.OnCharacterContactPersisted(inCharacter, inContact, ref ioSettings); }
-		public override void OnCharacterContactRemoved(CharacterVirtual inCharacter, in CharacterID inOtherCharacterID, in SubShapeID inSubShapeID2) { mScene.OnCharacterContactRemoved(inCharacter, inOtherCharacterID, inSubShapeID2); }
+		public override void OnContactAdded(CharacterVirtual inCharacter, in CharacterContact inContact, ref CharacterContactSettings ioSettings) => mScene.OnContactAdded(inCharacter, inContact, ref ioSettings);
+		public override void OnContactPersisted(CharacterVirtual inCharacter, in CharacterContact inContact, ref CharacterContactSettings ioSettings) => mScene.OnContactPersisted(inCharacter, inContact, ref ioSettings);
+		public override void OnContactRemoved(CharacterVirtual inCharacter, in BodyID inBodyID2, in SubShapeID inSubShapeID2) => mScene.OnContactRemoved(inCharacter, inBodyID2, inSubShapeID2);
+		public override void OnCharacterContactAdded(CharacterVirtual inCharacter, in CharacterContact inContact, ref CharacterContactSettings ioSettings) => mScene.OnCharacterContactAdded(inCharacter, inContact, ref ioSettings);
+		public override void OnCharacterContactPersisted(CharacterVirtual inCharacter, in CharacterContact inContact, ref CharacterContactSettings ioSettings) => mScene.OnCharacterContactPersisted(inCharacter, inContact, ref ioSettings);
+		public override void OnCharacterContactRemoved(CharacterVirtual inCharacter, in CharacterID inOtherCharacterID, in SubShapeID inSubShapeID2) => mScene.OnCharacterContactRemoved(inCharacter, inOtherCharacterID, inSubShapeID2);
 	}
 
 	public CharacterVirtualScene() { mListener = new ContactListener(this); }

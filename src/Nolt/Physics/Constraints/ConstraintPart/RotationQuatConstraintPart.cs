@@ -116,8 +116,7 @@ public struct RotationQuatConstraintPart
 	/// <summary>
 	/// Return inverse of initial rotation from body 1 to body 2 in body 1 space
 	/// </summary>
-	public static Quat sGetInvInitialOrientation(Body inBody1, Body inBody2)
-	{
+	public static Quat sGetInvInitialOrientation(Body inBody1, Body inBody2) =>
 		// q20 = q10 r0
 		// <=> r0 = q10^-1 q20
 		// <=> r0^-1 = q20^-1 q10
@@ -127,8 +126,7 @@ public struct RotationQuatConstraintPart
 		// q20 = initial orientation of body 2
 		// q10 = initial orientation of body 1
 		// r0 = initial rotation from body 1 to body 2
-		return inBody2.GetRotation().Conjugated() * inBody1.GetRotation();
-	}
+		inBody2.GetRotation().Conjugated() * inBody1.GetRotation();
 
 	/// <summary>
 	/// Calculate properties used during the functions below
@@ -166,10 +164,7 @@ public struct RotationQuatConstraintPart
 	/// <summary>
 	/// Check if constraint is active
 	/// </summary>
-	public readonly bool IsActive()
-	{
-		return mEffectiveMass[3, 3] != 0.0f;
-	}
+	public readonly bool IsActive() => mEffectiveMass[3, 3] != 0.0f;
 
 	/// <summary>
 	/// Must be called from the WarmStartVelocityConstraint call to apply the previous frame's impulses
@@ -237,26 +232,17 @@ public struct RotationQuatConstraintPart
 	/// <summary>
 	/// Return lagrange multiplier
 	/// </summary>
-	public readonly Vec3 GetTotalLambda()
-	{
-		return mTotalLambda;
-	}
+	public readonly Vec3 GetTotalLambda() => mTotalLambda;
 
 	/// <summary>
 	/// Save state of this constraint part
 	/// </summary>
-	public readonly void SaveState(StateRecorder inStream)
-	{
-		inStream.Write(mTotalLambda);
-	}
+	public readonly void SaveState(StateRecorder inStream) => inStream.Write(mTotalLambda);
 
 	/// <summary>
 	/// Restore state of this constraint part
 	/// </summary>
-	public void RestoreState(StateRecorder inStream)
-	{
-		inStream.Read(ref mTotalLambda);
-	}
+	public void RestoreState(StateRecorder inStream) => inStream.Read(ref mTotalLambda);
 
 	private Mat44 mInvI1_JPT;
 	private Mat44 mInvI2_JPT;

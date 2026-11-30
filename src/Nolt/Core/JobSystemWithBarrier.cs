@@ -81,11 +81,9 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 		JPH.Assert(expected);
 	}
 
-	public override void WaitForJobs(Barrier inBarrier)
-	{
+	public override void WaitForJobs(Barrier inBarrier) =>
 		// Let our barrier implementation wait for the jobs
 		((BarrierImpl)inBarrier).Wait();
-	}
 
 	private class BarrierImpl : Barrier, IDisposable
 	{
@@ -98,10 +96,7 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 				Volatile.Write(ref mJobs[j_index], null);
 		}
 
-		public void Dispose()
-		{
-			JPH.Assert(IsEmpty());
-		}
+		public void Dispose() => JPH.Assert(IsEmpty());
 
 		// See Barrier
 		public override void AddJob(JobHandle inJob)
@@ -198,10 +193,7 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 		/// <summary>
 		/// Check if there are any jobs in the job barrier
 		/// </summary>
-		public bool IsEmpty()
-		{
-			return Volatile.Read(ref mJobReadIndex) == Volatile.Read(ref mJobWriteIndex);
-		}
+		public bool IsEmpty() => Volatile.Read(ref mJobReadIndex) == Volatile.Read(ref mJobWriteIndex);
 
 		/// <summary>
 		/// Wait for all jobs in this job barrier, while waiting, execute jobs that are part of this barrier on the current thread
@@ -279,10 +271,7 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 		public bool mInUse = false;
 
 		// Called by a Job to mark that it is finished
-		internal override void OnJobFinished(Job inJob)
-		{
-			mSemaphore.Release();
-		}
+		internal override void OnJobFinished(Job inJob) => mSemaphore.Release();
 
 		/// <summary>
 		/// Jobs queue for the barrier

@@ -11,10 +11,7 @@ namespace Nolt;
 // A scene that creates a pyramid of boxes to create a very large island
 public class PyramidScene : PerformanceTestScene
 {
-	public override string GetName()
-	{
-		return "Pyramid";
-	}
+	public override string GetName() => "Pyramid";
 
 	public override void StartTest(PhysicsSystem inPhysicsSystem, EMotionQuality inMotionQuality)
 	{

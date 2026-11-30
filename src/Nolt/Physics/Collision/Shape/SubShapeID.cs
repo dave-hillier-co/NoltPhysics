@@ -62,53 +62,32 @@ public struct SubShapeID
 	/// <summary>
 	/// Get the value of the path to the sub shape ID
 	/// </summary>
-	public readonly uint32 GetValue()
-	{
-		return mValue;
-	}
+	public readonly uint32 GetValue() => mValue;
 
 	/// <summary>
 	/// Set the value of the sub shape ID (use with care!)
 	/// </summary>
-	public void SetValue(uint32 inValue)
-	{
-		mValue = inValue;
-	}
+	public void SetValue(uint32 inValue) => mValue = inValue;
 
 	/// <summary>
 	/// Check if there is any bits of subshape ID left.
 	/// Note that this is not a 100% guarantee as the subshape ID could consist of all 1 bits. Use for asserts only.
 	/// </summary>
-	public readonly bool IsEmpty()
-	{
-		return mValue == cEmpty;
-	}
+	public readonly bool IsEmpty() => mValue == cEmpty;
 
 	/// <summary>
 	/// Check equal
 	/// </summary>
-	public static bool operator ==(in SubShapeID inLHS, in SubShapeID inRHS)
-	{
-		return inLHS.mValue == inRHS.mValue;
-	}
+	public static bool operator ==(in SubShapeID inLHS, in SubShapeID inRHS) => inLHS.mValue == inRHS.mValue;
 
 	/// <summary>
 	/// Check not-equal
 	/// </summary>
-	public static bool operator !=(in SubShapeID inLHS, in SubShapeID inRHS)
-	{
-		return inLHS.mValue != inRHS.mValue;
-	}
+	public static bool operator !=(in SubShapeID inLHS, in SubShapeID inRHS) => inLHS.mValue != inRHS.mValue;
 
-	public override readonly bool Equals(object obj)
-	{
-		return obj is SubShapeID other && this == other;
-	}
+	public override readonly bool Equals(object obj) => obj is SubShapeID other && this == other;
 
-	public override int GetHashCode()
-	{
-		throw new NotSupportedException();
-	}
+	public override int GetHashCode() => throw new NotSupportedException();
 
 	/// <summary>
 	/// An empty SubShapeID has all bits set
@@ -167,18 +146,12 @@ public struct SubShapeIDCreator
 	}
 
 	// Get the resulting sub shape ID
-	public readonly SubShapeID GetID()
-	{
-		return mID;
-	}
+	public readonly SubShapeID GetID() => mID;
 
 	/// <summary>
 	/// Get the number of bits that have been written to the sub shape ID so far
 	/// </summary>
-	public readonly uint GetNumBitsWritten()
-	{
-		return mCurrentBit;
-	}
+	public readonly uint GetNumBitsWritten() => mCurrentBit;
 
 	private SubShapeID mID = new();
 	private uint mCurrentBit = 0;

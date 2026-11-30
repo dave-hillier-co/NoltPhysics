@@ -56,10 +56,7 @@ public class BVec16Tests
 	}
 
 	[Fact]
-	public void TestBVec16Replicate()
-	{
-		CHECK(BVec16.sReplicate(2) == new BVec16(2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2));
-	}
+	public void TestBVec16Replicate() => CHECK(BVec16.sReplicate(2) == new BVec16(2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2));
 
 	[Fact]
 	public void TestBVec16Comparisons()

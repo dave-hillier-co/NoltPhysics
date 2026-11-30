@@ -29,10 +29,7 @@ public class BroadPhaseLayerInterfaceMask : BroadPhaseLayerInterface
 		m.mGroupsToExclude = inGroupsToExclude;
 	}
 
-	public override uint GetNumBroadPhaseLayers()
-	{
-		return (uint)mMapping.Count;
-	}
+	public override uint GetNumBroadPhaseLayers() => (uint)mMapping.Count;
 
 	public override BroadPhaseLayer GetBroadPhaseLayer(ObjectLayer inLayer)
 	{

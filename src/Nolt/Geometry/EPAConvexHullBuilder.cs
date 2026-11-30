@@ -229,11 +229,9 @@ public class EPAConvexHullBuilder
 		}
 
 		/// <summary>Get the next edge of edge inIndex</summary>
-		public readonly Edge GetNextEdge(int inIndex)
-		{
+		public readonly Edge GetNextEdge(int inIndex) =>
 			// Port: returned by value, a ref to an element of the inline array is not returnable from a struct member
-			return mEdge[(inIndex + 1) % 3];
-		}
+			mEdge[(inIndex + 1) % 3];
 
 		/// <summary>3 edges of this triangle</summary>
 		public EdgeArray mEdge;
@@ -325,10 +323,7 @@ public class EPAConvexHullBuilder
 		}
 
 		/// <summary>Port: the triangle held by block inIndex, triangles are referred to by block index</summary>
-		public ref Triangle this[int inIndex]
-		{
-			get { return ref mTriangles[inIndex].mTriangle; }
-		}
+		public ref Triangle this[int inIndex] => ref mTriangles[inIndex].mTriangle;
 
 		/// <summary>Free a triangle</summary>
 		// Port: takes the block index of the triangle instead of a pointer
@@ -368,10 +363,7 @@ public class EPAConvexHullBuilder
 			mBase = inRHS.mBase;
 		}
 
-		public ref uint GetSizeRef()
-		{
-			return ref mBase.mSize;
-		}
+		public ref uint GetSizeRef() => ref mBase.mSize;
 
 		// Perf: the C++ Points is a member of a stack object (EPAPenetrationDepth::SupportPoints); here it is a class, so one instance
 		// per thread is reused instead of a new 2 KB object per EPA run. sAcquire takes it out of the slot while in use (a nested
@@ -388,10 +380,7 @@ public class EPAConvexHullBuilder
 			return points;
 		}
 
-		public void Release()
-		{
-			sThreadInstance = this;
-		}
+		public void Release() => sThreadInstance = this;
 	}
 
 	/// <summary>Specialized triangles list that keeps them sorted on closest distance to origin</summary>
@@ -426,10 +415,7 @@ public class EPAConvexHullBuilder
 		}
 
 		/// <summary>Function to sort triangles on closest distance to origin</summary>
-		public static bool sTriangleSorter(ref Triangle inT1, ref Triangle inT2)
-		{
-			return inT1.mClosestLenSq > inT2.mClosestLenSq;
-		}
+		public static bool sTriangleSorter(ref Triangle inT1, ref Triangle inT2) => inT1.mClosestLenSq > inT2.mClosestLenSq;
 
 		/// <summary>Port: sTriangleSorter on the keys the entries carry, as the comparer struct the heap functions take (contract Less)</summary>
 		private readonly struct TriangleSorter_Less : ILess<Entry>
@@ -462,10 +448,7 @@ public class EPAConvexHullBuilder
 		}
 
 		/// <summary>Peek the next closest triangle without removing it</summary>
-		public int PeekClosest()
-		{
-			return mBase.front().mBlockIndex;
-		}
+		public int PeekClosest() => mBase.front().mBlockIndex;
 
 		/// <summary>Get next closest triangle</summary>
 		public int PopClosest()
@@ -564,28 +547,16 @@ public class EPAConvexHullBuilder
 	}
 
 	/// <summary>Check if there's another triangle to process from the queue</summary>
-	public bool HasNextTriangle()
-	{
-		return !mTriangleQueue.mBase.empty();
-	}
+	public bool HasNextTriangle() => !mTriangleQueue.mBase.empty();
 
 	/// <summary>Access to the next closest triangle to the origin (won't remove it from the queue).</summary>
-	public int PeekClosestTriangleInQueue()
-	{
-		return mTriangleQueue.PeekClosest();
-	}
+	public int PeekClosestTriangleInQueue() => mTriangleQueue.PeekClosest();
 
 	/// <summary>Access to the next closest triangle to the origin and remove it from the queue.</summary>
-	public int PopClosestTriangleFromQueue()
-	{
-		return mTriangleQueue.PopClosest();
-	}
+	public int PopClosestTriangleFromQueue() => mTriangleQueue.PopClosest();
 
 	/// <summary>Port: the triangle with block index inIndex, triangles are referred to by index instead of pointer</summary>
-	public ref Triangle GetTriangle(int inIndex)
-	{
-		return ref mFactory[inIndex];
-	}
+	public ref Triangle GetTriangle(int inIndex) => ref mFactory[inIndex];
 
 	/// <summary>
 	/// Find the triangle on which inPosition is the furthest to the front

@@ -13,11 +13,9 @@ public class ObjectVsBroadPhaseLayerFilterTable : ObjectVsBroadPhaseLayerFilter
 	/// <summary>
 	/// Get which bit corresponds to the pair (inLayer1, inLayer2)
 	/// </summary>
-	private size_t GetBit(ObjectLayer inLayer1, BroadPhaseLayer inLayer2)
-	{
+	private size_t GetBit(ObjectLayer inLayer1, BroadPhaseLayer inLayer2) =>
 		// Calculate at which bit the entry for this pair resides
-		return (size_t)inLayer1 * mNumBroadPhaseLayers + (uint8)inLayer2;
-	}
+		(size_t)inLayer1 * mNumBroadPhaseLayers + (uint8)inLayer2;
 
 	/// <summary>
 	/// Construct the table
@@ -62,10 +60,7 @@ public class ObjectVsBroadPhaseLayerFilterTable : ObjectVsBroadPhaseLayerFilter
 	/// <summary>
 	/// Get the total number of broadphase layers
 	/// </summary>
-	public uint GetNumBroadPhaseLayers()
-	{
-		return mNumBroadPhaseLayers;
-	}
+	public uint GetNumBroadPhaseLayers() => mNumBroadPhaseLayers;
 
 	/// <summary>
 	/// The total number of broadphase layers

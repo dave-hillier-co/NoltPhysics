@@ -23,15 +23,9 @@ public class BroadPhaseLayerInterfaceTable : BroadPhaseLayerInterface
 		mObjectToBroadPhase[inObjectLayer] = inBroadPhaseLayer;
 	}
 
-	public override uint GetNumBroadPhaseLayers()
-	{
-		return mNumBroadPhaseLayers;
-	}
+	public override uint GetNumBroadPhaseLayers() => mNumBroadPhaseLayers;
 
-	public override BroadPhaseLayer GetBroadPhaseLayer(ObjectLayer inLayer)
-	{
-		return mObjectToBroadPhase[inLayer];
-	}
+	public override BroadPhaseLayer GetBroadPhaseLayer(ObjectLayer inLayer) => mObjectToBroadPhase[inLayer];
 
 	private readonly uint mNumBroadPhaseLayers;
 	private readonly List<BroadPhaseLayer> mObjectToBroadPhase = new();

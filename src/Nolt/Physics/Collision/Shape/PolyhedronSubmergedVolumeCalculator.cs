@@ -229,26 +229,17 @@ public struct PolyhedronSubmergedVolumeCalculator
 	/// <summary>
 	/// Check if all points are above the surface. Should be used as early out.
 	/// </summary>
-	public readonly bool AreAllAbove()
-	{
-		return mAllAbove;
-	}
+	public readonly bool AreAllAbove() => mAllAbove;
 
 	/// <summary>
 	/// Check if all points are below the surface. Should be used as early out.
 	/// </summary>
-	public readonly bool AreAllBelow()
-	{
-		return mAllBelow;
-	}
+	public readonly bool AreAllBelow() => mAllBelow;
 
 	/// <summary>
 	/// Get the lowest point of the polyhedron. Used to form the 4th vertex to make a tetrahedron out of a polyhedron face.
 	/// </summary>
-	public readonly int GetReferencePointIdx()
-	{
-		return mReferencePointIdx;
-	}
+	public readonly int GetReferencePointIdx() => mReferencePointIdx;
 
 	/// <summary>
 	/// Add a polyhedron face. Supply the indices of the points that form the face (in counter clockwise order).

@@ -12,37 +12,25 @@ public readonly struct SoftBodyManifold
 	/// <summary>
 	/// Get the vertices of the soft body for iterating
 	/// </summary>
-	public readonly List<SoftBodyVertex> GetVertices()
-	{
-		return mVertices;
-	}
+	public readonly List<SoftBodyVertex> GetVertices() => mVertices;
 
 	/// <summary>
 	/// Check if a vertex has collided with something in this update
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool HasContact(in SoftBodyVertex inVertex)
-	{
-		return inVertex.mHasContact;
-	}
+	public readonly bool HasContact(in SoftBodyVertex inVertex) => inVertex.mHasContact;
 
 	/// <summary>
 	/// Get the local space contact point (multiply by GetCenterOfMassTransform() of the soft body to get world space)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec3 GetLocalContactPoint(in SoftBodyVertex inVertex)
-	{
-		return inVertex.mPosition - inVertex.mCollisionPlane.SignedDistance(inVertex.mPosition) * inVertex.mCollisionPlane.GetNormal();
-	}
+	public readonly Vec3 GetLocalContactPoint(in SoftBodyVertex inVertex) => inVertex.mPosition - inVertex.mCollisionPlane.SignedDistance(inVertex.mPosition) * inVertex.mCollisionPlane.GetNormal();
 
 	/// <summary>
 	/// Get the contact normal for the vertex (assumes there is a contact).
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec3 GetContactNormal(in SoftBodyVertex inVertex)
-	{
-		return -inVertex.mCollisionPlane.GetNormal();
-	}
+	public readonly Vec3 GetContactNormal(in SoftBodyVertex inVertex) => -inVertex.mCollisionPlane.GetNormal();
 
 	/// <summary>
 	/// Get the body with which the vertex has collided in this update
@@ -65,19 +53,13 @@ public readonly struct SoftBodyManifold
 	/// Get the number of sensors that are in contact with the soft body
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly uint GetNumSensorContacts()
-	{
-		return (uint)mCollidingSensors.Count;
-	}
+	public readonly uint GetNumSensorContacts() => (uint)mCollidingSensors.Count;
 
 	/// <summary>
 	/// Get the i-th sensor that is in contact with the soft body
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly BodyID GetSensorContactBodyID(uint inIndex)
-	{
-		return mCollidingSensors[(int)inIndex].mBodyID;
-	}
+	public readonly BodyID GetSensorContactBodyID(uint inIndex) => mCollidingSensors[(int)inIndex].mBodyID;
 
 	/// <summary>
 	/// Allow SoftBodyMotionProperties to construct us

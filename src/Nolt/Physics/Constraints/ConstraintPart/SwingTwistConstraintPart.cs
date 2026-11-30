@@ -42,18 +42,12 @@ public struct SwingTwistConstraintPart
 	/// <summary>
 	/// Override the swing type
 	/// </summary>
-	public void SetSwingType(ESwingType inSwingType)
-	{
-		mSwingType = inSwingType;
-	}
+	public void SetSwingType(ESwingType inSwingType) => mSwingType = inSwingType;
 
 	/// <summary>
 	/// Get the swing type for this part
 	/// </summary>
-	public readonly ESwingType GetSwingType()
-	{
-		return mSwingType;
-	}
+	public readonly ESwingType GetSwingType() => mSwingType;
 
 	/// <summary>
 	/// Set limits for this constraint (see description above for parameters)
@@ -478,10 +472,7 @@ public struct SwingTwistConstraintPart
 	/// <summary>
 	/// Check if constraint is active
 	/// </summary>
-	public readonly bool IsActive()
-	{
-		return mSwingLimitYConstraintPart.IsActive() || mSwingLimitZConstraintPart.IsActive() || mTwistLimitConstraintPart.IsActive();
-	}
+	public readonly bool IsActive() => mSwingLimitYConstraintPart.IsActive() || mSwingLimitZConstraintPart.IsActive() || mTwistLimitConstraintPart.IsActive();
 
 	/// <summary>
 	/// Must be called from the WarmStartVelocityConstraint call to apply the previous frame's impulses
@@ -545,23 +536,14 @@ public struct SwingTwistConstraintPart
 	/// <summary>
 	/// Return lagrange multiplier for swing
 	/// </summary>
-	public readonly float GetTotalSwingYLambda()
-	{
-		return mSwingLimitYConstraintPart.GetTotalLambda();
-	}
+	public readonly float GetTotalSwingYLambda() => mSwingLimitYConstraintPart.GetTotalLambda();
 
-	public readonly float GetTotalSwingZLambda()
-	{
-		return mSwingLimitZConstraintPart.GetTotalLambda();
-	}
+	public readonly float GetTotalSwingZLambda() => mSwingLimitZConstraintPart.GetTotalLambda();
 
 	/// <summary>
 	/// Return lagrange multiplier for twist
 	/// </summary>
-	public readonly float GetTotalTwistLambda()
-	{
-		return mTwistLimitConstraintPart.GetTotalLambda();
-	}
+	public readonly float GetTotalTwistLambda() => mTwistLimitConstraintPart.GetTotalLambda();
 
 	/// <summary>
 	/// Save state of this constraint part

@@ -16,10 +16,7 @@ public static partial class ClosestPoint
 	/// </summary>
 	// Port: the body is the Inline method, which CastShape for a triangle inlines; this NoInlining copy keeps the other callers as they were
 	[MethodImpl(MethodImplOptions.NoInlining)]
-	public static bool GetBaryCentricCoordinates(Vec3Arg inA, Vec3Arg inB, out float outU, out float outV)
-	{
-		return GetBaryCentricCoordinatesInline(inA, inB, out outU, out outV);
-	}
+	public static bool GetBaryCentricCoordinates(Vec3Arg inA, Vec3Arg inB, out float outU, out float outV) => GetBaryCentricCoordinatesInline(inA, inB, out outU, out outV);
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static bool GetBaryCentricCoordinatesInline(Vec3Arg inA, Vec3Arg inB, out float outU, out float outV)
@@ -58,10 +55,7 @@ public static partial class ClosestPoint
 	/// </summary>
 	// Port: the body is the Inline method, which CastShape for a triangle inlines; this NoInlining copy keeps the other callers as they were
 	[MethodImpl(MethodImplOptions.NoInlining)]
-	public static bool GetBaryCentricCoordinates(Vec3Arg inA, Vec3Arg inB, Vec3Arg inC, out float outU, out float outV, out float outW)
-	{
-		return GetBaryCentricCoordinatesInline(inA, inB, inC, out outU, out outV, out outW);
-	}
+	public static bool GetBaryCentricCoordinates(Vec3Arg inA, Vec3Arg inB, Vec3Arg inC, out float outU, out float outV, out float outW) => GetBaryCentricCoordinatesInline(inA, inB, inC, out outU, out outV, out outW);
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static bool GetBaryCentricCoordinatesInline(Vec3Arg inA, Vec3Arg inB, Vec3Arg inC, out float outU, out float outV, out float outW)
@@ -151,10 +145,7 @@ public static partial class ClosestPoint
 	/// </summary>
 	// Port: the body is the Inline method, which CastShape for a triangle inlines; this NoInlining copy keeps the other callers as they were
 	[MethodImpl(MethodImplOptions.NoInlining)]
-	public static Vec3 GetClosestPointOnLine(Vec3Arg inA, Vec3Arg inB, out uint32 outSet)
-	{
-		return GetClosestPointOnLineInline(inA, inB, out outSet);
-	}
+	public static Vec3 GetClosestPointOnLine(Vec3Arg inA, Vec3Arg inB, out uint32 outSet) => GetClosestPointOnLineInline(inA, inB, out outSet);
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec3 GetClosestPointOnLineInline(Vec3Arg inA, Vec3Arg inB, out uint32 outSet)
@@ -278,10 +269,7 @@ public static partial class ClosestPoint
 	/// </summary>
 	// Port: the body is the Inline method, which CastShape for a triangle inlines; this NoInlining copy keeps the other callers as they were
 	[MethodImpl(MethodImplOptions.NoInlining)]
-	public static Vec3 GetClosestPointOnTriangle(Vec3Arg inA, Vec3Arg inB, Vec3Arg inC, out uint32 outSet, bool MustIncludeC = false)
-	{
-		return GetClosestPointOnTriangleInline(inA, inB, inC, out outSet, MustIncludeC);
-	}
+	public static Vec3 GetClosestPointOnTriangle(Vec3Arg inA, Vec3Arg inB, Vec3Arg inC, out uint32 outSet, bool MustIncludeC = false) => GetClosestPointOnTriangleInline(inA, inB, inC, out outSet, MustIncludeC);
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec3 GetClosestPointOnTriangleInline(Vec3Arg inA, Vec3Arg inB, Vec3Arg inC, out uint32 outSet, bool MustIncludeC = false)

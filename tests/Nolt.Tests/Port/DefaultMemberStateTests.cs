@@ -5,22 +5,13 @@ namespace Nolt.Tests;
 public class DefaultMemberStateTests
 {
 	[Fact]
-	public void ShapeFilterStartsWithInvalidBody()
-	{
-		Xunit.Assert.True(new ShapeFilter().mBodyID2.IsInvalid());
-	}
+	public void ShapeFilterStartsWithInvalidBody() => Xunit.Assert.True(new ShapeFilter().mBodyID2.IsInvalid());
 
 	[Fact]
-	public void CollidePointResultStartsWithInvalidBody()
-	{
-		Xunit.Assert.True(new CollidePointResult().mBodyID.IsInvalid());
-	}
+	public void CollidePointResultStartsWithInvalidBody() => Xunit.Assert.True(new CollidePointResult().mBodyID.IsInvalid());
 
 	[Fact]
-	public void AABoxCastStartsWithEmptyBox()
-	{
-		Xunit.Assert.False(new AABoxCast().mBox.IsValid());
-	}
+	public void AABoxCastStartsWithEmptyBox() => Xunit.Assert.False(new AABoxCast().mBox.IsValid());
 
 	[Fact]
 	public void SimShapeFilterWrapperReinitializedStartsLikeNew()

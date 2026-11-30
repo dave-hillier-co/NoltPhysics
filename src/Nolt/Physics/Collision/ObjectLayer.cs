@@ -27,10 +27,7 @@ public class ObjectLayerFilter
 	/// <summary>
 	/// Function to filter out object layers when doing collision query test (return true to allow testing against objects with this layer)
 	/// </summary>
-	public virtual bool ShouldCollide(ObjectLayer inLayer)
-	{
-		return true;
-	}
+	public virtual bool ShouldCollide(ObjectLayer inLayer) => true;
 
 }
 
@@ -44,10 +41,7 @@ public class ObjectLayerPairFilter
 	/// <summary>
 	/// Returns true if two layers can collide
 	/// </summary>
-	public virtual bool ShouldCollide(ObjectLayer inLayer1, ObjectLayer inLayer2)
-	{
-		return true;
-	}
+	public virtual bool ShouldCollide(ObjectLayer inLayer1, ObjectLayer inLayer2) => true;
 }
 
 /// <summary>
@@ -74,10 +68,7 @@ public class DefaultObjectLayerFilter : ObjectLayerFilter
 	}
 
 	// See ObjectLayerFilter::ShouldCollide
-	public override bool ShouldCollide(ObjectLayer inLayer)
-	{
-		return mObjectLayerPairFilter.ShouldCollide(mLayer, inLayer);
-	}
+	public override bool ShouldCollide(ObjectLayer inLayer) => mObjectLayerPairFilter.ShouldCollide(mLayer, inLayer);
 
 	private readonly ObjectLayerPairFilter mObjectLayerPairFilter;
 	private readonly ObjectLayer mLayer;
@@ -97,10 +88,7 @@ public class SpecifiedObjectLayerFilter : ObjectLayerFilter
 	}
 
 	// See ObjectLayerFilter::ShouldCollide
-	public override bool ShouldCollide(ObjectLayer inLayer)
-	{
-		return mLayer == inLayer;
-	}
+	public override bool ShouldCollide(ObjectLayer inLayer) => mLayer == inLayer;
 
 	private readonly ObjectLayer mLayer;
 }

@@ -332,10 +332,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 		return true;
 	}
 
-	public override bool ReadClassData(string inClassName, object? inInstance)
-	{
-		return ReadClassData(inClassName, inInstance, null);
-	}
+	public override bool ReadClassData(string inClassName, object? inInstance) => ReadClassData(inClassName, inInstance, null);
 
 	internal override bool ReadClassData(string inClassName, object? inInstance, OSLocation? inInstanceLocation)
 	{

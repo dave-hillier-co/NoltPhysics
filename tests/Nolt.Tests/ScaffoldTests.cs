@@ -7,10 +7,7 @@ namespace Nolt.Tests;
 public class ScaffoldTests
 {
 	[Fact]
-	public void FltEpsilonIsGapToNextFloat()
-	{
-		XAssert.Equal(FLT_EPSILON, MathF.BitIncrement(1f) - 1f);
-	}
+	public void FltEpsilonIsGapToNextFloat() => XAssert.Equal(FLT_EPSILON, MathF.BitIncrement(1f) - 1f);
 
 	[Fact]
 	public void FltMinIsSmallestNormal()
@@ -28,10 +25,7 @@ public class ScaffoldTests
 	}
 
 	[Fact]
-	public void DblEpsilonIsGapToNextDouble()
-	{
-		XAssert.Equal(DBL_EPSILON, Math.BitIncrement(1.0) - 1.0);
-	}
+	public void DblEpsilonIsGapToNextDouble() => XAssert.Equal(DBL_EPSILON, Math.BitIncrement(1.0) - 1.0);
 
 	[Fact]
 	public void IntLimits()

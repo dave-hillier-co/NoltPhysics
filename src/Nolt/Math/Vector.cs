@@ -41,7 +41,7 @@ public struct Vector_2 : IVector
 	/// <summary>
 	/// Dimensions
 	/// </summary>
-	public readonly uint GetRows()														{ return Rows; }
+	public readonly uint GetRows() => Rows;
 
 	/// <summary>
 	/// Vector with all zeros
@@ -107,9 +107,9 @@ public struct Vector_2 : IVector
 		return false;
 	}
 
-	public override readonly bool Equals(object obj)									{ return obj is Vector_2 other && this == other; }
+	public override readonly bool Equals(object obj) => obj is Vector_2 other && this == other;
 
-	public override readonly int GetHashCode()											{ throw new NotSupportedException(); }
+	public override readonly int GetHashCode() => throw new NotSupportedException();
 
 	/// <summary>
 	/// Test if vector consists of all zeros
@@ -125,18 +125,12 @@ public struct Vector_2 : IVector
 	/// <summary>
 	/// Test if vector is near zero
 	/// </summary>
-	public readonly bool IsNearZero(float inMaxDistSq = 1.0e-12f)
-	{
-		return LengthSq() <= inMaxDistSq;
-	}
+	public readonly bool IsNearZero(float inMaxDistSq = 1.0e-12f) => LengthSq() <= inMaxDistSq;
 
 	/// <summary>
 	/// Test if two vectors are close to each other
 	/// </summary>
-	public readonly bool IsClose(in Vector_2 inV2, float inMaxDistSq = 1.0e-12f)
-	{
-		return (inV2 - this).LengthSq() <= inMaxDistSq;
-	}
+	public readonly bool IsClose(in Vector_2 inV2, float inMaxDistSq = 1.0e-12f) => (inV2 - this).LengthSq() <= inMaxDistSq;
 
 	/// <summary>
 	/// Multiply vector with float
@@ -152,10 +146,7 @@ public struct Vector_2 : IVector
 	/// <summary>
 	/// Multiply vector with float
 	/// </summary>
-	public static Vector_2 operator *(float inV1, in Vector_2 inV2)
-	{
-		return inV2 * inV1;
-	}
+	public static Vector_2 operator *(float inV1, in Vector_2 inV2) => inV2 * inV1;
 
 	/// <summary>
 	/// Divide vector by float
@@ -215,34 +206,22 @@ public struct Vector_2 : IVector
 	/// <summary>
 	/// Squared length of vector
 	/// </summary>
-	public readonly float LengthSq()
-	{
-		return Dot(this);
-	}
+	public readonly float LengthSq() => Dot(this);
 
 	/// <summary>
 	/// Length of vector
 	/// </summary>
-	public readonly float Length()
-	{
-		return Sqrt(LengthSq());
-	}
+	public readonly float Length() => Sqrt(LengthSq());
 
 	/// <summary>
 	/// Test if length^2 of this vector is within the range [1 - inTolerance, 1 + inTolerance]
 	/// </summary>
-	public readonly bool IsNormalized(float inToleranceSq = 1.0e-6f)
-	{
-		return MathF.Abs(LengthSq() - 1.0f) <= inToleranceSq;
-	}
+	public readonly bool IsNormalized(float inToleranceSq = 1.0e-6f) => MathF.Abs(LengthSq() - 1.0f) <= inToleranceSq;
 
 	/// <summary>
 	/// Normalize vector
 	/// </summary>
-	public readonly Vector_2 Normalized()
-	{
-		return this / Length();
-	}
+	public readonly Vector_2 Normalized() => this / Length();
 
 	/// <summary>
 	/// To String
@@ -282,7 +261,7 @@ public struct Vector_3 : IVector
 	/// <summary>
 	/// Dimensions
 	/// </summary>
-	public readonly uint GetRows()														{ return Rows; }
+	public readonly uint GetRows() => Rows;
 
 	/// <summary>
 	/// Vector with all zeros
@@ -348,9 +327,9 @@ public struct Vector_3 : IVector
 		return false;
 	}
 
-	public override readonly bool Equals(object obj)									{ return obj is Vector_3 other && this == other; }
+	public override readonly bool Equals(object obj) => obj is Vector_3 other && this == other;
 
-	public override readonly int GetHashCode()											{ throw new NotSupportedException(); }
+	public override readonly int GetHashCode() => throw new NotSupportedException();
 
 	/// <summary>
 	/// Test if vector consists of all zeros
@@ -366,18 +345,12 @@ public struct Vector_3 : IVector
 	/// <summary>
 	/// Test if vector is near zero
 	/// </summary>
-	public readonly bool IsNearZero(float inMaxDistSq = 1.0e-12f)
-	{
-		return LengthSq() <= inMaxDistSq;
-	}
+	public readonly bool IsNearZero(float inMaxDistSq = 1.0e-12f) => LengthSq() <= inMaxDistSq;
 
 	/// <summary>
 	/// Test if two vectors are close to each other
 	/// </summary>
-	public readonly bool IsClose(in Vector_3 inV2, float inMaxDistSq = 1.0e-12f)
-	{
-		return (inV2 - this).LengthSq() <= inMaxDistSq;
-	}
+	public readonly bool IsClose(in Vector_3 inV2, float inMaxDistSq = 1.0e-12f) => (inV2 - this).LengthSq() <= inMaxDistSq;
 
 	/// <summary>
 	/// Multiply vector with float
@@ -393,10 +366,7 @@ public struct Vector_3 : IVector
 	/// <summary>
 	/// Multiply vector with float
 	/// </summary>
-	public static Vector_3 operator *(float inV1, in Vector_3 inV2)
-	{
-		return inV2 * inV1;
-	}
+	public static Vector_3 operator *(float inV1, in Vector_3 inV2) => inV2 * inV1;
 
 	/// <summary>
 	/// Divide vector by float
@@ -456,34 +426,22 @@ public struct Vector_3 : IVector
 	/// <summary>
 	/// Squared length of vector
 	/// </summary>
-	public readonly float LengthSq()
-	{
-		return Dot(this);
-	}
+	public readonly float LengthSq() => Dot(this);
 
 	/// <summary>
 	/// Length of vector
 	/// </summary>
-	public readonly float Length()
-	{
-		return Sqrt(LengthSq());
-	}
+	public readonly float Length() => Sqrt(LengthSq());
 
 	/// <summary>
 	/// Test if length^2 of this vector is within the range [1 - inTolerance, 1 + inTolerance]
 	/// </summary>
-	public readonly bool IsNormalized(float inToleranceSq = 1.0e-6f)
-	{
-		return MathF.Abs(LengthSq() - 1.0f) <= inToleranceSq;
-	}
+	public readonly bool IsNormalized(float inToleranceSq = 1.0e-6f) => MathF.Abs(LengthSq() - 1.0f) <= inToleranceSq;
 
 	/// <summary>
 	/// Normalize vector
 	/// </summary>
-	public readonly Vector_3 Normalized()
-	{
-		return this / Length();
-	}
+	public readonly Vector_3 Normalized() => this / Length();
 
 	/// <summary>
 	/// To String
@@ -523,7 +481,7 @@ public struct Vector_4 : IVector
 	/// <summary>
 	/// Dimensions
 	/// </summary>
-	public readonly uint GetRows()														{ return Rows; }
+	public readonly uint GetRows() => Rows;
 
 	/// <summary>
 	/// Vector with all zeros
@@ -589,9 +547,9 @@ public struct Vector_4 : IVector
 		return false;
 	}
 
-	public override readonly bool Equals(object obj)									{ return obj is Vector_4 other && this == other; }
+	public override readonly bool Equals(object obj) => obj is Vector_4 other && this == other;
 
-	public override readonly int GetHashCode()											{ throw new NotSupportedException(); }
+	public override readonly int GetHashCode() => throw new NotSupportedException();
 
 	/// <summary>
 	/// Test if vector consists of all zeros
@@ -607,18 +565,12 @@ public struct Vector_4 : IVector
 	/// <summary>
 	/// Test if vector is near zero
 	/// </summary>
-	public readonly bool IsNearZero(float inMaxDistSq = 1.0e-12f)
-	{
-		return LengthSq() <= inMaxDistSq;
-	}
+	public readonly bool IsNearZero(float inMaxDistSq = 1.0e-12f) => LengthSq() <= inMaxDistSq;
 
 	/// <summary>
 	/// Test if two vectors are close to each other
 	/// </summary>
-	public readonly bool IsClose(in Vector_4 inV2, float inMaxDistSq = 1.0e-12f)
-	{
-		return (inV2 - this).LengthSq() <= inMaxDistSq;
-	}
+	public readonly bool IsClose(in Vector_4 inV2, float inMaxDistSq = 1.0e-12f) => (inV2 - this).LengthSq() <= inMaxDistSq;
 
 	/// <summary>
 	/// Multiply vector with float
@@ -634,10 +586,7 @@ public struct Vector_4 : IVector
 	/// <summary>
 	/// Multiply vector with float
 	/// </summary>
-	public static Vector_4 operator *(float inV1, in Vector_4 inV2)
-	{
-		return inV2 * inV1;
-	}
+	public static Vector_4 operator *(float inV1, in Vector_4 inV2) => inV2 * inV1;
 
 	/// <summary>
 	/// Divide vector by float
@@ -697,34 +646,22 @@ public struct Vector_4 : IVector
 	/// <summary>
 	/// Squared length of vector
 	/// </summary>
-	public readonly float LengthSq()
-	{
-		return Dot(this);
-	}
+	public readonly float LengthSq() => Dot(this);
 
 	/// <summary>
 	/// Length of vector
 	/// </summary>
-	public readonly float Length()
-	{
-		return Sqrt(LengthSq());
-	}
+	public readonly float Length() => Sqrt(LengthSq());
 
 	/// <summary>
 	/// Test if length^2 of this vector is within the range [1 - inTolerance, 1 + inTolerance]
 	/// </summary>
-	public readonly bool IsNormalized(float inToleranceSq = 1.0e-6f)
-	{
-		return MathF.Abs(LengthSq() - 1.0f) <= inToleranceSq;
-	}
+	public readonly bool IsNormalized(float inToleranceSq = 1.0e-6f) => MathF.Abs(LengthSq() - 1.0f) <= inToleranceSq;
 
 	/// <summary>
 	/// Normalize vector
 	/// </summary>
-	public readonly Vector_4 Normalized()
-	{
-		return this / Length();
-	}
+	public readonly Vector_4 Normalized() => this / Length();
 
 	/// <summary>
 	/// To String
@@ -764,7 +701,7 @@ public struct Vector_5 : IVector
 	/// <summary>
 	/// Dimensions
 	/// </summary>
-	public readonly uint GetRows()														{ return Rows; }
+	public readonly uint GetRows() => Rows;
 
 	/// <summary>
 	/// Vector with all zeros
@@ -830,9 +767,9 @@ public struct Vector_5 : IVector
 		return false;
 	}
 
-	public override readonly bool Equals(object obj)									{ return obj is Vector_5 other && this == other; }
+	public override readonly bool Equals(object obj) => obj is Vector_5 other && this == other;
 
-	public override readonly int GetHashCode()											{ throw new NotSupportedException(); }
+	public override readonly int GetHashCode() => throw new NotSupportedException();
 
 	/// <summary>
 	/// Test if vector consists of all zeros
@@ -848,18 +785,12 @@ public struct Vector_5 : IVector
 	/// <summary>
 	/// Test if vector is near zero
 	/// </summary>
-	public readonly bool IsNearZero(float inMaxDistSq = 1.0e-12f)
-	{
-		return LengthSq() <= inMaxDistSq;
-	}
+	public readonly bool IsNearZero(float inMaxDistSq = 1.0e-12f) => LengthSq() <= inMaxDistSq;
 
 	/// <summary>
 	/// Test if two vectors are close to each other
 	/// </summary>
-	public readonly bool IsClose(in Vector_5 inV2, float inMaxDistSq = 1.0e-12f)
-	{
-		return (inV2 - this).LengthSq() <= inMaxDistSq;
-	}
+	public readonly bool IsClose(in Vector_5 inV2, float inMaxDistSq = 1.0e-12f) => (inV2 - this).LengthSq() <= inMaxDistSq;
 
 	/// <summary>
 	/// Multiply vector with float
@@ -875,10 +806,7 @@ public struct Vector_5 : IVector
 	/// <summary>
 	/// Multiply vector with float
 	/// </summary>
-	public static Vector_5 operator *(float inV1, in Vector_5 inV2)
-	{
-		return inV2 * inV1;
-	}
+	public static Vector_5 operator *(float inV1, in Vector_5 inV2) => inV2 * inV1;
 
 	/// <summary>
 	/// Divide vector by float
@@ -938,34 +866,22 @@ public struct Vector_5 : IVector
 	/// <summary>
 	/// Squared length of vector
 	/// </summary>
-	public readonly float LengthSq()
-	{
-		return Dot(this);
-	}
+	public readonly float LengthSq() => Dot(this);
 
 	/// <summary>
 	/// Length of vector
 	/// </summary>
-	public readonly float Length()
-	{
-		return Sqrt(LengthSq());
-	}
+	public readonly float Length() => Sqrt(LengthSq());
 
 	/// <summary>
 	/// Test if length^2 of this vector is within the range [1 - inTolerance, 1 + inTolerance]
 	/// </summary>
-	public readonly bool IsNormalized(float inToleranceSq = 1.0e-6f)
-	{
-		return MathF.Abs(LengthSq() - 1.0f) <= inToleranceSq;
-	}
+	public readonly bool IsNormalized(float inToleranceSq = 1.0e-6f) => MathF.Abs(LengthSq() - 1.0f) <= inToleranceSq;
 
 	/// <summary>
 	/// Normalize vector
 	/// </summary>
-	public readonly Vector_5 Normalized()
-	{
-		return this / Length();
-	}
+	public readonly Vector_5 Normalized() => this / Length();
 
 	/// <summary>
 	/// To String

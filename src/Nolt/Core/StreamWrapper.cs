@@ -41,10 +41,7 @@ public class StreamOutWrapper : StreamOut
 	/// <summary>
 	/// Returns true if there was an IO failure
 	/// </summary>
-	public override bool IsFailed()
-	{
-		return mFailed;
-	}
+	public override bool IsFailed() => mFailed;
 
 	private readonly Stream? mWrapped;
 	private bool mFailed;
@@ -93,18 +90,12 @@ public class StreamInWrapper : StreamIn
 	/// <summary>
 	/// Returns true when an attempt has been made to read past the end of the file
 	/// </summary>
-	public override bool IsEOF()
-	{
-		return mEOF;
-	}
+	public override bool IsEOF() => mEOF;
 
 	/// <summary>
 	/// Returns true if there was an IO failure
 	/// </summary>
-	public override bool IsFailed()
-	{
-		return mFailed;
-	}
+	public override bool IsFailed() => mFailed;
 
 	private readonly Stream? mWrapped;
 	private bool mEOF;

@@ -88,16 +88,10 @@ public class DVec3Tests
 	}
 
 	[Fact]
-	public void TestVec4ToDVec3()
-	{
-		CHECK(new DVec3(new Vec4(1, 3, 5, 7)) == new DVec3(1, 3, 5));
-	}
+	public void TestVec4ToDVec3() => CHECK(new DVec3(new Vec4(1, 3, 5, 7)) == new DVec3(1, 3, 5));
 
 	[Fact]
-	public void TestDVec3Replicate()
-	{
-		CHECK(DVec3.sReplicate(2) == new DVec3(2, 2, 2));
-	}
+	public void TestDVec3Replicate() => CHECK(DVec3.sReplicate(2) == new DVec3(2, 2, 2));
 
 	[Fact]
 	public void TestDVec3ToVec3()
@@ -186,10 +180,7 @@ public class DVec3Tests
 	}
 
 	[Fact]
-	public void TestDVec3FMA()
-	{
-		CHECK(DVec3.sFusedMultiplyAdd(new DVec3(1, 2, 3), new DVec3(4, 5, 6), new DVec3(7, 8, 9)) == new DVec3(1 * 4 + 7, 2 * 5 + 8, 3 * 6 + 9));
-	}
+	public void TestDVec3FMA() => CHECK(DVec3.sFusedMultiplyAdd(new DVec3(1, 2, 3), new DVec3(4, 5, 6), new DVec3(7, 8, 9)) == new DVec3(1 * 4 + 7, 2 * 5 + 8, 3 * 6 + 9));
 
 	[Fact]
 	public void TestDVec3Select()
@@ -283,10 +274,7 @@ public class DVec3Tests
 	}
 
 	[Fact]
-	public void TestDVec3Dot()
-	{
-		CHECK(new DVec3(2, 3, 4).Dot(new DVec3(5, 6, 7)) == (double)(2 * 5 + 3 * 6 + 4 * 7));
-	}
+	public void TestDVec3Dot() => CHECK(new DVec3(2, 3, 4).Dot(new DVec3(5, 6, 7)) == (double)(2 * 5 + 3 * 6 + 4 * 7));
 
 	[Fact]
 	public void TestDVec3Length()
@@ -296,10 +284,7 @@ public class DVec3Tests
 	}
 
 	[Fact]
-	public void TestDVec3Sqrt()
-	{
-		CHECK(new DVec3(13, 15, 17).Sqrt() == new DVec3(Sqrt(13.0), Sqrt(15.0), Sqrt(17.0)));
-	}
+	public void TestDVec3Sqrt() => CHECK(new DVec3(13, 15, 17).Sqrt() == new DVec3(Sqrt(13.0), Sqrt(15.0), Sqrt(17.0)));
 
 	[Fact]
 	public void TestDVec3Equals()
@@ -359,10 +344,7 @@ public class DVec3Tests
 	}
 
 	[Fact]
-	public void TestDVec3Normalize()
-	{
-		CHECK(new DVec3(3, 2, 1).Normalized() == new DVec3(3, 2, 1) / Sqrt(9.0 + 4.0 + 1.0));
-	}
+	public void TestDVec3Normalize() => CHECK(new DVec3(3, 2, 1).Normalized() == new DVec3(3, 2, 1) / Sqrt(9.0 + 4.0 + 1.0));
 
 	// volatile access of 'X' is subject to / volatile : <iso | ms> setting; consider using __iso_volatile_load / store intrinsic functions
 

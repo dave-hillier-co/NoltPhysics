@@ -46,18 +46,12 @@ public struct RayCast
 	/// <summary>
 	/// Translate ray using inTranslation
 	/// </summary>
-	public readonly RayCast Translated(Vec3Arg inTranslation)
-	{
-		return new RayCast(inTranslation + mOrigin, mDirection);
-	}
+	public readonly RayCast Translated(Vec3Arg inTranslation) => new RayCast(inTranslation + mOrigin, mDirection);
 
 	/// <summary>
 	/// Get point with fraction inFraction on ray (0 = start of ray, 1 = end of ray)
 	/// </summary>
-	public readonly Vec3 GetPointOnRay(float inFraction)
-	{
-		return mOrigin + inFraction * mDirection;
-	}
+	public readonly Vec3 GetPointOnRay(float inFraction) => mOrigin + inFraction * mDirection;
 
 	/// <summary>
 	/// Origin of the ray
@@ -96,18 +90,12 @@ public struct RRayCast
 	/// <summary>
 	/// Translate ray using inTranslation
 	/// </summary>
-	public readonly RRayCast Translated(RVec3Arg inTranslation)
-	{
-		return new RRayCast(inTranslation + mOrigin, mDirection);
-	}
+	public readonly RRayCast Translated(RVec3Arg inTranslation) => new RRayCast(inTranslation + mOrigin, mDirection);
 
 	/// <summary>
 	/// Get point with fraction inFraction on ray (0 = start of ray, 1 = end of ray)
 	/// </summary>
-	public readonly RVec3 GetPointOnRay(float inFraction)
-	{
-		return mOrigin + inFraction * mDirection;
-	}
+	public readonly RVec3 GetPointOnRay(float inFraction) => mOrigin + inFraction * mDirection;
 
 	/// <summary>
 	/// Origin of the ray
@@ -138,10 +126,7 @@ public struct RRayCast
 	/// <summary>
 	/// Convert to RayCast, which implies casting from double precision to single precision
 	/// </summary>
-	public static explicit operator RayCast(in RRayCast inLHS)
-	{
-		return new RayCast((Vec3)inLHS.mOrigin, inLHS.mDirection);
-	}
+	public static explicit operator RayCast(in RRayCast inLHS) => new RayCast((Vec3)inLHS.mOrigin, inLHS.mDirection);
 }
 
 /// <summary>
@@ -156,7 +141,7 @@ public struct RayCastSettings
 	/// <summary>
 	/// Set the backfacing mode for all shapes
 	/// </summary>
-	public void SetBackFaceMode(EBackFaceMode inMode) { mBackFaceModeTriangles = mBackFaceModeConvex = inMode; }
+	public void SetBackFaceMode(EBackFaceMode inMode) => mBackFaceModeTriangles = mBackFaceModeConvex = inMode;
 
 	/// <summary>
 	/// How backfacing triangles should be treated (should we report back facing hits for triangle based shapes, e.g. MeshShape/HeightFieldShape?)

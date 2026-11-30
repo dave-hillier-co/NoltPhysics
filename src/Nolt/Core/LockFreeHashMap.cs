@@ -78,10 +78,7 @@ public unsafe class LFHMAllocator : IDisposable
 	/// <summary>
 	/// Clear all allocations
 	/// </summary>
-	public void Clear()
-	{
-		Volatile.Write(ref mWriteOffset, 0);
-	}
+	public void Clear() => Volatile.Write(ref mWriteOffset, 0);
 
 	/// <summary>
 	/// Allocate a new block of data
@@ -300,12 +297,12 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 	/// <summary>
 	/// Get the current amount of buckets that the map is using
 	/// </summary>
-	public uint32 GetNumBuckets()								{ return mNumBuckets; }
+	public uint32 GetNumBuckets() => mNumBuckets;
 
 	/// <summary>
 	/// Get the maximum amount of buckets that this map supports
 	/// </summary>
-	public uint32 GetMaxBuckets()								{ return mMaxBuckets; }
+	public uint32 GetMaxBuckets() => mMaxBuckets;
 
 	/// <summary>
 	/// Update the number of buckets. This must be done after clearing the map and cannot be done concurrently with any other operations on the map.
@@ -328,8 +325,8 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 	[StructLayout(LayoutKind.Sequential)]
 	public struct KeyValue
 	{
-		public readonly Key GetKey()							{ return mKey; }
-		[UnscopedRef] public ref Value GetValue()				{ return ref mValue; }
+		public readonly Key GetKey() => mKey;
+		[UnscopedRef] public ref Value GetValue() => ref mValue;
 
 		internal Key mKey;										///< Key for this entry
 		internal uint32 mNextOffset;							///< Offset in mObjectStore of next KeyValue entry with same hash
@@ -343,14 +340,14 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 	{
 		public KeyValuePtr(KeyValue *inPtr)						{ mPtr = inPtr; }
 
-		public static implicit operator KeyValue *(KeyValuePtr inPtr)	{ return inPtr.mPtr; }
-		public static implicit operator KeyValuePtr(KeyValue *inPtr)	{ return new KeyValuePtr(inPtr); }
+		public static implicit operator KeyValue*(KeyValuePtr inPtr) => inPtr.mPtr;
+		public static implicit operator KeyValuePtr(KeyValue* inPtr) => new KeyValuePtr(inPtr);
 
 		/// <summary>
 		/// Forward to the entry, so that `p->GetKey()` on an element is `p.GetKey()`
 		/// </summary>
-		public Key GetKey()										{ return mPtr->GetKey(); }
-		public ref Value GetValue()								{ return ref mPtr->GetValue(); }
+		public Key GetKey() => mPtr->GetKey();
+		public ref Value GetValue() => ref mPtr->GetValue();
 
 		public readonly KeyValue *mPtr;
 	}
@@ -368,9 +365,8 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 
 	// Port: a constant expression instead of a static readonly, so that it needs no static base and folds into the callers
 	private static uint32 sAlignOfKeyValue
-	{
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		get { return (uint32)(sizeof(AlignOfKeyValue) - sizeof(KeyValue)); }
+	{ [MethodImpl(MethodImplOptions.AggressiveInlining)]
+		get => (uint32)(sizeof(AlignOfKeyValue) - sizeof(KeyValue));
 	}
 
 	/// <summary>
@@ -378,10 +374,7 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 	/// Multiple threads can be inserting in the map at the same time.
 	/// </summary>
 	/// <remarks>Port: the value is default constructed (new Value()), as the source's call sites do</remarks>
-	public KeyValue *Create(LFHMAllocatorContext ioContext, in Key inKey, uint64 inKeyHash, int inExtraBytes)
-	{
-		return Create(ioContext, inKey, inKeyHash, inExtraBytes, new Value());
-	}
+	public KeyValue* Create(LFHMAllocatorContext ioContext, in Key inKey, uint64 inKeyHash, int inExtraBytes) => Create(ioContext, inKey, inKeyHash, inExtraBytes, new Value());
 
 	/// <summary>
 	/// Insert a new element, returns null if map full.
@@ -460,25 +453,19 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 	/// <summary>
 	/// Get convert key value pair to uint32 handle
 	/// </summary>
-	public uint32 ToHandle(KeyValue *inKeyValue)
-	{
-		return mAllocator.ToOffset(inKeyValue);
-	}
+	public uint32 ToHandle(KeyValue* inKeyValue) => mAllocator.ToOffset(inKeyValue);
 
 	/// <summary>
 	/// Convert uint32 handle back to key and value (note that it is illegal to change the key this way)
 	/// </summary>
-	public KeyValue *FromHandle(uint32 inHandle)
-	{
-		return mAllocator.FromOffset<KeyValue>(inHandle);
-	}
+	public KeyValue* FromHandle(uint32 inHandle) => mAllocator.FromOffset<KeyValue>(inHandle);
 
 #if JPH_ENABLE_ASSERTS
 	/// <summary>
 	/// Get the number of key value pairs that this map currently contains.
 	/// Available only when asserts are enabled because adding elements creates contention on this atomic and negatively affects performance.
 	/// </summary>
-	public uint32 GetNumKeyValues()								{ return Volatile.Read(ref mNumKeyValues); }
+	public uint32 GetNumKeyValues() => Volatile.Read(ref mNumKeyValues);
 #endif // JPH_ENABLE_ASSERTS
 
 	/// <summary>
@@ -506,11 +493,11 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 		/// <summary>
 		/// Comparison
 		/// </summary>
-		public static bool operator ==(in Iterator inLHS, in Iterator inRHS)	{ return inLHS.mMap == inRHS.mMap && inLHS.mBucket == inRHS.mBucket && inLHS.mOffset == inRHS.mOffset; }
-		public static bool operator !=(in Iterator inLHS, in Iterator inRHS)	{ return !(inLHS == inRHS); }
+		public static bool operator ==(in Iterator inLHS, in Iterator inRHS) => inLHS.mMap == inRHS.mMap && inLHS.mBucket == inRHS.mBucket && inLHS.mOffset == inRHS.mOffset;
+		public static bool operator !=(in Iterator inLHS, in Iterator inRHS) => !(inLHS == inRHS);
 
-		public override readonly bool Equals(object obj)					{ return obj is Iterator other && this == other; }
-		public override int GetHashCode()						{ throw new NotSupportedException(); }
+		public override readonly bool Equals(object obj) => obj is Iterator other && this == other;
+		public override int GetHashCode() => throw new NotSupportedException();
 
 		/// <summary>
 		/// Convert to key value pair
@@ -575,15 +562,12 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 		return it;
 	}
 
-	public Iterator end()
-	{
-		return new Iterator { mMap = this, mBucket = mNumBuckets, mOffset = cInvalidHandle };
-	}
+	public Iterator end() => new Iterator { mMap = this, mBucket = mNumBuckets, mOffset = cInvalidHandle };
 
 	/// <summary>
 	/// Port: range-for support, foreach (ref KeyValue kv in map) walks begin() to end()
 	/// </summary>
-	public Enumerator GetEnumerator()							{ return new Enumerator(this); }
+	public Enumerator GetEnumerator() => new Enumerator(this);
 
 	public struct Enumerator
 	{
@@ -594,7 +578,7 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 			mStarted = false;
 		}
 
-		public ref KeyValue Current								{ get { return ref mCurrent.Dereference(); } }
+		public ref KeyValue Current => ref mCurrent.Dereference();
 
 		public bool MoveNext()
 		{

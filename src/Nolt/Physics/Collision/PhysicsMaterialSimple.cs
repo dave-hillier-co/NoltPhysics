@@ -23,15 +23,9 @@ public class PhysicsMaterialSimple : PhysicsMaterial
 	}
 
 	// Properties
-	public override string GetDebugName()
-	{
-		return mDebugName;
-	}
+	public override string GetDebugName() => mDebugName;
 
-	public override Color GetDebugColor()
-	{
-		return mDebugColor;
-	}
+	public override Color GetDebugColor() => mDebugColor;
 
 	// See: PhysicsMaterial::SaveBinaryState
 	public override void SaveBinaryState(StreamOut inStream)

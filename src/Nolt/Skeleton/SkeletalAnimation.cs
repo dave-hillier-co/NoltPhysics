@@ -26,10 +26,7 @@ public class SkeletalAnimation
 		/// <summary>
 		/// Convert to matrix representation
 		/// </summary>
-		public readonly Mat44 ToMatrix()
-		{
-			return Mat44.sRotationTranslation(mRotation, mTranslation);
-		}
+		public readonly Mat44 ToMatrix() => Mat44.sRotationTranslation(mRotation, mTranslation);
 
 		/// <summary>
 		/// Local space rotation of the joint
@@ -67,10 +64,7 @@ public class SkeletalAnimation
 		/// <summary>
 		/// Convert to matrix representation
 		/// </summary>
-		public readonly Mat44 ToMatrix()
-		{
-			return Mat44.sRotationTranslation(mRotation, mTranslation);
-		}
+		public readonly Mat44 ToMatrix() => Mat44.sRotationTranslation(mRotation, mTranslation);
 
 		/// <summary>
 		/// Local space rotation of the joint
@@ -93,10 +87,7 @@ public class SkeletalAnimation
 		public float mTime = 0.0f;
 
 		// Slicing copy to the base, as in the source
-		public static implicit operator JointState(in Keyframe inValue)
-		{
-			return new JointState { mRotation = inValue.mRotation, mTranslation = inValue.mTranslation };
-		}
+		public static implicit operator JointState(in Keyframe inValue) => new JointState { mRotation = inValue.mRotation, mTranslation = inValue.mTranslation };
 
 		public Keyframe()
 		{
@@ -153,15 +144,9 @@ public class SkeletalAnimation
 	/// <summary>
 	/// If the animation is looping or not. If an animation is looping, the animation will continue playing after completion
 	/// </summary>
-	public void SetIsLooping(bool inIsLooping)
-	{
-		mIsLooping = inIsLooping;
-	}
+	public void SetIsLooping(bool inIsLooping) => mIsLooping = inIsLooping;
 
-	public bool IsLooping()
-	{
-		return mIsLooping;
-	}
+	public bool IsLooping() => mIsLooping;
 
 	/// <summary>
 	/// Get the (interpolated) joint transforms at time inTime
@@ -220,10 +205,7 @@ public class SkeletalAnimation
 	/// Get joint samples
 	/// </summary>
 	// const AnimatedJointVector & GetAnimatedJoints() const { return mAnimatedJoints; }
-	public List<AnimatedJoint> GetAnimatedJoints()
-	{
-		return mAnimatedJoints;
-	}
+	public List<AnimatedJoint> GetAnimatedJoints() => mAnimatedJoints;
 
 	/// <summary>
 	/// Saves the state of this animation in binary form to inStream.

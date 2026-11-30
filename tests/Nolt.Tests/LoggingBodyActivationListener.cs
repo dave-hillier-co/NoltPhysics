@@ -37,15 +37,9 @@ public class LoggingBodyActivationListener : BodyActivationListener
 		mLog.Add(new LogEntry { mType = EType.Deactivated, mBodyID = inBodyID });
 	}
 
-	public void Clear()
-	{
-		mLog.Clear();
-	}
+	public void Clear() => mLog.Clear();
 
-	public size_t GetEntryCount()
-	{
-		return (size_t)mLog.Count;
-	}
+	public size_t GetEntryCount() => (size_t)mLog.Count;
 
 	// Check if we have logged an event with a particular type and involving a particular body
 	public bool Contains(EType inType, in BodyID inBodyID)

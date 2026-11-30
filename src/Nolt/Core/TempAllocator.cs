@@ -133,42 +133,27 @@ public sealed unsafe class TempAllocatorImpl : TempAllocator, IDisposable
 	/// <summary>
 	/// Check if no allocations have been made
 	/// </summary>
-	public bool IsEmpty()
-	{
-		return mTop == 0;
-	}
+	public bool IsEmpty() => mTop == 0;
 
 	/// <summary>
 	/// Get the total size of the fixed buffer
 	/// </summary>
-	public size_t GetSize()
-	{
-		return mSize;
-	}
+	public size_t GetSize() => mSize;
 
 	/// <summary>
 	/// Get current usage in bytes of the buffer
 	/// </summary>
-	public size_t GetUsage()
-	{
-		return mTop;
-	}
+	public size_t GetUsage() => mTop;
 
 	/// <summary>
 	/// Check if an allocation of inSize can be made in this fixed buffer allocator
 	/// </summary>
-	public bool CanAllocate(uint inSize)
-	{
-		return mTop + AlignUp(inSize, JPH_RVECTOR_ALIGNMENT) <= mSize;
-	}
+	public bool CanAllocate(uint inSize) => mTop + AlignUp(inSize, JPH_RVECTOR_ALIGNMENT) <= mSize;
 
 	/// <summary>
 	/// Check if memory block at inAddress is owned by this allocator
 	/// </summary>
-	public bool OwnsMemory(void *inAddress)
-	{
-		return inAddress >= mBase && inAddress < mBase + mSize;
-	}
+	public bool OwnsMemory(void* inAddress) => inAddress >= mBase && inAddress < mBase + mSize;
 
 	private uint8 *mBase;							///< Base address of the memory block
 	private readonly size_t mSize;							///< Size of the memory block
@@ -228,10 +213,7 @@ public sealed unsafe class TempAllocatorImplWithMallocFallback : TempAllocator, 
 	/// <summary>
 	/// Port: frees the fixed block now, see TempAllocatorImpl.Dispose
 	/// </summary>
-	public void Dispose()
-	{
-		mAllocator.Dispose();
-	}
+	public void Dispose() => mAllocator.Dispose();
 
 	// See: TempAllocator
 	public override void *Allocate(uint inSize)

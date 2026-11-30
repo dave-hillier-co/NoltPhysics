@@ -46,33 +46,18 @@ public struct Color
 	/// <summary>
 	/// Comparison
 	/// </summary>
-	public static bool operator ==(Color inLHS, ColorArg inRHS)
-	{
-		return inLHS.mU32 == inRHS.mU32;
-	}
+	public static bool operator ==(Color inLHS, ColorArg inRHS) => inLHS.mU32 == inRHS.mU32;
 
-	public static bool operator !=(Color inLHS, ColorArg inRHS)
-	{
-		return inLHS.mU32 != inRHS.mU32;
-	}
+	public static bool operator !=(Color inLHS, ColorArg inRHS) => inLHS.mU32 != inRHS.mU32;
 
-	public override readonly bool Equals(object? inObject)
-	{
-		return inObject is Color other && this == other;
-	}
+	public override readonly bool Equals(object? inObject) => inObject is Color other && this == other;
 
-	public override int GetHashCode()
-	{
-		throw new NotSupportedException();
-	}
+	public override int GetHashCode() => throw new NotSupportedException();
 
 	/// <summary>
 	/// Convert to uint32
 	/// </summary>
-	public readonly uint32 GetUInt32()
-	{
-		return mU32;
-	}
+	public readonly uint32 GetUInt32() => mU32;
 
 	/// <summary>
 	/// Element access, 0 = red, 1 = green, 2 = blue, 3 = alpha
@@ -89,34 +74,22 @@ public struct Color
 	/// <summary>
 	/// Multiply two colors
 	/// </summary>
-	public static Color operator *(Color inLHS, in Color inRHS)
-	{
-		return new Color((uint8)(((uint32)inLHS.r * inRHS.r) >> 8), (uint8)(((uint32)inLHS.g * inRHS.g) >> 8), (uint8)(((uint32)inLHS.b * inRHS.b) >> 8), (uint8)(((uint32)inLHS.a * inRHS.a) >> 8));
-	}
+	public static Color operator *(Color inLHS, in Color inRHS) => new Color((uint8)(((uint32)inLHS.r * inRHS.r) >> 8), (uint8)(((uint32)inLHS.g * inRHS.g) >> 8), (uint8)(((uint32)inLHS.b * inRHS.b) >> 8), (uint8)(((uint32)inLHS.a * inRHS.a) >> 8));
 
 	/// <summary>
 	/// Multiply color with intensity in the range [0, 1]
 	/// </summary>
-	public static Color operator *(Color inLHS, float inIntensity)
-	{
-		return new Color((uint8)(inLHS.r * inIntensity), (uint8)(inLHS.g * inIntensity), (uint8)(inLHS.b * inIntensity), inLHS.a);
-	}
+	public static Color operator *(Color inLHS, float inIntensity) => new Color((uint8)(inLHS.r * inIntensity), (uint8)(inLHS.g * inIntensity), (uint8)(inLHS.b * inIntensity), inLHS.a);
 
 	/// <summary>
 	/// Convert to Vec4 with range [0, 1]
 	/// </summary>
-	public readonly Vec4 ToVec4()
-	{
-		return new Vec4(r, g, b, a) / 255.0f;
-	}
+	public readonly Vec4 ToVec4() => new Vec4(r, g, b, a) / 255.0f;
 
 	/// <summary>
 	/// Get grayscale intensity of color
 	/// </summary>
-	public readonly uint8 GetIntensity()
-	{
-		return (uint8)(((uint32)r * 54 + (uint32)g * 183 + (uint32)b * 19) >> 8);
-	}
+	public readonly uint8 GetIntensity() => (uint8)(((uint32)r * 54 + (uint32)g * 183 + (uint32)b * 19) >> 8);
 
 	/// <summary>
 	/// Get a visually distinct color

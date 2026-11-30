@@ -31,31 +31,19 @@ public struct Sphere : ISupport
 	}
 
 	// Properties
-	public readonly Vec3 GetCenter()
-	{
-		return Vec3.sLoadFloat3Unsafe(mCenter);
-	}
+	public readonly Vec3 GetCenter() => Vec3.sLoadFloat3Unsafe(mCenter);
 
-	public readonly float GetRadius()
-	{
-		return mRadius;
-	}
+	public readonly float GetRadius() => mRadius;
 
 	/// <summary>
 	/// Test if two spheres overlap
 	/// </summary>
-	public readonly bool Overlaps(in Sphere inB)
-	{
-		return (Vec3.sLoadFloat3Unsafe(mCenter) - Vec3.sLoadFloat3Unsafe(inB.mCenter)).LengthSq() <= Square(mRadius + inB.mRadius);
-	}
+	public readonly bool Overlaps(in Sphere inB) => (Vec3.sLoadFloat3Unsafe(mCenter) - Vec3.sLoadFloat3Unsafe(inB.mCenter)).LengthSq() <= Square(mRadius + inB.mRadius);
 
 	/// <summary>
 	/// Check if this sphere overlaps with a box
 	/// </summary>
-	public readonly bool Overlaps(in AABox inOther)
-	{
-		return inOther.GetSqDistanceTo(GetCenter()) <= Square(mRadius);
-	}
+	public readonly bool Overlaps(in AABox inOther) => inOther.GetSqDistanceTo(GetCenter()) <= Square(mRadius);
 
 	/// <summary>
 	/// Create the minimal sphere that encapsulates this sphere and inPoint

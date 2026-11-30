@@ -10,10 +10,7 @@ namespace Nolt;
 // A scene that drops a number of convex shapes on a sloping terrain made out of a mesh shape
 public class ConvexVsMeshScene : PerformanceTestScene
 {
-	public override string GetName()
-	{
-		return "ConvexVsMesh";
-	}
+	public override string GetName() => "ConvexVsMesh";
 
 	public override bool Load(string inAssetPath)
 	{

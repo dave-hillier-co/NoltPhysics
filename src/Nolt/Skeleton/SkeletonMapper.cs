@@ -121,10 +121,7 @@ public class SkeletonMapper
 	/// <summary>
 	/// Default function that checks if the names of the joints are equal
 	/// </summary>
-	public static bool sDefaultCanMapJoint(Skeleton inSkeleton1, int inIndex1, Skeleton inSkeleton2, int inIndex2)
-	{
-		return inSkeleton1.GetJoint(inIndex1).mName == inSkeleton2.GetJoint(inIndex2).mName;
-	}
+	public static bool sDefaultCanMapJoint(Skeleton inSkeleton1, int inIndex1, Skeleton inSkeleton2, int inIndex2) => inSkeleton1.GetJoint(inIndex1).mName == inSkeleton2.GetJoint(inIndex2).mName;
 
 	/// <summary>
 	/// Initialize the skeleton mapper. Skeleton 1 should be the (low detail) ragdoll skeleton and skeleton 2 the (high detail) animation skeleton.
@@ -242,10 +239,7 @@ public class SkeletonMapper
 	/// <summary>
 	/// Initialize with the default joint comparison, which is the default argument of the source
 	/// </summary>
-	public void Initialize(Skeleton inSkeleton1, ReadOnlySpan<Mat44> inNeutralPose1, Skeleton inSkeleton2, ReadOnlySpan<Mat44> inNeutralPose2)
-	{
-		Initialize(inSkeleton1, inNeutralPose1, inSkeleton2, inNeutralPose2, sDefaultCanMapJoint);
-	}
+	public void Initialize(Skeleton inSkeleton1, ReadOnlySpan<Mat44> inNeutralPose1, Skeleton inSkeleton2, ReadOnlySpan<Mat44> inNeutralPose2) => Initialize(inSkeleton1, inNeutralPose1, inSkeleton2, inNeutralPose2, sDefaultCanMapJoint);
 
 	/// <summary>
 	/// After Initialize(), this can be called to lock the translation of all joints in skeleton 2 below the first mapped joint to those of the neutral pose.
@@ -415,13 +409,13 @@ public class SkeletonMapper
 	/// @name Access to the mapped joints
 	/// @{
 	/// </summary>
-	public List<Mapping> GetMappings() { return mMappings; }
+	public List<Mapping> GetMappings() => mMappings;
 	// const MappingVector &GetMappings() const { return mMappings; } // Same as above in C#
-	public List<Chain> GetChains() { return mChains; }
+	public List<Chain> GetChains() => mChains;
 	// const ChainVector &GetChains() const { return mChains; } // Same as above in C#
-	public List<Unmapped> GetUnmapped() { return mUnmapped; }
+	public List<Unmapped> GetUnmapped() => mUnmapped;
 	// const UnmappedVector &GetUnmapped() const { return mUnmapped; } // Same as above in C#
-	public List<Locked> GetLockedTranslations() { return mLockedTranslations; }
+	public List<Locked> GetLockedTranslations() => mLockedTranslations;
 	// const LockedVector &GetLockedTranslations() const { return mLockedTranslations; } // Same as above in C#
 	/// <summary>
 	/// @}

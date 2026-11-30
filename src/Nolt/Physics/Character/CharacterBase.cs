@@ -80,57 +80,34 @@ public class CharacterBase
 	/// <summary>
 	/// Set the maximum angle of slope that character can still walk on (radians)
 	/// </summary>
-	public void SetMaxSlopeAngle(float inMaxSlopeAngle)
-	{
-		mCosMaxSlopeAngle = Cos(inMaxSlopeAngle);
-	}
+	public void SetMaxSlopeAngle(float inMaxSlopeAngle) => mCosMaxSlopeAngle = Cos(inMaxSlopeAngle);
 
-	public float GetCosMaxSlopeAngle()
-	{
-		return mCosMaxSlopeAngle;
-	}
+	public float GetCosMaxSlopeAngle() => mCosMaxSlopeAngle;
 
 	/// <summary>
 	/// Set the up vector for the character
 	/// </summary>
-	public void SetUp(Vec3Arg inUp)
-	{
-		mUp = inUp;
-	}
+	public void SetUp(Vec3Arg inUp) => mUp = inUp;
 
-	public Vec3 GetUp()
-	{
-		return mUp;
-	}
+	public Vec3 GetUp() => mUp;
 
 	// Every contact behind this plane can support the character
-	public ref readonly Plane GetSupportingVolume()
-	{
-		return ref mSupportingVolume;
-	}
+	public ref readonly Plane GetSupportingVolume() => ref mSupportingVolume;
 
-	public void SetSupportingVolume(in Plane inPlane)
-	{
-		mSupportingVolume = inPlane;
-	}
+	public void SetSupportingVolume(in Plane inPlane) => mSupportingVolume = inPlane;
 
 	/// <summary>
 	/// Check if the normal of the ground surface is too steep to walk on
 	/// </summary>
-	public bool IsSlopeTooSteep(Vec3Arg inNormal)
-	{
+	public bool IsSlopeTooSteep(Vec3Arg inNormal) =>
 		// If cos max slope angle is close to one the system is turned off,
 		// otherwise check the angle between the up and normal vector
-		return mCosMaxSlopeAngle < cNoMaxSlopeAngle && inNormal.Dot(mUp) < mCosMaxSlopeAngle;
-	}
+		mCosMaxSlopeAngle < cNoMaxSlopeAngle && inNormal.Dot(mUp) < mCosMaxSlopeAngle;
 
 	/// <summary>
 	/// Get the current shape that the character is using.
 	/// </summary>
-	public Shape GetShape()
-	{
-		return mShape;
-	}
+	public Shape GetShape() => mShape;
 
 	public enum EGroundState
 	{
@@ -181,74 +158,47 @@ public class CharacterBase
 	/// <summary>
 	/// Current ground state
 	/// </summary>
-	public EGroundState GetGroundState()
-	{
-		return mGroundState;
-	}
+	public EGroundState GetGroundState() => mGroundState;
 
 	/// <summary>
 	/// Returns true if the player is supported by normal or steep ground
 	/// </summary>
-	public bool IsSupported()
-	{
-		return mGroundState == EGroundState.OnGround || mGroundState == EGroundState.OnSteepGround;
-	}
+	public bool IsSupported() => mGroundState == EGroundState.OnGround || mGroundState == EGroundState.OnSteepGround;
 
 	/// <summary>
 	/// Get the contact point with the ground
 	/// </summary>
-	public RVec3 GetGroundPosition()
-	{
-		return mGroundPosition;
-	}
+	public RVec3 GetGroundPosition() => mGroundPosition;
 
 	/// <summary>
 	/// Get the contact normal with the ground
 	/// </summary>
-	public Vec3 GetGroundNormal()
-	{
-		return mGroundNormal;
-	}
+	public Vec3 GetGroundNormal() => mGroundNormal;
 
 	/// <summary>
 	/// Velocity in world space of ground
 	/// </summary>
-	public Vec3 GetGroundVelocity()
-	{
-		return mGroundVelocity;
-	}
+	public Vec3 GetGroundVelocity() => mGroundVelocity;
 
 	/// <summary>
 	/// Material that the character is standing on
 	/// </summary>
-	public PhysicsMaterial GetGroundMaterial()
-	{
-		return mGroundMaterial;
-	}
+	public PhysicsMaterial GetGroundMaterial() => mGroundMaterial;
 
 	/// <summary>
 	/// BodyID of the object the character is standing on. Note may have been removed!
 	/// </summary>
-	public BodyID GetGroundBodyID()
-	{
-		return mGroundBodyID;
-	}
+	public BodyID GetGroundBodyID() => mGroundBodyID;
 
 	/// <summary>
 	/// Sub part of the body that we're standing on.
 	/// </summary>
-	public SubShapeID GetGroundSubShapeID()
-	{
-		return mGroundBodySubShapeID;
-	}
+	public SubShapeID GetGroundSubShapeID() => mGroundBodySubShapeID;
 
 	/// <summary>
 	/// User data value of the body that we're standing on
 	/// </summary>
-	public uint64 GetGroundUserData()
-	{
-		return mGroundUserData;
-	}
+	public uint64 GetGroundUserData() => mGroundUserData;
 
 	// Saving / restoring state for replay
 	public virtual void SaveState(StateRecorder inStream)

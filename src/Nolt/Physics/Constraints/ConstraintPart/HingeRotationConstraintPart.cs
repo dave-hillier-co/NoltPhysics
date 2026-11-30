@@ -200,26 +200,17 @@ public struct HingeRotationConstraintPart
 	/// <summary>
 	/// Return lagrange multiplier
 	/// </summary>
-	public readonly Vector_2 GetTotalLambda()
-	{
-		return mTotalLambda;
-	}
+	public readonly Vector_2 GetTotalLambda() => mTotalLambda;
 
 	/// <summary>
 	/// Save state of this constraint part
 	/// </summary>
-	public readonly void SaveState(StateRecorder inStream)
-	{
-		inStream.Write(mTotalLambda);
-	}
+	public readonly void SaveState(StateRecorder inStream) => inStream.Write(mTotalLambda);
 
 	/// <summary>
 	/// Restore state of this constraint part
 	/// </summary>
-	public void RestoreState(StateRecorder inStream)
-	{
-		inStream.Read(ref mTotalLambda);
-	}
+	public void RestoreState(StateRecorder inStream) => inStream.Read(ref mTotalLambda);
 
 	/// <summary>
 	/// World space hinge axis for body 1

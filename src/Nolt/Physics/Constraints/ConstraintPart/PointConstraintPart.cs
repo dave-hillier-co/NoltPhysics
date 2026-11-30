@@ -146,10 +146,7 @@ public struct PointConstraintPart
 	/// Check if constraint is active
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool IsActive()
-	{
-		return mEffectiveMass[3, 3] != 0.0f;
-	}
+	public readonly bool IsActive() => mEffectiveMass[3, 3] != 0.0f;
 
 	/// <summary>
 	/// Must be called from the WarmStartVelocityConstraint call to apply the previous frame's impulses
@@ -233,26 +230,17 @@ public struct PointConstraintPart
 	/// <summary>
 	/// Return lagrange multiplier
 	/// </summary>
-	public readonly Vec3 GetTotalLambda()
-	{
-		return mTotalLambda;
-	}
+	public readonly Vec3 GetTotalLambda() => mTotalLambda;
 
 	/// <summary>
 	/// Save state of this constraint part
 	/// </summary>
-	public readonly void SaveState(StateRecorder inStream)
-	{
-		inStream.Write(mTotalLambda);
-	}
+	public readonly void SaveState(StateRecorder inStream) => inStream.Write(mTotalLambda);
 
 	/// <summary>
 	/// Restore state of this constraint part
 	/// </summary>
-	public void RestoreState(StateRecorder inStream)
-	{
-		inStream.Read(ref mTotalLambda);
-	}
+	public void RestoreState(StateRecorder inStream) => inStream.Read(ref mTotalLambda);
 
 	private Vec3 mR1;
 	private Vec3 mR2;

@@ -23,10 +23,7 @@ public sealed class GearConstraintSettings : TwoBodyConstraintSettings
 	/// <summary>
 	/// Create an instance of this constraint.
 	/// </summary>
-	public override TwoBodyConstraint Create(Body inBody1, Body inBody2)
-	{
-		return new GearConstraint(inBody1, inBody2, this);
-	}
+	public override TwoBodyConstraint Create(Body inBody1, Body inBody2) => new GearConstraint(inBody1, inBody2, this);
 
 	/// <summary>
 	/// Defines the ratio between the rotation of both gears
@@ -34,10 +31,7 @@ public sealed class GearConstraintSettings : TwoBodyConstraintSettings
 	/// @param inNumTeethGear1 Number of teeth that body 1 has
 	/// @param inNumTeethGear2 Number of teeth that body 2 has
 	/// </summary>
-	public void SetRatio(int inNumTeethGear1, int inNumTeethGear2)
-	{
-		mRatio = (float)inNumTeethGear2 / (float)inNumTeethGear1;
-	}
+	public void SetRatio(int inNumTeethGear1, int inNumTeethGear2) => mRatio = (float)inNumTeethGear2 / (float)inNumTeethGear1;
 
 	/// <summary>
 	/// This determines in which space the constraint is setup, all properties below should be in the specified space
@@ -99,10 +93,7 @@ public sealed class GearConstraint : TwoBodyConstraint
 	}
 
 	// Generic interface of a constraint
-	public override EConstraintSubType GetSubType()
-	{
-		return EConstraintSubType.Gear;
-	}
+	public override EConstraintSubType GetSubType() => EConstraintSubType.Gear;
 
 	public override void NotifyShapeChanged(in BodyID inBodyID, Vec3Arg inDeltaCOM)
 	{
@@ -117,21 +108,13 @@ public sealed class GearConstraint : TwoBodyConstraint
 		CalculateConstraintProperties(rotation1, rotation2);
 	}
 
-	public override void ResetWarmStart()
-	{
-		mGearConstraintPart.Deactivate();
-	}
+	public override void ResetWarmStart() => mGearConstraintPart.Deactivate();
 
-	public override void WarmStartVelocityConstraint(float inWarmStartImpulseRatio)
-	{
+	public override void WarmStartVelocityConstraint(float inWarmStartImpulseRatio) =>
 		// Warm starting: Apply previous frame impulse
 		mGearConstraintPart.WarmStart(mBody1, mBody2, inWarmStartImpulseRatio);
-	}
 
-	public override bool SolveVelocityConstraint(float inDeltaTime)
-	{
-		return mGearConstraintPart.SolveVelocityConstraint(mBody1, mWorldSpaceHingeAxis1, mBody2, mWorldSpaceHingeAxis2, mRatio);
-	}
+	public override bool SolveVelocityConstraint(float inDeltaTime) => mGearConstraintPart.SolveVelocityConstraint(mBody1, mWorldSpaceHingeAxis1, mBody2, mWorldSpaceHingeAxis2, mRatio);
 
 	public override bool SolvePositionConstraint(float inDeltaTime, float inBaumgarte)
 	{
@@ -233,10 +216,7 @@ public sealed class GearConstraint : TwoBodyConstraint
 	/// <summary>
 	/// Get Lagrange multiplier from last physics update (the angular impulse applied to satisfy the constraint)
 	/// </summary>
-	public float GetTotalLambda()
-	{
-		return mGearConstraintPart.GetTotalLambda();
-	}
+	public float GetTotalLambda() => mGearConstraintPart.GetTotalLambda();
 
 	// Internal helper function to calculate the values below
 	private void CalculateConstraintProperties(Mat44Arg inRotation1, Mat44Arg inRotation2)

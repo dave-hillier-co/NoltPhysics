@@ -28,26 +28,14 @@ public struct SubShapeIDPair : IEquatable<SubShapeIDPair>, IHashable
 		return ((Unsafe.ReadUnaligned<uint64>(ref lhs) ^ Unsafe.ReadUnaligned<uint64>(ref rhs)) | (Unsafe.ReadUnaligned<uint64>(ref Unsafe.Add(ref lhs, 8)) ^ Unsafe.ReadUnaligned<uint64>(ref Unsafe.Add(ref rhs, 8)))) == 0;
 	}
 
-	public static bool operator !=(in SubShapeIDPair inLHS, in SubShapeIDPair inRHS)
-	{
-		return !(inLHS == inRHS);
-	}
+	public static bool operator !=(in SubShapeIDPair inLHS, in SubShapeIDPair inRHS) => !(inLHS == inRHS);
 
-	public override readonly bool Equals(object obj)
-	{
-		return obj is SubShapeIDPair other && this == other;
-	}
+	public override readonly bool Equals(object obj) => obj is SubShapeIDPair other && this == other;
 
 	// Required by C#: not in the source. LockFreeHashMap compares keys through EqualityComparer<Key>.Default, which boxes both keys per compare unless the key implements IEquatable<Key>
-	public readonly bool Equals(SubShapeIDPair inRHS)
-	{
-		return this == inRHS;
-	}
+	public readonly bool Equals(SubShapeIDPair inRHS) => this == inRHS;
 
-	public override readonly int GetHashCode()
-	{
-		return (int)GetHash();
-	}
+	public override readonly int GetHashCode() => (int)GetHash();
 
 	/// <summary>Less than operator, used to consistently order contact points for a deterministic simulation</summary>
 	public static bool operator <(in SubShapeIDPair inLHS, in SubShapeIDPair inRHS)
@@ -65,30 +53,15 @@ public struct SubShapeIDPair : IEquatable<SubShapeIDPair>, IHashable
 	}
 
 	// Required by C#: not in the source
-	public static bool operator >(in SubShapeIDPair inLHS, in SubShapeIDPair inRHS)
-	{
-		return inRHS < inLHS;
-	}
+	public static bool operator >(in SubShapeIDPair inLHS, in SubShapeIDPair inRHS) => inRHS < inLHS;
 
-	public readonly BodyID GetBody1ID()
-	{
-		return mBody1ID;
-	}
+	public readonly BodyID GetBody1ID() => mBody1ID;
 
-	public readonly SubShapeID GetSubShapeID1()
-	{
-		return mSubShapeID1;
-	}
+	public readonly SubShapeID GetSubShapeID1() => mSubShapeID1;
 
-	public readonly BodyID GetBody2ID()
-	{
-		return mBody2ID;
-	}
+	public readonly BodyID GetBody2ID() => mBody2ID;
 
-	public readonly SubShapeID GetSubShapeID2()
-	{
-		return mSubShapeID2;
-	}
+	public readonly SubShapeID GetSubShapeID2() => mSubShapeID2;
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly uint64 GetHash()

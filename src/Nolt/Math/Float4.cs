@@ -31,25 +31,13 @@ public struct Float4
 		}
 	}
 
-	public static bool operator ==(in Float4 inLHS, in Float4 inRHS)
-	{
-		return inLHS.x == inRHS.x && inLHS.y == inRHS.y && inLHS.z == inRHS.z && inLHS.w == inRHS.w;
-	}
+	public static bool operator ==(in Float4 inLHS, in Float4 inRHS) => inLHS.x == inRHS.x && inLHS.y == inRHS.y && inLHS.z == inRHS.z && inLHS.w == inRHS.w;
 
-	public static bool operator !=(in Float4 inLHS, in Float4 inRHS)
-	{
-		return inLHS.x != inRHS.x || inLHS.y != inRHS.y || inLHS.z != inRHS.z || inLHS.w != inRHS.w;
-	}
+	public static bool operator !=(in Float4 inLHS, in Float4 inRHS) => inLHS.x != inRHS.x || inLHS.y != inRHS.y || inLHS.z != inRHS.z || inLHS.w != inRHS.w;
 
-	public override readonly bool Equals(object inObject)
-	{
-		return inObject is Float4 other && this == other;
-	}
+	public override readonly bool Equals(object inObject) => inObject is Float4 other && this == other;
 
-	public override int GetHashCode()
-	{
-		throw new NotSupportedException();
-	}
+	public override int GetHashCode() => throw new NotSupportedException();
 
 	public float x;
 	public float y;

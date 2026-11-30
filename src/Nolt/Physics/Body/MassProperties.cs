@@ -12,25 +12,13 @@ public struct MassProperties
 	/// <summary>
 	/// Test if two MassProperties are equal
 	/// </summary>
-	public static bool operator ==(in MassProperties inLHS, in MassProperties inRHS)
-	{
-		return inLHS.mMass == inRHS.mMass && inLHS.mInertia == inRHS.mInertia;
-	}
+	public static bool operator ==(in MassProperties inLHS, in MassProperties inRHS) => inLHS.mMass == inRHS.mMass && inLHS.mInertia == inRHS.mInertia;
 
-	public static bool operator !=(in MassProperties inLHS, in MassProperties inRHS)
-	{
-		return !(inLHS == inRHS);
-	}
+	public static bool operator !=(in MassProperties inLHS, in MassProperties inRHS) => !(inLHS == inRHS);
 
-	public override readonly bool Equals(object inObject)
-	{
-		return inObject is MassProperties other && this == other;
-	}
+	public override readonly bool Equals(object inObject) => inObject is MassProperties other && this == other;
 
-	public override int GetHashCode()
-	{
-		throw new NotSupportedException();
-	}
+	public override int GetHashCode() => throw new NotSupportedException();
 
 	/// <summary>
 	/// Using eigendecomposition, decompose the inertia tensor into a diagonal matrix D and a right-handed rotation matrix R so that the inertia tensor is \f$R \: D \: R^{-1}\f$.
@@ -132,10 +120,7 @@ public struct MassProperties
 	/// <summary>
 	/// Rotate the inertia by 3x3 matrix inRotation
 	/// </summary>
-	public void Rotate(Mat44Arg inRotation)
-	{
-		mInertia = inRotation.Multiply3x3(mInertia).Multiply3x3RightTransposed(inRotation);
-	}
+	public void Rotate(Mat44Arg inRotation) => mInertia = inRotation.Multiply3x3(mInertia).Multiply3x3RightTransposed(inRotation);
 
 	/// <summary>
 	/// Translate the inertia by a vector inTranslation

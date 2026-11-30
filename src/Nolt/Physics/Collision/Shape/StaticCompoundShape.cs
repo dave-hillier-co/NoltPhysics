@@ -313,19 +313,13 @@ public class StaticCompoundShape : CompoundShape
 		/// Returns true when collision detection should abort because it's not possible to find a better hit
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort()
-		{
-			return mHit.mFraction <= 0.0f;
-		}
+		public readonly bool ShouldAbort() => mHit.mFraction <= 0.0f;
 
 		/// <summary>
 		/// Test ray against 4 bounding boxes and returns the distance where the ray enters the bounding box
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly Vec4 TestBounds(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ)
-		{
-			return RayAABox4(mRay.mOrigin, mInvDirection, inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
-		}
+		public readonly Vec4 TestBounds(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ) => RayAABox4(mRay.mOrigin, mInvDirection, inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
 
 		/// <summary>
 		/// Test the ray against a single subshape
@@ -356,10 +350,7 @@ public class StaticCompoundShape : CompoundShape
 		/// Returns true when the node should be visited
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitNode(int inStackTop)
-		{
-			return mDistanceStack[inStackTop] < mHit.mFraction;
-		}
+		public readonly bool ShouldVisitNode(int inStackTop) => mDistanceStack[inStackTop] < mHit.mFraction;
 
 		/// <summary>
 		/// Test bounds of 4 children and sort them
@@ -419,19 +410,13 @@ public class StaticCompoundShape : CompoundShape
 		/// Returns true when collision detection should abort because it's not possible to find a better hit
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort()
-		{
-			return mCollector.ShouldEarlyOut();
-		}
+		public readonly bool ShouldAbort() => mCollector.ShouldEarlyOut();
 
 		/// <summary>
 		/// Test ray against 4 bounding boxes and returns the distance where the ray enters the bounding box
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly Vec4 TestBounds(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ)
-		{
-			return RayAABox4(mRay.mOrigin, mInvDirection, inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
-		}
+		public readonly Vec4 TestBounds(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ) => RayAABox4(mRay.mOrigin, mInvDirection, inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
 
 		/// <summary>
 		/// Test the ray against a single subshape
@@ -462,10 +447,7 @@ public class StaticCompoundShape : CompoundShape
 		/// Returns true when the node should be visited
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitNode(int inStackTop)
-		{
-			return mDistanceStack[inStackTop] < mCollector.GetEarlyOutFraction();
-		}
+		public readonly bool ShouldVisitNode(int inStackTop) => mDistanceStack[inStackTop] < mCollector.GetEarlyOutFraction();
 
 		/// <summary>
 		/// Test bounds of 4 children and sort them
@@ -528,19 +510,13 @@ public class StaticCompoundShape : CompoundShape
 		/// Returns true when collision detection should abort because it's not possible to find a better hit
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort()
-		{
-			return mCollector.ShouldEarlyOut();
-		}
+		public readonly bool ShouldAbort() => mCollector.ShouldEarlyOut();
 
 		/// <summary>
 		/// Test if point overlaps with 4 boxes, returns true for the ones that do
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly UVec4 TestBounds(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ)
-		{
-			return AABox4VsPoint(mPoint, inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
-		}
+		public readonly UVec4 TestBounds(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ) => AABox4VsPoint(mPoint, inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
 
 		/// <summary>
 		/// Test the point against a single subshape
@@ -568,10 +544,7 @@ public class StaticCompoundShape : CompoundShape
 		/// Returns true when the node should be visited
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitNode(int inStackTop)
-		{
-			return true;
-		}
+		public readonly bool ShouldVisitNode(int inStackTop) => true;
 
 		/// <summary>
 		/// Test which nodes collide and sort them
@@ -626,10 +599,7 @@ public class StaticCompoundShape : CompoundShape
 		/// Returns true when collision detection should abort because it's not possible to find a better hit
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort()
-		{
-			return mCollector.ShouldEarlyOut();
-		}
+		public readonly bool ShouldAbort() => mCollector.ShouldEarlyOut();
 
 		/// <summary>
 		/// Tests 4 bounding boxes against the query box, returns true for the ones that collide
@@ -680,10 +650,7 @@ public class StaticCompoundShape : CompoundShape
 		/// Returns true when the node should be visited
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitNode(int inStackTop)
-		{
-			return true;
-		}
+		public readonly bool ShouldVisitNode(int inStackTop) => true;
 
 		/// <summary>
 		/// Test which nodes collide and sort them
@@ -749,10 +716,7 @@ public class StaticCompoundShape : CompoundShape
 	/// <summary>
 	/// See Shape::GetStats
 	/// </summary>
-	public override Stats GetStats()
-	{
-		return new Stats((size_t)(Unsafe.SizeOf<StaticCompoundShape>() + mSubShapes.Count * Unsafe.SizeOf<SubShape>() + mNodes.Count * Unsafe.SizeOf<Node>()), 0);
-	}
+	public override Stats GetStats() => new Stats((size_t)(Unsafe.SizeOf<StaticCompoundShape>() + mSubShapes.Count * Unsafe.SizeOf<SubShape>() + mNodes.Count * Unsafe.SizeOf<Node>()), 0);
 
 	/// <summary>
 	/// Register shape functions with the registry
@@ -803,10 +767,7 @@ public class StaticCompoundShape : CompoundShape
 		/// Returns true when collision detection should abort because the buffer is full
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort()
-		{
-			return mNumResults >= mMaxSubShapeIndices;
-		}
+		public readonly bool ShouldAbort() => mNumResults >= mMaxSubShapeIndices;
 
 		/// <summary>
 		/// Tests the box vs 4 bounding boxes, returns true for the ones that intersect
@@ -836,10 +797,7 @@ public class StaticCompoundShape : CompoundShape
 		/// Get the number of indices that were found
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly int GetNumResults()
-		{
-			return mNumResults;
-		}
+		public readonly int GetNumResults() => mNumResults;
 
 		private readonly BoxType mBox;
 		private Span<uint> mSubShapeIndices;
@@ -852,10 +810,7 @@ public class StaticCompoundShape : CompoundShape
 		/// Returns true when the node should be visited
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitNode(int inStackTop)
-		{
-			return true;
-		}
+		public readonly bool ShouldVisitNode(int inStackTop) => true;
 
 		/// <summary>
 		/// Test if point overlaps with box
@@ -995,10 +950,7 @@ public class StaticCompoundShape : CompoundShape
 		/// Returns true when collision detection should abort because it's not possible to find a better hit
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort()
-		{
-			return mCollector.ShouldEarlyOut();
-		}
+		public readonly bool ShouldAbort() => mCollector.ShouldEarlyOut();
 
 		/// <summary>
 		/// Tests the bounds of shape 2 vs 4 bounding boxes, returns true for the ones that intersect
@@ -1048,10 +1000,7 @@ public class StaticCompoundShape : CompoundShape
 		/// Returns true when the node should be visited
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitNode(int inStackTop)
-		{
-			return true;
-		}
+		public readonly bool ShouldVisitNode(int inStackTop) => true;
 
 		/// <summary>
 		/// Test which nodes collide and sort them
@@ -1116,10 +1065,7 @@ public class StaticCompoundShape : CompoundShape
 		/// Returns true when collision detection should abort because it's not possible to find a better hit
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort()
-		{
-			return mCollector.ShouldEarlyOut();
-		}
+		public readonly bool ShouldAbort() => mCollector.ShouldEarlyOut();
 
 		/// <summary>
 		/// Tests the bounds of shape 1 vs 4 bounding boxes, returns true for the ones that intersect
@@ -1170,10 +1116,7 @@ public class StaticCompoundShape : CompoundShape
 		/// Returns true when the node should be visited
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitNode(int inStackTop)
-		{
-			return true;
-		}
+		public readonly bool ShouldVisitNode(int inStackTop) => true;
 
 		/// <summary>
 		/// Test which nodes collide and sort them
@@ -1237,10 +1180,7 @@ public class StaticCompoundShape : CompoundShape
 		/// Returns true when collision detection should abort because it's not possible to find a better hit
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort()
-		{
-			return mCollector.ShouldEarlyOut();
-		}
+		public readonly bool ShouldAbort() => mCollector.ShouldEarlyOut();
 
 		/// <summary>
 		/// Tests the shape cast against 4 bounding boxes, returns the distance along the shape cast where the shape first enters the bounding box
@@ -1301,10 +1241,7 @@ public class StaticCompoundShape : CompoundShape
 		/// Returns true when the node should be visited
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitNode(int inStackTop)
-		{
-			return mDistanceStack[inStackTop] < mCollector.GetPositiveEarlyOutFraction();
-		}
+		public readonly bool ShouldVisitNode(int inStackTop) => mDistanceStack[inStackTop] < mCollector.GetPositiveEarlyOutFraction();
 
 		/// <summary>
 		/// Test bounds of 4 children and sort them

@@ -37,10 +37,7 @@ public sealed class PulleyConstraintSettings : TwoBodyConstraintSettings
 	/// <summary>
 	/// Create an instance of this constraint
 	/// </summary>
-	public override TwoBodyConstraint Create(Body inBody1, Body inBody2)
-	{
-		return new PulleyConstraint(inBody1, inBody2, this);
-	}
+	public override TwoBodyConstraint Create(Body inBody1, Body inBody2) => new PulleyConstraint(inBody1, inBody2, this);
 
 	/// <summary>
 	/// This determines in which space the constraint is setup, specified properties below should be in the specified space
@@ -152,7 +149,7 @@ public sealed class PulleyConstraint : TwoBodyConstraint
 	}
 
 	// Generic interface of a constraint
-	public override EConstraintSubType GetSubType() { return EConstraintSubType.Pulley; }
+	public override EConstraintSubType GetSubType() => EConstraintSubType.Pulley;
 
 	public override void NotifyShapeChanged(in BodyID inBodyID, Vec3Arg inDeltaCOM)
 	{
@@ -180,15 +177,9 @@ public sealed class PulleyConstraint : TwoBodyConstraint
 			mIndependentAxisConstraintPart.Deactivate();
 	}
 
-	public override void ResetWarmStart()
-	{
-		mIndependentAxisConstraintPart.Deactivate();
-	}
+	public override void ResetWarmStart() => mIndependentAxisConstraintPart.Deactivate();
 
-	public override void WarmStartVelocityConstraint(float inWarmStartImpulseRatio)
-	{
-		mIndependentAxisConstraintPart.WarmStart(ref mBody1, ref mBody2, mWorldSpaceNormal1, mWorldSpaceNormal2, mRatio, inWarmStartImpulseRatio);
-	}
+	public override void WarmStartVelocityConstraint(float inWarmStartImpulseRatio) => mIndependentAxisConstraintPart.WarmStart(ref mBody1, ref mBody2, mWorldSpaceNormal1, mWorldSpaceNormal2, mRatio, inWarmStartImpulseRatio);
 
 	public override bool SolveVelocityConstraint(float inDeltaTime)
 	{
@@ -275,25 +266,25 @@ public sealed class PulleyConstraint : TwoBodyConstraint
 	}
 
 	// See: TwoBodyConstraint
-	public override Mat44 GetConstraintToBody1Matrix() { return Mat44.sTranslation(mLocalSpacePosition1); }
-	public override Mat44 GetConstraintToBody2Matrix() { return Mat44.sTranslation(mLocalSpacePosition2); } // Note: Incorrect rotation as we don't track the original rotation difference, should not matter though as the constraint is not limiting rotation.
+	public override Mat44 GetConstraintToBody1Matrix() => Mat44.sTranslation(mLocalSpacePosition1);
+	public override Mat44 GetConstraintToBody2Matrix() => Mat44.sTranslation(mLocalSpacePosition2);  // Note: Incorrect rotation as we don't track the original rotation difference, should not matter though as the constraint is not limiting rotation.
 
 	/// <summary>
 	/// Update the minimum and maximum length for the constraint
 	/// </summary>
 	public void SetLength(float inMinLength, float inMaxLength) { JPH.Assert(inMinLength >= 0.0f && inMinLength <= inMaxLength); mMinLength = inMinLength; mMaxLength = inMaxLength; }
-	public float GetMinLength() { return mMinLength; }
-	public float GetMaxLength() { return mMaxLength; }
+	public float GetMinLength() => mMinLength;
+	public float GetMaxLength() => mMaxLength;
 
 	/// <summary>
 	/// Get the current length of both segments (multiplied by the ratio for segment 2)
 	/// </summary>
-	public float GetCurrentLength() { return ((Vec3)(mWorldSpacePosition1 - mFixedPosition1)).Length() + mRatio * ((Vec3)(mWorldSpacePosition2 - mFixedPosition2)).Length(); }
+	public float GetCurrentLength() => ((Vec3)(mWorldSpacePosition1 - mFixedPosition1)).Length() + mRatio * ((Vec3)(mWorldSpacePosition2 - mFixedPosition2)).Length();
 
 	/// <summary>
 	/// @name Get Lagrange multiplier from last physics update (the linear impulse applied to satisfy the constraint)
 	/// </summary>
-	public float GetTotalLambdaPosition() { return mIndependentAxisConstraintPart.GetTotalLambda(); }
+	public float GetTotalLambdaPosition() => mIndependentAxisConstraintPart.GetTotalLambda();
 
 	// Calculates world positions and normals and returns current length
 	private float CalculatePositionsNormalsAndLength()

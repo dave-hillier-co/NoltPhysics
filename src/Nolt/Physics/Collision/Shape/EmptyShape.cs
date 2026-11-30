@@ -63,25 +63,13 @@ public sealed class EmptyShape : Shape
 	}
 
 	// See: Shape
-	public override Vec3 GetCenterOfMass()
-	{
-		return mCenterOfMass;
-	}
+	public override Vec3 GetCenterOfMass() => mCenterOfMass;
 
-	public override AABox GetLocalBounds()
-	{
-		return new AABox(Vec3.sZero(), Vec3.sZero());
-	}
+	public override AABox GetLocalBounds() => new AABox(Vec3.sZero(), Vec3.sZero());
 
-	public override uint GetSubShapeIDBitsRecursive()
-	{
-		return 0;
-	}
+	public override uint GetSubShapeIDBitsRecursive() => 0;
 
-	public override float GetInnerRadius()
-	{
-		return 0.0f;
-	}
+	public override float GetInnerRadius() => 0.0f;
 
 	public override MassProperties GetMassProperties()
 	{
@@ -91,15 +79,9 @@ public sealed class EmptyShape : Shape
 		return mass_properties;
 	}
 
-	public override PhysicsMaterial GetMaterial(in SubShapeID inSubShapeID)
-	{
-		return PhysicsMaterial.sDefault;
-	}
+	public override PhysicsMaterial GetMaterial(in SubShapeID inSubShapeID) => PhysicsMaterial.sDefault;
 
-	public override Vec3 GetSurfaceNormal(in SubShapeID inSubShapeID, Vec3Arg inLocalSurfacePosition)
-	{
-		return Vec3.sZero();
-	}
+	public override Vec3 GetSurfaceNormal(in SubShapeID inSubShapeID, Vec3Arg inLocalSurfacePosition) => Vec3.sZero();
 
 	public override void GetSubmergedVolume(Mat44Arg inCenterOfMassTransform, Vec3Arg inScale, in Plane inSurface, out float outTotalVolume, out float outSubmergedVolume, out Vec3 outCenterOfBuoyancy
 #if JPH_DEBUG_RENDERER // Not using JPH_IF_DEBUG_RENDERER for Doxygen
@@ -119,10 +101,7 @@ public sealed class EmptyShape : Shape
 	}
 #endif // JPH_DEBUG_RENDERER
 
-	public override bool CastRay(in RayCast inRay, in SubShapeIDCreator inSubShapeIDCreator, ref RayCastResult ioHit)
-	{
-		return false;
-	}
+	public override bool CastRay(in RayCast inRay, in SubShapeIDCreator inSubShapeIDCreator, ref RayCastResult ioHit) => false;
 
 	public override void CastRay(in RayCast inRay, in RayCastSettings inRayCastSettings, in SubShapeIDCreator inSubShapeIDCreator, CastRayCollector ioCollector, ShapeFilter inShapeFilter = null)
 	{
@@ -144,31 +123,19 @@ public sealed class EmptyShape : Shape
 		/* Do nothing */
 	}
 
-	public override int GetTrianglesNext(ref GetTrianglesContext ioContext, int inMaxTrianglesRequested, Span<Float3> outTriangleVertices, Span<PhysicsMaterial> outMaterials = default)
-	{
-		return 0;
-	}
+	public override int GetTrianglesNext(ref GetTrianglesContext ioContext, int inMaxTrianglesRequested, Span<Float3> outTriangleVertices, Span<PhysicsMaterial> outMaterials = default) => 0;
 
-	public override Stats GetStats()
-	{
-		return new Stats((size_t)Unsafe.SizeOf<EmptyShape>(), 0);
-	}
+	public override Stats GetStats() => new Stats((size_t)Unsafe.SizeOf<EmptyShape>(), 0);
 
-	public override float GetVolume()
-	{
-		return 0.0f;
-	}
+	public override float GetVolume() => 0.0f;
 
-	public override bool IsValidScale(Vec3Arg inScale)
-	{
-		return true;
-	}
+	public override bool IsValidScale(Vec3Arg inScale) => true;
 
 	// Register shape functions with the registry
 	public static unsafe void sRegister()
 	{
 		ref ShapeFunctions f = ref ShapeFunctions.sGet(EShapeSubType.Empty);
-		f.mConstruct = () => { return new EmptyShape(); };
+		f.mConstruct = () => new EmptyShape();
 		f.mColor = Color.sBlack;
 
 		static void collide_empty(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter) { /* Do Nothing */ }

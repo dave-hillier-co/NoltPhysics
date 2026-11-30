@@ -24,10 +24,7 @@ public abstract class StreamOut
 	/// <summary>
 	/// Write a primitive (e.g. float, int, etc.) to the binary stream
 	/// </summary>
-	public void Write<T>(in T inT) where T : unmanaged
-	{
-		WriteBytes(MemoryMarshal.AsBytes(new ReadOnlySpan<T>(in inT)));
-	}
+	public void Write<T>(in T inT) where T : unmanaged => WriteBytes(MemoryMarshal.AsBytes(new ReadOnlySpan<T>(in inT)));
 
 	/// <summary>
 	/// Write a vector of primitives to the binary stream
@@ -85,18 +82,12 @@ public abstract class StreamOut
 	/// <summary>
 	/// Write a Vec3 (don't write W)
 	/// </summary>
-	public void Write(in Vec3 inVec)
-	{
-		WriteBytes(MemoryMarshal.AsBytes(new ReadOnlySpan<Vec3>(in inVec)).Slice(0, 3 * sizeof(float)));
-	}
+	public void Write(in Vec3 inVec) => WriteBytes(MemoryMarshal.AsBytes(new ReadOnlySpan<Vec3>(in inVec)).Slice(0, 3 * sizeof(float)));
 
 	/// <summary>
 	/// Write a DVec3 (don't write W)
 	/// </summary>
-	public void Write(in DVec3 inVec)
-	{
-		WriteBytes(MemoryMarshal.AsBytes(new ReadOnlySpan<DVec3>(in inVec)).Slice(0, 3 * sizeof(double)));
-	}
+	public void Write(in DVec3 inVec) => WriteBytes(MemoryMarshal.AsBytes(new ReadOnlySpan<DVec3>(in inVec)).Slice(0, 3 * sizeof(double)));
 
 	/// <summary>
 	/// Write a DMat44 (don't write W component of translation)

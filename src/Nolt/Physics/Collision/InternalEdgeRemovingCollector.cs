@@ -98,11 +98,9 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 	}
 
 	// See: CollideShapeCollector::OnBody
-	public override void OnBody(Body inBody)
-	{
+	public override void OnBody(Body inBody) =>
 		// Just forward the call to our chained collector
 		mChainedCollector.OnBody(inBody);
-	}
 
 	// See: CollideShapeCollector::AddHit
 	public override void AddHit(in CollideShapeResult inResult)
@@ -147,7 +145,7 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 		sorted_indices.Resize(mDelayedResults.Count);
 		for (uint i = 0; i < (uint)mDelayedResults.Count; ++i)
 			sorted_indices[(int)i] = i;
-		QuickSort(sorted_indices.AsSpan(), 0, sorted_indices.Count, (uint inLHS, uint inRHS) => { return mDelayedResults[(int)inLHS].mPenetrationDepth > mDelayedResults[(int)inRHS].mPenetrationDepth; });
+		QuickSort(sorted_indices.AsSpan(), 0, sorted_indices.Count, (uint inLHS, uint inRHS) => mDelayedResults[(int)inLHS].mPenetrationDepth > mDelayedResults[(int)inRHS].mPenetrationDepth);
 
 		// Loop over all results
 		for (uint i = 0; i < (uint)mDelayedResults.Count; ++i)

@@ -72,8 +72,8 @@ public class FixedSizeFreeList<Object>
 	/// Access the object storage given the object index
 	/// </summary>
 	/// <remarks>Port: GetStorage(i).mObject and GetStorage(i).mNextFreeObject are these two accessors.</remarks>
-	private ref Object GetStorageObject(uint32 inObjectIndex)				{ return ref mPages[inObjectIndex >> (int)mPageShift][inObjectIndex & mObjectMask]; }
-	private ref uint32 GetStorageNextFreeObject(uint32 inObjectIndex)		{ return ref mNextFreeObjects[inObjectIndex >> (int)mPageShift][inObjectIndex & mObjectMask]; }
+	private ref Object GetStorageObject(uint32 inObjectIndex) => ref mPages[inObjectIndex >> (int)mPageShift][inObjectIndex & mObjectMask];
+	private ref uint32 GetStorageNextFreeObject(uint32 inObjectIndex) => ref mNextFreeObjects[inObjectIndex >> (int)mPageShift][inObjectIndex & mObjectMask];
 
 	/// <summary>
 	/// Size (in objects) of a single page
@@ -414,7 +414,7 @@ public class FixedSizeFreeList<Object>
 	/// <summary>
 	/// Access an object by index.
 	/// </summary>
-	public ref Object Get(uint32 inObjectIndex)								{ return ref GetStorageObject(inObjectIndex); }
+	public ref Object Get(uint32 inObjectIndex) => ref GetStorageObject(inObjectIndex);
 
 	/// <summary>
 	/// Get the index of an object that was created by this free list

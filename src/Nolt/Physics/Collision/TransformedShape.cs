@@ -265,18 +265,18 @@ public struct TransformedShape
 	/// <summary>
 	/// Get/set the scale of the shape as a Vec3
 	/// </summary>
-	public readonly Vec3 GetShapeScale() { return Vec3.sLoadFloat3Unsafe(mShapeScale); }
-	public void SetShapeScale(Vec3Arg inScale) { inScale.StoreFloat3(out mShapeScale); }
+	public readonly Vec3 GetShapeScale() => Vec3.sLoadFloat3Unsafe(mShapeScale);
+	public void SetShapeScale(Vec3Arg inScale) => inScale.StoreFloat3(out mShapeScale);
 
 	/// <summary>
 	/// Calculates the transform for this shape's center of mass (excluding scale)
 	/// </summary>
-	public readonly RMat44 GetCenterOfMassTransform() { return RMat44.sRotationTranslation(mShapeRotation, mShapePositionCOM); }
+	public readonly RMat44 GetCenterOfMassTransform() => RMat44.sRotationTranslation(mShapeRotation, mShapePositionCOM);
 
 	/// <summary>
 	/// Calculates the inverse of the transform for this shape's center of mass (excluding scale)
 	/// </summary>
-	public readonly RMat44 GetInverseCenterOfMassTransform() { return RMat44.sInverseRotationTranslation(mShapeRotation, mShapePositionCOM); }
+	public readonly RMat44 GetInverseCenterOfMassTransform() => RMat44.sInverseRotationTranslation(mShapeRotation, mShapePositionCOM);
 
 	/// <summary>
 	/// Sets the world transform (including scale) of this transformed shape (not from the center of mass but in the space the shape was created)
@@ -311,7 +311,7 @@ public struct TransformedShape
 	/// <summary>
 	/// Get the world space bounding box for this transformed shape
 	/// </summary>
-	public readonly AABox GetWorldSpaceBounds() { return mShape != null ? mShape.GetWorldSpaceBounds(GetCenterOfMassTransform(), GetShapeScale()) : new AABox(); }
+	public readonly AABox GetWorldSpaceBounds() => mShape != null ? mShape.GetWorldSpaceBounds(GetCenterOfMassTransform(), GetShapeScale()) : new AABox();
 
 	/// <summary>
 	/// Make inSubShapeID relative to mShape. When mSubShapeIDCreator is not empty, this is needed in order to get the correct path to the sub shape.
@@ -358,18 +358,12 @@ public struct TransformedShape
 	/// <summary>
 	/// Get material of a particular sub shape
 	/// </summary>
-	public readonly PhysicsMaterial GetMaterial(in SubShapeID inSubShapeID)
-	{
-		return mShape.GetMaterial(MakeSubShapeIDRelativeToShape(inSubShapeID));
-	}
+	public readonly PhysicsMaterial GetMaterial(in SubShapeID inSubShapeID) => mShape.GetMaterial(MakeSubShapeIDRelativeToShape(inSubShapeID));
 
 	/// <summary>
 	/// Get the user data of a particular sub shape
 	/// </summary>
-	public readonly uint64 GetSubShapeUserData(in SubShapeID inSubShapeID)
-	{
-		return mShape.GetSubShapeUserData(MakeSubShapeIDRelativeToShape(inSubShapeID));
-	}
+	public readonly uint64 GetSubShapeUserData(in SubShapeID inSubShapeID) => mShape.GetSubShapeUserData(MakeSubShapeIDRelativeToShape(inSubShapeID));
 
 	/// <summary>
 	/// Get the direct child sub shape and its transform for a sub shape ID.
@@ -387,7 +381,7 @@ public struct TransformedShape
 	/// <summary>
 	/// Helper function to return the body id from a transformed shape. If the transformed shape is null an invalid body ID will be returned.
 	/// </summary>
-	public static BodyID sGetBodyID(in TransformedShape inTS) { return inTS.mShape != null ? inTS.mBodyID : new BodyID(); }
+	public static BodyID sGetBodyID(in TransformedShape inTS) => inTS.mShape != null ? inTS.mBodyID : new BodyID();
 
 	/// <summary>
 	/// Center of mass world position of the shape

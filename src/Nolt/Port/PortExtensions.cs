@@ -91,10 +91,7 @@ public readonly struct ReadScopeLock : IDisposable
 		mLock = inLock;
 	}
 
-	public void Dispose()
-	{
-		mLock?.ExitReadLock();
-	}
+	public void Dispose() => mLock?.ExitReadLock();
 }
 
 /// Releases a write lock taken by SharedMutex.WriteScope
@@ -107,10 +104,7 @@ public readonly struct WriteScopeLock : IDisposable
 		mLock = inLock;
 	}
 
-	public void Dispose()
-	{
-		mLock?.ExitWriteLock();
-	}
+	public void Dispose() => mLock?.ExitWriteLock();
 }
 
 /// Helpers for atomic<T> that Interlocked does not provide. The field is a plain field accessed through ref.
@@ -218,10 +212,7 @@ public static class PortAlgorithms
 {
 	/// std::lower_bound(first, last, value, comp): index of the first element for which !inLess(element, inValue)
 	/// (the range must be partitioned by it), or the length if there is none.
-	public static int LowerBound<T, V>(ReadOnlySpan<T> inRange, V inValue, Func<T, V, bool> inLess)
-	{
-		return LowerBound(inRange, inValue, new FuncLess<T, V>(inLess));
-	}
+	public static int LowerBound<T, V>(ReadOnlySpan<T> inRange, V inValue, Func<T, V, bool> inLess) => LowerBound(inRange, inValue, new FuncLess<T, V>(inLess));
 
 	/// std::lower_bound with a struct comparer, for call sites whose lambda the source passes as a template argument
 	public static int LowerBound<T, V, TLess>(ReadOnlySpan<T> inRange, V inValue, TLess inLess) where TLess : ILess<T, V>, allows ref struct
@@ -250,22 +241,13 @@ public static class PortAlgorithms
 		return LowerBound(inRange, inValue, (T inElement, T inV) => comparer.Compare(inElement, inV) < 0);
 	}
 
-	public static int LowerBound<T, V>(List<T> inRange, V inValue, Func<T, V, bool> inLess)
-	{
-		return LowerBound(CollectionsMarshal.AsSpan(inRange), inValue, inLess);
-	}
+	public static int LowerBound<T, V>(List<T> inRange, V inValue, Func<T, V, bool> inLess) => LowerBound(CollectionsMarshal.AsSpan(inRange), inValue, inLess);
 
-	public static int LowerBound<T>(List<T> inRange, T inValue)
-	{
-		return LowerBound(CollectionsMarshal.AsSpan(inRange), inValue);
-	}
+	public static int LowerBound<T>(List<T> inRange, T inValue) => LowerBound(CollectionsMarshal.AsSpan(inRange), inValue);
 
 	/// std::upper_bound(first, last, value, comp): index of the first element for which inLess(inValue, element),
 	/// or the length if there is none.
-	public static int UpperBound<T, V>(ReadOnlySpan<T> inRange, V inValue, Func<V, T, bool> inLess)
-	{
-		return UpperBound(inRange, inValue, new FuncLess<V, T>(inLess));
-	}
+	public static int UpperBound<T, V>(ReadOnlySpan<T> inRange, V inValue, Func<V, T, bool> inLess) => UpperBound(inRange, inValue, new FuncLess<V, T>(inLess));
 
 	/// std::upper_bound with a struct comparer, for call sites whose lambda the source passes as a template argument
 	public static int UpperBound<T, V, TLess>(ReadOnlySpan<T> inRange, V inValue, TLess inLess) where TLess : ILess<V, T>, allows ref struct
@@ -294,15 +276,9 @@ public static class PortAlgorithms
 		return UpperBound(inRange, inValue, (T inV, T inElement) => comparer.Compare(inV, inElement) < 0);
 	}
 
-	public static int UpperBound<T, V>(List<T> inRange, V inValue, Func<V, T, bool> inLess)
-	{
-		return UpperBound(CollectionsMarshal.AsSpan(inRange), inValue, inLess);
-	}
+	public static int UpperBound<T, V>(List<T> inRange, V inValue, Func<V, T, bool> inLess) => UpperBound(CollectionsMarshal.AsSpan(inRange), inValue, inLess);
 
-	public static int UpperBound<T>(List<T> inRange, T inValue)
-	{
-		return UpperBound(CollectionsMarshal.AsSpan(inRange), inValue);
-	}
+	public static int UpperBound<T>(List<T> inRange, T inValue) => UpperBound(CollectionsMarshal.AsSpan(inRange), inValue);
 
 	/// std::shuffle(first, last, engine): Fisher-Yates driven by inRandom. Test code only, the sequence is not the C++ one.
 	public static void Shuffle<T>(Span<T> ioRange, IRandomEngine inRandom)
@@ -314,8 +290,5 @@ public static class PortAlgorithms
 		}
 	}
 
-	public static void Shuffle<T>(List<T> ioRange, IRandomEngine inRandom)
-	{
-		Shuffle(CollectionsMarshal.AsSpan(ioRange), inRandom);
-	}
+	public static void Shuffle<T>(List<T> ioRange, IRandomEngine inRandom) => Shuffle(CollectionsMarshal.AsSpan(ioRange), inRandom);
 }

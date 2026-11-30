@@ -11,10 +11,7 @@ namespace Nolt;
 public class MotorcycleControllerSettings : WheeledVehicleControllerSettings
 {
 	// See: VehicleControllerSettings
-	public override VehicleController ConstructController(VehicleConstraint inConstraint)
-	{
-		return new MotorcycleController(this, inConstraint);
-	}
+	public override VehicleController ConstructController(VehicleConstraint inConstraint) => new MotorcycleController(this, inConstraint);
 
 	public override void SaveBinaryState(StreamOut inStream)
 	{
@@ -124,97 +121,55 @@ public class MotorcycleController : WheeledVehicleController
 	/// <summary>
 	/// Enable or disable the lean spring. This allows you to temporarily disable the lean spring to allow the motorcycle to fall over.
 	/// </summary>
-	public void EnableLeanController(bool inEnable)
-	{
-		mEnableLeanController = inEnable;
-	}
+	public void EnableLeanController(bool inEnable) => mEnableLeanController = inEnable;
 
 	/// <summary>
 	/// Check if the lean spring is enabled.
 	/// </summary>
-	public bool IsLeanControllerEnabled()
-	{
-		return mEnableLeanController;
-	}
+	public bool IsLeanControllerEnabled() => mEnableLeanController;
 
 	/// <summary>
 	/// Enable or disable the lean steering limit. When enabled (default) the steering angle is limited based on the vehicle speed to prevent steering that would cause an inertial force that causes the motorcycle to topple over.
 	/// </summary>
-	public void EnableLeanSteeringLimit(bool inEnable)
-	{
-		mEnableLeanSteeringLimit = inEnable;
-	}
+	public void EnableLeanSteeringLimit(bool inEnable) => mEnableLeanSteeringLimit = inEnable;
 
-	public bool IsLeanSteeringLimitEnabled()
-	{
-		return mEnableLeanSteeringLimit;
-	}
+	public bool IsLeanSteeringLimitEnabled() => mEnableLeanSteeringLimit;
 
 	/// <summary>
 	/// Spring constant for the lean spring
 	/// </summary>
-	public void SetLeanSpringConstant(float inConstant)
-	{
-		mLeanSpringConstant = inConstant;
-	}
+	public void SetLeanSpringConstant(float inConstant) => mLeanSpringConstant = inConstant;
 
-	public float GetLeanSpringConstant()
-	{
-		return mLeanSpringConstant;
-	}
+	public float GetLeanSpringConstant() => mLeanSpringConstant;
 
 	/// <summary>
 	/// Spring damping constant for the lean spring
 	/// </summary>
-	public void SetLeanSpringDamping(float inDamping)
-	{
-		mLeanSpringDamping = inDamping;
-	}
+	public void SetLeanSpringDamping(float inDamping) => mLeanSpringDamping = inDamping;
 
-	public float GetLeanSpringDamping()
-	{
-		return mLeanSpringDamping;
-	}
+	public float GetLeanSpringDamping() => mLeanSpringDamping;
 
 	/// <summary>
 	/// The lean spring applies an additional force equal to this coefficient * Integral(delta angle, 0, t), this effectively makes the lean spring a PID controller
 	/// </summary>
-	public void SetLeanSpringIntegrationCoefficient(float inCoefficient)
-	{
-		mLeanSpringIntegrationCoefficient = inCoefficient;
-	}
+	public void SetLeanSpringIntegrationCoefficient(float inCoefficient) => mLeanSpringIntegrationCoefficient = inCoefficient;
 
-	public float GetLeanSpringIntegrationCoefficient()
-	{
-		return mLeanSpringIntegrationCoefficient;
-	}
+	public float GetLeanSpringIntegrationCoefficient() => mLeanSpringIntegrationCoefficient;
 
 	/// <summary>
 	/// How much to decay the angle integral when the wheels are not touching the floor: new_value = e^(-decay * t) * initial_value
 	/// </summary>
-	public void SetLeanSpringIntegrationCoefficientDecay(float inDecay)
-	{
-		mLeanSpringIntegrationCoefficientDecay = inDecay;
-	}
+	public void SetLeanSpringIntegrationCoefficientDecay(float inDecay) => mLeanSpringIntegrationCoefficientDecay = inDecay;
 
-	public float GetLeanSpringIntegrationCoefficientDecay()
-	{
-		return mLeanSpringIntegrationCoefficientDecay;
-	}
+	public float GetLeanSpringIntegrationCoefficientDecay() => mLeanSpringIntegrationCoefficientDecay;
 
 	/// <summary>
 	/// How much to smooth the lean angle (0 = no smoothing, 1 = lean angle never changes)
 	/// Note that this is frame rate dependent because the formula is: smoothing_factor * previous + (1 - smoothing_factor) * current
 	/// </summary>
-	public void SetLeanSmoothingFactor(float inFactor)
-	{
-		mLeanSmoothingFactor = inFactor;
-	}
+	public void SetLeanSmoothingFactor(float inFactor) => mLeanSmoothingFactor = inFactor;
 
-	public float GetLeanSmoothingFactor()
-	{
-		return mLeanSmoothingFactor;
-	}
+	public float GetLeanSmoothingFactor() => mLeanSmoothingFactor;
 
 	// See: VehicleController
 	public override VehicleControllerSettings GetSettings()

@@ -71,9 +71,9 @@ public struct CalculateSolverSteps : IConstraintCallback, IMotionPropertiesCallb
 	/// Get the results of the calculation
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly uint GetNumPositionSteps() { return mNumPositionSteps; }
+	public readonly uint GetNumPositionSteps() => mNumPositionSteps;
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly uint GetNumVelocitySteps() { return mNumVelocitySteps; }
+	public readonly uint GetNumVelocitySteps() => mNumVelocitySteps;
 
 	private PhysicsSettings mSettings;
 

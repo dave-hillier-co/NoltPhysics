@@ -24,10 +24,7 @@ public sealed class JobSystemSingleThreaded : JobSystem
 	}
 
 	// See JobSystem
-	public override int GetMaxConcurrency()
-	{
-		return 1;
-	}
+	public override int GetMaxConcurrency() => 1;
 
 	// See JobSystem
 	public override JobHandle CreateJob(string inJobName, ColorArg inColor, Action inJobFunction, uint32 inNumDependencies = 0)
@@ -53,10 +50,7 @@ public sealed class JobSystemSingleThreaded : JobSystem
 	}
 
 	// See JobSystem
-	public override Barrier CreateBarrier()
-	{
-		return mDummyBarrier;
-	}
+	public override Barrier CreateBarrier() => mDummyBarrier;
 
 	// See JobSystem
 	public override void DestroyBarrier(Barrier inBarrier)
@@ -97,10 +91,7 @@ public sealed class JobSystemSingleThreaded : JobSystem
 	}
 
 	// See JobSystem
-	protected override void QueueJob(Job inJob)
-	{
-		inJob.Execute();
-	}
+	protected override void QueueJob(Job inJob) => inJob.Execute();
 
 	// See JobSystem
 	protected override void QueueJobs(Span<Job> inJobs)

@@ -290,10 +290,7 @@ public struct AABBTreeToBuffer
 	/// <summary>
 	/// Get resulting data
 	/// </summary>
-	public readonly ByteBuffer GetBuffer()
-	{
-		return mTree;
-	}
+	public readonly ByteBuffer GetBuffer() => mTree;
 
 	// inline ByteBuffer &				GetBuffer()
 	// {
@@ -303,26 +300,17 @@ public struct AABBTreeToBuffer
 	/// <summary>
 	/// Get header for tree
 	/// </summary>
-	public readonly ref readonly NodeCodecQuadTreeHalfFloat.Header GetNodeHeader()
-	{
-		return ref mTree.Get<NodeCodecQuadTreeHalfFloat.Header>(0);
-	}
+	public readonly ref readonly NodeCodecQuadTreeHalfFloat.Header GetNodeHeader() => ref mTree.Get<NodeCodecQuadTreeHalfFloat.Header>(0);
 
 	/// <summary>
 	/// Get header for triangles
 	/// </summary>
-	public readonly ref readonly TriangleCodecIndexed8BitPackSOA4Flags.TriangleHeader GetTriangleHeader()
-	{
-		return ref mTree.Get<TriangleCodecIndexed8BitPackSOA4Flags.TriangleHeader>((size_t)HeaderSize);
-	}
+	public readonly ref readonly TriangleCodecIndexed8BitPackSOA4Flags.TriangleHeader GetTriangleHeader() => ref mTree.Get<TriangleCodecIndexed8BitPackSOA4Flags.TriangleHeader>((size_t)HeaderSize);
 
 	/// <summary>
 	/// Get root of resulting tree
 	/// </summary>
-	public readonly ReadOnlySpan<byte> GetRoot()
-	{
-		return mTree.Get((size_t)(HeaderSize + TriangleHeaderSize));
-	}
+	public readonly ReadOnlySpan<byte> GetRoot() => mTree.Get((size_t)(HeaderSize + TriangleHeaderSize));
 
 	/// <summary>
 	/// Resulting tree structure

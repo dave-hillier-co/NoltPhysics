@@ -29,26 +29,20 @@ public class PhysicsMaterial : SerializableObject, IBinarySaveable<PhysicsMateri
 	public static PhysicsMaterial sDefault;
 
 	// Properties
-	public virtual string GetDebugName() { return "Unknown"; }
-	public virtual Color GetDebugColor() { return Color.sGrey; }
+	public virtual string GetDebugName() => "Unknown";
+	public virtual Color GetDebugColor() => Color.sGrey;
 
 	/// <summary>
 	/// Saves the contents of the material in binary form to inStream.
 	/// </summary>
-	public virtual void SaveBinaryState(StreamOut inStream)
-	{
-		inStream.Write(PortRTTI.GetHash(GetType()));
-	}
+	public virtual void SaveBinaryState(StreamOut inStream) => inStream.Write(PortRTTI.GetHash(GetType()));
 
 	// using PhysicsMaterialResult = Result<Ref<PhysicsMaterial>>;
 
 	/// <summary>
 	/// Creates a PhysicsMaterial of the correct type and restores its contents from the binary stream inStream.
 	/// </summary>
-	public static Result<PhysicsMaterial> sRestoreFromBinaryState(StreamIn inStream)
-	{
-		return StreamUtils.RestoreObject<PhysicsMaterial>(inStream, (PhysicsMaterial inMaterial, StreamIn inS) => inMaterial.RestoreBinaryState(inS));
-	}
+	public static Result<PhysicsMaterial> sRestoreFromBinaryState(StreamIn inStream) => StreamUtils.RestoreObject<PhysicsMaterial>(inStream, (PhysicsMaterial inMaterial, StreamIn inS) => inMaterial.RestoreBinaryState(inS));
 
 	/// <summary>
 	/// This function should not be called directly, it is used by sRestoreFromBinaryState.

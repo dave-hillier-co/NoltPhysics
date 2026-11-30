@@ -86,10 +86,7 @@ public class ObjectStreamTextIn : ObjectStreamIn
 		return false;
 	}
 
-	public override bool ReadName(out string outName)
-	{
-		return ReadWord(out outName);
-	}
+	public override bool ReadName(out string outName) => ReadWord(out outName);
 
 	public override bool ReadIdentifier(out uint32 outIdentifier)
 	{
@@ -108,10 +105,7 @@ public class ObjectStreamTextIn : ObjectStreamIn
 		return true;
 	}
 
-	public override bool ReadCount(out uint32 outCount)
-	{
-		return ReadPrimitiveData(out outCount);
-	}
+	public override bool ReadCount(out uint32 outCount) => ReadPrimitiveData(out outCount);
 
 	public override bool ReadPrimitiveData(out uint8 outPrimitive)
 	{
@@ -408,10 +402,7 @@ public class ObjectStreamTextIn : ObjectStreamIn
 		return true;
 	}
 
-	private bool ReadChar(out byte outChar)
-	{
-		return StreamGet(out outChar);
-	}
+	private bool ReadChar(out byte outChar) => StreamGet(out outChar);
 
 	// Reads one whitespace separated word; the bytes are UTF-8
 	private bool ReadWord(out string outWord)
@@ -448,10 +439,7 @@ public class ObjectStreamTextIn : ObjectStreamIn
 	}
 
 	// isspace in the C locale
-	private static bool sIsSpace(byte inC)
-	{
-		return inC == ' ' || inC == '\t' || inC == '\n' || inC == '\v' || inC == '\f' || inC == '\r';
-	}
+	private static bool sIsSpace(byte inC) => inC == ' ' || inC == '\t' || inC == '\n' || inC == '\v' || inC == '\f' || inC == '\r';
 
 	// tolower in the C locale
 	private static string sToLower(string inString)

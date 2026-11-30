@@ -74,7 +74,7 @@ public sealed class SphereShape : ConvexShape
 	/// <summary>
 	/// Radius of the sphere
 	/// </summary>
-	public float GetRadius() { return mRadius; }
+	public float GetRadius() => mRadius;
 
 	// See Shape::GetLocalBounds
 	public override AABox GetLocalBounds()
@@ -95,7 +95,7 @@ public sealed class SphereShape : ConvexShape
 	// using Shape::GetWorldSpaceBounds;
 
 	// See Shape::GetInnerRadius
-	public override float GetInnerRadius() { return mRadius; }
+	public override float GetInnerRadius() => mRadius;
 
 	// See Shape::GetMassProperties
 	public override MassProperties GetMassProperties()
@@ -305,10 +305,7 @@ public sealed class SphereShape : ConvexShape
 	}
 
 	// See Shape::GetTrianglesNext
-	public override int GetTrianglesNext(ref GetTrianglesContext ioContext, int inMaxTrianglesRequested, Span<Float3> outTriangleVertices, Span<PhysicsMaterial> outMaterials = default)
-	{
-		return Unsafe.Unbox<GetTrianglesContextVertexList>(ioContext.mData).GetTrianglesNext(inMaxTrianglesRequested, outTriangleVertices, outMaterials);
-	}
+	public override int GetTrianglesNext(ref GetTrianglesContext ioContext, int inMaxTrianglesRequested, Span<Float3> outTriangleVertices, Span<PhysicsMaterial> outMaterials = default) => Unsafe.Unbox<GetTrianglesContextVertexList>(ioContext.mData).GetTrianglesNext(inMaxTrianglesRequested, outTriangleVertices, outMaterials);
 
 	// See Shape
 	public override void SaveBinaryState(StreamOut inStream)
@@ -319,16 +316,13 @@ public sealed class SphereShape : ConvexShape
 	}
 
 	// See Shape::GetStats
-	public override Stats GetStats() { return new Stats((size_t)Unsafe.SizeOf<SphereShape>(), 0); }
+	public override Stats GetStats() => new Stats((size_t)Unsafe.SizeOf<SphereShape>(), 0);
 
 	// See Shape::GetVolume
-	public override float GetVolume() { return 4.0f / 3.0f * JPH_PI * Cubed(mRadius); }
+	public override float GetVolume() => 4.0f / 3.0f * JPH_PI * Cubed(mRadius);
 
 	// See Shape::IsValidScale
-	public override bool IsValidScale(Vec3Arg inScale)
-	{
-		return base.IsValidScale(inScale) && ScaleHelpers.IsUniformScale(inScale.Abs());
-	}
+	public override bool IsValidScale(Vec3Arg inScale) => base.IsValidScale(inScale) && ScaleHelpers.IsUniformScale(inScale.Abs());
 
 	// See Shape::MakeScaleValid
 	public override Vec3 MakeScaleValid(Vec3Arg inScale)
@@ -376,15 +370,9 @@ public sealed class SphereShape : ConvexShape
 			return this;
 		}
 
-		public override Vec3 GetSupport(Vec3Arg inDirection)
-		{
-			return Vec3.sZero();
-		}
+		public override Vec3 GetSupport(Vec3Arg inDirection) => Vec3.sZero();
 
-		public override float GetConvexRadius()
-		{
-			return mRadius;
-		}
+		public override float GetConvexRadius() => mRadius;
 
 		private float mRadius;
 	}
@@ -407,10 +395,7 @@ public sealed class SphereShape : ConvexShape
 			return len > 0.0f ? (mRadius / len) * inDirection : Vec3.sZero();
 		}
 
-		public override float GetConvexRadius()
-		{
-			return 0.0f;
-		}
+		public override float GetConvexRadius() => 0.0f;
 
 		private float mRadius;
 	}

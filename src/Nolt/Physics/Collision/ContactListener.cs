@@ -53,12 +53,12 @@ public struct ContactManifold
 		outManifold.mRelativeContactPointsOn2.InitCopy(mRelativeContactPointsOn1);
 	}
 
-	public readonly RVec3 GetWorldSpaceContactPointOn1(uint inIndex) { return mBaseOffset + mRelativeContactPointsOn1[inIndex]; }
+	public readonly RVec3 GetWorldSpaceContactPointOn1(uint inIndex) => mBaseOffset + mRelativeContactPointsOn1[inIndex];
 
 	/// <summary>
 	/// Access to the world space contact positions
 	/// </summary>
-	public readonly RVec3 GetWorldSpaceContactPointOn2(uint inIndex) { return mBaseOffset + mRelativeContactPointsOn2[inIndex]; }
+	public readonly RVec3 GetWorldSpaceContactPointOn2(uint inIndex) => mBaseOffset + mRelativeContactPointsOn2[inIndex];
 
 	/// <summary>
 	/// Offset to which all the contact points are relative
@@ -208,7 +208,7 @@ public class ContactListener
 	///
 	/// The collision result (inCollisionResult) is reported relative to inBaseOffset.
 	/// </summary>
-	public virtual ValidateResult OnContactValidate(Body inBody1, Body inBody2, RVec3Arg inBaseOffset, in CollideShapeResult inCollisionResult) { return ValidateResult.AcceptAllContactsForThisBodyPair; }
+	public virtual ValidateResult OnContactValidate(Body inBody1, Body inBody2, RVec3Arg inBaseOffset, in CollideShapeResult inCollisionResult) => ValidateResult.AcceptAllContactsForThisBodyPair;
 
 	/// <summary>
 	/// Called whenever a new contact point is detected.

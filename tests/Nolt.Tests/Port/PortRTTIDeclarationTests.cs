@@ -12,10 +12,7 @@ public class PortRTTIDeclarationTests
 {
 	private const BindingFlags cDeclaredFields = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
 
-	private static bool IsSerialized(FieldInfo inField)
-	{
-		return inField.IsDefined(typeof(SerializeAttribute), false) || inField.IsDefined(typeof(SerializeMemberAttribute), false);
-	}
+	private static bool IsSerialized(FieldInfo inField) => inField.IsDefined(typeof(SerializeAttribute), false) || inField.IsDefined(typeof(SerializeMemberAttribute), false);
 
 	// The types a field of type inType makes the stream reflect over or create: unwraps arrays, lists and inline arrays
 	private static void AddFieldType(Type inType, HashSet<Type> ioTypes, Queue<Type> ioQueue)

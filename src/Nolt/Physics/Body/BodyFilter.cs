@@ -16,18 +16,12 @@ public class BodyFilter
 	/// <summary>
 	/// Filter function. Returns true if we should collide with inBodyID
 	/// </summary>
-	public virtual bool ShouldCollide(in BodyID inBodyID)
-	{
-		return true;
-	}
+	public virtual bool ShouldCollide(in BodyID inBodyID) => true;
 
 	/// <summary>
 	/// Filter function. Returns true if we should collide with inBody (this is called after the body is locked and makes it possible to filter based on body members)
 	/// </summary>
-	public virtual bool ShouldCollideLocked(Body inBody)
-	{
-		return true;
-	}
+	public virtual bool ShouldCollideLocked(Body inBody) => true;
 }
 
 /// <summary>
@@ -46,10 +40,7 @@ public class IgnoreSingleBodyFilter : BodyFilter
 	/// <summary>
 	/// Filter function. Returns true if we should collide with inBodyID
 	/// </summary>
-	public override bool ShouldCollide(in BodyID inBodyID)
-	{
-		return mBodyID != inBodyID;
-	}
+	public override bool ShouldCollide(in BodyID inBodyID) => mBodyID != inBodyID;
 
 	private BodyID mBodyID = new();
 }
@@ -62,34 +53,22 @@ public class IgnoreMultipleBodiesFilter : BodyFilter
 	/// <summary>
 	/// Remove all bodies from the filter
 	/// </summary>
-	public void Clear()
-	{
-		mBodyIDs.Clear();
-	}
+	public void Clear() => mBodyIDs.Clear();
 
 	/// <summary>
 	/// Reserve space for inSize body ID's
 	/// </summary>
-	public void Reserve(uint inSize)
-	{
-		mBodyIDs.EnsureCapacity((int)inSize);
-	}
+	public void Reserve(uint inSize) => mBodyIDs.EnsureCapacity((int)inSize);
 
 	/// <summary>
 	/// Add a body to be ignored
 	/// </summary>
-	public void IgnoreBody(in BodyID inBodyID)
-	{
-		mBodyIDs.Add(inBodyID);
-	}
+	public void IgnoreBody(in BodyID inBodyID) => mBodyIDs.Add(inBodyID);
 
 	/// <summary>
 	/// Filter function. Returns true if we should collide with inBodyID
 	/// </summary>
-	public override bool ShouldCollide(in BodyID inBodyID)
-	{
-		return mBodyIDs.IndexOf(inBodyID) == -1;
-	}
+	public override bool ShouldCollide(in BodyID inBodyID) => mBodyIDs.IndexOf(inBodyID) == -1;
 
 	private readonly List<BodyID> mBodyIDs = new();
 }
@@ -118,18 +97,12 @@ public class IgnoreSingleBodyFilterChained : BodyFilter
 	/// <summary>
 	/// Filter function. Returns true if we should collide with inBodyID
 	/// </summary>
-	public override bool ShouldCollide(in BodyID inBodyID)
-	{
-		return inBodyID != mBodyID && mFilter.ShouldCollide(inBodyID);
-	}
+	public override bool ShouldCollide(in BodyID inBodyID) => inBodyID != mBodyID && mFilter.ShouldCollide(inBodyID);
 
 	/// <summary>
 	/// Filter function. Returns true if we should collide with inBody (this is called after the body is locked and makes it possible to filter based on body members)
 	/// </summary>
-	public override bool ShouldCollideLocked(Body inBody)
-	{
-		return mFilter.ShouldCollideLocked(inBody);
-	}
+	public override bool ShouldCollideLocked(Body inBody) => mFilter.ShouldCollideLocked(inBody);
 
 	private BodyID mBodyID = new();
 	private BodyFilter mFilter;

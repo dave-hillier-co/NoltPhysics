@@ -39,10 +39,7 @@ public struct PhysicsTestContext : IDisposable
 	}
 
 	// Set the gravity to zero
-	public readonly void ZeroGravity()
-	{
-		mSystem.SetGravity(Vec3.sZero());
-	}
+	public readonly void ZeroGravity() => mSystem.SetGravity(Vec3.sZero());
 
 	// Create a floor at Y = 0
 	public readonly Body CreateFloor()
@@ -87,16 +84,10 @@ public struct PhysicsTestContext : IDisposable
 	}
 
 	// Create a box and add it to the world
-	public Body CreateBox(RVec3Arg inPosition, QuatArg inRotation, EMotionType inMotionType, EMotionQuality inMotionQuality, ObjectLayer inLayer, Vec3Arg inHalfExtent, EActivation inActivation = EActivation.Activate)
-	{
-		return CreateBody(new BoxShapeSettings(inHalfExtent), inPosition, inRotation, inMotionType, inMotionQuality, inLayer, inActivation);
-	}
+	public Body CreateBox(RVec3Arg inPosition, QuatArg inRotation, EMotionType inMotionType, EMotionQuality inMotionQuality, ObjectLayer inLayer, Vec3Arg inHalfExtent, EActivation inActivation = EActivation.Activate) => CreateBody(new BoxShapeSettings(inHalfExtent), inPosition, inRotation, inMotionType, inMotionQuality, inLayer, inActivation);
 
 	// Create a sphere and add it to the world
-	public Body CreateSphere(RVec3Arg inPosition, float inRadius, EMotionType inMotionType, EMotionQuality inMotionQuality, ObjectLayer inLayer, EActivation inActivation = EActivation.Activate)
-	{
-		return CreateBody(new SphereShapeSettings(inRadius), inPosition, Quat.sIdentity(), inMotionType, inMotionQuality, inLayer, inActivation);
-	}
+	public Body CreateSphere(RVec3Arg inPosition, float inRadius, EMotionType inMotionType, EMotionQuality inMotionQuality, ObjectLayer inLayer, EActivation inActivation = EActivation.Activate) => CreateBody(new SphereShapeSettings(inRadius), inPosition, Quat.sIdentity(), inMotionType, inMotionQuality, inLayer, inActivation);
 
 	// Create a constraint and add it to the world
 	public readonly T CreateConstraint<T>(Body inBody1, Body inBody2, TwoBodyConstraintSettings inSettings) where T : TwoBodyConstraint
@@ -132,10 +123,7 @@ public struct PhysicsTestContext : IDisposable
 
 	// Simulate the world for inTotalTime time
 	// C++ default argument is a lambda ([]() { }); C# default values must be constants, so the default is this overload
-	public EPhysicsUpdateError Simulate(float inTotalTime)
-	{
-		return Simulate(inTotalTime, () => { });
-	}
+	public EPhysicsUpdateError Simulate(float inTotalTime) => Simulate(inTotalTime, () => { });
 
 	// Simulate the world for inTotalTime time
 	public EPhysicsUpdateError Simulate(float inTotalTime, Action inPreStepCallback)
@@ -189,40 +177,22 @@ public struct PhysicsTestContext : IDisposable
 	}
 
 	// Access to the physics system
-	public readonly PhysicsSystem GetSystem()
-	{
-		return mSystem;
-	}
+	public readonly PhysicsSystem GetSystem() => mSystem;
 
 	// Access to the body interface
-	public readonly BodyInterface GetBodyInterface()
-	{
-		return mSystem.GetBodyInterface();
-	}
+	public readonly BodyInterface GetBodyInterface() => mSystem.GetBodyInterface();
 
 	// Get delta time for simulation step
-	public readonly float GetDeltaTime()
-	{
-		return mDeltaTime;
-	}
+	public readonly float GetDeltaTime() => mDeltaTime;
 
 	// Get delta time for a simulation collision step
-	public readonly float GetStepDeltaTime()
-	{
-		return mDeltaTime / mCollisionSteps;
-	}
+	public readonly float GetStepDeltaTime() => mDeltaTime / mCollisionSteps;
 
 	// Get the temporary allocator
-	public readonly TempAllocator GetTempAllocator()
-	{
-		return mTempAllocator;
-	}
+	public readonly TempAllocator GetTempAllocator() => mTempAllocator;
 
 	// Get the job system
-	public readonly JobSystem GetJobSystem()
-	{
-		return mJobSystem;
-	}
+	public readonly JobSystem GetJobSystem() => mJobSystem;
 
 #if JPH_DEBUG_RENDERER
 

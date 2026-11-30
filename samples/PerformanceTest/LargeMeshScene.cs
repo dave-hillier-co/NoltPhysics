@@ -12,10 +12,7 @@ namespace Nolt;
 // A scene that first finds the largest possible mesh and then simulates some objects on it
 public class LargeMeshScene : PerformanceTestScene
 {
-	public override string GetName()
-	{
-		return "LargeMeshScene";
-	}
+	public override string GetName() => "LargeMeshScene";
 
 	public override bool Load(string inAssetPath)
 	{

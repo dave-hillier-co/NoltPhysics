@@ -253,14 +253,13 @@ public readonly ref struct SharedLock<LockType>
 #endif
 	}
 
-	public readonly void Dispose()
-	{
+	public readonly void Dispose() =>
 #if JPH_ENABLE_ASSERTS
 		PhysicsLock.sUnlockShared((SharedMutex)(object)mLock, mContext, mType);
 #else
 		PhysicsLock.sUnlockShared((SharedMutex)(object)mLock);
 #endif
-	}
+
 
 	private readonly LockType mLock;
 #if JPH_ENABLE_ASSERTS

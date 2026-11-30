@@ -7,16 +7,10 @@ namespace Nolt;
 public class HashCombineTest
 {
 	[Fact]
-	public void TestHashBytes()
-	{
-		CHECK(HashBytes("This is a test"u8) == 2733878766136413408UL);
-	}
+	public void TestHashBytes() => CHECK(HashBytes("This is a test"u8) == 2733878766136413408UL);
 
 	[Fact]
-	public void TestHashString()
-	{
-		CHECK(HashString("This is a test") == 2733878766136413408UL);
-	}
+	public void TestHashString() => CHECK(HashString("This is a test") == 2733878766136413408UL);
 
 	[Fact]
 	public void TestHashStruct()

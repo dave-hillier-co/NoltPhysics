@@ -665,17 +665,17 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	}
 
 	// See Shape::MustBeStatic
-	public override bool MustBeStatic() { return true; }
+	public override bool MustBeStatic() => true;
 
 	/// <summary>
 	/// Get the size of the height field. Note that this will always be rounded up to the nearest multiple of GetBlockSize().
 	/// </summary>
-	public uint GetSampleCount() { return mSampleCount; }
+	public uint GetSampleCount() => mSampleCount;
 
 	/// <summary>
 	/// Get the size of a block
 	/// </summary>
-	public uint GetBlockSize() { return mBlockSize; }
+	public uint GetBlockSize() => mBlockSize;
 
 	// See Shape::GetLocalBounds
 	public override AABox GetLocalBounds()
@@ -696,17 +696,15 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	}
 
 	// See Shape::GetSubShapeIDBitsRecursive
-	public override uint GetSubShapeIDBitsRecursive() { return GetSubShapeIDBits(); }
+	public override uint GetSubShapeIDBitsRecursive() => GetSubShapeIDBits();
 
 	// See Shape::GetInnerRadius
-	public override float GetInnerRadius() { return 0.0f; }
+	public override float GetInnerRadius() => 0.0f;
 
 	// See Shape::GetMassProperties
-	public override MassProperties GetMassProperties()
-	{
+	public override MassProperties GetMassProperties() =>
 		// Object should always be static, return default mass properties
-		return new MassProperties();
-	}
+		new MassProperties();
 
 	// See Shape::GetMaterial
 	public override PhysicsMaterial GetMaterial(in SubShapeID inSubShapeID)
@@ -998,16 +996,10 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort()
-		{
-			return mHit.mFraction <= 0.0f;
-		}
+		public readonly bool ShouldAbort() => mHit.mFraction <= 0.0f;
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitRangeBlock(int inStackTop)
-		{
-			return mDistanceStack[inStackTop] < mHit.mFraction;
-		}
+		public readonly bool ShouldVisitRangeBlock(int inStackTop) => mDistanceStack[inStackTop] < mHit.mFraction;
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public int VisitRangeBlock(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, ref UVec4 ioProperties, int inStackTop)
@@ -1068,16 +1060,10 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort()
-		{
-			return mCollector.ShouldEarlyOut();
-		}
+		public readonly bool ShouldAbort() => mCollector.ShouldEarlyOut();
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitRangeBlock(int inStackTop)
-		{
-			return mDistanceStack[inStackTop] < mCollector.GetEarlyOutFraction();
-		}
+		public readonly bool ShouldVisitRangeBlock(int inStackTop) => mDistanceStack[inStackTop] < mCollector.GetEarlyOutFraction();
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public int VisitRangeBlock(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, ref UVec4 ioProperties, int inStackTop)
@@ -1252,16 +1238,10 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 		// Members of CollideSoftBodyVertices_Visitor
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort()
-		{
-			return false;
-		}
+		public readonly bool ShouldAbort() => false;
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitRangeBlock(int inStackTop)
-		{
-			return mDistanceStack[inStackTop] < mClosestDistanceSq;
-		}
+		public readonly bool ShouldVisitRangeBlock(int inStackTop) => mDistanceStack[inStackTop] < mClosestDistanceSq;
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public int VisitRangeBlock(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, ref UVec4 ioProperties, int inStackTop)
@@ -1281,10 +1261,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void VisitTriangle(uint inX, uint inY, uint inTriangle, Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2)
-		{
-			ProcessTriangle(inV0, inV1, inV2);
-		}
+		public void VisitTriangle(uint inX, uint inY, uint inTriangle, Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2) => ProcessTriangle(inV0, inV1, inV2);
 
 		[System.Runtime.CompilerServices.InlineArray(cStackSize)]
 		public struct mDistanceStack_Array { private float mElement0; }
@@ -1305,13 +1282,11 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	}
 
 	// See Shape::GetTrianglesStart
-	public override void GetTrianglesStart(ref GetTrianglesContext ioContext, in AABox inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale)
-	{
+	public override void GetTrianglesStart(ref GetTrianglesContext ioContext, in AABox inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale) =>
 		// static_assert(sizeof(HSGetTrianglesContext) <= sizeof(GetTrianglesContext), "GetTrianglesContext too small");
 		// JPH_ASSERT(IsAligned(&ioContext, alignof(HSGetTrianglesContext)));
 
 		ioContext.mData = new HSGetTrianglesContext(this, inBox, inPositionCOM, inRotation, inScale);
-	}
 
 	// See Shape::GetTrianglesNext
 	[System.Runtime.CompilerServices.SkipLocalsInit]
@@ -1378,10 +1353,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	/// <summary>
 	/// Check if height field at sampled location (inX, inY) has collision (has a hole or not)
 	/// </summary>
-	public bool IsNoCollision(uint inX, uint inY)
-	{
-		return mHeightSamplesSize == 0 || GetHeightSample(inX, inY) == mSampleMask;
-	}
+	public bool IsNoCollision(uint inX, uint inY) => mHeightSamplesSize == 0 || GetHeightSample(inX, inY) == mSampleMask;
 
 	/// <summary>
 	/// Projects inLocalPosition (a point in the space of the shape) along the Y axis onto the surface and returns it in outSurfacePosition.
@@ -1456,16 +1428,13 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	/// @param outY Y coordinate of the triangle (in the range [0, mSampleCount - 2])
 	/// @param outTriangleIndex Triangle within the quad (0 = lower triangle or 1 = upper triangle)
 	/// </summary>
-	public void GetSubShapeCoordinates(in SubShapeID inSubShapeID, out uint outX, out uint outY, out uint outTriangleIndex)
-	{
-		DecodeSubShapeID(inSubShapeID, out outX, out outY, out outTriangleIndex);
-	}
+	public void GetSubShapeCoordinates(in SubShapeID inSubShapeID, out uint outX, out uint outY, out uint outTriangleIndex) => DecodeSubShapeID(inSubShapeID, out outX, out outY, out outTriangleIndex);
 
 	/// <summary>
 	/// Get the range of height values that this height field can encode. Can be used to determine the allowed range when setting the height values with SetHeights.
 	/// </summary>
-	public float GetMinHeightValue() { return mOffset.GetY(); }
-	public float GetMaxHeightValue() { return mOffset.GetY() + mScale.GetY() * HeightFieldShapeConstants.cMaxHeightValue16; }
+	public float GetMinHeightValue() => mOffset.GetY();
+	public float GetMaxHeightValue() => mOffset.GetY() + mScale.GetY() * HeightFieldShapeConstants.cMaxHeightValue16;
 
 	/// <summary>
 	/// Get the height values of a block of data.
@@ -1802,7 +1771,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	/// <summary>
 	/// Get the current list of materials, the indices returned by GetMaterials() will index into this list.
 	/// </summary>
-	public PhysicsMaterialList GetMaterialList() { return mMaterials; }
+	public PhysicsMaterialList GetMaterialList() => mMaterials;
 
 	/// <summary>
 	/// Get the material indices of a block of data.
@@ -2055,10 +2024,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		outMaterials.AddRange(mMaterials);
 	}
 
-	public override void RestoreMaterialState(ReadOnlySpan<PhysicsMaterialRefC> inMaterials)
-	{
-		mMaterials.Assign(inMaterials);
-	}
+	public override void RestoreMaterialState(ReadOnlySpan<PhysicsMaterialRefC> inMaterials) => mMaterials.Assign(inMaterials);
 
 	// See Shape::GetStats
 	// sizeof(*this) has no C# equivalent for a class (Unsafe.SizeOf gives the size of a reference). The statistic uses
@@ -2093,7 +2059,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	}
 
 	// See Shape::GetVolume
-	public override float GetVolume() { return 0; }
+	public override float GetVolume() => 0;
 
 #if JPH_DEBUG_RENDERER
 	// Settings
@@ -2104,7 +2070,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	public static void sRegister()
 	{
 		ref ShapeFunctions f = ref ShapeFunctions.sGet(EShapeSubType.HeightField);
-		f.mConstruct = () => { return new HeightFieldShape(); };
+		f.mConstruct = () => new HeightFieldShape();
 		f.mColor = Color.sPurple;
 
 		foreach (EShapeSubType s in sConvexSubShapeTypes)
@@ -2486,10 +2452,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 		// This can be used to have the visitor early out (ioVisitor.ShouldAbort() returns true) and later continue again (call WalkHeightField() again)
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool IsDoneWalking()
-		{
-			return mTop < 0;
-		}
+		public readonly bool IsDoneWalking() => mTop < 0;
 
 		private HeightFieldShape mShape;
 		private int mTop = 0;
@@ -2519,15 +2482,9 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			mIsInsideOut = ScaleHelpers.IsInsideOut(inScale);
 		}
 
-		public bool ShouldAbort()
-		{
-			return mShouldAbort;
-		}
+		public bool ShouldAbort() => mShouldAbort;
 
-		public bool ShouldVisitRangeBlock(int inStackTop)
-		{
-			return true;
-		}
+		public bool ShouldVisitRangeBlock(int inStackTop) => true;
 
 		public int VisitRangeBlock(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, ref UVec4 ioProperties, int inStackTop)
 		{
@@ -2622,10 +2579,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	/// <summary>
 	/// Calculate commonly used values and store them in the shape
 	/// </summary>
-	private void CacheValues()
-	{
-		mSampleMask = (uint16)(((uint32)1 << mBitsPerSample) - 1);
-	}
+	private void CacheValues() => mSampleMask = (uint16)(((uint32)1 << mBitsPerSample) - 1);
 
 	/// <summary>
 	/// Allocate the mRangeBlocks, mHeightSamples and mActiveEdges buffers as a single data block
@@ -2878,12 +2832,12 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	/// <summary>
 	/// Get the amount of horizontal/vertical blocks
 	/// </summary>
-	private uint GetNumBlocks() { return mSampleCount / mBlockSize; }
+	private uint GetNumBlocks() => mSampleCount / mBlockSize;
 
 	/// <summary>
 	/// Get the maximum level (amount of grids) of the tree
 	/// </summary>
-	private static uint sGetMaxLevel(uint inNumBlocks) { return 32 - CountLeadingZeros(inNumBlocks - 1); }
+	private static uint sGetMaxLevel(uint inNumBlocks) => 32 - CountLeadingZeros(inNumBlocks - 1);
 
 	/// <summary>
 	/// Get the range block offset and stride for GetBlockOffsetAndScale
@@ -2955,20 +2909,15 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	/// Determine amount of bits needed to encode sub shape id
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private uint GetSubShapeIDBits()
-	{
+	private uint GetSubShapeIDBits() =>
 		// Need to store X, Y and 1 extra bit to specify the triangle number in the quad
-		return 2 * (32 - CountLeadingZeros(mSampleCount - 1)) + 1;
-	}
+		2 * (32 - CountLeadingZeros(mSampleCount - 1)) + 1;
 
 	/// <summary>
 	/// En/decode a sub shape ID. inX and inY specify the coordinate of the triangle. inTriangle == 0 is the lower triangle, inTriangle == 1 is the upper triangle.
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private SubShapeID EncodeSubShapeID(in SubShapeIDCreator inCreator, uint inX, uint inY, uint inTriangle)
-	{
-		return inCreator.PushID((inX + inY * mSampleCount) * 2 + inTriangle, GetSubShapeIDBits()).GetID();
-	}
+	private SubShapeID EncodeSubShapeID(in SubShapeIDCreator inCreator, uint inX, uint inY, uint inTriangle) => inCreator.PushID((inX + inY * mSampleCount) * 2 + inTriangle, GetSubShapeIDBits()).GetID();
 
 	private void DecodeSubShapeID(in SubShapeID inSubShapeID, out uint outX, out uint outY, out uint outTriangle)
 	{
@@ -3272,16 +3221,10 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 		// Members of sCollideConvexVsHeightField_Visitor
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort()
-		{
-			return mCollector.ShouldEarlyOut();
-		}
+		public readonly bool ShouldAbort() => mCollector.ShouldEarlyOut();
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitRangeBlock(int inStackTop)
-		{
-			return true;
-		}
+		public readonly bool ShouldVisitRangeBlock(int inStackTop) => true;
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly int VisitRangeBlock(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, ref UVec4 ioProperties, int inStackTop)
@@ -3514,16 +3457,10 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 		// Members of sCollideSphereVsHeightField_Visitor
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort()
-		{
-			return mCollector.ShouldEarlyOut();
-		}
+		public readonly bool ShouldAbort() => mCollector.ShouldEarlyOut();
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitRangeBlock(int inStackTop)
-		{
-			return true;
-		}
+		public readonly bool ShouldVisitRangeBlock(int inStackTop) => true;
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly int VisitRangeBlock(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, ref UVec4 ioProperties, int inStackTop)
@@ -3708,10 +3645,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		private ConvexShape.SupportBuffer mSupportBuffer = ConvexShape.SupportBuffer.sFromThreadPool(); // Port: storage from this thread's pool, released in Dispose
 
 		/// <summary>Port: the end of this object's scope in the source, where its SupportBuffer members go out of scope. Returns their storage to the thread's pool; the Support objects must not be used after this.</summary>
-		public void Dispose()
-		{
-			mSupportBuffer.Release();
-		}
+		public void Dispose() => mSupportBuffer.Release();
 
 		/// <summary>
 		/// Support function of the cast shape
@@ -3725,16 +3659,10 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 		// Members of sCastConvexVsHeightField_Visitor
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort()
-		{
-			return mCollector.ShouldEarlyOut();
-		}
+		public readonly bool ShouldAbort() => mCollector.ShouldEarlyOut();
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitRangeBlock(int inStackTop)
-		{
-			return mDistanceStack[inStackTop] < mCollector.GetPositiveEarlyOutFraction();
-		}
+		public readonly bool ShouldVisitRangeBlock(int inStackTop) => mDistanceStack[inStackTop] < mCollector.GetPositiveEarlyOutFraction();
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public int VisitRangeBlock(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, ref UVec4 ioProperties, int inStackTop)
@@ -4062,16 +3990,10 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 		// Members of sCastSphereVsHeightField_Visitor
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort()
-		{
-			return mCollector.ShouldEarlyOut();
-		}
+		public readonly bool ShouldAbort() => mCollector.ShouldEarlyOut();
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitRangeBlock(int inStackTop)
-		{
-			return mDistanceStack[inStackTop] < mCollector.GetPositiveEarlyOutFraction();
-		}
+		public readonly bool ShouldVisitRangeBlock(int inStackTop) => mDistanceStack[inStackTop] < mCollector.GetPositiveEarlyOutFraction();
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public int VisitRangeBlock(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, ref UVec4 ioProperties, int inStackTop)
@@ -4130,10 +4052,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	/// Port: number of entries of the vertex and 'no collision' buffers that DecodingContext.WalkHeightField needs
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private int GetWalkArraySize()
-	{
-		return (int)Square(mBlockSize + 1);
-	}
+	private int GetWalkArraySize() => (int)Square(mBlockSize + 1);
 
 	/// <summary>
 	/// Visit the entire height field using a visitor pattern

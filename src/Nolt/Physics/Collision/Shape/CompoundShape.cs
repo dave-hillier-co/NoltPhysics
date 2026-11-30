@@ -97,7 +97,7 @@ public abstract partial class CompoundShape : Shape
 	public CompoundShape(EShapeSubType inSubType, ShapeSettings inSettings, out Result<Shape> outResult) : base(EShapeType.Compound, inSubType, inSettings, out outResult) { }
 
 	// See Shape::GetCenterOfMass
-	public override Vec3 GetCenterOfMass() { return mCenterOfMass; }
+	public override Vec3 GetCenterOfMass() => mCenterOfMass;
 
 	// See Shape::MustBeStatic
 	public override bool MustBeStatic()
@@ -110,7 +110,7 @@ public abstract partial class CompoundShape : Shape
 	}
 
 	// See Shape::GetLocalBounds
-	public override AABox GetLocalBounds() { return mLocalBounds; }
+	public override AABox GetLocalBounds() => mLocalBounds;
 
 	// See Shape::GetSubShapeIDBitsRecursive
 	public override uint GetSubShapeIDBitsRecursive()
@@ -154,7 +154,7 @@ public abstract partial class CompoundShape : Shape
 	// using Shape::GetWorldSpaceBounds;
 
 	// See Shape::GetInnerRadius
-	public override float GetInnerRadius() { return mInnerRadius; }
+	public override float GetInnerRadius() => mInnerRadius;
 
 	// See Shape::GetMassProperties
 	public override MassProperties GetMassProperties()
@@ -362,10 +362,7 @@ public abstract partial class CompoundShape : Shape
 	}
 
 	// See Shape::GetTrianglesStart
-	public override void GetTrianglesStart(ref GetTrianglesContext ioContext, in AABox inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale)
-	{
-		JPH.Assert(false, "Cannot call on non-leaf shapes, use CollectTransformedShapes to collect the leaves first!");
-	}
+	public override void GetTrianglesStart(ref GetTrianglesContext ioContext, in AABox inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale) => JPH.Assert(false, "Cannot call on non-leaf shapes, use CollectTransformedShapes to collect the leaves first!");
 
 	// See Shape::GetTrianglesNext
 	public override int GetTrianglesNext(ref GetTrianglesContext ioContext, int inMaxTrianglesRequested, Span<Float3> outTriangleVertices, Span<PhysicsMaterial> outMaterials = default)
@@ -483,37 +480,25 @@ public abstract partial class CompoundShape : Shape
 		/// Compress the center of mass position
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void SetPositionCOM(Vec3Arg inPositionCOM)
-		{
-			inPositionCOM.StoreFloat3(out mPositionCOM);
-		}
+		public void SetPositionCOM(Vec3Arg inPositionCOM) => inPositionCOM.StoreFloat3(out mPositionCOM);
 
 		/// <summary>
 		/// Uncompress the center of mass position
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly Vec3 GetPositionCOM()
-		{
-			return Vec3.sLoadFloat3Unsafe(mPositionCOM);
-		}
+		public readonly Vec3 GetPositionCOM() => Vec3.sLoadFloat3Unsafe(mPositionCOM);
 
 		/// <summary>
 		/// Compress the rotation
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void SetRotation(QuatArg inRotation)
-		{
-			inRotation.StoreFloat3(out mRotation);
-		}
+		public void SetRotation(QuatArg inRotation) => inRotation.StoreFloat3(out mRotation);
 
 		/// <summary>
 		/// Uncompress the rotation
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly Quat GetRotation()
-		{
-			return mIsRotationIdentity ? Quat.sIdentity() : Quat.sLoadFloat3Unsafe(mRotation);
-		}
+		public readonly Quat GetRotation() => mIsRotationIdentity ? Quat.sIdentity() : Quat.sLoadFloat3Unsafe(mRotation);
 
 		/// <summary>
 		/// Sub shape
@@ -549,22 +534,22 @@ public abstract partial class CompoundShape : Shape
 	/// <summary>
 	/// Access to the sub shapes of this compound
 	/// </summary>
-	public List<SubShape> GetSubShapes() { return mSubShapes; }
+	public List<SubShape> GetSubShapes() => mSubShapes;
 
 	/// <summary>
 	/// Get the total number of sub shapes
 	/// </summary>
-	public uint GetNumSubShapes() { return (uint)mSubShapes.Count; }
+	public uint GetNumSubShapes() => (uint)mSubShapes.Count;
 
 	/// <summary>
 	/// Access to a particular sub shape
 	/// </summary>
-	public ref readonly SubShape GetSubShape(uint inIdx) { return ref CollectionsMarshal.AsSpan(mSubShapes)[(int)inIdx]; }
+	public ref readonly SubShape GetSubShape(uint inIdx) => ref CollectionsMarshal.AsSpan(mSubShapes)[(int)inIdx];
 
 	/// <summary>
 	/// Get the user data associated with a shape in this compound
 	/// </summary>
-	public uint32 GetCompoundUserData(uint inIdx) { return mSubShapes[(int)inIdx].mUserData; }
+	public uint32 GetCompoundUserData(uint inIdx) => mSubShapes[(int)inIdx].mUserData;
 
 	/// <summary>
 	/// Set the user data associated with a shape in this compound
@@ -605,10 +590,7 @@ public abstract partial class CompoundShape : Shape
 	/// @param inParentSubShapeID Parent SubShapeID (describing the path to the compound shape)
 	/// @return A sub shape ID creator that contains the full path to the sub shape with index inIdx
 	/// </summary>
-	public SubShapeIDCreator GetSubShapeIDFromIndex(int inIdx, in SubShapeIDCreator inParentSubShapeID)
-	{
-		return inParentSubShapeID.PushID((uint)inIdx, GetSubShapeIDBits());
-	}
+	public SubShapeIDCreator GetSubShapeIDFromIndex(int inIdx, in SubShapeIDCreator inParentSubShapeID) => inParentSubShapeID.PushID((uint)inIdx, GetSubShapeIDBits());
 
 	// See Shape
 	public override void SaveBinaryState(StreamOut inStream)

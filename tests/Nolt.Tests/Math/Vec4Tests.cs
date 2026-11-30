@@ -88,10 +88,7 @@ public class Vec4Tests
 	}
 
 	[Fact]
-	public void TestVec4Replicate()
-	{
-		CHECK(Vec4.sReplicate(2) == new Vec4(2, 2, 2, 2));
-	}
+	public void TestVec4Replicate() => CHECK(Vec4.sReplicate(2) == new Vec4(2, 2, 2, 2));
 
 	[Fact]
 	public void TestVec4MinMax()
@@ -169,10 +166,7 @@ public class Vec4Tests
 	}
 
 	[Fact]
-	public void TestVec4FMA()
-	{
-		CHECK(Vec4.sFusedMultiplyAdd(new Vec4(1, 2, 3, 4), new Vec4(5, 6, 7, 8), new Vec4(9, 10, 11, 12)) == new Vec4(1 * 5 + 9, 2 * 6 + 10, 3 * 7 + 11, 4 * 8 + 12));
-	}
+	public void TestVec4FMA() => CHECK(Vec4.sFusedMultiplyAdd(new Vec4(1, 2, 3, 4), new Vec4(5, 6, 7, 8), new Vec4(9, 10, 11, 12)) == new Vec4(1 * 5 + 9, 2 * 6 + 10, 3 * 7 + 11, 4 * 8 + 12));
 
 	[Fact]
 	public void TestVec4Select()
@@ -566,16 +560,10 @@ public class Vec4Tests
 	}
 
 	[Fact]
-	public void TestVec4Sqrt()
-	{
-		CHECK_APPROX_EQUAL(new Vec4(13, 15, 17, 19).Sqrt(), new Vec4(Sqrt(13.0f), Sqrt(15.0f), Sqrt(17.0f), Sqrt(19.0f)));
-	}
+	public void TestVec4Sqrt() => CHECK_APPROX_EQUAL(new Vec4(13, 15, 17, 19).Sqrt(), new Vec4(Sqrt(13.0f), Sqrt(15.0f), Sqrt(17.0f), Sqrt(19.0f)));
 
 	[Fact]
-	public void TestVec4Normalize()
-	{
-		CHECK(new Vec4(1, 2, 3, 4).Normalized() == new Vec4(1, 2, 3, 4) / Sqrt(30.0f));
-	}
+	public void TestVec4Normalize() => CHECK(new Vec4(1, 2, 3, 4).Normalized() == new Vec4(1, 2, 3, 4) / Sqrt(30.0f));
 
 	[Fact]
 	public void TestVec4Cast()

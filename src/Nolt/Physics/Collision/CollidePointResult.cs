@@ -14,7 +14,7 @@ public struct CollidePointResult : ICollisionCollectorResult
 	/// <summary>
 	/// Function required by the CollisionCollector. A smaller fraction is considered to be a 'better hit'. For point queries there is no sensible return value.
 	/// </summary>
-	public readonly float GetEarlyOutFraction() { return 0.0f; }
+	public readonly float GetEarlyOutFraction() => 0.0f;
 
 	/// <summary>
 	/// Body that was hit

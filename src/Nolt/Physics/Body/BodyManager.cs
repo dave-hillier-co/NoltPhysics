@@ -112,7 +112,7 @@ public class BodyManager : IDisposable
 	/// <summary>
 	/// Gets the max bodies that we can support
 	/// </summary>
-	public uint GetMaxBodies() { return (uint)mBodiesCapacity; }
+	public uint GetMaxBodies() => (uint)mBodiesCapacity;
 
 	/// <summary>
 	/// Helper struct that counts the number of bodies of each type
@@ -597,17 +597,17 @@ public class BodyManager : IDisposable
 	/// <summary>
 	/// Get the list of active bodies. Note: Not thread safe. The active bodies list can change at any moment.
 	/// </summary>
-	public BodyID[] GetActiveBodiesUnsafe(EBodyType inType) { return mActiveBodies[(int)inType]; }
+	public BodyID[] GetActiveBodiesUnsafe(EBodyType inType) => mActiveBodies[(int)inType];
 
 	/// <summary>
 	/// Get the number of active bodies.
 	/// </summary>
-	public uint32 GetNumActiveBodies(EBodyType inType) { return Volatile.Read(ref mNumActiveBodies[(int)inType]); }
+	public uint32 GetNumActiveBodies(EBodyType inType) => Volatile.Read(ref mNumActiveBodies[(int)inType]);
 
 	/// <summary>
 	/// Get the number of active bodies that are using continuous collision detection
 	/// </summary>
-	public uint32 GetNumActiveCCDBodies() { return mNumActiveCCDBodies; }
+	public uint32 GetNumActiveCCDBodies() => mNumActiveCCDBodies;
 
 	/// <summary>
 	/// Listener that is notified whenever a body is activated/deactivated
@@ -622,12 +622,12 @@ public class BodyManager : IDisposable
 
 		mActivationListener = inListener;
 	}
-	public BodyActivationListener? GetBodyActivationListener() { return mActivationListener; }
+	public BodyActivationListener? GetBodyActivationListener() => mActivationListener;
 
 	/// <summary>
 	/// Check if this is a valid body pointer. When a body is freed the memory that the pointer occupies is reused to store a freelist.
 	/// </summary>
-	public static bool sIsValidBodyPointer(Body inBody) { return inBody != null; }
+	public static bool sIsValidBodyPointer(Body inBody) => inBody != null;
 
 	/// <summary>
 	/// Get all bodies. Note that this can contain invalid body pointers, call sIsValidBodyPointer to check.
@@ -637,7 +637,7 @@ public class BodyManager : IDisposable
 	/// <summary>
 	/// Get all bodies. Note that this can contain invalid body pointers, call sIsValidBodyPointer to check.
 	/// </summary>
-	public BodyVector GetBodies() { return mBodies; }
+	public BodyVector GetBodies() => mBodies;
 
 	/// <summary>
 	/// Get all body IDs under the protection of a lock
@@ -671,7 +671,7 @@ public class BodyManager : IDisposable
 	/// <summary>
 	/// Access a body (not protected by lock)
 	/// </summary>
-	public Body GetBody(in BodyID inID) { return mBodies[(int)inID.GetIndex()]; }
+	public Body GetBody(in BodyID inID) => mBodies[(int)inID.GetIndex()];
 
 	/// <summary>
 	/// Access a body, will return a nullptr if the body ID is no longer valid (not protected by lock)
@@ -708,14 +708,14 @@ public class BodyManager : IDisposable
 	/// <summary>
 	/// Access the mutex for a single body
 	/// </summary>
-	public SharedMutex GetMutexForBody(in BodyID inID) { return mBodyMutexes.GetMutexByObjectIndex(inID.GetIndex()); }
+	public SharedMutex GetMutexForBody(in BodyID inID) => mBodyMutexes.GetMutexByObjectIndex(inID.GetIndex());
 
 	// Bodies are protected using an array of mutexes (so a fixed number, not 1 per body). Each bit in this mask indicates a locked mutex.
 	// using MutexMask = uint64;
 
 	// @name Batch body mutex access (do not use directly)
 	// @{
-	public uint64 GetAllBodiesMutexMask() { return mBodyMutexes.GetNumMutexes() == sizeof(uint64) * 8 ? ~(uint64)0 : ((uint64)1 << (int)mBodyMutexes.GetNumMutexes()) - 1; }
+	public uint64 GetAllBodiesMutexMask() => mBodyMutexes.GetNumMutexes() == sizeof(uint64) * 8 ? ~(uint64)0 : ((uint64)1 << (int)mBodyMutexes.GetNumMutexes()) - 1;
 	public uint64 GetMutexMask(ReadOnlySpan<BodyID> inBodies)
 	{
 		JPH.Assert(sizeof(uint64) * 8 >= mBodyMutexes.GetNumMutexes(), "MutexMask must have enough bits");
@@ -849,7 +849,7 @@ public class BodyManager : IDisposable
 	/// <summary>
 	/// Return the BroadPhaseLayerInterface that this class has been initialized with
 	/// </summary>
-	public BroadPhaseLayerInterface GetBroadPhaseLayerInterface() { return mBroadPhaseLayerInterface!; }
+	public BroadPhaseLayerInterface GetBroadPhaseLayerInterface() => mBroadPhaseLayerInterface!;
 
 	/// <summary>
 	/// Saving state for replay
@@ -1336,7 +1336,7 @@ public class BodyManager : IDisposable
 	/// <summary>
 	/// Lock the active body list, asserts when Activate/DeactivateBody is called.
 	/// </summary>
-	public void SetActiveBodiesLocked(bool inLocked) { mActiveBodiesLocked = inLocked; }
+	public void SetActiveBodiesLocked(bool inLocked) => mActiveBodiesLocked = inLocked;
 
 	/// <summary>
 	/// Per thread override of the locked state, to be used by the PhysicsSystem only!
@@ -1385,7 +1385,7 @@ public class BodyManager : IDisposable
 	/// <summary>
 	/// Increment and get the sequence number of the body
 	/// </summary>
-	private uint8 GetNextSequenceNumber(int inBodyIndex) { return ++mBodySequenceNumbers[inBodyIndex]; }
+	private uint8 GetNextSequenceNumber(int inBodyIndex) => ++mBodySequenceNumbers[inBodyIndex];
 
 	/// <summary>
 	/// Add a single body to mActiveBodies, note doesn't lock the active body mutex!
@@ -1613,25 +1613,13 @@ public class BodyManager : IDisposable
 	[ThreadStatic] private static bool sOverrideAllowActivation;
 	[ThreadStatic] private static bool sOverrideAllowDeactivation;
 
-	private static bool sGetOverrideAllowActivation()
-	{
-		return sOverrideAllowActivation;
-	}
+	private static bool sGetOverrideAllowActivation() => sOverrideAllowActivation;
 
-	private static void sSetOverrideAllowActivation(bool inValue)
-	{
-		sOverrideAllowActivation = inValue;
-	}
+	private static void sSetOverrideAllowActivation(bool inValue) => sOverrideAllowActivation = inValue;
 
-	private static bool sGetOverrideAllowDeactivation()
-	{
-		return sOverrideAllowDeactivation;
-	}
+	private static bool sGetOverrideAllowDeactivation() => sOverrideAllowDeactivation;
 
-	private static void sSetOverrideAllowDeactivation(bool inValue)
-	{
-		sOverrideAllowDeactivation = inValue;
-	}
+	private static void sSetOverrideAllowDeactivation(bool inValue) => sOverrideAllowDeactivation = inValue;
 
 	/// <summary>
 	/// Debug system that tries to limit changes to active bodies during the PhysicsSystem::Update()

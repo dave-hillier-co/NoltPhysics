@@ -20,22 +20,13 @@ public struct AngularFrictionConstraintPart1
 	}
 
 	/// Check if constraint is active
-	public readonly bool IsActive()
-	{
-		return mEffectiveMass != 0.0f;
-	}
+	public readonly bool IsActive() => mEffectiveMass != 0.0f;
 
 	/// Override total lagrange multiplier, can be used to set the initial value for warm starting
-	public void SetTotalLambda(float inLambda)
-	{
-		mTotalLambda = inLambda;
-	}
+	public void SetTotalLambda(float inLambda) => mTotalLambda = inLambda;
 
 	/// Return lagrange multiplier
-	public readonly float GetTotalLambda()
-	{
-		return mTotalLambda;
-	}
+	public readonly float GetTotalLambda() => mTotalLambda;
 
 	// Members of AngularFrictionConstraintPart1
 	// Note: Constructor will not be called
@@ -43,10 +34,7 @@ public struct AngularFrictionConstraintPart1
 	internal Float3 mInvI1_Axis;
 
 	/// Conversion to the base type ContactConstraintPart1 from the repeated fields
-	public static implicit operator ContactConstraintPart1(in AngularFrictionConstraintPart1 inValue)
-	{
-		return new ContactConstraintPart1 { mEffectiveMass = inValue.mEffectiveMass, mTotalLambda = inValue.mTotalLambda };
-	}
+	public static implicit operator ContactConstraintPart1(in AngularFrictionConstraintPart1 inValue) => new ContactConstraintPart1 { mEffectiveMass = inValue.mEffectiveMass, mTotalLambda = inValue.mTotalLambda };
 }
 
 // template <EMotionType Type2>: C# generics cannot take an enum value, so the struct is not generic and carries the members of the Dynamic specialisation
@@ -74,38 +62,23 @@ public struct AngularFrictionConstraintPart
 	}
 
 	/// Check if constraint is active
-	public readonly bool IsActive()
-	{
-		return mEffectiveMass != 0.0f;
-	}
+	public readonly bool IsActive() => mEffectiveMass != 0.0f;
 
 	/// Override total lagrange multiplier, can be used to set the initial value for warm starting
-	public void SetTotalLambda(float inLambda)
-	{
-		mTotalLambda = inLambda;
-	}
+	public void SetTotalLambda(float inLambda) => mTotalLambda = inLambda;
 
 	/// Return lagrange multiplier
-	public readonly float GetTotalLambda()
-	{
-		return mTotalLambda;
-	}
+	public readonly float GetTotalLambda() => mTotalLambda;
 
 	// Members of AngularFrictionConstraintPart2
 	// Note: Constructor will not be called
 	internal Float3 mInvI2_Axis;
 
 	/// Conversion to the base type AngularFrictionConstraintPart1 from the repeated fields
-	public static implicit operator AngularFrictionConstraintPart1(in AngularFrictionConstraintPart inValue)
-	{
-		return new AngularFrictionConstraintPart1 { mEffectiveMass = inValue.mEffectiveMass, mTotalLambda = inValue.mTotalLambda, mInvI1_Axis = inValue.mInvI1_Axis };
-	}
+	public static implicit operator AngularFrictionConstraintPart1(in AngularFrictionConstraintPart inValue) => new AngularFrictionConstraintPart1 { mEffectiveMass = inValue.mEffectiveMass, mTotalLambda = inValue.mTotalLambda, mInvI1_Axis = inValue.mInvI1_Axis };
 
 	/// Conversion to the base type AngularFrictionConstraintPart2 from the repeated fields
-	public static implicit operator AngularFrictionConstraintPart2(in AngularFrictionConstraintPart inValue)
-	{
-		return new AngularFrictionConstraintPart2 { mInvI2_Axis = inValue.mInvI2_Axis };
-	}
+	public static implicit operator AngularFrictionConstraintPart2(in AngularFrictionConstraintPart inValue) => new AngularFrictionConstraintPart2 { mInvI2_Axis = inValue.mInvI2_Axis };
 
 	// Note: Constructor will not be called. This serves as 1 extra float so we can read the previous member using Vec3::sLoadFloat3Unsafe
 	private float mBias;

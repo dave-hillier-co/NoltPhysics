@@ -42,10 +42,7 @@ public class CollideShapeTests
 	// Collector that fails the test
 	private class TestCollideShapeSphere_FailCollideShapeCollector : CollideShapeCollector
 	{
-		public override void AddHit(in CollideShapeResult inResult)
-		{
-			FAIL("Callback should not be called");
-		}
+		public override void AddHit(in CollideShapeResult inResult) => FAIL("Callback should not be called");
 	}
 
 	// Collector that tests that collision happens at position A

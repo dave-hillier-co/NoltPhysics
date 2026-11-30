@@ -38,67 +38,37 @@ public struct CollisionGroup
 	/// <summary>
 	/// Test if two collision groups are equal
 	/// </summary>
-	public static bool operator ==(in CollisionGroup inLHS, in CollisionGroup inRHS)
-	{
-		return inLHS.mGroupFilter == inRHS.mGroupFilter && inLHS.mGroupID == inRHS.mGroupID && inLHS.mSubGroupID == inRHS.mSubGroupID;
-	}
+	public static bool operator ==(in CollisionGroup inLHS, in CollisionGroup inRHS) => inLHS.mGroupFilter == inRHS.mGroupFilter && inLHS.mGroupID == inRHS.mGroupID && inLHS.mSubGroupID == inRHS.mSubGroupID;
 
-	public static bool operator !=(in CollisionGroup inLHS, in CollisionGroup inRHS)
-	{
-		return !(inLHS == inRHS);
-	}
+	public static bool operator !=(in CollisionGroup inLHS, in CollisionGroup inRHS) => !(inLHS == inRHS);
 
-	public override readonly bool Equals(object? obj)
-	{
-		return obj is CollisionGroup other && this == other;
-	}
+	public override readonly bool Equals(object? obj) => obj is CollisionGroup other && this == other;
 
-	public override int GetHashCode()
-	{
-		throw new NotSupportedException();
-	}
+	public override int GetHashCode() => throw new NotSupportedException();
 
 	/// <summary>
 	/// Set the collision group filter
 	/// </summary>
-	public void SetGroupFilter(GroupFilter inFilter)
-	{
-		mGroupFilter = inFilter;
-	}
+	public void SetGroupFilter(GroupFilter inFilter) => mGroupFilter = inFilter;
 
 	/// <summary>
 	/// Get the collision group filter
 	/// </summary>
-	public readonly GroupFilter? GetGroupFilter()
-	{
-		return mGroupFilter;
-	}
+	public readonly GroupFilter? GetGroupFilter() => mGroupFilter;
 
 	/// <summary>
 	/// Set the main group id for this object
 	/// </summary>
-	public void SetGroupID(uint32 inID)
-	{
-		mGroupID = inID;
-	}
+	public void SetGroupID(uint32 inID) => mGroupID = inID;
 
-	public readonly uint32 GetGroupID()
-	{
-		return mGroupID;
-	}
+	public readonly uint32 GetGroupID() => mGroupID;
 
 	/// <summary>
 	/// Add this object to a sub group
 	/// </summary>
-	public void SetSubGroupID(uint32 inID)
-	{
-		mSubGroupID = inID;
-	}
+	public void SetSubGroupID(uint32 inID) => mSubGroupID = inID;
 
-	public readonly uint32 GetSubGroupID()
-	{
-		return mSubGroupID;
-	}
+	public readonly uint32 GetSubGroupID() => mSubGroupID;
 
 	/// <summary>
 	/// Check if this object collides with another object

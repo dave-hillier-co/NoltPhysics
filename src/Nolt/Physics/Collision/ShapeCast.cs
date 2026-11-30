@@ -156,34 +156,25 @@ public readonly struct ShapeCast
 	/// <summary>
 	/// Translate this shape cast by inTranslation.
 	/// </summary>
-	public readonly ShapeCast PostTranslated(Vec3Arg inTranslation)
-	{
-		return new ShapeCast(mShape, mScale, mCenterOfMassStart.PostTranslated(inTranslation), mDirection);
-	}
+	public readonly ShapeCast PostTranslated(Vec3Arg inTranslation) => new ShapeCast(mShape, mScale, mCenterOfMassStart.PostTranslated(inTranslation), mDirection);
 
 	/// <summary>
 	/// Get point with fraction inFraction on ray from mCenterOfMassStart to mCenterOfMassStart + mDirection (0 = start of ray, 1 = end of ray)
 	/// </summary>
-	public readonly Vec3 GetPointOnRay(float inFraction)
-	{
-		return mCenterOfMassStart.GetTranslation() + inFraction * mDirection;
-	}
+	public readonly Vec3 GetPointOnRay(float inFraction) => mCenterOfMassStart.GetTranslation() + inFraction * mDirection;
 
 	/// <summary>
 	/// Construct a shape cast using a world transform for a shape instead of a center of mass transform
 	/// </summary>
-	public static ShapeCast sFromWorldTransform(Shape inShape, Vec3Arg inScale, Mat44Arg inWorldTransform, Vec3Arg inDirection)
-	{
-		return new ShapeCast(inShape, inScale, inWorldTransform.PreTranslated(inShape.GetCenterOfMass()), inDirection);
-	}
+	public static ShapeCast sFromWorldTransform(Shape inShape, Vec3Arg inScale, Mat44Arg inWorldTransform, Vec3Arg inDirection) => new ShapeCast(inShape, inScale, inWorldTransform.PreTranslated(inShape.GetCenterOfMass()), inDirection);
 
-// 	/// <summary>
-// 	/// Implicit conversion to the flattened base ShapeCastT, a copy of the repeated fields
-// 	/// </summary>
-// 	public static implicit operator ShapeCastT<Vec3, Mat44, ShapeCast>(in ShapeCast inValue)
-// 	{
-// 		return new ShapeCastT<Vec3, Mat44, ShapeCast>(inValue.mShape, inValue.mScale, inValue.mCenterOfMassStart, inValue.mDirection, inValue.mShapeWorldBounds);
-// 	}
+	// 	/// <summary>
+	// 	/// Implicit conversion to the flattened base ShapeCastT, a copy of the repeated fields
+	// 	/// </summary>
+	// 	public static implicit operator ShapeCastT<Vec3, Mat44, ShapeCast>(in ShapeCast inValue)
+	// 	{
+	// 		return new ShapeCastT<Vec3, Mat44, ShapeCast>(inValue.mShape, inValue.mScale, inValue.mCenterOfMassStart, inValue.mDirection, inValue.mShapeWorldBounds);
+	// 	}
 
 	// using ShapeCastT<Vec3, Mat44, ShapeCast>::ShapeCastT;
 }
@@ -255,34 +246,25 @@ public readonly struct RShapeCast
 	/// <summary>
 	/// Translate this shape cast by inTranslation.
 	/// </summary>
-	public readonly RShapeCast PostTranslated(Vec3Arg inTranslation)
-	{
-		return new RShapeCast(mShape, mScale, mCenterOfMassStart.PostTranslated(inTranslation), mDirection);
-	}
+	public readonly RShapeCast PostTranslated(Vec3Arg inTranslation) => new RShapeCast(mShape, mScale, mCenterOfMassStart.PostTranslated(inTranslation), mDirection);
 
 	/// <summary>
 	/// Get point with fraction inFraction on ray from mCenterOfMassStart to mCenterOfMassStart + mDirection (0 = start of ray, 1 = end of ray)
 	/// </summary>
-	public readonly RVec3 GetPointOnRay(float inFraction)
-	{
-		return mCenterOfMassStart.GetTranslation() + inFraction * mDirection;
-	}
+	public readonly RVec3 GetPointOnRay(float inFraction) => mCenterOfMassStart.GetTranslation() + inFraction * mDirection;
 
 	/// <summary>
 	/// Construct a shape cast using a world transform for a shape instead of a center of mass transform
 	/// </summary>
-	public static RShapeCast sFromWorldTransform(Shape inShape, Vec3Arg inScale, Mat44Arg inWorldTransform, Vec3Arg inDirection)
-	{
-		return new RShapeCast(inShape, inScale, inWorldTransform.PreTranslated(inShape.GetCenterOfMass()), inDirection);
-	}
+	public static RShapeCast sFromWorldTransform(Shape inShape, Vec3Arg inScale, Mat44Arg inWorldTransform, Vec3Arg inDirection) => new RShapeCast(inShape, inScale, inWorldTransform.PreTranslated(inShape.GetCenterOfMass()), inDirection);
 
-// 	/// <summary>
-// 	/// Implicit conversion to the flattened base ShapeCastT, a copy of the repeated fields
-// 	/// </summary>
-// 	public static implicit operator ShapeCastT<RVec3, RMat44, RShapeCast>(in RShapeCast inValue)
-// 	{
-// 		return new ShapeCastT<RVec3, RMat44, RShapeCast>(inValue.mShape, inValue.mScale, inValue.mCenterOfMassStart, inValue.mDirection, inValue.mShapeWorldBounds);
-// 	}
+	// 	/// <summary>
+	// 	/// Implicit conversion to the flattened base ShapeCastT, a copy of the repeated fields
+	// 	/// </summary>
+	// 	public static implicit operator ShapeCastT<RVec3, RMat44, RShapeCast>(in RShapeCast inValue)
+	// 	{
+	// 		return new ShapeCastT<RVec3, RMat44, RShapeCast>(inValue.mShape, inValue.mScale, inValue.mCenterOfMassStart, inValue.mDirection, inValue.mShapeWorldBounds);
+	// 	}
 
 	// using ShapeCastT<RVec3, RMat44, RShapeCast>::ShapeCastT;
 
@@ -299,10 +281,7 @@ public readonly struct RShapeCast
 	/// <summary>
 	/// Convert to ShapeCast, which implies casting from double precision to single precision
 	/// </summary>
-	public static explicit operator ShapeCast(in RShapeCast inLHS)
-	{
-		return new ShapeCast(inLHS.mShape, inLHS.mScale, inLHS.mCenterOfMassStart.ToMat44(), inLHS.mDirection, inLHS.mShapeWorldBounds);
-	}
+	public static explicit operator ShapeCast(in RShapeCast inLHS) => new ShapeCast(inLHS.mShape, inLHS.mScale, inLHS.mCenterOfMassStart.ToMat44(), inLHS.mDirection, inLHS.mShapeWorldBounds);
 }
 
 /// <summary>
@@ -364,10 +343,7 @@ public struct ShapeCastSettings
 	/// <summary>
 	/// Set the backfacing mode for all shapes
 	/// </summary>
-	public void SetBackFaceMode(EBackFaceMode inMode)
-	{
-		mBackFaceModeTriangles = mBackFaceModeConvex = inMode;
-	}
+	public void SetBackFaceMode(EBackFaceMode inMode) => mBackFaceModeTriangles = mBackFaceModeConvex = inMode;
 
 	/// <summary>
 	/// When &gt; 0 the query shape is inflated by an extra convex radius, this makes it bigger in every direction by this margin. (unit: meter)
@@ -493,10 +469,7 @@ public struct ShapeCastResult : ICollisionCollectorResult
 	/// <summary>
 	/// Function required by the CollisionCollector. A smaller fraction is considered to be a 'better hit'. For rays/cast shapes we can just use the collision fraction. The fraction and penetration depth are combined in such a way that deeper hits at fraction 0 go first.
 	/// </summary>
-	public readonly float GetEarlyOutFraction()
-	{
-		return mFraction > 0.0f ? mFraction : -mPenetrationDepth;
-	}
+	public readonly float GetEarlyOutFraction() => mFraction > 0.0f ? mFraction : -mPenetrationDepth;
 
 	/// <summary>
 	/// Reverses the hit result, swapping contact point 1 with contact point 2 etc.

@@ -22,28 +22,16 @@ public struct IndexedTriangleNoMaterial : IHashable
 	/// <summary>
 	/// Check if two triangles are identical
 	/// </summary>
-	public static bool operator ==(in IndexedTriangleNoMaterial inLHS, in IndexedTriangleNoMaterial inRHS)
-	{
-		return inLHS.mIdx[0] == inRHS.mIdx[0] && inLHS.mIdx[1] == inRHS.mIdx[1] && inLHS.mIdx[2] == inRHS.mIdx[2];
-	}
+	public static bool operator ==(in IndexedTriangleNoMaterial inLHS, in IndexedTriangleNoMaterial inRHS) => inLHS.mIdx[0] == inRHS.mIdx[0] && inLHS.mIdx[1] == inRHS.mIdx[1] && inLHS.mIdx[2] == inRHS.mIdx[2];
 
 	// Required by C#: not in the source
-	public static bool operator !=(in IndexedTriangleNoMaterial inLHS, in IndexedTriangleNoMaterial inRHS)
-	{
-		return !(inLHS == inRHS);
-	}
+	public static bool operator !=(in IndexedTriangleNoMaterial inLHS, in IndexedTriangleNoMaterial inRHS) => !(inLHS == inRHS);
 
 	// Required by C#: not in the source
-	public override readonly bool Equals(object inObj)
-	{
-		return inObj is IndexedTriangleNoMaterial other && this == other;
-	}
+	public override readonly bool Equals(object inObj) => inObj is IndexedTriangleNoMaterial other && this == other;
 
 	// Required by C#: not in the source
-	public override readonly int GetHashCode()
-	{
-		return (int)GetHash();
-	}
+	public override readonly int GetHashCode() => (int)GetHash();
 
 	/// <summary>
 	/// Check if two triangles are equivalent (using the same vertices)
@@ -91,19 +79,14 @@ public struct IndexedTriangleNoMaterial : IHashable
 	/// <summary>
 	/// Get center of triangle
 	/// </summary>
-	public readonly Vec3 GetCentroid(VertexList inVertices)
-	{
-		return (new Vec3(inVertices[(int)mIdx[0]]) + new Vec3(inVertices[(int)mIdx[1]]) + new Vec3(inVertices[(int)mIdx[2]])) / 3.0f;
-	}
+	public readonly Vec3 GetCentroid(VertexList inVertices) => (new Vec3(inVertices[(int)mIdx[0]]) + new Vec3(inVertices[(int)mIdx[1]]) + new Vec3(inVertices[(int)mIdx[2]])) / 3.0f;
 
 	/// <summary>
 	/// Get the hash value of this structure
 	/// </summary>
-	public readonly uint64 GetHash()
-	{
+	public readonly uint64 GetHash() =>
 		// static_assert(sizeof(IndexedTriangleNoMaterial) == 3 * sizeof(uint32), "Class should have no padding");
-		return HashBytes(in this);
-	}
+		HashBytes(in this);
 
 	[System.Runtime.CompilerServices.InlineArray(3)]
 	public struct mIdx_Array
@@ -167,10 +150,7 @@ public struct IndexedTriangle : IHashable, IEquatable<IndexedTriangle>
 	/// <summary>
 	/// Get center of triangle
 	/// </summary>
-	public readonly Vec3 GetCentroid(VertexList inVertices)
-	{
-		return (new Vec3(inVertices[(int)mIdx[0]]) + new Vec3(inVertices[(int)mIdx[1]]) + new Vec3(inVertices[(int)mIdx[2]])) / 3.0f;
-	}
+	public readonly Vec3 GetCentroid(VertexList inVertices) => (new Vec3(inVertices[(int)mIdx[0]]) + new Vec3(inVertices[(int)mIdx[1]]) + new Vec3(inVertices[(int)mIdx[2]])) / 3.0f;
 
 	[System.Runtime.CompilerServices.InlineArray(3)]
 	public struct mIdx_Array
@@ -180,10 +160,7 @@ public struct IndexedTriangle : IHashable, IEquatable<IndexedTriangle>
 
 	public mIdx_Array mIdx;
 
-	public static implicit operator IndexedTriangleNoMaterial(in IndexedTriangle inValue)
-	{
-		return new IndexedTriangleNoMaterial(inValue.mIdx[0], inValue.mIdx[1], inValue.mIdx[2]);
-	}
+	public static implicit operator IndexedTriangleNoMaterial(in IndexedTriangle inValue) => new IndexedTriangleNoMaterial(inValue.mIdx[0], inValue.mIdx[1], inValue.mIdx[2]);
 
 	// Members of IndexedTriangle
 
@@ -216,34 +193,19 @@ public struct IndexedTriangle : IHashable, IEquatable<IndexedTriangle>
 	/// <summary>
 	/// Check if two triangles are identical
 	/// </summary>
-	public static bool operator ==(in IndexedTriangle inLHS, in IndexedTriangle inRHS)
-	{
-		return inLHS.mMaterialIndex == inRHS.mMaterialIndex && inLHS.mUserData == inRHS.mUserData && (IndexedTriangleNoMaterial)inLHS == (IndexedTriangleNoMaterial)inRHS;
-	}
+	public static bool operator ==(in IndexedTriangle inLHS, in IndexedTriangle inRHS) => inLHS.mMaterialIndex == inRHS.mMaterialIndex && inLHS.mUserData == inRHS.mUserData && (IndexedTriangleNoMaterial)inLHS == (IndexedTriangleNoMaterial)inRHS;
 
 	// Required by C#: not in the source
-	public static bool operator !=(in IndexedTriangle inLHS, in IndexedTriangle inRHS)
-	{
-		return !(inLHS == inRHS);
-	}
+	public static bool operator !=(in IndexedTriangle inLHS, in IndexedTriangle inRHS) => !(inLHS == inRHS);
 
 	// Required by C#: not in the source
-	public override readonly bool Equals(object inObj)
-	{
-		return inObj is IndexedTriangle other && this == other;
-	}
+	public override readonly bool Equals(object inObj) => inObj is IndexedTriangle other && this == other;
 
 	// Port: so that the hash table's default KeyEqual compares without boxing
-	public readonly bool Equals(IndexedTriangle inRHS)
-	{
-		return this == inRHS;
-	}
+	public readonly bool Equals(IndexedTriangle inRHS) => this == inRHS;
 
 	// Required by C#: not in the source
-	public override readonly int GetHashCode()
-	{
-		return (int)GetHash();
-	}
+	public override readonly int GetHashCode() => (int)GetHash();
 
 	/// <summary>
 	/// Rotate the vertices so that the lowest vertex becomes the first. This does not change the represented triangle.
@@ -269,11 +231,9 @@ public struct IndexedTriangle : IHashable, IEquatable<IndexedTriangle>
 	/// <summary>
 	/// Get the hash value of this structure
 	/// </summary>
-	public readonly uint64 GetHash()
-	{
+	public readonly uint64 GetHash() =>
 		// static_assert(sizeof(IndexedTriangle) == 5 * sizeof(uint32), "Class should have no padding");
-		return HashBytes(in this);
-	}
+		HashBytes(in this);
 
 	public uint32 mMaterialIndex = 0;
 

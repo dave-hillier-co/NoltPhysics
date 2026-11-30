@@ -95,52 +95,28 @@ public abstract class DecoratedShape : Shape
 	/// <summary>
 	/// Access to the decorated inner shape
 	/// </summary>
-	public Shape GetInnerShape()
-	{
-		return mInnerShape;
-	}
+	public Shape GetInnerShape() => mInnerShape;
 
 	// See Shape::MustBeStatic
-	public override bool MustBeStatic()
-	{
-		return mInnerShape.MustBeStatic();
-	}
+	public override bool MustBeStatic() => mInnerShape.MustBeStatic();
 
 	// See Shape::GetCenterOfMass
-	public override Vec3 GetCenterOfMass()
-	{
-		return mInnerShape.GetCenterOfMass();
-	}
+	public override Vec3 GetCenterOfMass() => mInnerShape.GetCenterOfMass();
 
 	// See Shape::GetSubShapeIDBitsRecursive
-	public override uint GetSubShapeIDBitsRecursive()
-	{
-		return mInnerShape.GetSubShapeIDBitsRecursive();
-	}
+	public override uint GetSubShapeIDBitsRecursive() => mInnerShape.GetSubShapeIDBitsRecursive();
 
 	// See Shape::GetLeafShape
-	public override Shape GetLeafShape(in SubShapeID inSubShapeID, out SubShapeID outRemainder)
-	{
-		return mInnerShape.GetLeafShape(inSubShapeID, out outRemainder);
-	}
+	public override Shape GetLeafShape(in SubShapeID inSubShapeID, out SubShapeID outRemainder) => mInnerShape.GetLeafShape(inSubShapeID, out outRemainder);
 
 	// See Shape::GetMaterial
-	public override PhysicsMaterial GetMaterial(in SubShapeID inSubShapeID)
-	{
-		return mInnerShape.GetMaterial(inSubShapeID);
-	}
+	public override PhysicsMaterial GetMaterial(in SubShapeID inSubShapeID) => mInnerShape.GetMaterial(inSubShapeID);
 
 	// See Shape::GetSupportingFace
-	public override void GetSupportingFace(in SubShapeID inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> outVertices)
-	{
-		mInnerShape.GetSupportingFace(inSubShapeID, inDirection, inScale, inCenterOfMassTransform, ref outVertices);
-	}
+	public override void GetSupportingFace(in SubShapeID inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> outVertices) => mInnerShape.GetSupportingFace(inSubShapeID, inDirection, inScale, inCenterOfMassTransform, ref outVertices);
 
 	// See Shape::GetSubShapeUserData
-	public override uint64 GetSubShapeUserData(in SubShapeID inSubShapeID)
-	{
-		return mInnerShape.GetSubShapeUserData(inSubShapeID);
-	}
+	public override uint64 GetSubShapeUserData(in SubShapeID inSubShapeID) => mInnerShape.GetSubShapeUserData(inSubShapeID);
 
 	// See Shape
 	public override void SaveSubShapeState(ShapeList outSubShapes)
@@ -170,16 +146,10 @@ public abstract class DecoratedShape : Shape
 	}
 
 	// See Shape::IsValidScale
-	public override bool IsValidScale(Vec3Arg inScale)
-	{
-		return mInnerShape.IsValidScale(inScale);
-	}
+	public override bool IsValidScale(Vec3Arg inScale) => mInnerShape.IsValidScale(inScale);
 
 	// See Shape::MakeScaleValid
-	public override Vec3 MakeScaleValid(Vec3Arg inScale)
-	{
-		return mInnerShape.MakeScaleValid(inScale);
-	}
+	public override Vec3 MakeScaleValid(Vec3Arg inScale) => mInnerShape.MakeScaleValid(inScale);
 
 	protected Shape mInnerShape;
 }

@@ -510,7 +510,7 @@ public class PhysicsTests
 		CHECK_APPROX_EQUAL(1.0f / mass, body.GetMotionProperties().GetInverseMass());
 
 		// Simulate while applying force
-		ioContext.Simulate(cSimulationTime, () => { body.AddForce(mass * cAcceleration); });
+		ioContext.Simulate(cSimulationTime, () => body.AddForce(mass * cAcceleration));
 
 		// Test resulting velocity (due to gravity and applied force)
 		CHECK_APPROX_EQUAL(cSimulationTime * (cGravity + cAcceleration), body.GetLinearVelocity(), 1.0e-4f);
@@ -552,7 +552,7 @@ public class PhysicsTests
 		CHECK_APPROX_EQUAL(Mat44.sScale(1.0f / inertia), body.GetMotionProperties().GetLocalSpaceInverseInertia());
 
 		// Simulate while applying torque
-		ioContext.Simulate(cSimulationTime, () => { body.AddTorque(inertia * cAngularAcceleration); });
+		ioContext.Simulate(cSimulationTime, () => body.AddTorque(inertia * cAngularAcceleration));
 
 		// Get resulting angular velocity
 		CHECK_APPROX_EQUAL(cSimulationTime * cAngularAcceleration, body.GetAngularVelocity(), 1.0e-4f);
@@ -2060,20 +2060,11 @@ public class PhysicsTests
 
 	private class TestSelectiveStateSaveAndRestore_MyFilter : StateRecorderFilter
 	{
-		public bool ShouldSaveBody(in BodyID inBodyID)
-		{
-			return mIgnoreBodies.IndexOf(inBodyID) == -1;
-		}
+		public bool ShouldSaveBody(in BodyID inBodyID) => mIgnoreBodies.IndexOf(inBodyID) == -1;
 
-		public override bool ShouldSaveBody(Body inBody)
-		{
-			return ShouldSaveBody(inBody.GetID());
-		}
+		public override bool ShouldSaveBody(Body inBody) => ShouldSaveBody(inBody.GetID());
 
-		public override bool ShouldSaveContact(in BodyID inBody1, in BodyID inBody2)
-		{
-			return ShouldSaveBody(inBody1) && ShouldSaveBody(inBody2);
-		}
+		public override bool ShouldSaveContact(in BodyID inBody1, in BodyID inBody2) => ShouldSaveBody(inBody1) && ShouldSaveBody(inBody2);
 
 		public List<BodyID> mIgnoreBodies = new();
 	}
@@ -2267,10 +2258,7 @@ public class PhysicsTests
 		public TestMultiPartRestoreState_MyFilter(List<BodyID> inStoredBodies) { mStoredBodies = inStoredBodies; }
 		public static implicit operator TestMultiPartRestoreState_MyFilter(List<BodyID> v) => new(v);
 
-		public bool ShouldSaveBody(in BodyID inBodyID)
-		{
-			return mStoredBodies.IndexOf(inBodyID) != -1;
-		}
+		public bool ShouldSaveBody(in BodyID inBodyID) => mStoredBodies.IndexOf(inBodyID) != -1;
 
 		public override bool ShouldSaveBody(Body inBody)
 		{
@@ -2490,10 +2478,7 @@ public class PhysicsTests
 					// Simulate a step to make sure we properly create simulation islands with different motion types in them
 					c.SimulateSingleStep();
 
-					var get_island_index = (Body inBody) =>
-					{
-						return inBody.IsStatic()? MotionProperties.cInactiveIndex : inBody.GetMotionProperties().GetIslandIndexInternal();
-					};
+					var get_island_index = (Body inBody) => inBody.IsStatic() ? MotionProperties.cInactiveIndex : inBody.GetMotionProperties().GetIslandIndexInternal();
 
 					uint32 island_index1 = get_island_index(b1);
 					uint32 island_index2 = get_island_index(b2);

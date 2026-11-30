@@ -20,26 +20,26 @@ public abstract class VehicleCollisionTester
 	/// The object layer the wheel belongs to. This is used to determine which objects the wheel can collide with. Works as BodyCreationSettings::mObjectLayer.
 	/// Used only when the ObjectLayerFilter is not overridden.
 	/// </summary>
-	public ObjectLayer GetObjectLayer() { return mObjectLayer; }
-	public void SetObjectLayer(ObjectLayer inObjectLayer) { mObjectLayer = inObjectLayer; }
+	public ObjectLayer GetObjectLayer() => mObjectLayer;
+	public void SetObjectLayer(ObjectLayer inObjectLayer) => mObjectLayer = inObjectLayer;
 
 	/// <summary>
 	/// Access to the broad phase layer filter, when set this overrides the object layer supplied in the constructor
 	/// </summary>
-	public void SetBroadPhaseLayerFilter(BroadPhaseLayerFilter inFilter) { mBroadPhaseLayerFilter = inFilter; }
-	public BroadPhaseLayerFilter? GetBroadPhaseLayerFilter() { return mBroadPhaseLayerFilter; }
+	public void SetBroadPhaseLayerFilter(BroadPhaseLayerFilter inFilter) => mBroadPhaseLayerFilter = inFilter;
+	public BroadPhaseLayerFilter? GetBroadPhaseLayerFilter() => mBroadPhaseLayerFilter;
 
 	/// <summary>
 	/// Access to the object layer filter, when set this overrides the object layer supplied in the constructor
 	/// </summary>
-	public void SetObjectLayerFilter(ObjectLayerFilter inFilter) { mObjectLayerFilter = inFilter; }
-	public ObjectLayerFilter? GetObjectLayerFilter() { return mObjectLayerFilter; }
+	public void SetObjectLayerFilter(ObjectLayerFilter inFilter) => mObjectLayerFilter = inFilter;
+	public ObjectLayerFilter? GetObjectLayerFilter() => mObjectLayerFilter;
 
 	/// <summary>
 	/// Access to the body filter, when set this overrides the default filter that filters out the vehicle body
 	/// </summary>
-	public void SetBodyFilter(BodyFilter inFilter) { mBodyFilter = inFilter; }
-	public BodyFilter? GetBodyFilter() { return mBodyFilter; }
+	public void SetBodyFilter(BodyFilter inFilter) => mBodyFilter = inFilter;
+	public BodyFilter? GetBodyFilter() => mBodyFilter;
 
 	/// <summary>
 	/// Do a collision test with the world

@@ -150,10 +150,7 @@ public class Mat44Tests
 	}
 
 	[Fact]
-	public void TestMat44Translation()
-	{
-		CHECK(Mat44.sTranslation(new Vec3(2, 3, 4)) == new Mat44(new Vec4(1, 0, 0, 0), new Vec4(0, 1, 0, 0), new Vec4(0, 0, 1, 0), new Vec4(2, 3, 4, 1)));
-	}
+	public void TestMat44Translation() => CHECK(Mat44.sTranslation(new Vec3(2, 3, 4)) == new Mat44(new Vec4(1, 0, 0, 0), new Vec4(0, 1, 0, 0), new Vec4(0, 0, 1, 0), new Vec4(2, 3, 4, 1)));
 
 	[Fact]
 	public void TestMat44Scale()

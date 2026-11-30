@@ -93,10 +93,7 @@ public class ConstraintManager
 	/// <summary>
 	/// Get total number of constraints
 	/// </summary>
-	public uint32 GetNumConstraints()
-	{
-		return (uint32)mConstraints.Count;
-	}
+	public uint32 GetNumConstraints() => (uint32)mConstraints.Count;
 
 	/// <summary>
 	/// Determine the active constraints of a subset of the constraints
@@ -136,10 +133,7 @@ public class ConstraintManager
 	/// <summary>
 	/// In order to have a deterministic simulation, we need to sort the constraints of an island before solving them
 	/// </summary>
-	public static void sSortConstraints(Span<Constraint> inActiveConstraints, Span<uint> inConstraintIdxBegin)
-	{
-		QuickSort(inConstraintIdxBegin, 0, inConstraintIdxBegin.Length, new SortConstraints_Less(inActiveConstraints));
-	}
+	public static void sSortConstraints(Span<Constraint> inActiveConstraints, Span<uint> inConstraintIdxBegin) => QuickSort(inConstraintIdxBegin, 0, inConstraintIdxBegin.Length, new SortConstraints_Less(inActiveConstraints));
 
 	/// <summary>
 	/// Prior to solving the velocity constraints, you must call SetupVelocityConstraints once to precalculate values that are independent of velocity

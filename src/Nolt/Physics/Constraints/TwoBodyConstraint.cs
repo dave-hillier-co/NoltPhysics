@@ -35,18 +35,12 @@ public abstract class TwoBodyConstraint : Constraint
 	/// <summary>
 	/// Get the type of a constraint
 	/// </summary>
-	public override EConstraintType GetType()
-	{
-		return EConstraintType.TwoBodyConstraint;
-	}
+	public override EConstraintType GetType() => EConstraintType.TwoBodyConstraint;
 
 	/// <summary>
 	/// Solver interface
 	/// </summary>
-	public override bool IsActive()
-	{
-		return base.IsActive() && (mBody1.IsActive() || mBody2.IsActive()) && (mBody2.IsDynamic() || mBody1.IsDynamic());
-	}
+	public override bool IsActive() => base.IsActive() && (mBody1.IsActive() || mBody2.IsActive()) && (mBody2.IsDynamic() || mBody1.IsDynamic());
 #if JPH_DEBUG_RENDERER
 	public override void DrawConstraintReferenceFrame(DebugRenderer inRenderer)
 	{
@@ -60,18 +54,12 @@ public abstract class TwoBodyConstraint : Constraint
 	/// <summary>
 	/// Access to the connected bodies
 	/// </summary>
-	public Body GetBody1()
-	{
-		return mBody1;
-	}
+	public Body GetBody1() => mBody1;
 
 	/// <summary>
 	/// Access to the connected bodies
 	/// </summary>
-	public Body GetBody2()
-	{
-		return mBody2;
-	}
+	public Body GetBody2() => mBody2;
 
 	/// <summary>
 	/// Calculates the transform that transforms from constraint space to body 1 space. The first column of the matrix is the primary constraint axis (e.g. the hinge axis / slider direction), second column the secondary etc.
@@ -125,10 +113,7 @@ public abstract class TwoBodyConstraint : Constraint
 	/// <summary>
 	/// Link bodies that are connected by this constraint in the same split. Returns the split index.
 	/// </summary>
-	public override uint BuildIslandSplits(LargeIslandSplitter ioSplitter)
-	{
-		return ioSplitter.AssignSplit(mBody1, mBody2);
-	}
+	public override uint BuildIslandSplits(LargeIslandSplitter ioSplitter) => ioSplitter.AssignSplit(mBody1, mBody2);
 
 	/// <summary>
 	/// The two bodies involved

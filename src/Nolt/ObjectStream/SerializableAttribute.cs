@@ -90,58 +90,40 @@ public sealed class SerializableAttribute
 	/// <summary>
 	/// Name of the attribute
 	/// </summary>
-	public void SetName(string inName) { mName = inName; }
-	public string GetName() { return mName; }
+	public void SetName(string inName) => mName = inName;
+	public string GetName() => mName;
 
 	/// <summary>
 	/// The field this attribute reads and writes (the source's member offset)
 	/// </summary>
-	public PortSerializableField GetField() { return mField; }
+	public PortSerializableField GetField() => mField;
 
 	/// <summary>
 	/// In case this attribute contains an RTTI type, return it (note that a Array&lt;sometype&gt; will return the rtti of sometype)
 	/// </summary>
-	public System.Type? GetMemberPrimitiveType()
-	{
-		return mType.GetPrimitiveTypeOfType();
-	}
+	public System.Type? GetMemberPrimitiveType() => mType.GetPrimitiveTypeOfType();
 
 	/// <summary>
 	/// Check if this attribute is of a specific type
 	/// </summary>
-	public bool IsType(int inArrayDepth, EOSDataType inDataType, string inClassName)
-	{
-		return mType.IsType(inArrayDepth, inDataType, inClassName);
-	}
+	public bool IsType(int inArrayDepth, EOSDataType inDataType, string inClassName) => mType.IsType(inArrayDepth, inDataType, inClassName);
 
 	/// <summary>
 	/// Read the data for this attribute into attribute containing class inObject (a class instance, or a boxed struct that is modified in place)
 	/// </summary>
-	public bool ReadData(IObjectStreamIn ioStream, object inObject)
-	{
-		return ReadData(ioStream, inObject, null);
-	}
+	public bool ReadData(IObjectStreamIn ioStream, object inObject) => ReadData(ioStream, inObject, null);
 
-	internal bool ReadData(IObjectStreamIn ioStream, object inObject, OSLocation? inObjectLocation)
-	{
-		return mType.ReadData(ioStream, sLocation(inObject, inObjectLocation));
-	}
+	internal bool ReadData(IObjectStreamIn ioStream, object inObject, OSLocation? inObjectLocation) => mType.ReadData(ioStream, sLocation(inObject, inObjectLocation));
 
 	/// <summary>
 	/// Write the data for this attribute from attribute containing class inObject
 	/// </summary>
-	public void WriteData(IObjectStreamOut ioStream, object inObject)
-	{
-		mType.WriteData(ioStream, mField.GetValue(inObject));
-	}
+	public void WriteData(IObjectStreamOut ioStream, object inObject) => mType.WriteData(ioStream, mField.GetValue(inObject));
 
 	/// <summary>
 	/// Write the data type of this attribute to a stream
 	/// </summary>
-	public void WriteDataType(IObjectStreamOut ioStream)
-	{
-		mType.WriteDataType(ioStream);
-	}
+	public void WriteDataType(IObjectStreamOut ioStream) => mType.WriteDataType(ioStream);
 
 	private OSLocation sLocation(object inObject, OSLocation? inObjectLocation)
 	{
@@ -150,10 +132,7 @@ public sealed class SerializableAttribute
 	}
 
 	// Store a converted value in the member (the source writes through GetMemberPointer)
-	internal void SetMemberValue(object inObject, OSLocation? inObjectLocation, object inValue)
-	{
-		sLocation(inObject, inObjectLocation).Set(inValue);
-	}
+	internal void SetMemberValue(object inObject, OSLocation? inObjectLocation, object inValue) => sLocation(inObject, inObjectLocation).Set(inValue);
 
 	/// <summary>
 	/// RTTI::GetAttributeCount and RTTI::GetAttribute: the attributes of a class in the order the source writes them, attributes of base classes first

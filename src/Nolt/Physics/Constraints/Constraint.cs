@@ -66,10 +66,7 @@ public class ConstraintSettings : SerializableObject
 	/// <summary>
 	/// Saves the contents of the constraint settings in binary form to inStream.
 	/// </summary>
-	public virtual void SaveBinaryState(StreamOut inStream)
-	{
-		SaveBinaryStateConstraintSettings(inStream);
-	}
+	public virtual void SaveBinaryState(StreamOut inStream) => SaveBinaryStateConstraintSettings(inStream);
 
 	/// <summary>
 	/// Non-virtual body of ConstraintSettings::SaveBinaryState, so derived classes can make the C++ qualified call that skips intermediate overrides
@@ -87,10 +84,7 @@ public class ConstraintSettings : SerializableObject
 	/// <summary>
 	/// Creates a constraint of the correct type and restores its contents from the binary stream inStream.
 	/// </summary>
-	public static Result<ConstraintSettings> sRestoreFromBinaryState(StreamIn inStream)
-	{
-		return StreamUtils.RestoreObject<ConstraintSettings>(inStream, (ConstraintSettings inObject, StreamIn inRestoreStream) => inObject.RestoreBinaryState(inRestoreStream));
-	}
+	public static Result<ConstraintSettings> sRestoreFromBinaryState(StreamIn inStream) => StreamUtils.RestoreObject<ConstraintSettings>(inStream, (ConstraintSettings inObject, StreamIn inRestoreStream) => inObject.RestoreBinaryState(inRestoreStream));
 
 	/// <summary>
 	/// If this constraint is enabled initially. Use Constraint::SetEnabled to toggle after creation.
@@ -139,10 +133,7 @@ public class ConstraintSettings : SerializableObject
 	/// <summary>
 	/// This function should not be called directly, it is used by sRestoreFromBinaryState.
 	/// </summary>
-	protected virtual void RestoreBinaryState(StreamIn inStream)
-	{
-		RestoreBinaryStateConstraintSettings(inStream);
-	}
+	protected virtual void RestoreBinaryState(StreamIn inStream) => RestoreBinaryStateConstraintSettings(inStream);
 
 	/// <summary>
 	/// Non-virtual body of ConstraintSettings::RestoreBinaryState, so derived classes can make the C++ qualified call that skips intermediate overrides
@@ -186,10 +177,7 @@ public abstract class Constraint
 	/// <summary>
 	/// Get the type of a constraint
 	/// </summary>
-	public new virtual EConstraintType GetType()
-	{
-		return EConstraintType.Constraint;
-	}
+	public new virtual EConstraintType GetType() => EConstraintType.Constraint;
 
 	/// <summary>
 	/// Get the sub type of a constraint
@@ -200,15 +188,9 @@ public abstract class Constraint
 	/// Priority of the constraint when solving. Higher numbers have are more likely to be solved correctly.
 	/// Note that if you want a deterministic simulation and you cannot guarantee the order in which constraints are added/removed, you can make the priority for all constraints unique to get a deterministic ordering.
 	/// </summary>
-	public uint32 GetConstraintPriority()
-	{
-		return mConstraintPriority;
-	}
+	public uint32 GetConstraintPriority() => mConstraintPriority;
 
-	public void SetConstraintPriority(uint32 inPriority)
-	{
-		mConstraintPriority = inPriority;
-	}
+	public void SetConstraintPriority(uint32 inPriority) => mConstraintPriority = inPriority;
 
 	/// <summary>
 	/// Used only when the constraint is active. Override for the number of solver velocity iterations to run, 0 means use the default in PhysicsSettings::mNumVelocitySteps. The number of iterations to use is the max of all contacts and constraints in the island.
@@ -219,10 +201,7 @@ public abstract class Constraint
 		mNumVelocityStepsOverride = (uint8)inN;
 	}
 
-	public uint GetNumVelocityStepsOverride()
-	{
-		return mNumVelocityStepsOverride;
-	}
+	public uint GetNumVelocityStepsOverride() => mNumVelocityStepsOverride;
 
 	/// <summary>
 	/// Used only when the constraint is active. Override for the number of solver position iterations to run, 0 means use the default in PhysicsSettings::mNumPositionSteps. The number of iterations to use is the max of all contacts and constraints in the island.
@@ -233,10 +212,7 @@ public abstract class Constraint
 		mNumPositionStepsOverride = (uint8)inN;
 	}
 
-	public uint GetNumPositionStepsOverride()
-	{
-		return mNumPositionStepsOverride;
-	}
+	public uint GetNumPositionStepsOverride() => mNumPositionStepsOverride;
 
 	/// <summary>
 	/// Enable / disable this constraint. This can e.g. be used to implement a breakable constraint by detecting that the constraint impulse
@@ -244,31 +220,19 @@ public abstract class Constraint
 	/// Note that although a disabled constraint will not affect the simulation in any way anymore, it does incur some processing overhead.
 	/// Alternatively you can remove a constraint from the constraint manager (which may be more costly if you want to disable the constraint for a short while).
 	/// </summary>
-	public void SetEnabled(bool inEnabled)
-	{
-		mEnabled = inEnabled;
-	}
+	public void SetEnabled(bool inEnabled) => mEnabled = inEnabled;
 
 	/// <summary>
 	/// Test if a constraint is enabled.
 	/// </summary>
-	public bool GetEnabled()
-	{
-		return mEnabled;
-	}
+	public bool GetEnabled() => mEnabled;
 
 	/// <summary>
 	/// Access to the user data, can be used for anything by the application
 	/// </summary>
-	public uint64 GetUserData()
-	{
-		return mUserData;
-	}
+	public uint64 GetUserData() => mUserData;
 
-	public void SetUserData(uint64 inUserData)
-	{
-		mUserData = inUserData;
-	}
+	public void SetUserData(uint64 inUserData) => mUserData = inUserData;
 
 	/// <summary>
 	/// Notify the constraint that the shape of a body has changed and that its center of mass has moved by inDeltaCOM.
@@ -292,10 +256,7 @@ public abstract class Constraint
 	/// <summary>
 	/// @{
 	/// </summary>
-	public virtual bool IsActive()
-	{
-		return mEnabled;
-	}
+	public virtual bool IsActive() => mEnabled;
 
 	public abstract void SetupVelocityConstraint(float inDeltaTime);
 
@@ -344,18 +305,12 @@ public abstract class Constraint
 	/// <summary>
 	/// Saving state for replay
 	/// </summary>
-	public virtual void SaveState(StateRecorder inStream)
-	{
-		inStream.Write(mEnabled);
-	}
+	public virtual void SaveState(StateRecorder inStream) => inStream.Write(mEnabled);
 
 	/// <summary>
 	/// Restoring state for replay
 	/// </summary>
-	public virtual void RestoreState(StateRecorder inStream)
-	{
-		inStream.Read(ref mEnabled);
-	}
+	public virtual void RestoreState(StateRecorder inStream) => inStream.Read(ref mEnabled);
 
 	/// <summary>
 	/// Debug function to convert a constraint to its settings, note that this will not save to which bodies the constraint is connected to

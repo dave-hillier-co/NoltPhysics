@@ -40,50 +40,26 @@ public readonly struct BroadPhaseLayer
 	// C# assignment copies the fields; no declaration is needed.
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool operator ==(in BroadPhaseLayer inLHS, in BroadPhaseLayer inRHS)
-	{
-		return inLHS.mValue == inRHS.mValue;
-	}
+	public static bool operator ==(in BroadPhaseLayer inLHS, in BroadPhaseLayer inRHS) => inLHS.mValue == inRHS.mValue;
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool operator !=(in BroadPhaseLayer inLHS, in BroadPhaseLayer inRHS)
-	{
-		return inLHS.mValue != inRHS.mValue;
-	}
+	public static bool operator !=(in BroadPhaseLayer inLHS, in BroadPhaseLayer inRHS) => inLHS.mValue != inRHS.mValue;
 
-	public override readonly bool Equals(object obj)
-	{
-		return obj is BroadPhaseLayer other && this == other;
-	}
+	public override readonly bool Equals(object obj) => obj is BroadPhaseLayer other && this == other;
 
-	public override int GetHashCode()
-	{
-		throw new NotSupportedException();
-	}
+	public override int GetHashCode() => throw new NotSupportedException();
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool operator <(in BroadPhaseLayer inLHS, in BroadPhaseLayer inRHS)
-	{
-		return inLHS.mValue < inRHS.mValue;
-	}
+	public static bool operator <(in BroadPhaseLayer inLHS, in BroadPhaseLayer inRHS) => inLHS.mValue < inRHS.mValue;
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool operator >(in BroadPhaseLayer inLHS, in BroadPhaseLayer inRHS)
-	{
-		return inLHS.mValue > inRHS.mValue;
-	}
+	public static bool operator >(in BroadPhaseLayer inLHS, in BroadPhaseLayer inRHS) => inLHS.mValue > inRHS.mValue;
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static explicit operator uint8(in BroadPhaseLayer inLHS)
-	{
-		return inLHS.mValue;
-	}
+	public static explicit operator uint8(in BroadPhaseLayer inLHS) => inLHS.mValue;
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly uint8 GetValue()
-	{
-		return mValue;
-	}
+	public readonly uint8 GetValue() => mValue;
 
 	private readonly uint8 mValue;
 }
@@ -125,10 +101,7 @@ public class ObjectVsBroadPhaseLayerFilter
 	/// <summary>
 	/// Returns true if an object layer should collide with a broadphase layer
 	/// </summary>
-	public virtual bool ShouldCollide(ObjectLayer inLayer1, BroadPhaseLayer inLayer2)
-	{
-		return true;
-	}
+	public virtual bool ShouldCollide(ObjectLayer inLayer1, BroadPhaseLayer inLayer2) => true;
 }
 
 /// <summary>
@@ -141,10 +114,7 @@ public class BroadPhaseLayerFilter
 	/// <summary>
 	/// Function to filter out broadphase layers when doing collision query test (return true to allow testing against objects with this layer)
 	/// </summary>
-	public virtual bool ShouldCollide(BroadPhaseLayer inLayer)
-	{
-		return true;
-	}
+	public virtual bool ShouldCollide(BroadPhaseLayer inLayer) => true;
 }
 
 /// <summary>
@@ -162,10 +132,7 @@ public class DefaultBroadPhaseLayerFilter : BroadPhaseLayerFilter
 	}
 
 	// See BroadPhaseLayerFilter::ShouldCollide
-	public override bool ShouldCollide(BroadPhaseLayer inLayer)
-	{
-		return mObjectVsBroadPhaseLayerFilter.ShouldCollide(mLayer, inLayer);
-	}
+	public override bool ShouldCollide(BroadPhaseLayer inLayer) => mObjectVsBroadPhaseLayerFilter.ShouldCollide(mLayer, inLayer);
 
 	private readonly ObjectVsBroadPhaseLayerFilter mObjectVsBroadPhaseLayerFilter;
 	private readonly ObjectLayer mLayer;
@@ -185,10 +152,7 @@ public class SpecifiedBroadPhaseLayerFilter : BroadPhaseLayerFilter
 	}
 
 	// See BroadPhaseLayerFilter::ShouldCollide
-	public override bool ShouldCollide(BroadPhaseLayer inLayer)
-	{
-		return mLayer == inLayer;
-	}
+	public override bool ShouldCollide(BroadPhaseLayer inLayer) => mLayer == inLayer;
 
 	private BroadPhaseLayer mLayer;
 }

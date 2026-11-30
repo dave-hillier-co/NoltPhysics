@@ -102,35 +102,23 @@ public abstract class JobSystem
 		/// <summary>
 		/// Check if this handle contains a job
 		/// </summary>
-		public bool IsValid()
-		{
-			return mBase != null;
-		}
+		public bool IsValid() => mBase != null;
 
 		/// <summary>
 		/// Check if this job has finished executing
 		/// </summary>
-		public bool IsDone()
-		{
-			return mBase != null && mBase.IsDone();
-		}
+		public bool IsDone() => mBase != null && mBase.IsDone();
 
 		/// <summary>
 		/// Add to the dependency counter.
 		/// </summary>
-		public void AddDependency(int inCount = 1)
-		{
-			mBase.AddDependency(inCount);
-		}
+		public void AddDependency(int inCount = 1) => mBase.AddDependency(inCount);
 
 		/// <summary>
 		/// Remove from the dependency counter. Job will start whenever the dependency counter reaches zero
 		/// and if it does it is no longer valid to call the AddDependency/RemoveDependency functions.
 		/// </summary>
-		public void RemoveDependency(int inCount = 1)
-		{
-			mBase.RemoveDependencyAndQueue(inCount);
-		}
+		public void RemoveDependency(int inCount = 1) => mBase.RemoveDependencyAndQueue(inCount);
 
 		/// <summary>
 		/// Remove a dependency from a batch of jobs at once, this can be more efficient than removing them one by one as it requires less locking
@@ -172,17 +160,11 @@ public abstract class JobSystem
 		/// <summary>
 		/// Helper function to remove dependencies on a static array of job handles
 		/// </summary>
-		public static void sRemoveDependencies(ref StaticArray<JobHandle, Storage_32<JobHandle>> inHandles, int inCount = 1)
-		{
-			sRemoveDependencies(inHandles.AsSpan(), inCount);
-		}
+		public static void sRemoveDependencies(ref StaticArray<JobHandle, Storage_32<JobHandle>> inHandles, int inCount = 1) => sRemoveDependencies(inHandles.AsSpan(), inCount);
 
 		// Inherit the GetPtr function, only to be used by the JobSystem
 		// using Ref<Job>::GetPtr;
-		internal Job? GetPtr()
-		{
-			return mBase;
-		}
+		internal Job? GetPtr() => mBase;
 	}
 
 	/// <summary>
@@ -270,10 +252,7 @@ public abstract class JobSystem
 		/// <summary>
 		/// Get the jobs system to which this job belongs
 		/// </summary>
-		public JobSystem GetJobSystem()
-		{
-			return mJobSystem;
-		}
+		public JobSystem GetJobSystem() => mJobSystem;
 
 
 		/// <summary>
@@ -364,18 +343,12 @@ public abstract class JobSystem
 		/// <summary>
 		/// Test if the job can be executed
 		/// </summary>
-		public bool CanBeExecuted()
-		{
-			return Volatile.Read(ref mNumDependencies) == 0;
-		}
+		public bool CanBeExecuted() => Volatile.Read(ref mNumDependencies) == 0;
 
 		/// <summary>
 		/// Test if the job finished executing. If this returns true, the side effects of the job function are visible to the calling thread.
 		/// </summary>
-		public bool IsDone()
-		{
-			return Volatile.Read(ref mNumDependencies) == cDoneState;
-		}
+		public bool IsDone() => Volatile.Read(ref mNumDependencies) == cDoneState;
 
 		/// <summary>Value of mNumDependencies when job is executing</summary>
 		public const uint cExecutingState = 0xe0e0e0e0;

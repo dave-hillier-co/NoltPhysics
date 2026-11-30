@@ -41,10 +41,7 @@ public abstract class VehicleController
 	/// <summary>
 	/// Access the vehicle constraint that this controller is part of
 	/// </summary>
-	public VehicleConstraint GetConstraint()
-	{
-		return mConstraint;
-	}
+	public VehicleConstraint GetConstraint() => mConstraint;
 
 	// public VehicleConstraint GetConstraint() { return mConstraint; }
 

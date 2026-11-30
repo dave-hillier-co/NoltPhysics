@@ -13,19 +13,19 @@ public abstract class PerformanceTestScene
 	public abstract string GetName();
 
 	// Get the number of MB that the temp allocator should preallocate
-	public virtual size_t GetTempAllocatorSizeMB() { return 32; }
+	public virtual size_t GetTempAllocatorSizeMB() => 32;
 
 	// Get the max number of bodies to support in the physics system
-	public virtual uint GetMaxBodies() { return 10240; }
+	public virtual uint GetMaxBodies() => 10240;
 
 	// Get the max number of body pairs to support in the physics system
-	public virtual uint GetMaxBodyPairs() { return 65536; }
+	public virtual uint GetMaxBodyPairs() => 65536;
 
 	// Get the max number of contact constraints to support in the physics system
-	public virtual uint GetMaxContactConstraints() { return 20480; }
+	public virtual uint GetMaxContactConstraints() => 20480;
 
 	// Load assets for the scene
-	public virtual bool Load(string inAssetPath) { return true; }
+	public virtual bool Load(string inAssetPath) => true;
 
 	// Start a new test by adding objects to inPhysicsSystem
 	public abstract void StartTest(PhysicsSystem inPhysicsSystem, EMotionQuality inMotionQuality);

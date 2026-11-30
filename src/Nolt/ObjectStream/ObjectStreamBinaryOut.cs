@@ -34,10 +34,7 @@ public class ObjectStreamBinaryOut : ObjectStreamOut
 		StreamWrite(b);
 	}
 
-	public override void WriteName(string inName)
-	{
-		WritePrimitiveData(inName);
-	}
+	public override void WriteName(string inName) => WritePrimitiveData(inName);
 
 	public override void WriteIdentifier(uint32 inIdentifier)
 	{

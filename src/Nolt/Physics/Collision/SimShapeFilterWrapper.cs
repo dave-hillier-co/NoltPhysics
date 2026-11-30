@@ -51,34 +51,22 @@ public class SimShapeFilterWrapper : ShapeFilter
 	/// <summary>
 	/// Forward to the simulation shape filter
 	/// </summary>
-	public override bool ShouldCollide(Shape inShape1, in SubShapeID inSubShapeIDOfShape1, Shape inShape2, in SubShapeID inSubShapeIDOfShape2)
-	{
-		return mFilter.ShouldCollide(mBody1, inShape1, inSubShapeIDOfShape1, mBody2, inShape2, inSubShapeIDOfShape2);
-	}
+	public override bool ShouldCollide(Shape inShape1, in SubShapeID inSubShapeIDOfShape1, Shape inShape2, in SubShapeID inSubShapeIDOfShape2) => mFilter.ShouldCollide(mBody1, inShape1, inSubShapeIDOfShape1, mBody2, inShape2, inSubShapeIDOfShape2);
 
 	/// <summary>
 	/// Forward to the simulation shape filter
 	/// </summary>
-	public override bool ShouldCollide(Shape inShape2, in SubShapeID inSubShapeIDOfShape2)
-	{
-		return mFilter.ShouldCollide(mBody1, mBody1.GetShape(), new SubShapeID(), mBody2, inShape2, inSubShapeIDOfShape2);
-	}
+	public override bool ShouldCollide(Shape inShape2, in SubShapeID inSubShapeIDOfShape2) => mFilter.ShouldCollide(mBody1, mBody1.GetShape(), new SubShapeID(), mBody2, inShape2, inSubShapeIDOfShape2);
 
 	/// <summary>
 	/// Set the body we're colliding against
 	/// </summary>
-	public void SetBody2(Body inBody2)
-	{
-		mBody2 = inBody2;
-	}
+	public void SetBody2(Body inBody2) => mBody2 = inBody2;
 
 	/// <summary>
 	/// Returns the actual filter to use for collision detection
 	/// </summary>
-	public ShapeFilter GetFilter()
-	{
-		return mFinalFilter;
-	}
+	public ShapeFilter GetFilter() => mFinalFilter;
 
 	private ShapeFilter mFinalFilter;
 	private SimShapeFilter? mFilter;

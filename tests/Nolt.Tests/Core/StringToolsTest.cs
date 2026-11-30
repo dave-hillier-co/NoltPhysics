@@ -79,10 +79,7 @@ public class StringToolsTest
 	}
 
 	[Fact]
-	public void ToLower()
-	{
-		CHECK(JPH.ToLower("123 HeLlO!") == "123 hello!");
-	}
+	public void ToLower() => CHECK(JPH.ToLower("123 HeLlO!") == "123 hello!");
 
 	[Fact]
 	public void NibbleToBinary()

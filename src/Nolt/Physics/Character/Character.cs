@@ -91,35 +91,24 @@ public class Character : CharacterBase, IDisposable
 	/// <summary>
 	/// Destructor
 	/// </summary>
-	public void Dispose()
-	{
+	public void Dispose() =>
 		// Destroy the body
 		mSystem.GetBodyInterface().DestroyBody(mBodyID);
-	}
 
 	/// <summary>
 	/// Add bodies and constraints to the system and optionally activate the bodies
 	/// </summary>
-	public void AddToPhysicsSystem(EActivation inActivationMode = EActivation.Activate, bool inLockBodies = true)
-	{
-		sCharacterGetBodyInterface(mSystem, inLockBodies).AddBody(mBodyID, inActivationMode);
-	}
+	public void AddToPhysicsSystem(EActivation inActivationMode = EActivation.Activate, bool inLockBodies = true) => sCharacterGetBodyInterface(mSystem, inLockBodies).AddBody(mBodyID, inActivationMode);
 
 	/// <summary>
 	/// Remove bodies and constraints from the system
 	/// </summary>
-	public void RemoveFromPhysicsSystem(bool inLockBodies = true)
-	{
-		sCharacterGetBodyInterface(mSystem, inLockBodies).RemoveBody(mBodyID);
-	}
+	public void RemoveFromPhysicsSystem(bool inLockBodies = true) => sCharacterGetBodyInterface(mSystem, inLockBodies).RemoveBody(mBodyID);
 
 	/// <summary>
 	/// Wake up the character
 	/// </summary>
-	public void Activate(bool inLockBodies = true)
-	{
-		sCharacterGetBodyInterface(mSystem, inLockBodies).ActivateBody(mBodyID);
-	}
+	public void Activate(bool inLockBodies = true) => sCharacterGetBodyInterface(mSystem, inLockBodies).ActivateBody(mBodyID);
 
 	// Collector that finds the hit with the normal that is the most 'up' (local class of PostSimulation, hoisted)
 	private class PostSimulation_MyCollector : CollideShapeCollector
@@ -217,116 +206,77 @@ public class Character : CharacterBase, IDisposable
 	/// <summary>
 	/// Control the velocity of the character
 	/// </summary>
-	public void SetLinearAndAngularVelocity(Vec3Arg inLinearVelocity, Vec3Arg inAngularVelocity, bool inLockBodies = true)
-	{
-		sCharacterGetBodyInterface(mSystem, inLockBodies).SetLinearAndAngularVelocity(mBodyID, inLinearVelocity, inAngularVelocity);
-	}
+	public void SetLinearAndAngularVelocity(Vec3Arg inLinearVelocity, Vec3Arg inAngularVelocity, bool inLockBodies = true) => sCharacterGetBodyInterface(mSystem, inLockBodies).SetLinearAndAngularVelocity(mBodyID, inLinearVelocity, inAngularVelocity);
 
 	/// <summary>
 	/// Get the linear velocity of the character (m / s)
 	/// </summary>
-	public Vec3 GetLinearVelocity(bool inLockBodies = true)
-	{
-		return sCharacterGetBodyInterface(mSystem, inLockBodies).GetLinearVelocity(mBodyID);
-	}
+	public Vec3 GetLinearVelocity(bool inLockBodies = true) => sCharacterGetBodyInterface(mSystem, inLockBodies).GetLinearVelocity(mBodyID);
 
 	/// <summary>
 	/// Set the linear velocity of the character (m / s)
 	/// </summary>
-	public void SetLinearVelocity(Vec3Arg inLinearVelocity, bool inLockBodies = true)
-	{
-		sCharacterGetBodyInterface(mSystem, inLockBodies).SetLinearVelocity(mBodyID, inLinearVelocity);
-	}
+	public void SetLinearVelocity(Vec3Arg inLinearVelocity, bool inLockBodies = true) => sCharacterGetBodyInterface(mSystem, inLockBodies).SetLinearVelocity(mBodyID, inLinearVelocity);
 
 	/// <summary>
 	/// Add world space linear velocity to current velocity (m / s)
 	/// </summary>
-	public void AddLinearVelocity(Vec3Arg inLinearVelocity, bool inLockBodies = true)
-	{
-		sCharacterGetBodyInterface(mSystem, inLockBodies).AddLinearVelocity(mBodyID, inLinearVelocity);
-	}
+	public void AddLinearVelocity(Vec3Arg inLinearVelocity, bool inLockBodies = true) => sCharacterGetBodyInterface(mSystem, inLockBodies).AddLinearVelocity(mBodyID, inLinearVelocity);
 
 	/// <summary>
 	/// Add impulse to the center of mass of the character
 	/// </summary>
-	public void AddImpulse(Vec3Arg inImpulse, bool inLockBodies = true)
-	{
-		sCharacterGetBodyInterface(mSystem, inLockBodies).AddImpulse(mBodyID, inImpulse);
-	}
+	public void AddImpulse(Vec3Arg inImpulse, bool inLockBodies = true) => sCharacterGetBodyInterface(mSystem, inLockBodies).AddImpulse(mBodyID, inImpulse);
 
 	/// <summary>
 	/// Get the body associated with this character
 	/// </summary>
-	public BodyID GetBodyID() { return mBodyID; }
+	public BodyID GetBodyID() => mBodyID;
 
 	/// <summary>
 	/// Get position / rotation of the body
 	/// </summary>
-	public void GetPositionAndRotation(out RVec3 outPosition, out Quat outRotation, bool inLockBodies = true)
-	{
-		sCharacterGetBodyInterface(mSystem, inLockBodies).GetPositionAndRotation(mBodyID, out outPosition, out outRotation);
-	}
+	public void GetPositionAndRotation(out RVec3 outPosition, out Quat outRotation, bool inLockBodies = true) => sCharacterGetBodyInterface(mSystem, inLockBodies).GetPositionAndRotation(mBodyID, out outPosition, out outRotation);
 
 	/// <summary>
 	/// Set the position / rotation of the body, optionally activating it.
 	/// </summary>
-	public void SetPositionAndRotation(RVec3Arg inPosition, QuatArg inRotation, EActivation inActivationMode = EActivation.Activate, bool inLockBodies = true)
-	{
-		sCharacterGetBodyInterface(mSystem, inLockBodies).SetPositionAndRotation(mBodyID, inPosition, inRotation, inActivationMode);
-	}
+	public void SetPositionAndRotation(RVec3Arg inPosition, QuatArg inRotation, EActivation inActivationMode = EActivation.Activate, bool inLockBodies = true) => sCharacterGetBodyInterface(mSystem, inLockBodies).SetPositionAndRotation(mBodyID, inPosition, inRotation, inActivationMode);
 
 	/// <summary>
 	/// Get the position of the character
 	/// </summary>
-	public RVec3 GetPosition(bool inLockBodies = true)
-	{
-		return sCharacterGetBodyInterface(mSystem, inLockBodies).GetPosition(mBodyID);
-	}
+	public RVec3 GetPosition(bool inLockBodies = true) => sCharacterGetBodyInterface(mSystem, inLockBodies).GetPosition(mBodyID);
 
 	/// <summary>
 	/// Set the position of the character, optionally activating it.
 	/// </summary>
-	public void SetPosition(RVec3Arg inPosition, EActivation inActivationMode = EActivation.Activate, bool inLockBodies = true)
-	{
-		sCharacterGetBodyInterface(mSystem, inLockBodies).SetPosition(mBodyID, inPosition, inActivationMode);
-	}
+	public void SetPosition(RVec3Arg inPosition, EActivation inActivationMode = EActivation.Activate, bool inLockBodies = true) => sCharacterGetBodyInterface(mSystem, inLockBodies).SetPosition(mBodyID, inPosition, inActivationMode);
 
 	/// <summary>
 	/// Get the rotation of the character
 	/// </summary>
-	public Quat GetRotation(bool inLockBodies = true)
-	{
-		return sCharacterGetBodyInterface(mSystem, inLockBodies).GetRotation(mBodyID);
-	}
+	public Quat GetRotation(bool inLockBodies = true) => sCharacterGetBodyInterface(mSystem, inLockBodies).GetRotation(mBodyID);
 
 	/// <summary>
 	/// Set the rotation of the character, optionally activating it.
 	/// </summary>
-	public void SetRotation(QuatArg inRotation, EActivation inActivationMode = EActivation.Activate, bool inLockBodies = true)
-	{
-		sCharacterGetBodyInterface(mSystem, inLockBodies).SetRotation(mBodyID, inRotation, inActivationMode);
-	}
+	public void SetRotation(QuatArg inRotation, EActivation inActivationMode = EActivation.Activate, bool inLockBodies = true) => sCharacterGetBodyInterface(mSystem, inLockBodies).SetRotation(mBodyID, inRotation, inActivationMode);
 
 	/// <summary>
 	/// Position of the center of mass of the underlying rigid body
 	/// </summary>
-	public RVec3 GetCenterOfMassPosition(bool inLockBodies = true)
-	{
-		return sCharacterGetBodyInterface(mSystem, inLockBodies).GetCenterOfMassPosition(mBodyID);
-	}
+	public RVec3 GetCenterOfMassPosition(bool inLockBodies = true) => sCharacterGetBodyInterface(mSystem, inLockBodies).GetCenterOfMassPosition(mBodyID);
 
 	/// <summary>
 	/// Calculate the world transform of the character
 	/// </summary>
-	public RMat44 GetWorldTransform(bool inLockBodies = true)
-	{
-		return sCharacterGetBodyInterface(mSystem, inLockBodies).GetWorldTransform(mBodyID);
-	}
+	public RMat44 GetWorldTransform(bool inLockBodies = true) => sCharacterGetBodyInterface(mSystem, inLockBodies).GetWorldTransform(mBodyID);
 
 	/// <summary>
 	/// Get the layer of the character
 	/// </summary>
-	public ObjectLayer GetLayer() { return mLayer; }
+	public ObjectLayer GetLayer() => mLayer;
 
 	/// <summary>
 	/// Update the layer of the character
@@ -383,10 +333,7 @@ public class Character : CharacterBase, IDisposable
 	/// <summary>
 	/// Get the transformed shape that represents the volume of the character, can be used for collision checks.
 	/// </summary>
-	public TransformedShape GetTransformedShape(bool inLockBodies = true)
-	{
-		return sCharacterGetBodyInterface(mSystem, inLockBodies).GetTransformedShape(mBodyID);
-	}
+	public TransformedShape GetTransformedShape(bool inLockBodies = true) => sCharacterGetBodyInterface(mSystem, inLockBodies).GetTransformedShape(mBodyID);
 
 	/// <summary>
 	/// @brief Get all contacts for the character at a particular location
@@ -436,10 +383,7 @@ public class Character : CharacterBase, IDisposable
 	{
 		public CheckCollision_CharacterBodyFilter(in BodyID inBodyID) : base(inBodyID) { }
 
-		public override bool ShouldCollideLocked(Body inBody)
-		{
-			return !inBody.IsSensor();
-		}
+		public override bool ShouldCollideLocked(Body inBody) => !inBody.IsSensor();
 	}
 
 	/// <summary>
@@ -499,18 +443,9 @@ public class Character : CharacterBase, IDisposable
 	private ObjectLayer mLayer;
 
 	// Static helpers from the source file, private to the unit
-	private static BodyLockInterface sCharacterGetBodyLockInterface(PhysicsSystem inSystem, bool inLockBodies)
-	{
-		return inLockBodies ? (BodyLockInterface)inSystem.GetBodyLockInterface() : (BodyLockInterface)inSystem.GetBodyLockInterfaceNoLock();
-	}
+	private static BodyLockInterface sCharacterGetBodyLockInterface(PhysicsSystem inSystem, bool inLockBodies) => inLockBodies ? (BodyLockInterface)inSystem.GetBodyLockInterface() : (BodyLockInterface)inSystem.GetBodyLockInterfaceNoLock();
 
-	private static BodyInterface sCharacterGetBodyInterface(PhysicsSystem inSystem, bool inLockBodies)
-	{
-		return inLockBodies ? inSystem.GetBodyInterface() : inSystem.GetBodyInterfaceNoLock();
-	}
+	private static BodyInterface sCharacterGetBodyInterface(PhysicsSystem inSystem, bool inLockBodies) => inLockBodies ? inSystem.GetBodyInterface() : inSystem.GetBodyInterfaceNoLock();
 
-	private static NarrowPhaseQuery sCharacterGetNarrowPhaseQuery(PhysicsSystem inSystem, bool inLockBodies)
-	{
-		return inLockBodies ? inSystem.GetNarrowPhaseQuery() : inSystem.GetNarrowPhaseQueryNoLock();
-	}
+	private static NarrowPhaseQuery sCharacterGetNarrowPhaseQuery(PhysicsSystem inSystem, bool inLockBodies) => inLockBodies ? inSystem.GetNarrowPhaseQuery() : inSystem.GetNarrowPhaseQueryNoLock();
 }

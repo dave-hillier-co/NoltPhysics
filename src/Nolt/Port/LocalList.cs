@@ -84,10 +84,7 @@ public ref struct LocalList<T>
 		++mCount;
 	}
 
-	public void RemoveAt(int inIndex)
-	{
-		RemoveRange(inIndex, 1);
-	}
+	public void RemoveAt(int inIndex) => RemoveRange(inIndex, 1);
 
 	public void RemoveRange(int inIndex, int inCount)
 	{
@@ -145,16 +142,10 @@ public ref struct LocalList<T>
 	}
 
 	/// The elements as a span (a.data() with a.size()). Invalidated by any later Add or Resize that spills.
-	public readonly Span<T> AsSpan()
-	{
-		return mBuffer.Slice(0, mCount);
-	}
+	public readonly Span<T> AsSpan() => mBuffer.Slice(0, mCount);
 
 	/// Allows foreach (ref T e in list.AsSpan()) and foreach over the list itself
-	public readonly Span<T>.Enumerator GetEnumerator()
-	{
-		return AsSpan().GetEnumerator();
-	}
+	public readonly Span<T>.Enumerator GetEnumerator() => AsSpan().GetEnumerator();
 
 	/// Returns the rented array, if any. The list is empty afterwards.
 	[MethodImpl(MethodImplOptions.AggressiveInlining)] // Perf: a call per scope otherwise, and almost every list stays on its caller's buffer
@@ -168,10 +159,7 @@ public ref struct LocalList<T>
 			ReturnRented(rented);
 	}
 
-	private static void ReturnRented(T[] inRented)
-	{
-		ArrayPool<T>.Shared.Return(inRented, RuntimeHelpers.IsReferenceOrContainsReferences<T>());
-	}
+	private static void ReturnRented(T[] inRented) => ArrayPool<T>.Shared.Return(inRented, RuntimeHelpers.IsReferenceOrContainsReferences<T>());
 
 	private void Grow(int inMinCapacity)
 	{
@@ -187,8 +175,5 @@ public ref struct LocalList<T>
 			ArrayPool<T>.Shared.Return(old_array, RuntimeHelpers.IsReferenceOrContainsReferences<T>());
 	}
 
-	private static void ThrowIndexOutOfRange()
-	{
-		throw new ArgumentOutOfRangeException("inIndex");
-	}
+	private static void ThrowIndexOutOfRange() => throw new ArgumentOutOfRangeException("inIndex");
 }

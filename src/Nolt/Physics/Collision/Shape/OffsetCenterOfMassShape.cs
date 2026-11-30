@@ -75,10 +75,10 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 	/// <summary>
 	/// Access the offset that is applied to the center of mass
 	/// </summary>
-	public Vec3 GetOffset() { return mOffset; }
+	public Vec3 GetOffset() => mOffset;
 
 	// See Shape::GetCenterOfMass
-	public override Vec3 GetCenterOfMass() { return mInnerShape.GetCenterOfMass() + mOffset; }
+	public override Vec3 GetCenterOfMass() => mInnerShape.GetCenterOfMass() + mOffset;
 
 	// See Shape::GetLocalBounds
 	public override AABox GetLocalBounds()
@@ -90,14 +90,11 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 	}
 
 	// See Shape::GetWorldSpaceBounds
-	public override AABox GetWorldSpaceBounds(Mat44Arg inCenterOfMassTransform, Vec3Arg inScale)
-	{
-		return mInnerShape.GetWorldSpaceBounds(inCenterOfMassTransform.PreTranslated(-inScale * mOffset), inScale);
-	}
+	public override AABox GetWorldSpaceBounds(Mat44Arg inCenterOfMassTransform, Vec3Arg inScale) => mInnerShape.GetWorldSpaceBounds(inCenterOfMassTransform.PreTranslated(-inScale * mOffset), inScale);
 	// using Shape::GetWorldSpaceBounds;
 
 	// See Shape::GetInnerRadius
-	public override float GetInnerRadius() { return mInnerShape.GetInnerRadius(); }
+	public override float GetInnerRadius() => mInnerShape.GetInnerRadius();
 
 	// See Shape::GetMassProperties
 	public override MassProperties GetMassProperties()
@@ -119,17 +116,12 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 	}
 
 	// See Shape::GetSurfaceNormal
-	public override Vec3 GetSurfaceNormal(in SubShapeID inSubShapeID, Vec3Arg inLocalSurfacePosition)
-	{
+	public override Vec3 GetSurfaceNormal(in SubShapeID inSubShapeID, Vec3Arg inLocalSurfacePosition) =>
 		// Transform surface position to local space and pass call on
-		return mInnerShape.GetSurfaceNormal(inSubShapeID, inLocalSurfacePosition + mOffset);
-	}
+		mInnerShape.GetSurfaceNormal(inSubShapeID, inLocalSurfacePosition + mOffset);
 
 	// See Shape::GetSupportingFace
-	public override void GetSupportingFace(in SubShapeID inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> outVertices)
-	{
-		mInnerShape.GetSupportingFace(inSubShapeID, inDirection, inScale, inCenterOfMassTransform.PreTranslated(-inScale * mOffset), ref outVertices);
-	}
+	public override void GetSupportingFace(in SubShapeID inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> outVertices) => mInnerShape.GetSupportingFace(inSubShapeID, inDirection, inScale, inCenterOfMassTransform.PreTranslated(-inScale * mOffset), ref outVertices);
 
 	// See Shape::GetSubmergedVolume
 	public override void GetSubmergedVolume(Mat44Arg inCenterOfMassTransform, Vec3Arg inScale, in Plane inSurface, out float outTotalVolume, out float outSubmergedVolume, out Vec3 outCenterOfBuoyancy
@@ -204,10 +196,7 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 	}
 
 	// See: Shape::CollideSoftBodyVertices
-	public override void CollideSoftBodyVertices(Mat44Arg inCenterOfMassTransform, Vec3Arg inScale, in CollideSoftBodyVertexIterator inVertices, uint inNumVertices, int inCollidingShapeIndex)
-	{
-		mInnerShape.CollideSoftBodyVertices(inCenterOfMassTransform.PreTranslated(-inScale * mOffset), inScale, inVertices, inNumVertices, inCollidingShapeIndex);
-	}
+	public override void CollideSoftBodyVertices(Mat44Arg inCenterOfMassTransform, Vec3Arg inScale, in CollideSoftBodyVertexIterator inVertices, uint inNumVertices, int inCollidingShapeIndex) => mInnerShape.CollideSoftBodyVertices(inCenterOfMassTransform.PreTranslated(-inScale * mOffset), inScale, inVertices, inNumVertices, inCollidingShapeIndex);
 
 	// See Shape::CollectTransformedShapes
 	public override void CollectTransformedShapes(in AABox inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale, in SubShapeIDCreator inSubShapeIDCreator, TransformedShapeCollector ioCollector, ShapeFilter inShapeFilter)
@@ -220,16 +209,10 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 	}
 
 	// See Shape::TransformShape
-	public override void TransformShape(Mat44Arg inCenterOfMassTransform, TransformedShapeCollector ioCollector)
-	{
-		mInnerShape.TransformShape(inCenterOfMassTransform.PreTranslated(-mOffset), ioCollector);
-	}
+	public override void TransformShape(Mat44Arg inCenterOfMassTransform, TransformedShapeCollector ioCollector) => mInnerShape.TransformShape(inCenterOfMassTransform.PreTranslated(-mOffset), ioCollector);
 
 	// See Shape::GetTrianglesStart
-	public override void GetTrianglesStart(ref GetTrianglesContext ioContext, in AABox inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale)
-	{
-		JPH.Assert(false, "Cannot call on non-leaf shapes, use CollectTransformedShapes to collect the leaves first!");
-	}
+	public override void GetTrianglesStart(ref GetTrianglesContext ioContext, in AABox inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale) => JPH.Assert(false, "Cannot call on non-leaf shapes, use CollectTransformedShapes to collect the leaves first!");
 
 	// See Shape::GetTrianglesNext
 	public override int GetTrianglesNext(ref GetTrianglesContext ioContext, int inMaxTrianglesRequested, Span<Float3> outTriangleVertices, Span<PhysicsMaterial> outMaterials = default)
@@ -247,10 +230,10 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 	}
 
 	// See Shape::GetStats
-	public override Stats GetStats() { return new Stats((size_t)Unsafe.SizeOf<OffsetCenterOfMassShape>(), 0); }
+	public override Stats GetStats() => new Stats((size_t)Unsafe.SizeOf<OffsetCenterOfMassShape>(), 0);
 
 	// See Shape::GetVolume
-	public override float GetVolume() { return mInnerShape.GetVolume(); }
+	public override float GetVolume() => mInnerShape.GetVolume();
 
 	// Register shape functions with the registry
 	public static unsafe void sRegister()

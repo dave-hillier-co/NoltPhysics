@@ -27,19 +27,13 @@ public static partial class JPH
 	/// Convert a value from degrees to radians
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static float DegreesToRadians(float inV)
-	{
-		return inV * (JPH_PI / 180.0f);
-	}
+	public static float DegreesToRadians(float inV) => inV * (JPH_PI / 180.0f);
 
 	/// <summary>
 	/// Convert a value from radians to degrees
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static float RadiansToDegrees(float inV)
-	{
-		return inV * (180.0f / JPH_PI);
-	}
+	public static float RadiansToDegrees(float inV) => inV * (180.0f / JPH_PI);
 
 	/// <summary>
 	/// Convert angle in radians to the range \f$[-\pi, \pi]\f$
@@ -89,19 +83,13 @@ public static partial class JPH
 	/// Clamp a value between two values
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static T Clamp<T>(T inV, T inMin, T inMax) where T : INumber<T>
-	{
-		return T.Min(T.Max(inV, inMin), inMax);
-	}
+	public static T Clamp<T>(T inV, T inMin, T inMax) where T : INumber<T> => T.Min(T.Max(inV, inMin), inMax);
 
 	/// <summary>
 	/// Square a value
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static T Square<T>(T inV) where T : INumber<T>
-	{
-		return inV * inV;
-	}
+	public static T Square<T>(T inV) where T : INumber<T> => inV * inV;
 
 	/// <summary>
 	/// Take the square root of a float value
@@ -149,10 +137,7 @@ public static partial class JPH
 	/// Returns \f$inV^3\f$.
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static T Cubed<T>(T inV) where T : INumber<T>
-	{
-		return inV * inV * inV;
-	}
+	public static T Cubed<T>(T inV) where T : INumber<T> => inV * inV * inV;
 
 	/// <summary>
 	/// Calculates approximate inA / Sqrt(inB).
@@ -197,18 +182,12 @@ public static partial class JPH
 	/// Get the sign of a value
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static T Sign<T>(T inV) where T : INumber<T>
-	{
-		return inV < T.Zero ? T.CreateChecked(-1) : T.One;
-	}
+	public static T Sign<T>(T inV) where T : INumber<T> => inV < T.Zero ? T.CreateChecked(-1) : T.One;
 
 	/// <summary>
 	/// Check if inV is a power of 2
 	/// </summary>
-	public static bool IsPowerOf2<T>(T inV) where T : IBinaryInteger<T>
-	{
-		return inV > T.Zero && (inV & (inV - T.One)) == T.Zero;
-	}
+	public static bool IsPowerOf2<T>(T inV) where T : IBinaryInteger<T> => inV > T.Zero && (inV & (inV - T.One)) == T.Zero;
 
 	/// <summary>
 	/// Align inV up to the next inAlignment bytes
@@ -231,34 +210,22 @@ public static partial class JPH
 	/// <summary>
 	/// Compute number of trailing zero bits (how many low bits are zero)
 	/// </summary>
-	public static uint CountTrailingZeros(uint32 inValue)
-	{
-		return (uint)BitOperations.TrailingZeroCount(inValue);
-	}
+	public static uint CountTrailingZeros(uint32 inValue) => (uint)BitOperations.TrailingZeroCount(inValue);
 
 	/// <summary>
 	/// Compute the number of leading zero bits (how many high bits are zero)
 	/// </summary>
-	public static uint CountLeadingZeros(uint32 inValue)
-	{
-		return (uint)BitOperations.LeadingZeroCount(inValue);
-	}
+	public static uint CountLeadingZeros(uint32 inValue) => (uint)BitOperations.LeadingZeroCount(inValue);
 
 	/// <summary>
 	/// Count the number of 1 bits in a value
 	/// </summary>
-	public static uint CountBits(uint32 inValue)
-	{
-		return (uint)BitOperations.PopCount(inValue);
-	}
+	public static uint CountBits(uint32 inValue) => (uint)BitOperations.PopCount(inValue);
 
 	/// <summary>
 	/// Get the next higher power of 2 of a value, or the value itself if the value is already a power of 2
 	/// </summary>
-	public static uint32 GetNextPowerOf2(uint32 inValue)
-	{
-		return inValue <= 1 ? (uint32)1 : (uint32)1 << (int)(32 - CountLeadingZeros(inValue - 1));
-	}
+	public static uint32 GetNextPowerOf2(uint32 inValue) => inValue <= 1 ? (uint32)1 : (uint32)1 << (int)(32 - CountLeadingZeros(inValue - 1));
 
 	/// <summary>
 	/// Simple implementation of C++20 std::bit_cast
@@ -266,10 +233,8 @@ public static partial class JPH
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static To BitCast<To, From>(in From inValue)
 		where To : struct
-		where From : struct
-	{
+		where From : struct =>
 		// static_assert(std::is_trivially_constructible_v<To>);
 		// static_assert(sizeof(From) == sizeof(To));
-		return Unsafe.BitCast<From, To>(inValue);
-	}
+		Unsafe.BitCast<From, To>(inValue);
 }

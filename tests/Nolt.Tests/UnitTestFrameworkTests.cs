@@ -21,10 +21,7 @@ public class UnitTestFrameworkTests
 	}
 
 	[Fact]
-	public void CheckFalseFails()
-	{
-		XAssert.ThrowsAny<Exception>(() => CHECK_FALSE(true));
-	}
+	public void CheckFalseFails() => XAssert.ThrowsAny<Exception>(() => CHECK_FALSE(true));
 
 	[Fact]
 	public void FailFailsWithMessage()
@@ -90,10 +87,7 @@ public class UnitTestFrameworkTests
 	}
 
 	[Fact]
-	public void PlainAssertThrows()
-	{
-		XAssert.Throws<AssertFailedException>(() => Assert(1 > 2));
-	}
+	public void PlainAssertThrows() => XAssert.Throws<AssertFailedException>(() => Assert(1 > 2));
 #endif
 
 	[Fact]

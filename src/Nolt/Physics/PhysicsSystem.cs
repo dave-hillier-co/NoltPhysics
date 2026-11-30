@@ -61,12 +61,10 @@ public class PhysicsSystem : IDisposable
 		mBodyLockInterfaceLocking = new BodyLockInterfaceLocking(mBodyManager);
 	}
 
-	public void Dispose()
-	{
+	public void Dispose() =>
 		// Remove broadphase
 		// delete mBroadPhase;
 		(mBroadPhase as IDisposable)?.Dispose();
-	}
 
 	/// <summary>
 	/// The maximum value that can be passed to Init for inMaxBodies.
@@ -131,35 +129,35 @@ public class PhysicsSystem : IDisposable
 	/// <summary>
 	/// Listener that is notified whenever a body is activated/deactivated
 	/// </summary>
-	public void SetBodyActivationListener(BodyActivationListener? inListener) { mBodyManager.SetBodyActivationListener(inListener); }
-	public BodyActivationListener? GetBodyActivationListener() { return mBodyManager.GetBodyActivationListener(); }
+	public void SetBodyActivationListener(BodyActivationListener? inListener) => mBodyManager.SetBodyActivationListener(inListener);
+	public BodyActivationListener? GetBodyActivationListener() => mBodyManager.GetBodyActivationListener();
 
 	/// <summary>
 	/// Listener that is notified whenever a contact point between two bodies is added/updated/removed.
 	/// You can't change contact listener during PhysicsSystem::Update but it can be changed at any other time.
 	/// </summary>
-	public void SetContactListener(ContactListener? inListener) { mContactManager.SetContactListener(inListener); }
-	public ContactListener? GetContactListener() { return mContactManager.GetContactListener(); }
+	public void SetContactListener(ContactListener? inListener) => mContactManager.SetContactListener(inListener);
+	public ContactListener? GetContactListener() => mContactManager.GetContactListener();
 
 	/// <summary>
 	/// Listener that is notified whenever a contact point between a soft body and another body
 	/// </summary>
-	public void SetSoftBodyContactListener(SoftBodyContactListener? inListener) { mSoftBodyContactListener = inListener; }
-	public SoftBodyContactListener? GetSoftBodyContactListener() { return mSoftBodyContactListener; }
+	public void SetSoftBodyContactListener(SoftBodyContactListener? inListener) => mSoftBodyContactListener = inListener;
+	public SoftBodyContactListener? GetSoftBodyContactListener() => mSoftBodyContactListener;
 
 	/// <summary>
 	/// Set the function that combines the friction of two bodies and returns it
 	/// Default method is the geometric mean: sqrt(friction1 * friction2).
 	/// </summary>
-	public unsafe void SetCombineFriction(delegate*<Body, in SubShapeID, Body, in SubShapeID, float> inCombineFriction) { mContactManager.SetCombineFriction(inCombineFriction); }
-	public unsafe delegate*<Body, in SubShapeID, Body, in SubShapeID, float> GetCombineFriction() { return mContactManager.GetCombineFriction(); }
+	public unsafe void SetCombineFriction(delegate*<Body, in SubShapeID, Body, in SubShapeID, float> inCombineFriction) => mContactManager.SetCombineFriction(inCombineFriction);
+	public unsafe delegate*<Body, in SubShapeID, Body, in SubShapeID, float> GetCombineFriction() => mContactManager.GetCombineFriction();
 
 	/// <summary>
 	/// Set the function that combines the restitution of two bodies and returns it
 	/// Default method is max(restitution1, restitution1)
 	/// </summary>
-	public unsafe void SetCombineRestitution(delegate*<Body, in SubShapeID, Body, in SubShapeID, float> inCombineRestitution) { mContactManager.SetCombineRestitution(inCombineRestitution); }
-	public unsafe delegate*<Body, in SubShapeID, Body, in SubShapeID, float> GetCombineRestitution() { return mContactManager.GetCombineRestitution(); }
+	public unsafe void SetCombineRestitution(delegate*<Body, in SubShapeID, Body, in SubShapeID, float> inCombineRestitution) => mContactManager.SetCombineRestitution(inCombineRestitution);
+	public unsafe delegate*<Body, in SubShapeID, Body, in SubShapeID, float> GetCombineRestitution() => mContactManager.GetCombineRestitution();
 
 	/// <summary>
 	/// Set/get the shape filter that will be used during simulation. This can be used to exclude shapes within a body from colliding with each other.
@@ -168,8 +166,8 @@ public class PhysicsSystem : IDisposable
 	/// you would need to pass the inverse of inShapeFilter to the CastRay function. Pass a nullptr to disable the shape filter.
 	/// The PhysicsSystem does not own the ShapeFilter, make sure it stays alive during the lifetime of the PhysicsSystem.
 	/// </summary>
-	public void SetSimShapeFilter(SimShapeFilter? inShapeFilter) { mSimShapeFilter = inShapeFilter; }
-	public SimShapeFilter? GetSimShapeFilter() { return mSimShapeFilter; }
+	public void SetSimShapeFilter(SimShapeFilter? inShapeFilter) => mSimShapeFilter = inShapeFilter;
+	public SimShapeFilter? GetSimShapeFilter() => mSimShapeFilter;
 
 	/// <summary>
 	/// Advanced use only: This function is similar to CollisionDispatch::sCollideShapeVsShape but only used to collide bodies during simulation.
@@ -193,7 +191,7 @@ public class PhysicsSystem : IDisposable
 		mSimCollideBodyVsBody = inBodyVsBody;
 		mSimCollideBodyVsBodyIsDefault = inBodyVsBody == sDefaultSimCollideBodyVsBody; // Port: see ProcessBodyPair
 	}
-	public SimCollideBodyVsBody GetSimCollideBodyVsBody() { return mSimCollideBodyVsBody; }
+	public SimCollideBodyVsBody GetSimCollideBodyVsBody() => mSimCollideBodyVsBody;
 
 	/// <summary>
 	/// Advanced use only: Default function that is used to collide two bodies during simulation.
@@ -220,59 +218,59 @@ public class PhysicsSystem : IDisposable
 	/// Control the main constants of the physics simulation
 	/// </summary>
 	public void SetPhysicsSettings(in PhysicsSettings inSettings) { mPhysicsSettings = inSettings; mContactManager.SetPhysicsSettings(inSettings); }
-	public ref readonly PhysicsSettings GetPhysicsSettings() { return ref mPhysicsSettings; }
+	public ref readonly PhysicsSettings GetPhysicsSettings() => ref mPhysicsSettings;
 
 	/// <summary>
 	/// Access to the body interface. This interface allows to to create / remove bodies and to change their properties.
 	/// </summary>
 	// public const BodyInterface GetBodyInterface() { return mBodyInterfaceLocking; }
-	public BodyInterface GetBodyInterface() { return mBodyInterfaceLocking; }
+	public BodyInterface GetBodyInterface() => mBodyInterfaceLocking;
 
 	/// <summary>
 	/// Version that does not lock the bodies, use with great care!
 	/// </summary>
 	// public const BodyInterface GetBodyInterfaceNoLock() { return mBodyInterfaceNoLock; }
-	public BodyInterface GetBodyInterfaceNoLock() { return mBodyInterfaceNoLock; }
+	public BodyInterface GetBodyInterfaceNoLock() => mBodyInterfaceNoLock;
 
 	/// <summary>
 	/// Access to the broadphase interface that allows coarse collision queries
 	/// </summary>
-	public BroadPhaseQuery GetBroadPhaseQuery() { return mBroadPhase; }
+	public BroadPhaseQuery GetBroadPhaseQuery() => mBroadPhase;
 
 	/// <summary>
 	/// Interface that allows fine collision queries against first the broad phase and then the narrow phase.
 	/// </summary>
-	public NarrowPhaseQuery GetNarrowPhaseQuery() { return mNarrowPhaseQueryLocking; }
+	public NarrowPhaseQuery GetNarrowPhaseQuery() => mNarrowPhaseQueryLocking;
 
 	/// <summary>
 	/// Version that does not lock the bodies, use with great care!
 	/// </summary>
-	public NarrowPhaseQuery GetNarrowPhaseQueryNoLock() { return mNarrowPhaseQueryNoLock; }
+	public NarrowPhaseQuery GetNarrowPhaseQueryNoLock() => mNarrowPhaseQueryNoLock;
 
 	/// <summary>
 	/// Add constraint to the world
 	/// </summary>
-	public void AddConstraint(Constraint inConstraint) { mConstraintManager.Add(new Span<Constraint>(ref inConstraint)); }
+	public void AddConstraint(Constraint inConstraint) => mConstraintManager.Add(new Span<Constraint>(ref inConstraint));
 
 	/// <summary>
 	/// Remove constraint from the world
 	/// </summary>
-	public void RemoveConstraint(Constraint inConstraint) { mConstraintManager.Remove(new Span<Constraint>(ref inConstraint)); }
+	public void RemoveConstraint(Constraint inConstraint) => mConstraintManager.Remove(new Span<Constraint>(ref inConstraint));
 
 	/// <summary>
 	/// Batch add constraints.
 	/// </summary>
-	public void AddConstraints(Span<Constraint> inConstraints) { mConstraintManager.Add(inConstraints); }
+	public void AddConstraints(Span<Constraint> inConstraints) => mConstraintManager.Add(inConstraints);
 
 	/// <summary>
 	/// Batch remove constraints.
 	/// </summary>
-	public void RemoveConstraints(Span<Constraint> inConstraints) { mConstraintManager.Remove(inConstraints); }
+	public void RemoveConstraints(Span<Constraint> inConstraints) => mConstraintManager.Remove(inConstraints);
 
 	/// <summary>
 	/// Get a list of all constraints
 	/// </summary>
-	public Constraints GetConstraints() { return mConstraintManager.GetConstraints(); }
+	public Constraints GetConstraints() => mConstraintManager.GetConstraints();
 
 	/// <summary>
 	/// Optimize the broadphase, needed only if you've added many bodies prior to calling Update() for the first time.
@@ -282,10 +280,7 @@ public class PhysicsSystem : IDisposable
 	/// as batch adding creates an efficient bounding volume hierarchy.
 	/// Don't call this function while bodies are being modified from another thread or use the locking BodyInterface to modify bodies.
 	/// </summary>
-	public void OptimizeBroadPhase()
-	{
-		mBroadPhase.Optimize();
-	}
+	public void OptimizeBroadPhase() => mBroadPhase.Optimize();
 
 	/// <summary>
 	/// Adds a new step listener
@@ -920,10 +915,7 @@ public class PhysicsSystem : IDisposable
 	/// <summary>
 	/// Saving state of a single body.
 	/// </summary>
-	public void SaveBodyState(Body inBody, StateRecorder inStream)
-	{
-		mBodyManager.SaveBodyState(inBody, inStream);
-	}
+	public void SaveBodyState(Body inBody, StateRecorder inStream) => mBodyManager.SaveBodyState(inBody, inStream);
 
 	/// <summary>
 	/// Restoring state of a single body.
@@ -967,58 +959,58 @@ public class PhysicsSystem : IDisposable
 	/// <summary>
 	/// Set gravity value
 	/// </summary>
-	public void SetGravity(Vec3Arg inGravity) { mGravity = inGravity; }
-	public Vec3 GetGravity() { return mGravity; }
+	public void SetGravity(Vec3Arg inGravity) => mGravity = inGravity;
+	public Vec3 GetGravity() => mGravity;
 
 	/// <summary>
 	/// Returns a locking interface that won't actually lock the body. Use with great care!
 	/// </summary>
-	public BodyLockInterfaceNoLock GetBodyLockInterfaceNoLock() { return mBodyLockInterfaceNoLock; }
+	public BodyLockInterfaceNoLock GetBodyLockInterfaceNoLock() => mBodyLockInterfaceNoLock;
 
 	/// <summary>
 	/// Returns a locking interface that locks the body so other threads cannot modify it.
 	/// </summary>
-	public BodyLockInterfaceLocking GetBodyLockInterface() { return mBodyLockInterfaceLocking; }
+	public BodyLockInterfaceLocking GetBodyLockInterface() => mBodyLockInterfaceLocking;
 
 	/// <summary>
 	/// Return the BroadPhaseLayerInterface that this class has been initialized with
 	/// </summary>
-	public BroadPhaseLayerInterface GetBroadPhaseLayerInterface() { return mBodyManager.GetBroadPhaseLayerInterface(); }
+	public BroadPhaseLayerInterface GetBroadPhaseLayerInterface() => mBodyManager.GetBroadPhaseLayerInterface();
 
 	/// <summary>
 	/// Broadphase layer filter that decides if two objects can collide, this was passed to the Init function.
 	/// </summary>
-	public ObjectVsBroadPhaseLayerFilter GetObjectVsBroadPhaseLayerFilter() { return mObjectVsBroadPhaseLayerFilter; }
+	public ObjectVsBroadPhaseLayerFilter GetObjectVsBroadPhaseLayerFilter() => mObjectVsBroadPhaseLayerFilter;
 
 	/// <summary>
 	/// Object layer filter that decides if two objects can collide, this was passed to the Init function.
 	/// </summary>
-	public ObjectLayerPairFilter GetObjectLayerPairFilter() { return mObjectLayerPairFilter; }
+	public ObjectLayerPairFilter GetObjectLayerPairFilter() => mObjectLayerPairFilter;
 
 	/// <summary>
 	/// Get an broadphase layer filter that uses the default pair filter and a specified object layer to determine if broadphase layers collide
 	/// </summary>
-	public DefaultBroadPhaseLayerFilter GetDefaultBroadPhaseLayerFilter(ObjectLayer inLayer) { return new DefaultBroadPhaseLayerFilter(mObjectVsBroadPhaseLayerFilter, inLayer); }
+	public DefaultBroadPhaseLayerFilter GetDefaultBroadPhaseLayerFilter(ObjectLayer inLayer) => new DefaultBroadPhaseLayerFilter(mObjectVsBroadPhaseLayerFilter, inLayer);
 
 	/// <summary>
 	/// Get an object layer filter that uses the default pair filter and a specified layer to determine if layers collide
 	/// </summary>
-	public DefaultObjectLayerFilter GetDefaultLayerFilter(ObjectLayer inLayer) { return new DefaultObjectLayerFilter(mObjectLayerPairFilter, inLayer); }
+	public DefaultObjectLayerFilter GetDefaultLayerFilter(ObjectLayer inLayer) => new DefaultObjectLayerFilter(mObjectLayerPairFilter, inLayer);
 
 	/// <summary>
 	/// Gets the current amount of bodies that are in the body manager
 	/// </summary>
-	public uint GetNumBodies() { return mBodyManager.GetNumBodies(); }
+	public uint GetNumBodies() => mBodyManager.GetNumBodies();
 
 	/// <summary>
 	/// Gets the current amount of active bodies that are in the body manager
 	/// </summary>
-	public uint32 GetNumActiveBodies(EBodyType inType) { return mBodyManager.GetNumActiveBodies(inType); }
+	public uint32 GetNumActiveBodies(EBodyType inType) => mBodyManager.GetNumActiveBodies(inType);
 
 	/// <summary>
 	/// Get the maximum amount of bodies that this physics system supports
 	/// </summary>
-	public uint GetMaxBodies() { return mBodyManager.GetMaxBodies(); }
+	public uint GetMaxBodies() => mBodyManager.GetMaxBodies();
 
 	/// <summary>
 	/// Helper struct that counts the number of bodies of each type
@@ -1028,26 +1020,26 @@ public class PhysicsSystem : IDisposable
 	/// <summary>
 	/// Get stats about the bodies in the body manager (slow, iterates through all bodies)
 	/// </summary>
-	public BodyManager.BodyStats GetBodyStats() { return mBodyManager.GetBodyStats(); }
+	public BodyManager.BodyStats GetBodyStats() => mBodyManager.GetBodyStats();
 
 	/// <summary>
 	/// Get copy of the list of all bodies under protection of a lock.
 	/// @param outBodyIDs On return, this will contain the list of BodyIDs
 	/// </summary>
-	public void GetBodies(ref BodyIDVector outBodyIDs) { mBodyManager.GetBodyIDs(ref outBodyIDs); }
+	public void GetBodies(ref BodyIDVector outBodyIDs) => mBodyManager.GetBodyIDs(ref outBodyIDs);
 
 	/// <summary>
 	/// Get copy of the list of active bodies under protection of a lock.
 	/// @param inType The type of bodies to get
 	/// @param outBodyIDs On return, this will contain the list of BodyIDs
 	/// </summary>
-	public void GetActiveBodies(EBodyType inType, ref BodyIDVector outBodyIDs) { mBodyManager.GetActiveBodies(inType, ref outBodyIDs); }
+	public void GetActiveBodies(EBodyType inType, ref BodyIDVector outBodyIDs) => mBodyManager.GetActiveBodies(inType, ref outBodyIDs);
 
 	/// <summary>
 	/// Get the list of active bodies, use GetNumActiveBodies() to find out how long the list is.
 	/// Note: Not thread safe. The active bodies list can change at any moment when other threads are doing work. Use GetActiveBodies() if you need a thread safe version.
 	/// </summary>
-	public BodyID[] GetActiveBodiesUnsafe(EBodyType inType) { return mBodyManager.GetActiveBodiesUnsafe(inType); }
+	public BodyID[] GetActiveBodiesUnsafe(EBodyType inType) => mBodyManager.GetActiveBodiesUnsafe(inType);
 
 	/// <summary>
 	/// Check if 2 bodies were in contact during the last simulation step. Since contacts are only detected between active bodies, so at least one of the bodies must be active in order for this function to work.
@@ -1056,13 +1048,13 @@ public class PhysicsSystem : IDisposable
 	/// - During the ContactListener::OnContactAdded callback this function can be used to determine if a different contact pair between the bodies was active in the previous simulation step (function returns true) or if this is the first step that the bodies are touching (function returns false).
 	/// - During the ContactListener::OnContactRemoved callback this function can be used to determine if this is the last contact pair between the bodies (function returns false) or if there are other contacts still present (function returns true).
 	/// </summary>
-	public bool WereBodiesInContact(in BodyID inBody1ID, in BodyID inBody2ID) { return mContactManager.WereBodiesInContact(inBody1ID, inBody2ID); }
+	public bool WereBodiesInContact(in BodyID inBody1ID, in BodyID inBody2ID) => mContactManager.WereBodiesInContact(inBody1ID, inBody2ID);
 
 	/// <summary>
 	/// Get the bounding box of all bodies in the physics system.
 	/// Deprecated: Use GetBroadPhaseQuery().GetBounds() instead.
 	/// </summary>
-	public AABox GetBounds() { return mBroadPhase.GetBounds(); }
+	public AABox GetBounds() => mBroadPhase.GetBounds();
 
 
 
@@ -2831,20 +2823,17 @@ public class PhysicsSystem : IDisposable
 		/// <summary>
 		/// Swaps shape 1 and 2
 		/// </summary>
-		public readonly ContactManifold SwapShapes()
-		{
-			return new ContactManifold { mBaseOffset = mBaseOffset, mWorldSpaceNormal = -mWorldSpaceNormal, mPenetrationDepth = mPenetrationDepth, mSubShapeID1 = mSubShapeID2, mSubShapeID2 = mSubShapeID1, mRelativeContactPointsOn1 = mRelativeContactPointsOn2, mRelativeContactPointsOn2 = mRelativeContactPointsOn1 };
-		}
+		public readonly ContactManifold SwapShapes() => new ContactManifold { mBaseOffset = mBaseOffset, mWorldSpaceNormal = -mWorldSpaceNormal, mPenetrationDepth = mPenetrationDepth, mSubShapeID1 = mSubShapeID2, mSubShapeID2 = mSubShapeID1, mRelativeContactPointsOn1 = mRelativeContactPointsOn2, mRelativeContactPointsOn2 = mRelativeContactPointsOn1 };
 
 		/// <summary>
 		/// Access to the world space contact positions
 		/// </summary>
-		public readonly RVec3 GetWorldSpaceContactPointOn1(uint inIndex) { return mBaseOffset + mRelativeContactPointsOn1[inIndex]; }
+		public readonly RVec3 GetWorldSpaceContactPointOn1(uint inIndex) => mBaseOffset + mRelativeContactPointsOn1[inIndex];
 
 		/// <summary>
 		/// Access to the world space contact positions
 		/// </summary>
-		public readonly RVec3 GetWorldSpaceContactPointOn2(uint inIndex) { return mBaseOffset + mRelativeContactPointsOn2[inIndex]; }
+		public readonly RVec3 GetWorldSpaceContactPointOn2(uint inIndex) => mBaseOffset + mRelativeContactPointsOn2[inIndex];
 
 		/// <summary>
 		/// Offset to which all the contact points are relative
@@ -2878,10 +2867,7 @@ public class PhysicsSystem : IDisposable
 		/// </summary>
 		public ContactPoints mRelativeContactPointsOn2;
 
-		public static implicit operator ContactManifold(in ProcessBodyPair_MyManifold inValue)
-		{
-			return new ContactManifold { mBaseOffset = inValue.mBaseOffset, mWorldSpaceNormal = inValue.mWorldSpaceNormal, mPenetrationDepth = inValue.mPenetrationDepth, mSubShapeID1 = inValue.mSubShapeID1, mSubShapeID2 = inValue.mSubShapeID2, mRelativeContactPointsOn1 = inValue.mRelativeContactPointsOn1, mRelativeContactPointsOn2 = inValue.mRelativeContactPointsOn2 };
-		}
+		public static implicit operator ContactManifold(in ProcessBodyPair_MyManifold inValue) => new ContactManifold { mBaseOffset = inValue.mBaseOffset, mWorldSpaceNormal = inValue.mWorldSpaceNormal, mPenetrationDepth = inValue.mPenetrationDepth, mSubShapeID1 = inValue.mSubShapeID1, mSubShapeID2 = inValue.mSubShapeID2, mRelativeContactPointsOn1 = inValue.mRelativeContactPointsOn1, mRelativeContactPointsOn2 = inValue.mRelativeContactPointsOn2 };
 
 		// Members of MyManifold
 		public Vec3 mFirstWorldSpaceNormal;

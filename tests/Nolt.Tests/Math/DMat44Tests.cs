@@ -52,10 +52,7 @@ public class DMat44Tests
 	}
 
 	[Fact]
-	public void TestDMat44Scale()
-	{
-		CHECK(DMat44.sScale(new Vec3(2, 3, 4)) == new DMat44(new Vec4(2, 0, 0, 0), new Vec4(0, 3, 0, 0), new Vec4(0, 0, 4, 0), new DVec3(0, 0, 0)));
-	}
+	public void TestDMat44Scale() => CHECK(DMat44.sScale(new Vec3(2, 3, 4)) == new DMat44(new Vec4(2, 0, 0, 0), new Vec4(0, 3, 0, 0), new Vec4(0, 0, 4, 0), new DVec3(0, 0, 0)));
 
 	[Fact]
 	public void TestDMat44Rotation()
@@ -82,10 +79,7 @@ public class DMat44Tests
 	}
 
 	[Fact]
-	public void TestDMat44Translation()
-	{
-		CHECK(DMat44.sTranslation(new DVec3(1, 2, 3)) == new DMat44(new Vec4(1, 0, 0, 0), new Vec4(0, 1, 0, 0), new Vec4(0, 0, 1, 0), new DVec3(1, 2, 3)));
-	}
+	public void TestDMat44Translation() => CHECK(DMat44.sTranslation(new DVec3(1, 2, 3)) == new DMat44(new Vec4(1, 0, 0, 0), new Vec4(0, 1, 0, 0), new Vec4(0, 0, 1, 0), new DVec3(1, 2, 3)));
 
 	[Fact]
 	public void TestDMat44RotationTranslation()

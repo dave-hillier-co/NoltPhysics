@@ -43,28 +43,16 @@ public struct CollideSoftBodyVertexIterator
 	/// Equality operator.
 	/// Note: Only used to determine end iterator, so we only compare position.
 	/// </summary>
-	public static bool operator !=(in CollideSoftBodyVertexIterator inLHS, in CollideSoftBodyVertexIterator inRHS)
-	{
-		return inLHS.mPosition != inRHS.mPosition;
-	}
+	public static bool operator !=(in CollideSoftBodyVertexIterator inLHS, in CollideSoftBodyVertexIterator inRHS) => inLHS.mPosition != inRHS.mPosition;
 
 	// Required by C#: not in the source
-	public static bool operator ==(in CollideSoftBodyVertexIterator inLHS, in CollideSoftBodyVertexIterator inRHS)
-	{
-		return !(inLHS != inRHS);
-	}
+	public static bool operator ==(in CollideSoftBodyVertexIterator inLHS, in CollideSoftBodyVertexIterator inRHS) => !(inLHS != inRHS);
 
 	// Required by C#: not in the source
-	public override readonly bool Equals(object inObject)
-	{
-		return inObject is CollideSoftBodyVertexIterator other && this == other;
-	}
+	public override readonly bool Equals(object inObject) => inObject is CollideSoftBodyVertexIterator other && this == other;
 
 	// Required by C#: not in the source. A type without a hash is never used as a key in the source.
-	public override int GetHashCode()
-	{
-		throw new NotSupportedException();
-	}
+	public override int GetHashCode() => throw new NotSupportedException();
 
 	/// <summary>
 	/// Next vertex
@@ -83,26 +71,17 @@ public struct CollideSoftBodyVertexIterator
 	/// Add an offset
 	/// Note: Only used to determine end iterator, so we only set position.
 	/// </summary>
-	public static CollideSoftBodyVertexIterator operator +(in CollideSoftBodyVertexIterator inLHS, int inOffset)
-	{
-		return new CollideSoftBodyVertexIterator(inLHS.mPosition + inOffset, new StridedPtr<float>(), new StridedPtr<Plane>(), new StridedPtr<float>(), new StridedPtr<int>());
-	}
+	public static CollideSoftBodyVertexIterator operator +(in CollideSoftBodyVertexIterator inLHS, int inOffset) => new CollideSoftBodyVertexIterator(inLHS.mPosition + inOffset, new StridedPtr<float>(), new StridedPtr<Plane>(), new StridedPtr<float>(), new StridedPtr<int>());
 
 	/// <summary>
 	/// Get the position of the current vertex
 	/// </summary>
-	public readonly Vec3 GetPosition()
-	{
-		return mPosition.Value;
-	}
+	public readonly Vec3 GetPosition() => mPosition.Value;
 
 	/// <summary>
 	/// Get the inverse mass of the current vertex
 	/// </summary>
-	public readonly float GetInvMass()
-	{
-		return mInvMass.Value;
-	}
+	public readonly float GetInvMass() => mInvMass.Value;
 
 	/// <summary>
 	/// Update penetration of the current vertex

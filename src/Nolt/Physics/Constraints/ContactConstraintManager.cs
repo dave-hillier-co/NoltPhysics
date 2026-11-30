@@ -29,10 +29,7 @@ public class ContactConstraintManager : IDisposable
 	}
 
 	// Not in the source: the source reads PhysicsSystem::mPhysicsSettings through a reference, a C# class cannot hold a reference to a struct field of another object, so PhysicsSystem::SetPhysicsSettings passes the new settings here
-	internal void SetPhysicsSettings(in PhysicsSettings inPhysicsSettings)
-	{
-		mPhysicsSettings = inPhysicsSettings;
-	}
+	internal void SetPhysicsSettings(in PhysicsSettings inPhysicsSettings) => mPhysicsSettings = inPhysicsSettings;
 
 	public unsafe void Dispose()
 	{
@@ -65,8 +62,8 @@ public class ContactConstraintManager : IDisposable
 	/// <summary>
 	/// Listener that is notified whenever a contact point between two bodies is added/updated/removed
 	/// </summary>
-	public void SetContactListener(ContactListener? inListener)						{ mContactListener = inListener; }
-	public ContactListener? GetContactListener()										{ return mContactListener; }
+	public void SetContactListener(ContactListener? inListener) => mContactListener = inListener;
+	public ContactListener? GetContactListener() => mContactListener;
 
 	/// <summary>
 	/// Callback function to combine the restitution or friction of two bodies
@@ -79,20 +76,20 @@ public class ContactConstraintManager : IDisposable
 	/// Set the function that combines the friction of two bodies and returns it
 	/// Default method is the geometric mean: sqrt(friction1 * friction2).
 	/// </summary>
-	public unsafe void SetCombineFriction(delegate*<Body, in SubShapeID, Body, in SubShapeID, float> inCombineFriction)				{ mCombineFriction = inCombineFriction; }
-	public unsafe delegate*<Body, in SubShapeID, Body, in SubShapeID, float> GetCombineFriction()											{ return mCombineFriction; }
+	public unsafe void SetCombineFriction(delegate*<Body, in SubShapeID, Body, in SubShapeID, float> inCombineFriction) => mCombineFriction = inCombineFriction;
+	public unsafe delegate*<Body, in SubShapeID, Body, in SubShapeID, float> GetCombineFriction() => mCombineFriction;
 
 	/// <summary>
 	/// Set the function that combines the restitution of two bodies and returns it
 	/// Default method is max(restitution1, restitution1)
 	/// </summary>
-	public unsafe void SetCombineRestitution(delegate*<Body, in SubShapeID, Body, in SubShapeID, float> inCombineRestitution)			{ mCombineRestitution = inCombineRestitution; }
-	public unsafe delegate*<Body, in SubShapeID, Body, in SubShapeID, float> GetCombineRestitution()										{ return mCombineRestitution; }
+	public unsafe void SetCombineRestitution(delegate*<Body, in SubShapeID, Body, in SubShapeID, float> inCombineRestitution) => mCombineRestitution = inCombineRestitution;
+	public unsafe delegate*<Body, in SubShapeID, Body, in SubShapeID, float> GetCombineRestitution() => mCombineRestitution;
 
 	/// <summary>
 	/// Get the max number of contact constraints that are allowed
 	/// </summary>
-	public uint32 GetMaxConstraints()											{ return mMaxConstraints; }
+	public uint32 GetMaxConstraints() => mMaxConstraints;
 
 	/// <summary>
 	/// Check with the listener if inBody1 and inBody2 could collide, returns false if not
@@ -159,7 +156,7 @@ public class ContactConstraintManager : IDisposable
 	/// <summary>
 	/// Get a new allocator context for storing contacts. Note that you should call this once and then add multiple contacts using the context.
 	/// </summary>
-	public ContactAllocator GetContactAllocator()												{ return mCache[mCacheWriteIdx].GetContactAllocator(); }
+	public ContactAllocator GetContactAllocator() => mCache[mCacheWriteIdx].GetContactAllocator();
 
 	/// <summary>
 	/// Check if the contact points from the previous frame are reusable and if so copy them.
@@ -465,10 +462,7 @@ public class ContactConstraintManager : IDisposable
 	/// <summary>
 	/// Sort contact constraints deterministically
 	/// </summary>
-	public unsafe void SortContacts(Span<uint32> ioConstraintOffsetBegin)
-	{
-		QuickSort(ioConstraintOffsetBegin, 0, ioConstraintOffsetBegin.Length, new SortContacts_Less(mConstraints));
-	}
+	public unsafe void SortContacts(Span<uint32> ioConstraintOffsetBegin) => QuickSort(ioConstraintOffsetBegin, 0, ioConstraintOffsetBegin.Length, new SortContacts_Less(mConstraints));
 
 	/// <summary>
 	/// Get the affected bodies for a given constraint
@@ -886,10 +880,7 @@ public class ContactConstraintManager : IDisposable
 	/// <summary>
 	/// Saving state for replay
 	/// </summary>
-	public void SaveState(StateRecorder inStream, StateRecorderFilter? inFilter)
-	{
-		mCache[mCacheWriteIdx ^ 1].SaveState(inStream, inFilter);
-	}
+	public void SaveState(StateRecorder inStream, StateRecorderFilter? inFilter) => mCache[mCacheWriteIdx ^ 1].SaveState(inStream, inFilter);
 
 	/// <summary>
 	/// Restoring state for replay. Returns false when failed.
@@ -962,12 +953,12 @@ public class ContactConstraintManager : IDisposable
 		/// <summary>
 		/// Calculate size in bytes needed beyond the size of the class to store inNumContactPoints
 		/// </summary>
-		public static int sGetRequiredExtraSize(int inNumContactPoints)						{ return (0 < inNumContactPoints - 1 ? inNumContactPoints - 1 : 0) * Unsafe.SizeOf<CachedContactPoint>(); }
+		public static int sGetRequiredExtraSize(int inNumContactPoints) => (0 < inNumContactPoints - 1 ? inNumContactPoints - 1 : 0) * Unsafe.SizeOf<CachedContactPoint>();
 
 		/// <summary>
 		/// Calculate total class size needed for storing inNumContactPoints
 		/// </summary>
-		public static int sGetRequiredTotalSize(int inNumContactPoints)						{ return Unsafe.SizeOf<CachedManifold>() + sGetRequiredExtraSize(inNumContactPoints); }
+		public static int sGetRequiredTotalSize(int inNumContactPoints) => Unsafe.SizeOf<CachedManifold>() + sGetRequiredExtraSize(inNumContactPoints);
 
 		/// <summary>
 		/// Saving / restoring state for replay
@@ -1169,7 +1160,7 @@ public class ContactConstraintManager : IDisposable
 		/// <summary>
 		/// Get a new allocator context for storing contacts. Note that you should call this once and then add multiple contacts using the context.
 		/// </summary>
-		public readonly ContactAllocator GetContactAllocator()						{ return new ContactAllocator(mAllocator, cAllocatorBlockSize); }
+		public readonly ContactAllocator GetContactAllocator() => new ContactAllocator(mAllocator, cAllocatorBlockSize);
 
 		/// <summary>
 		/// Find / create cached entry for SubShapeIDPair -> CachedManifold
@@ -1222,10 +1213,7 @@ public class ContactConstraintManager : IDisposable
 			return mCachedManifolds.ToHandle(inKeyValue);
 		}
 
-		public readonly unsafe LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValue* FromHandle(uint32 inHandle)
-		{
-			return mCachedManifolds.FromHandle(inHandle);
-		}
+		public readonly unsafe LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValue* FromHandle(uint32 inHandle) => mCachedManifolds.FromHandle(inHandle);
 
 		// Required by C#: the const and non-const overloads are one method, declared above
 		// MKeyValue *				FromHandle(uint32 inHandle);
@@ -1264,9 +1252,7 @@ public class ContactConstraintManager : IDisposable
 			mCachedBodyPairs.GetAllKeyValues(outAll);
 
 			// Sort by key
-			QuickSort(CollectionsMarshal.AsSpan(outAll), 0, outAll.Count, (LockFreeHashMap<BodyPair, CachedBodyPair>.KeyValuePtr inLHS, LockFreeHashMap<BodyPair, CachedBodyPair>.KeyValuePtr inRHS) => {
-				return inLHS.GetKey() < inRHS.GetKey();
-			});
+			QuickSort(CollectionsMarshal.AsSpan(outAll), 0, outAll.Count, (LockFreeHashMap<BodyPair, CachedBodyPair>.KeyValuePtr inLHS, LockFreeHashMap<BodyPair, CachedBodyPair>.KeyValuePtr inRHS) => inLHS.GetKey() < inRHS.GetKey());
 		}
 
 		public readonly unsafe void GetAllManifoldsSorted(in CachedBodyPair inBodyPair, ref List<LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValuePtr> outAll)
@@ -1283,9 +1269,7 @@ public class ContactConstraintManager : IDisposable
 			}
 
 			// Sort by key
-			QuickSort(CollectionsMarshal.AsSpan(outAll), 0, outAll.Count, (LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValuePtr inLHS, LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValuePtr inRHS) => {
-				return inLHS.GetKey() < inRHS.GetKey();
-			});
+			QuickSort(CollectionsMarshal.AsSpan(outAll), 0, outAll.Count, (LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValuePtr inLHS, LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValuePtr inRHS) => inLHS.GetKey() < inRHS.GetKey());
 		}
 
 		public readonly void GetAllCCDManifoldsSorted(ref List<LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValuePtr> outAll)
@@ -1300,9 +1284,7 @@ public class ContactConstraintManager : IDisposable
 				}
 
 			// Sort by key
-			QuickSort(CollectionsMarshal.AsSpan(outAll), 0, outAll.Count, (LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValuePtr inLHS, LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValuePtr inRHS) => {
-				return inLHS.GetKey() < inRHS.GetKey();
-			});
+			QuickSort(CollectionsMarshal.AsSpan(outAll), 0, outAll.Count, (LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValuePtr inLHS, LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValuePtr inRHS) => inLHS.GetKey() < inRHS.GetKey());
 		}
 
 		public readonly unsafe void ContactPointRemovedCallbacks(ContactListener inListener)
@@ -1316,21 +1298,17 @@ public class ContactConstraintManager : IDisposable
 		/// <summary>
 		/// Get the amount of manifolds in the cache
 		/// </summary>
-		public readonly uint GetNumManifolds()						{ return mCachedManifolds.GetNumKeyValues(); }
+		public readonly uint GetNumManifolds() => mCachedManifolds.GetNumKeyValues();
 
 		/// <summary>
 		/// Get the amount of body pairs in the cache
 		/// </summary>
-		public readonly uint GetNumBodyPairs()						{ return mCachedBodyPairs.GetNumKeyValues(); }
+		public readonly uint GetNumBodyPairs() => mCachedBodyPairs.GetNumKeyValues();
 
 		/// <summary>
 		/// Before a cache is finalized you can only do Create(), after only Find() or Clear()
 		/// </summary>
-		public void Finalize()
-		{
-			mIsFinalized = true;
-
-		}
+		public void Finalize() => mIsFinalized = true;
 #endif
 
 		/// <summary>
@@ -1772,10 +1750,7 @@ public class ContactConstraintManager : IDisposable
 		/// Convert the world space normal to a Vec3
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly Vec3 GetWorldSpaceNormal()
-		{
-			return Vec3.sLoadFloat3Unsafe(mWorldSpaceNormal);
-		}
+		public readonly Vec3 GetWorldSpaceNormal() => Vec3.sLoadFloat3Unsafe(mWorldSpaceNormal);
 
 		/// <summary>
 		/// Get the tangents for this contact constraint
@@ -1824,10 +1799,7 @@ public class ContactConstraintManager : IDisposable
 		/// Convert the world space normal to a Vec3
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly Vec3 GetWorldSpaceNormal()
-		{
-			return Vec3.sLoadFloat3Unsafe(mWorldSpaceNormal);
-		}
+		public readonly Vec3 GetWorldSpaceNormal() => Vec3.sLoadFloat3Unsafe(mWorldSpaceNormal);
 
 		/// <summary>
 		/// Get the tangents for this contact constraint
@@ -2804,8 +2776,8 @@ public class ContactConstraintManager : IDisposable
 	/// <summary>
 	/// Functions that are used to combine friction and restitution of 2 bodies
 	/// </summary>
-	private static float mCombineFriction_Lambda(Body inBody1, in SubShapeID inSubShapeID1, Body inBody2, in SubShapeID inSubShapeID2) { return Sqrt(inBody1.GetFriction() * inBody2.GetFriction()); }
-	private static float mCombineRestitution_Lambda(Body inBody1, in SubShapeID inSubShapeID1, Body inBody2, in SubShapeID inSubShapeID2) { return (inBody1.GetRestitution() < inBody2.GetRestitution() ? inBody2.GetRestitution() : inBody1.GetRestitution()); }
+	private static float mCombineFriction_Lambda(Body inBody1, in SubShapeID inSubShapeID1, Body inBody2, in SubShapeID inSubShapeID2) => Sqrt(inBody1.GetFriction() * inBody2.GetFriction());
+	private static float mCombineRestitution_Lambda(Body inBody1, in SubShapeID inSubShapeID1, Body inBody2, in SubShapeID inSubShapeID2) => (inBody1.GetRestitution() < inBody2.GetRestitution() ? inBody2.GetRestitution() : inBody1.GetRestitution());
 	private unsafe delegate*<Body, in SubShapeID, Body, in SubShapeID, float> mCombineFriction = &mCombineFriction_Lambda;
 	private unsafe delegate*<Body, in SubShapeID, Body, in SubShapeID, float> mCombineRestitution = &mCombineRestitution_Lambda;
 
@@ -2820,19 +2792,13 @@ public class ContactConstraintManager : IDisposable
 	/// The constraint that starts at the given byte offset in the constraint buffer
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private static unsafe ref ContactConstraint sConstraintAt(byte* inConstraints, uint32 inOffset)
-	{
-		return ref Unsafe.AsRef<ContactConstraint>(inConstraints + inOffset);
-	}
+	private static unsafe ref ContactConstraint sConstraintAt(byte* inConstraints, uint32 inOffset) => ref Unsafe.AsRef<ContactConstraint>(inConstraints + inOffset);
 
 	/// <summary>
 	/// The first element of the array of bodies, indexed by BodyID::GetIndex. Port: replaces the Body pointers of the source's constraints, see ContactConstraint.
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private ref Body GetBodiesBase()
-	{
-		return ref MemoryMarshal.GetReference(CollectionsMarshal.AsSpan(mUpdateContext.mBodyManager.GetBodies()));
-	}
+	private ref Body GetBodiesBase() => ref MemoryMarshal.GetReference(CollectionsMarshal.AsSpan(mUpdateContext.mBodyManager.GetBodies()));
 
 	/// <summary>
 	/// Maps from constraint index to offset in mConstraints

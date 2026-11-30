@@ -127,10 +127,7 @@ public ref struct MinkowskiDifference<ConvexObjectA, ConvexObjectB> : ISupport
 	/// <summary>
 	/// Calculate the support vector for this convex shape.
 	/// </summary>
-	public readonly Vec3 GetSupport(Vec3Arg inDirection)
-	{
-		return mObjectA.GetSupport(inDirection) - mObjectB.GetSupport(-inDirection);
-	}
+	public readonly Vec3 GetSupport(Vec3Arg inDirection) => mObjectA.GetSupport(inDirection) - mObjectB.GetSupport(-inDirection);
 
 	public ConvexObjectA mObjectA;
 	public ConvexObjectB mObjectB;
@@ -144,10 +141,7 @@ public struct PointConvexSupport : ISupport
 	/// <summary>
 	/// Calculate the support vector for this convex shape.
 	/// </summary>
-	public readonly Vec3 GetSupport(Vec3Arg inDirection)
-	{
-		return mPoint;
-	}
+	public readonly Vec3 GetSupport(Vec3Arg inDirection) => mPoint;
 
 	public Vec3 mPoint;
 }

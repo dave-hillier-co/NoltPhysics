@@ -29,10 +29,7 @@ public sealed class DistanceConstraintSettings : TwoBodyConstraintSettings
 	/// <summary>
 	/// Create an instance of this constraint
 	/// </summary>
-	public override TwoBodyConstraint Create(Body inBody1, Body inBody2)
-	{
-		return new DistanceConstraint(inBody1, inBody2, this);
-	}
+	public override TwoBodyConstraint Create(Body inBody1, Body inBody2) => new DistanceConstraint(inBody1, inBody2, this);
 
 	/// <summary>
 	/// This determines in which space the constraint is setup, all properties below should be in the specified space
@@ -135,10 +132,7 @@ public sealed class DistanceConstraint : TwoBodyConstraint
 	}
 
 	// Generic interface of a constraint
-	public override EConstraintSubType GetSubType()
-	{
-		return EConstraintSubType.Distance;
-	}
+	public override EConstraintSubType GetSubType() => EConstraintSubType.Distance;
 
 	public override void NotifyShapeChanged(in BodyID inBodyID, Vec3Arg inDeltaCOM)
 	{
@@ -148,20 +142,11 @@ public sealed class DistanceConstraint : TwoBodyConstraint
 			mLocalSpacePosition2 -= inDeltaCOM;
 	}
 
-	public override void SetupVelocityConstraint(float inDeltaTime)
-	{
-		CalculateConstraintProperties(inDeltaTime);
-	}
+	public override void SetupVelocityConstraint(float inDeltaTime) => CalculateConstraintProperties(inDeltaTime);
 
-	public override void ResetWarmStart()
-	{
-		mAxisConstraint.Deactivate();
-	}
+	public override void ResetWarmStart() => mAxisConstraint.Deactivate();
 
-	public override void WarmStartVelocityConstraint(float inWarmStartImpulseRatio)
-	{
-		mAxisConstraint.WarmStart(mBody1, mBody2, mWorldSpaceNormal, inWarmStartImpulseRatio);
-	}
+	public override void WarmStartVelocityConstraint(float inWarmStartImpulseRatio) => mAxisConstraint.WarmStart(mBody1, mBody2, mWorldSpaceNormal, inWarmStartImpulseRatio);
 
 	public override bool SolveVelocityConstraint(float inDeltaTime)
 	{
@@ -256,15 +241,9 @@ public sealed class DistanceConstraint : TwoBodyConstraint
 	}
 
 	// See: TwoBodyConstraint
-	public override Mat44 GetConstraintToBody1Matrix()
-	{
-		return Mat44.sTranslation(mLocalSpacePosition1);
-	}
+	public override Mat44 GetConstraintToBody1Matrix() => Mat44.sTranslation(mLocalSpacePosition1);
 
-	public override Mat44 GetConstraintToBody2Matrix()
-	{
-		return Mat44.sTranslation(mLocalSpacePosition2);
-	} // Note: Incorrect rotation as we don't track the original rotation difference, should not matter though as the constraint is not limiting rotation.
+	public override Mat44 GetConstraintToBody2Matrix() => Mat44.sTranslation(mLocalSpacePosition2); // Note: Incorrect rotation as we don't track the original rotation difference, should not matter though as the constraint is not limiting rotation.
 
 	/// <summary>
 	/// Update the minimum and maximum distance for the constraint
@@ -276,37 +255,22 @@ public sealed class DistanceConstraint : TwoBodyConstraint
 		mMaxDistance = inMaxDistance;
 	}
 
-	public float GetMinDistance()
-	{
-		return mMinDistance;
-	}
+	public float GetMinDistance() => mMinDistance;
 
-	public float GetMaxDistance()
-	{
-		return mMaxDistance;
-	}
+	public float GetMaxDistance() => mMaxDistance;
 
 	/// <summary>
 	/// Update the limits spring settings
 	/// </summary>
 	// const SpringSettings & GetLimitsSpringSettings() const { return mLimitsSpringSettings; }
-	public ref SpringSettings GetLimitsSpringSettings()
-	{
-		return ref mLimitsSpringSettings;
-	}
+	public ref SpringSettings GetLimitsSpringSettings() => ref mLimitsSpringSettings;
 
-	public void SetLimitsSpringSettings(in SpringSettings inLimitsSpringSettings)
-	{
-		mLimitsSpringSettings = inLimitsSpringSettings;
-	}
+	public void SetLimitsSpringSettings(in SpringSettings inLimitsSpringSettings) => mLimitsSpringSettings = inLimitsSpringSettings;
 
 	/// <summary>
 	/// @name Get Lagrange multiplier from last physics update (the linear impulse applied to satisfy the constraint)
 	/// </summary>
-	public float GetTotalLambdaPosition()
-	{
-		return mAxisConstraint.GetTotalLambda();
-	}
+	public float GetTotalLambdaPosition() => mAxisConstraint.GetTotalLambda();
 
 	// Internal helper function to calculate the values below
 	private void CalculateConstraintProperties(float inDeltaTime)

@@ -9,10 +9,7 @@ public static partial class JPH
 	/// <summary>
 	/// Internal helper function
 	/// </summary>
-	public static bool VerifyJoltVersionIDInternal(uint64 inVersionID)
-	{
-		return inVersionID == JPH_VERSION_ID;
-	}
+	public static bool VerifyJoltVersionIDInternal(uint64 inVersionID) => inVersionID == JPH_VERSION_ID;
 
 	/// <summary>
 	/// This function can be used to verify the library ABI is compatible with your
@@ -21,10 +18,7 @@ public static partial class JPH
 	/// Returns `false` if the library used is not compatible with your app.
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool VerifyJoltVersionID()
-	{
-		return VerifyJoltVersionIDInternal(JPH_VERSION_ID);
-	}
+	public static bool VerifyJoltVersionID() => VerifyJoltVersionIDInternal(JPH_VERSION_ID);
 
 	/// <summary>
 	/// Internal helper function
@@ -154,10 +148,7 @@ public static partial class JPH
 	/// If you implement your own default material (PhysicsMaterial::sDefault) make sure to initialize it before this function or else this function will create one for you.
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static void RegisterTypes()
-	{
-		RegisterTypesInternal(JPH_VERSION_ID);
-	}
+	public static void RegisterTypes() => RegisterTypesInternal(JPH_VERSION_ID);
 
 	/// <summary>
 	/// Unregisters all types with the factory and cleans up the default material

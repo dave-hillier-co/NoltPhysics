@@ -171,10 +171,7 @@ public struct DualAxisConstraintPart
 
 	/// Check if constraint is active
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool IsActive()
-	{
-		return !mEffectiveMass.IsZero();
-	}
+	public readonly bool IsActive() => !mEffectiveMass.IsZero();
 
 	/// Must be called from the WarmStartVelocityConstraint call to apply the previous frame's impulses
 	/// All input vectors are in world space
@@ -250,29 +247,17 @@ public struct DualAxisConstraintPart
 
 	/// Override total lagrange multiplier, can be used to set the initial value for warm starting
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetTotalLambda(in Vector_2 inLambda)
-	{
-		mTotalLambda = inLambda;
-	}
+	public void SetTotalLambda(in Vector_2 inLambda) => mTotalLambda = inLambda;
 
 	/// Return lagrange multiplier
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vector_2 GetTotalLambda()
-	{
-		return mTotalLambda;
-	}
+	public readonly Vector_2 GetTotalLambda() => mTotalLambda;
 
 	/// Save state of this constraint part
-	public readonly void SaveState(StateRecorder inStream)
-	{
-		inStream.Write(mTotalLambda);
-	}
+	public readonly void SaveState(StateRecorder inStream) => inStream.Write(mTotalLambda);
 
 	/// Restore state of this constraint part
-	public void RestoreState(StateRecorder inStream)
-	{
-		inStream.Read(ref mTotalLambda);
-	}
+	public void RestoreState(StateRecorder inStream) => inStream.Read(ref mTotalLambda);
 
 	private Vec3 mR1PlusUxN1;
 	private Vec3 mR1PlusUxN2;

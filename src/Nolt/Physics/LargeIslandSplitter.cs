@@ -34,9 +34,9 @@ public unsafe class LargeIslandSplitter : IDisposable
 	/// </summary>
 	public struct Split
 	{
-		public readonly uint GetNumContacts() { return mContactBufferEnd - mContactBufferBegin; }
-		public readonly uint GetNumConstraints() { return mConstraintBufferEnd - mConstraintBufferBegin; }
-		public readonly uint GetNumItems() { return GetNumContacts() + GetNumConstraints(); }
+		public readonly uint GetNumContacts() => mContactBufferEnd - mContactBufferBegin;
+		public readonly uint GetNumConstraints() => mConstraintBufferEnd - mConstraintBufferBegin;
+		public readonly uint GetNumItems() => GetNumContacts() + GetNumConstraints();
 
 		public uint32 mContactBufferBegin; // Begin of the contact buffer (offset relative to mContactAndConstraintIndices)
 		public uint32 mContactBufferEnd; // End of the contact buffer
@@ -50,10 +50,7 @@ public unsafe class LargeIslandSplitter : IDisposable
 	/// </summary>
 	public struct Splits
 	{
-		public readonly uint GetNumSplits()
-		{
-			return mNumSplits;
-		}
+		public readonly uint GetNumSplits() => mNumSplits;
 
 		public readonly void GetConstraintsInSplit(uint inSplitIndex, out uint32 outConstraintsBegin, out uint32 outConstraintsEnd)
 		{
@@ -72,10 +69,7 @@ public unsafe class LargeIslandSplitter : IDisposable
 		/// <summary>
 		/// Reset current status so that no work can be picked up from this split
 		/// </summary>
-		public void ResetStatus()
-		{
-			Volatile.Write(ref mStatus, StatusItemMask);
-		}
+		public void ResetStatus() => Volatile.Write(ref mStatus, StatusItemMask);
 
 		/// <summary>
 		/// Make the first batch available to other threads
@@ -272,20 +266,11 @@ public unsafe class LargeIslandSplitter : IDisposable
 		public const uint64 StatusSplitShift = 32;
 		public const uint64 StatusItemMask = 0x00000000ffffffff;
 
-		public static int sGetIteration(uint64 inStatus)
-		{
-			return (int)((inStatus & StatusIterationMask) >> (int)StatusIterationShift);
-		}
+		public static int sGetIteration(uint64 inStatus) => (int)((inStatus & StatusIterationMask) >> (int)StatusIterationShift);
 
-		public static uint sGetSplit(uint64 inStatus)
-		{
-			return (uint)((inStatus & StatusSplitMask) >> (int)StatusSplitShift);
-		}
+		public static uint sGetSplit(uint64 inStatus) => (uint)((inStatus & StatusSplitMask) >> (int)StatusSplitShift);
 
-		public static uint sGetItem(uint64 inStatus)
-		{
-			return (uint)(inStatus & StatusItemMask);
-		}
+		public static uint sGetItem(uint64 inStatus) => (uint)(inStatus & StatusItemMask);
 
 		[System.Runtime.CompilerServices.InlineArray((int)cNumSplits)]
 		public struct mSplits_Array

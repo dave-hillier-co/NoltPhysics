@@ -34,10 +34,7 @@ public unsafe struct CollisionDispatch
 	}
 
 	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
-	private static ShapeFilter sNewDefaultShapeFilter()
-	{
-		return new ShapeFilter();
-	}
+	private static ShapeFilter sNewDefaultShapeFilter() => new ShapeFilter();
 
 	/// <summary>
 	/// Cast a shape against this shape, passes any hits found to ioCollector.
@@ -81,15 +78,9 @@ public unsafe struct CollisionDispatch
 	// using CastShape = void (*)(const ShapeCast &inShapeCast, const ShapeCastSettings &inShapeCastSettings, const Shape *inShape, Vec3Arg inScale, const ShapeFilter &inShapeFilter, Mat44Arg inCenterOfMassTransform2, const SubShapeIDCreator &inSubShapeIDCreator1, const SubShapeIDCreator &inSubShapeIDCreator2, CastShapeCollector &ioCollector);
 
 	// The lambda bodies of sInit, hoisted because C# lambdas do not convert to function pointers
-	private static void sInit_UnsupportedCollideShape(Shape _, Shape __, Vec3Arg ___, Vec3Arg ____, Mat44Arg _____, Mat44Arg ______, in SubShapeIDCreator _______, in SubShapeIDCreator ________, in CollideShapeSettings _________, CollideShapeCollector __________, ShapeFilter ___________)
-	{
-		JPH.Assert(false, "Unsupported shape pair");
-	}
+	private static void sInit_UnsupportedCollideShape(Shape _, Shape __, Vec3Arg ___, Vec3Arg ____, Mat44Arg _____, Mat44Arg ______, in SubShapeIDCreator _______, in SubShapeIDCreator ________, in CollideShapeSettings _________, CollideShapeCollector __________, ShapeFilter ___________) => JPH.Assert(false, "Unsupported shape pair");
 
-	private static void sInit_UnsupportedCastShape(in ShapeCast _, in ShapeCastSettings __, Shape ___, Vec3Arg ____, ShapeFilter _____, Mat44Arg ______, in SubShapeIDCreator _______, in SubShapeIDCreator ________, CastShapeCollector _________)
-	{
-		JPH.Assert(false, "Unsupported shape pair");
-	}
+	private static void sInit_UnsupportedCastShape(in ShapeCast _, in ShapeCastSettings __, Shape ___, Vec3Arg ____, ShapeFilter _____, Mat44Arg ______, in SubShapeIDCreator _______, in SubShapeIDCreator ________, CastShapeCollector _________) => JPH.Assert(false, "Unsupported shape pair");
 
 	/// <summary>
 	/// Initialize all collision functions with a function that asserts and returns no collision
@@ -110,18 +101,12 @@ public unsafe struct CollisionDispatch
 	/// <summary>
 	/// Register a collide shape function in the collision table
 	/// </summary>
-	public static void sRegisterCollideShape(EShapeSubType inType1, EShapeSubType inType2, delegate*<Shape, Shape, Vec3Arg, Vec3Arg, Mat44Arg, Mat44Arg, in SubShapeIDCreator, in SubShapeIDCreator, in CollideShapeSettings, CollideShapeCollector, ShapeFilter, void> inFunction)
-	{
-		sCollideShape[(int)inType1 * NumSubShapeTypes + (int)inType2] = (nint)inFunction;
-	}
+	public static void sRegisterCollideShape(EShapeSubType inType1, EShapeSubType inType2, delegate*<Shape, Shape, Vec3Arg, Vec3Arg, Mat44Arg, Mat44Arg, in SubShapeIDCreator, in SubShapeIDCreator, in CollideShapeSettings, CollideShapeCollector, ShapeFilter, void> inFunction) => sCollideShape[(int)inType1 * NumSubShapeTypes + (int)inType2] = (nint)inFunction;
 
 	/// <summary>
 	/// Register a cast shape function in the collision table
 	/// </summary>
-	public static void sRegisterCastShape(EShapeSubType inType1, EShapeSubType inType2, delegate*<in ShapeCast, in ShapeCastSettings, Shape, Vec3Arg, ShapeFilter, Mat44Arg, in SubShapeIDCreator, in SubShapeIDCreator, CastShapeCollector, void> inFunction)
-	{
-		sCastShape[(int)inType1 * NumSubShapeTypes + (int)inType2] = (nint)inFunction;
-	}
+	public static void sRegisterCastShape(EShapeSubType inType1, EShapeSubType inType2, delegate*<in ShapeCast, in ShapeCastSettings, Shape, Vec3Arg, ShapeFilter, Mat44Arg, in SubShapeIDCreator, in SubShapeIDCreator, CastShapeCollector, void> inFunction) => sCastShape[(int)inType1 * NumSubShapeTypes + (int)inType2] = (nint)inFunction;
 
 	// A collision collector that flips the collision results
 	private class sReversedCollideShape_ReversedCollector : CollideShapeCollector

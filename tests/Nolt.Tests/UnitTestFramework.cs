@@ -39,10 +39,7 @@ public static partial class UnitTestFramework
 
 	public static void FAIL(string inMessage,
 		[CallerFilePath] string inFile = "",
-		[CallerLineNumber] int inLine = 0)
-	{
-		XAssert.Fail($"{inFile}:{inLine}: FAIL: {inMessage}");
-	}
+		[CallerLineNumber] int inLine = 0) => XAssert.Fail($"{inFile}:{inLine}: FAIL: {inMessage}");
 
 	public static void CHECK_APPROX_EQUAL(float inLHS, float inRHS, float inTolerance = 1.0e-6f,
 		[CallerFilePath] string inFile = "",
@@ -159,24 +156,15 @@ public static class UnitTestFixture
 	/// doctest's CAPTURE(x) records a value to print if a later check in the scope fails. xUnit has no scoped
 	/// message stack, so the value is written to the test output where a failing run shows it.
 	/// </summary>
-	public static void CAPTURE<T>(T inValue, [System.Runtime.CompilerServices.CallerArgumentExpression(nameof(inValue))] string inExpression = "")
-	{
-		sCaptured = inExpression + " := " + inValue;
-	}
+	public static void CAPTURE<T>(T inValue, [System.Runtime.CompilerServices.CallerArgumentExpression(nameof(inValue))] string inExpression = "") => sCaptured = inExpression + " := " + inValue;
 
 	[ThreadStatic] private static string? sCaptured;
 
 	// Callback for traces
-	private static void TraceImpl(string inMessage)
-	{
-		Console.WriteLine(inMessage);
-	}
+	private static void TraceImpl(string inMessage) => Console.WriteLine(inMessage);
 
 #if JPH_ENABLE_ASSERTS
 	// Callback for asserts. doctest's FAIL_CHECK is non-fatal and continues; xUnit has no such thing, so fail loudly.
-	private static bool AssertFailedImpl(string inExpression, string? inMessage, string inFile, uint inLine)
-	{
-		throw new AssertFailedException(inExpression, inMessage, inFile, (int)inLine);
-	}
+	private static bool AssertFailedImpl(string inExpression, string? inMessage, string inFile, uint inLine) => throw new AssertFailedException(inExpression, inMessage, inFile, (int)inLine);
 #endif
 }

@@ -48,18 +48,12 @@ public static class BodyLockBaseExtensions
 	/// <summary>
 	/// Test if the lock was successful (if the body ID was valid)
 	/// </summary>
-	public static bool Succeeded<T>(this ref T inThis) where T : struct, IBodyLockBase, allows ref struct
-	{
-		return inThis.mBody != null;
-	}
+	public static bool Succeeded<T>(this ref T inThis) where T : struct, IBodyLockBase, allows ref struct => inThis.mBody != null;
 
 	/// <summary>
 	/// Test if the lock was successful (if the body ID was valid) and the body is still in the broad phase
 	/// </summary>
-	public static bool SucceededAndIsInBroadPhase<T>(this ref T inThis) where T : struct, IBodyLockBase, allows ref struct
-	{
-		return inThis.mBody != null && inThis.mBody.IsInBroadPhase();
-	}
+	public static bool SucceededAndIsInBroadPhase<T>(this ref T inThis) where T : struct, IBodyLockBase, allows ref struct => inThis.mBody != null && inThis.mBody.IsInBroadPhase();
 
 	/// <summary>
 	/// Access the body
@@ -130,10 +124,7 @@ public ref struct BodyLockRead : IBodyLockBase
 	/// <summary>
 	/// Destructor will unlock the body
 	/// </summary>
-	public void Dispose()
-	{
-		BodyLockBaseExtensions.ReleaseLock(ref this);
-	}
+	public void Dispose() => BodyLockBaseExtensions.ReleaseLock(ref this);
 
 	// Mixin methods forwarded so they can be called on a `using var` (a using variable cannot be passed by ref)
 	public void ReleaseLock() => BodyLockBaseExtensions.ReleaseLock(ref this);
@@ -184,10 +175,7 @@ public ref struct BodyLockWrite : IBodyLockBase
 	/// <summary>
 	/// Destructor will unlock the body
 	/// </summary>
-	public void Dispose()
-	{
-		BodyLockBaseExtensions.ReleaseLock(ref this);
-	}
+	public void Dispose() => BodyLockBaseExtensions.ReleaseLock(ref this);
 
 	// Mixin methods forwarded so they can be called on a `using var` (a using variable cannot be passed by ref)
 	public void ReleaseLock() => BodyLockBaseExtensions.ReleaseLock(ref this);

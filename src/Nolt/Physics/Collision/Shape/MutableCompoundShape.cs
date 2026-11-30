@@ -105,17 +105,11 @@ public sealed class MutableCompoundShape : CompoundShape
 
 		/// <summary>Returns true when collision detection should abort because it's not possible to find a better hit</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort()
-		{
-			return mHit.mFraction <= 0.0f;
-		}
+		public readonly bool ShouldAbort() => mHit.mFraction <= 0.0f;
 
 		/// <summary>Test ray against 4 bounding boxes and returns the distance where the ray enters the bounding box</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly Vec4 TestBounds(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ)
-		{
-			return RayAABox4(mRay.mOrigin, mInvDirection, inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
-		}
+		public readonly Vec4 TestBounds(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ) => RayAABox4(mRay.mOrigin, mInvDirection, inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
 
 		/// <summary>Test the ray against a single subshape</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -147,10 +141,7 @@ public sealed class MutableCompoundShape : CompoundShape
 		// using Result = Vec4; (type alias inside a type has no C# form; Vec4 is written at each use)
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly Vec4 TestBlock(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ)
-		{
-			return TestBounds(inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
-		}
+		public readonly Vec4 TestBlock(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ) => TestBounds(inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly bool ShouldVisitBlock(Vec4Arg inResult)
@@ -160,10 +151,7 @@ public sealed class MutableCompoundShape : CompoundShape
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitSubShape(Vec4Arg inResult, uint inIndexInBlock)
-		{
-			return inResult[inIndexInBlock] < mHit.mFraction;
-		}
+		public readonly bool ShouldVisitSubShape(Vec4Arg inResult, uint inIndexInBlock) => inResult[inIndexInBlock] < mHit.mFraction;
 	}
 
 	/// <summary>Hoisted from CastRay: the visitor for the collector overload.</summary>
@@ -194,17 +182,11 @@ public sealed class MutableCompoundShape : CompoundShape
 
 		/// <summary>Returns true when collision detection should abort because it's not possible to find a better hit</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort()
-		{
-			return mCollector.ShouldEarlyOut();
-		}
+		public readonly bool ShouldAbort() => mCollector.ShouldEarlyOut();
 
 		/// <summary>Test ray against 4 bounding boxes and returns the distance where the ray enters the bounding box</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly Vec4 TestBounds(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ)
-		{
-			return RayAABox4(mRay.mOrigin, mInvDirection, inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
-		}
+		public readonly Vec4 TestBounds(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ) => RayAABox4(mRay.mOrigin, mInvDirection, inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
 
 		/// <summary>Test the ray against a single subshape</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -237,10 +219,7 @@ public sealed class MutableCompoundShape : CompoundShape
 		// using Result = Vec4; (type alias inside a type has no C# form; Vec4 is written at each use)
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly Vec4 TestBlock(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ)
-		{
-			return TestBounds(inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
-		}
+		public readonly Vec4 TestBlock(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ) => TestBounds(inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly bool ShouldVisitBlock(Vec4Arg inResult)
@@ -250,10 +229,7 @@ public sealed class MutableCompoundShape : CompoundShape
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitSubShape(Vec4Arg inResult, uint inIndexInBlock)
-		{
-			return inResult[inIndexInBlock] < mCollector.GetEarlyOutFraction();
-		}
+		public readonly bool ShouldVisitSubShape(Vec4Arg inResult, uint inIndexInBlock) => inResult[inIndexInBlock] < mCollector.GetEarlyOutFraction();
 	}
 
 	/// <summary>Cast a ray against the shape and return the closest hit.</summary>
@@ -300,17 +276,11 @@ public sealed class MutableCompoundShape : CompoundShape
 
 		/// <summary>Returns true when collision detection should abort because it's not possible to find a better hit</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort()
-		{
-			return mCollector.ShouldEarlyOut();
-		}
+		public readonly bool ShouldAbort() => mCollector.ShouldEarlyOut();
 
 		/// <summary>Test if point overlaps with 4 boxes, returns true for the ones that do</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly UVec4 TestBounds(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ)
-		{
-			return AABox4VsPoint(mPoint, inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
-		}
+		public readonly UVec4 TestBounds(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ) => AABox4VsPoint(mPoint, inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
 
 		/// <summary>Test the point against a single subshape</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -340,22 +310,13 @@ public sealed class MutableCompoundShape : CompoundShape
 		// using Result = UVec4; (type alias inside a type has no C# form; UVec4 is written at each use)
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly UVec4 TestBlock(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ)
-		{
-			return TestBounds(inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
-		}
+		public readonly UVec4 TestBlock(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ) => TestBounds(inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitBlock(UVec4Arg inResult)
-		{
-			return inResult.TestAnyTrue();
-		}
+		public readonly bool ShouldVisitBlock(UVec4Arg inResult) => inResult.TestAnyTrue();
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitSubShape(UVec4Arg inResult, uint inIndexInBlock)
-		{
-			return inResult[inIndexInBlock] != 0;
-		}
+		public readonly bool ShouldVisitSubShape(UVec4Arg inResult, uint inIndexInBlock) => inResult[inIndexInBlock] != 0;
 	}
 
 	/// <summary>Test if a point is inside the shape and collect the sub shapes that contain it.</summary>
@@ -402,10 +363,7 @@ public sealed class MutableCompoundShape : CompoundShape
 
 		/// <summary>Returns true when collision detection should abort because it's not possible to find a better hit</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort()
-		{
-			return mCollector.ShouldEarlyOut();
-		}
+		public readonly bool ShouldAbort() => mCollector.ShouldEarlyOut();
 
 		/// <summary>Tests 4 bounding boxes against the query box, returns true for the ones that collide</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -456,22 +414,13 @@ public sealed class MutableCompoundShape : CompoundShape
 		// using Result = UVec4; (type alias inside a type has no C# form; UVec4 is written at each use)
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly UVec4 TestBlock(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ)
-		{
-			return TestBounds(inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
-		}
+		public readonly UVec4 TestBlock(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ) => TestBounds(inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitBlock(UVec4Arg inResult)
-		{
-			return inResult.TestAnyTrue();
-		}
+		public readonly bool ShouldVisitBlock(UVec4Arg inResult) => inResult.TestAnyTrue();
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitSubShape(UVec4Arg inResult, uint inIndexInBlock)
-		{
-			return inResult[inIndexInBlock] != 0;
-		}
+		public readonly bool ShouldVisitSubShape(UVec4Arg inResult, uint inIndexInBlock) => inResult[inIndexInBlock] != 0;
 	}
 
 	/// <summary>Collect the transformed sub shapes that collide with the box.</summary>
@@ -512,10 +461,7 @@ public sealed class MutableCompoundShape : CompoundShape
 	}
 
 	/// <summary>See Shape::GetStats</summary>
-	public override Stats GetStats()
-	{
-		return new Stats((nuint)(Unsafe.SizeOf<MutableCompoundShape>() + mSubShapes.Count * Unsafe.SizeOf<SubShape>() + mSubShapeBounds.Count * Unsafe.SizeOf<Bounds>()), 0);
-	}
+	public override Stats GetStats() => new Stats((nuint)(Unsafe.SizeOf<MutableCompoundShape>() + mSubShapes.Count * Unsafe.SizeOf<SubShape>() + mSubShapeBounds.Count * Unsafe.SizeOf<Bounds>()), 0);
 
 	// @{
 	// @name Mutating shapes. Note that this is not thread safe, so you need to ensure that any bodies that use this shape are locked at the time of modification using BodyLockWrite. After modification you need to call BodyInterface::NotifyShapeChanged to update the broadphase and collision caches.
@@ -742,10 +688,7 @@ public sealed class MutableCompoundShape : CompoundShape
 
 		/// <summary>Returns true when collision detection should abort because the buffer is full</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort()
-		{
-			return mNumResults >= mMaxSubShapeIndices;
-		}
+		public readonly bool ShouldAbort() => mNumResults >= mMaxSubShapeIndices;
 
 		/// <summary>Tests the box vs 4 bounding boxes, returns true for the ones that intersect</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -768,38 +711,23 @@ public sealed class MutableCompoundShape : CompoundShape
 
 		/// <summary>Get the number of indices that were found</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly int GetNumResults()
-		{
-			return mNumResults;
-		}
+		public readonly int GetNumResults() => mNumResults;
 
 		// Members of GetIntersectingSubShapesVisitorMC
 		// using Result = UVec4; (type alias inside a type has no C# form; UVec4 is written at each use)
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly UVec4 TestBlock(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ)
-		{
-			return TestBounds(inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
-		}
+		public readonly UVec4 TestBlock(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ) => TestBounds(inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitBlock(UVec4Arg inResult)
-		{
-			return inResult.TestAnyTrue();
-		}
+		public readonly bool ShouldVisitBlock(UVec4Arg inResult) => inResult.TestAnyTrue();
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitSubShape(UVec4Arg inResult, uint inIndexInBlock)
-		{
-			return inResult[inIndexInBlock] != 0;
-		}
+		public readonly bool ShouldVisitSubShape(UVec4Arg inResult, uint inIndexInBlock) => inResult[inIndexInBlock] != 0;
 	}
 
 	/// <summary>Get the number of blocks of 4 bounding boxes</summary>
-	private uint GetNumBlocks()
-	{
-		return (((uint)mSubShapes.Count) + 3) >> 2;
-	}
+	private uint GetNumBlocks() => (((uint)mSubShapes.Count) + 3) >> 2;
 
 	/// <summary>Ensure that the mSubShapeBounds has enough space to store bounding boxes equivalent to the number of shapes in mSubShapes</summary>
 	private void EnsureSubShapeBoundsCapacity()
@@ -983,10 +911,7 @@ public sealed class MutableCompoundShape : CompoundShape
 
 		/// <summary>Returns true when collision detection should abort because it's not possible to find a better hit</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort()
-		{
-			return mCollector.ShouldEarlyOut();
-		}
+		public readonly bool ShouldAbort() => mCollector.ShouldEarlyOut();
 
 		/// <summary>Tests the bounds of shape 2 vs 4 bounding boxes, returns true for the ones that intersect</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1036,22 +961,13 @@ public sealed class MutableCompoundShape : CompoundShape
 		// using Result = UVec4; (type alias inside a type has no C# form; UVec4 is written at each use)
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly UVec4 TestBlock(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ)
-		{
-			return TestBounds(inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
-		}
+		public readonly UVec4 TestBlock(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ) => TestBounds(inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitBlock(UVec4Arg inResult)
-		{
-			return inResult.TestAnyTrue();
-		}
+		public readonly bool ShouldVisitBlock(UVec4Arg inResult) => inResult.TestAnyTrue();
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitSubShape(UVec4Arg inResult, uint inIndexInBlock)
-		{
-			return inResult[inIndexInBlock] != 0;
-		}
+		public readonly bool ShouldVisitSubShape(UVec4Arg inResult, uint inIndexInBlock) => inResult[inIndexInBlock] != 0;
 	}
 
 	/// <summary>Hoisted from sCollideShapeVsCompound: the visitor for a shape against a compound shape.</summary>
@@ -1094,10 +1010,7 @@ public sealed class MutableCompoundShape : CompoundShape
 
 		/// <summary>Returns true when collision detection should abort because it's not possible to find a better hit</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort()
-		{
-			return mCollector.ShouldEarlyOut();
-		}
+		public readonly bool ShouldAbort() => mCollector.ShouldEarlyOut();
 
 		/// <summary>Tests the bounds of shape 1 vs 4 bounding boxes, returns true for the ones that intersect</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1147,22 +1060,13 @@ public sealed class MutableCompoundShape : CompoundShape
 		// using Result = UVec4; (type alias inside a type has no C# form; UVec4 is written at each use)
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly UVec4 TestBlock(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ)
-		{
-			return TestBounds(inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
-		}
+		public readonly UVec4 TestBlock(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ) => TestBounds(inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitBlock(UVec4Arg inResult)
-		{
-			return inResult.TestAnyTrue();
-		}
+		public readonly bool ShouldVisitBlock(UVec4Arg inResult) => inResult.TestAnyTrue();
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitSubShape(UVec4Arg inResult, uint inIndexInBlock)
-		{
-			return inResult[inIndexInBlock] != 0;
-		}
+		public readonly bool ShouldVisitSubShape(UVec4Arg inResult, uint inIndexInBlock) => inResult[inIndexInBlock] != 0;
 	}
 
 	/// <summary>Hoisted from sCastShapeVsCompound: the visitor for a shape cast against a compound shape.</summary>
@@ -1203,10 +1107,7 @@ public sealed class MutableCompoundShape : CompoundShape
 
 		/// <summary>Returns true when collision detection should abort because it's not possible to find a better hit</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort()
-		{
-			return mCollector.ShouldEarlyOut();
-		}
+		public readonly bool ShouldAbort() => mCollector.ShouldEarlyOut();
 
 		/// <summary>Tests the shape cast against 4 bounding boxes, returns the distance along the shape cast where the shape first enters the bounding box</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1267,10 +1168,7 @@ public sealed class MutableCompoundShape : CompoundShape
 		// using Result = Vec4; (type alias inside a type has no C# form; Vec4 is written at each use)
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly Vec4 TestBlock(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ)
-		{
-			return TestBounds(inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
-		}
+		public readonly Vec4 TestBlock(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ) => TestBounds(inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly bool ShouldVisitBlock(Vec4Arg inResult)
@@ -1280,10 +1178,7 @@ public sealed class MutableCompoundShape : CompoundShape
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitSubShape(Vec4Arg inResult, uint inIndexInBlock)
-		{
-			return inResult[inIndexInBlock] < mCollector.GetPositiveEarlyOutFraction();
-		}
+		public readonly bool ShouldVisitSubShape(Vec4Arg inResult, uint inIndexInBlock) => inResult[inIndexInBlock] < mCollector.GetPositiveEarlyOutFraction();
 	}
 
 	/// <summary>Collide a compound shape (shape 1) with another shape (shape 2).</summary>

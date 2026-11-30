@@ -105,17 +105,11 @@ public struct Vec4
 
 	/// <summary>Vector with all ones</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 sOne()
-	{
-		return sReplicate(1.0f);
-	}
+	public static Vec4 sOne() => sReplicate(1.0f);
 
 	/// <summary>Vector with all NaN's</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 sNaN()
-	{
-		return sReplicate(BitConverter.UInt32BitsToSingle(0x7FC00000u));
-	}
+	public static Vec4 sNaN() => sReplicate(BitConverter.UInt32BitsToSingle(0x7FC00000u));
 
 	/// <summary>Replicate inV across all components</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -258,10 +252,7 @@ public struct Vec4
 
 	/// <summary>Clamp a vector between min and max (component wise)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 sClamp(Vec4Arg inV, Vec4Arg inMin, Vec4Arg inMax)
-	{
-		return sMax(sMin(inV, inMax), inMin);
-	}
+	public static Vec4 sClamp(Vec4Arg inV, Vec4Arg inMin, Vec4Arg inMax) => sMax(sMin(inV, inMax), inMin);
 
 	/// <summary>Equals (component wise)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -613,20 +604,20 @@ public struct Vec4
 
 	/// <summary>Set individual components</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetX(float inX) { mValue = mValue.WithElement(0, inX); }
+	public void SetX(float inX) => mValue = mValue.WithElement(0, inX);
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetY(float inY) { mValue = mValue.WithElement(1, inY); }
+	public void SetY(float inY) => mValue = mValue.WithElement(1, inY);
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetZ(float inZ) { mValue = mValue.WithElement(2, inZ); }
+	public void SetZ(float inZ) => mValue = mValue.WithElement(2, inZ);
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetW(float inW) { mValue = mValue.WithElement(3, inW); }
+	public void SetW(float inW) => mValue = mValue.WithElement(3, inW);
 
 	/// <summary>Set all components</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void Set(float inX, float inY, float inZ, float inW) { this = new Vec4(inX, inY, inZ, inW); }
+	public void Set(float inX, float inY, float inZ, float inW) => this = new Vec4(inX, inY, inZ, inW);
 
 	/// <summary>Get float component by index</summary>
 	public float this[uint inCoordinate]
@@ -639,13 +630,10 @@ public struct Vec4
 
 	/// <summary>Comparison</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool operator ==(Vec4Arg inLHS, Vec4Arg inV2)
-	{
-		return sEquals(inLHS, inV2).TestAllTrue();
-	}
+	public static bool operator ==(Vec4Arg inLHS, Vec4Arg inV2) => sEquals(inLHS, inV2).TestAllTrue();
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool operator !=(Vec4Arg inLHS, Vec4Arg inV2) { return !(inLHS == inV2); }
+	public static bool operator !=(Vec4Arg inLHS, Vec4Arg inV2) => !(inLHS == inV2);
 
 	public override readonly bool Equals(object inObj) => inObj is Vec4 inV && this == inV;
 
@@ -653,24 +641,15 @@ public struct Vec4
 
 	/// <summary>Test if two vectors are close</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool IsClose(Vec4Arg inV2, float inMaxDistSq = 1.0e-12f)
-	{
-		return (inV2 - this).LengthSq() <= inMaxDistSq;
-	}
+	public readonly bool IsClose(Vec4Arg inV2, float inMaxDistSq = 1.0e-12f) => (inV2 - this).LengthSq() <= inMaxDistSq;
 
 	/// <summary>Test if vector is near zero</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool IsNearZero(float inMaxDistSq = 1.0e-12f)
-	{
-		return LengthSq() <= inMaxDistSq;
-	}
+	public readonly bool IsNearZero(float inMaxDistSq = 1.0e-12f) => LengthSq() <= inMaxDistSq;
 
 	/// <summary>Test if length^2 of this vector is within the range [1 - inTolerance, 1 + inTolerance]</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool IsNormalized(float inTolerance = 1.0e-6f)
-	{
-		return Math.Abs(LengthSq() - 1.0f) <= inTolerance;
-	}
+	public readonly bool IsNormalized(float inTolerance = 1.0e-6f) => Math.Abs(LengthSq() - 1.0f) <= inTolerance;
 
 	/// <summary>Test if vector contains NaN elements</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1119,10 +1098,7 @@ public struct Vec4
 
 	/// <summary>Reciprocal vector (1 / value) for each of the components</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec4 Reciprocal()
-	{
-		return sOne() / mValue;
-	}
+	public readonly Vec4 Reciprocal() => sOne() / mValue;
 
 	/// <summary>Calculates inA * inB - inC * inD with more precision when FMA instructions are available. See DifferenceOfProducts.</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1144,38 +1120,23 @@ public struct Vec4
 
 	/// <summary>Dot product, returns the dot product in X, Y, Z and W components</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec4 DotV(Vec4Arg inV2)
-	{
-		return Vec4.sReplicate(Dot(inV2));
-	}
+	public readonly Vec4 DotV(Vec4Arg inV2) => Vec4.sReplicate(Dot(inV2));
 
 	/// <summary>Dot product</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly float Dot(Vec4Arg inV2)
-	{
-		return (this * inV2).ReduceSum();
-	}
+	public readonly float Dot(Vec4Arg inV2) => (this * inV2).ReduceSum();
 
 	/// <summary>Squared length of vector</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly float LengthSq()
-	{
-		return Dot(this);
-	}
+	public readonly float LengthSq() => Dot(this);
 
 	/// <summary>Length of vector</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly float Length()
-	{
-		return JPH.Sqrt(LengthSq());
-	}
+	public readonly float Length() => JPH.Sqrt(LengthSq());
 
 	/// <summary>Normalize vector</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec4 Normalized()
-	{
-		return this / Length();
-	}
+	public readonly Vec4 Normalized() => this / Length();
 
 	/// <summary>Store 4 floats to memory</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1370,22 +1331,17 @@ public struct Vec4
 
 	/// <summary>Flips the signs of the components, e.g. FlipSign&lt;-1, 1, -1, 1&gt;() will flip the signs of the X and Z components</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec4 FlipSign(int X, int Y, int Z, int W)
-	{
+	public readonly Vec4 FlipSign(int X, int Y, int Z, int W) =>
 		// static_assert(X == 1 || X == -1, "X must be 1 or -1");
 		// static_assert(Y == 1 || Y == -1, "Y must be 1 or -1");
 		// static_assert(Z == 1 || Z == -1, "Z must be 1 or -1");
 		// static_assert(W == 1 || W == -1, "W must be 1 or -1");
-		return Vec4.sXor(this, new UVec4(X > 0? 0 : 0x80000000, Y > 0? 0 : 0x80000000, Z > 0? 0 : 0x80000000, W > 0? 0 : 0x80000000).ReinterpretAsFloat());
-	}
+		Vec4.sXor(this, new UVec4(X > 0 ? 0 : 0x80000000, Y > 0 ? 0 : 0x80000000, Z > 0 ? 0 : 0x80000000, W > 0 ? 0 : 0x80000000).ReinterpretAsFloat());
 
 	/// <summary>Calculate the sine and cosine for each element of this vector (input in radians)</summary>
 	// Port: kept out of line for the many callers; callers that are hot and small (the rotation steps of the constraint parts) use SinCosInlined.
 	[MethodImpl(MethodImplOptions.NoInlining)]
-	public readonly void SinCos(out Vec4 outSin, out Vec4 outCos)
-	{
-		SinCosInlined(out outSin, out outCos);
-	}
+	public readonly void SinCos(out Vec4 outSin, out Vec4 outCos) => SinCosInlined(out outSin, out outCos);
 
 	/// <summary>Same as SinCos, forced inline</summary>
 	// Port: the body of SinCos, so that the rotation steps of the constraint parts can inline it without growing every other caller.
@@ -1525,11 +1481,9 @@ public struct Vec4
 
 	/// <summary>Calculate the arc cosine for each element of this vector (returns value in the range [0, PI])
 	/// Note that all input values will be clamped to the range [-1, 1] and this function will not return NaNs like std::acos</summary>
-	public readonly Vec4 ACos()
-	{
+	public readonly Vec4 ACos() =>
 		// Not the most accurate, but simple
-		return Vec4.sReplicate(0.5f * JPH_PI) - ASin();
-	}
+		Vec4.sReplicate(0.5f * JPH_PI) - ASin();
 
 	/// <summary>Calculate the arc tangent for each element of this vector (returns value in the range [-PI / 2, PI / 2])</summary>
 	public readonly Vec4 ATan()

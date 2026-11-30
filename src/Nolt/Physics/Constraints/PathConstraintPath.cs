@@ -41,8 +41,8 @@ public abstract class PathConstraintPath : SerializableObject
 	/// <summary>
 	/// If the path is looping or not. If a path is looping, the first and last point are automatically connected to each other. They should not be the same points.
 	/// </summary>
-	public void SetIsLooping(bool inIsLooping) { mIsLooping = inIsLooping; }
-	public bool IsLooping() { return mIsLooping; }
+	public void SetIsLooping(bool inIsLooping) => mIsLooping = inIsLooping;
+	public bool IsLooping() => mIsLooping;
 
 #if JPH_DEBUG_RENDERER
 	// Helper function to transform the results of GetPointOnPath to world space
@@ -109,10 +109,7 @@ public abstract class PathConstraintPath : SerializableObject
 	/// <summary>
 	/// Creates a Shape of the correct type and restores its contents from the binary stream inStream.
 	/// </summary>
-	public static Result<PathConstraintPath> sRestoreFromBinaryState(StreamIn inStream)
-	{
-		return StreamUtils.RestoreObject<PathConstraintPath>(inStream, (PathConstraintPath inObject, StreamIn inRestoreStream) => inObject.RestoreBinaryState(inRestoreStream));
-	}
+	public static Result<PathConstraintPath> sRestoreFromBinaryState(StreamIn inStream) => StreamUtils.RestoreObject<PathConstraintPath>(inStream, (PathConstraintPath inObject, StreamIn inRestoreStream) => inObject.RestoreBinaryState(inRestoreStream));
 
 	/// <summary>
 	/// Don't allow (copy) constructing this base class, but allow derived classes to (copy) construct themselves
@@ -121,11 +118,9 @@ public abstract class PathConstraintPath : SerializableObject
 	/// <summary>
 	/// This function should not be called directly, it is used by sRestoreFromBinaryState.
 	/// </summary>
-	protected virtual void RestoreBinaryState(StreamIn inStream)
-	{
+	protected virtual void RestoreBinaryState(StreamIn inStream) =>
 		// Type hash read by sRestoreFromBinaryState
 		inStream.Read(ref mIsLooping);
-	}
 
 	/// <summary>
 	/// If the path is looping or not. If a path is looping, the first and last point are automatically connected to each other. They should not be the same points.

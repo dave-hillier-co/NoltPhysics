@@ -17,10 +17,7 @@ public class RagdollScene : PerformanceTestScene
 		mVerticalSeparation = inVerticalSeparation;
 	}
 
-	public override string GetName()
-	{
-		return mNumPilesPerAxis == 1? "RagdollSinglePile" : "Ragdoll";
-	}
+	public override string GetName() => mNumPilesPerAxis == 1 ? "RagdollSinglePile" : "Ragdoll";
 
 	public override bool Load(string inAssetPath)
 	{

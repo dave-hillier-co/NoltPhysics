@@ -8,10 +8,7 @@ namespace Nolt;
 public sealed class PathConstraintPathHermite : PathConstraintPath
 {
 	// See PathConstraintPath::GetPathMaxFraction
-	public override float GetPathMaxFraction()
-	{
-		return (float)(IsLooping() ? mPoints.Count : mPoints.Count - 1);
-	}
+	public override float GetPathMaxFraction() => (float)(IsLooping() ? mPoints.Count : mPoints.Count - 1);
 
 	// See PathConstraintPath::GetClosestPoint
 	public override float GetClosestPoint(Vec3Arg inPosition, float inFractionHint)
@@ -100,10 +97,7 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 	}
 
 	/// <summary>Adds a point to the path</summary>
-	public void AddPoint(Vec3Arg inPosition, Vec3Arg inTangent, Vec3Arg inNormal)
-	{
-		mPoints.Add(new Point { mPosition = inPosition, mTangent = inTangent, mNormal = inNormal });
-	}
+	public void AddPoint(Vec3Arg inPosition, Vec3Arg inTangent, Vec3Arg inNormal) => mPoints.Add(new Point { mPosition = inPosition, mTangent = inTangent, mNormal = inNormal });
 
 	// See: PathConstraintPath::SaveBinaryState
 	public override void SaveBinaryState(StreamOut inStream)

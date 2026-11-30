@@ -105,22 +105,13 @@ public sealed class BoxShape : ConvexShape
 	/// <summary>
 	/// Get half extent of box
 	/// </summary>
-	public Vec3 GetHalfExtent()
-	{
-		return mHalfExtent;
-	}
+	public Vec3 GetHalfExtent() => mHalfExtent;
 
 	// See Shape::GetLocalBounds
-	public override AABox GetLocalBounds()
-	{
-		return new AABox(-mHalfExtent, mHalfExtent);
-	}
+	public override AABox GetLocalBounds() => new AABox(-mHalfExtent, mHalfExtent);
 
 	// See Shape::GetInnerRadius
-	public override float GetInnerRadius()
-	{
-		return mHalfExtent.ReduceMin();
-	}
+	public override float GetInnerRadius() => mHalfExtent.ReduceMin();
 
 	// See Shape::GetMassProperties
 	public override MassProperties GetMassProperties()
@@ -318,16 +309,10 @@ public sealed class BoxShape : ConvexShape
 	}
 
 	// See Shape::GetTrianglesStart
-	public override void GetTrianglesStart(ref GetTrianglesContext ioContext, in AABox inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale)
-	{
-		ioContext.mData = new GetTrianglesContextVertexList(inPositionCOM, inRotation, inScale, Mat44.sScale(mHalfExtent), sUnitBoxTriangles, GetMaterial());
-	}
+	public override void GetTrianglesStart(ref GetTrianglesContext ioContext, in AABox inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale) => ioContext.mData = new GetTrianglesContextVertexList(inPositionCOM, inRotation, inScale, Mat44.sScale(mHalfExtent), sUnitBoxTriangles, GetMaterial());
 
 	// See Shape::GetTrianglesNext
-	public override int GetTrianglesNext(ref GetTrianglesContext ioContext, int inMaxTrianglesRequested, Span<Float3> outTriangleVertices, Span<PhysicsMaterial> outMaterials = default)
-	{
-		return Unsafe.Unbox<GetTrianglesContextVertexList>(ioContext.mData).GetTrianglesNext(inMaxTrianglesRequested, outTriangleVertices, outMaterials);
-	}
+	public override int GetTrianglesNext(ref GetTrianglesContext ioContext, int inMaxTrianglesRequested, Span<Float3> outTriangleVertices, Span<PhysicsMaterial> outMaterials = default) => Unsafe.Unbox<GetTrianglesContextVertexList>(ioContext.mData).GetTrianglesNext(inMaxTrianglesRequested, outTriangleVertices, outMaterials);
 
 	// See Shape
 	public override void SaveBinaryState(StreamOut inStream)
@@ -339,24 +324,15 @@ public sealed class BoxShape : ConvexShape
 	}
 
 	// See Shape::GetStats
-	public override Stats GetStats()
-	{
-		return new Stats((size_t)Unsafe.SizeOf<BoxShape>(), 12);
-	}
+	public override Stats GetStats() => new Stats((size_t)Unsafe.SizeOf<BoxShape>(), 12);
 
 	// See Shape::GetVolume
-	public override float GetVolume()
-	{
-		return GetLocalBounds().GetVolume();
-	}
+	public override float GetVolume() => GetLocalBounds().GetVolume();
 
 	/// <summary>
 	/// Get the convex radius of this box
 	/// </summary>
-	public float GetConvexRadius()
-	{
-		return mConvexRadius;
-	}
+	public float GetConvexRadius() => mConvexRadius;
 
 	// Register shape functions with the registry
 	public static void sRegister()
@@ -388,15 +364,9 @@ public sealed class BoxShape : ConvexShape
 			return this;
 		}
 
-		public override Vec3 GetSupport(Vec3Arg inDirection)
-		{
-			return mBox.GetSupport(inDirection);
-		}
+		public override Vec3 GetSupport(Vec3Arg inDirection) => mBox.GetSupport(inDirection);
 
-		public override float GetConvexRadius()
-		{
-			return mConvexRadius;
-		}
+		public override float GetConvexRadius() => mConvexRadius;
 
 		private AABox mBox = new();
 		private float mConvexRadius;

@@ -156,18 +156,12 @@ public sealed class CylinderShape : ConvexShape
 	/// <summary>
 	/// Get half height of cylinder
 	/// </summary>
-	public float GetHalfHeight()
-	{
-		return mHalfHeight;
-	}
+	public float GetHalfHeight() => mHalfHeight;
 
 	/// <summary>
 	/// Get radius of cylinder
 	/// </summary>
-	public float GetRadius()
-	{
-		return mRadius;
-	}
+	public float GetRadius() => mRadius;
 
 	// See Shape::GetLocalBounds
 	public override AABox GetLocalBounds()
@@ -177,10 +171,7 @@ public sealed class CylinderShape : ConvexShape
 	}
 
 	// See Shape::GetInnerRadius
-	public override float GetInnerRadius()
-	{
-		return mRadius < mHalfHeight ? mRadius : mHalfHeight;
-	}
+	public override float GetInnerRadius() => mRadius < mHalfHeight ? mRadius : mHalfHeight;
 
 	// See Shape::GetMassProperties
 	public override MassProperties GetMassProperties()
@@ -402,10 +393,7 @@ public sealed class CylinderShape : ConvexShape
 	}
 
 	// See Shape::GetTrianglesNext
-	public override int GetTrianglesNext(ref GetTrianglesContext ioContext, int inMaxTrianglesRequested, Span<Float3> outTriangleVertices, Span<PhysicsMaterial> outMaterials = default)
-	{
-		return Unsafe.Unbox<GetTrianglesContextVertexList>(ioContext.mData).GetTrianglesNext(inMaxTrianglesRequested, outTriangleVertices, outMaterials);
-	}
+	public override int GetTrianglesNext(ref GetTrianglesContext ioContext, int inMaxTrianglesRequested, Span<Float3> outTriangleVertices, Span<PhysicsMaterial> outMaterials = default) => Unsafe.Unbox<GetTrianglesContextVertexList>(ioContext.mData).GetTrianglesNext(inMaxTrianglesRequested, outTriangleVertices, outMaterials);
 
 	// See Shape
 	public override void SaveBinaryState(StreamOut inStream)
@@ -418,30 +406,18 @@ public sealed class CylinderShape : ConvexShape
 	}
 
 	// See Shape::GetStats
-	public override Stats GetStats()
-	{
-		return new Stats((size_t)Unsafe.SizeOf<CylinderShape>(), 0);
-	}
+	public override Stats GetStats() => new Stats((size_t)Unsafe.SizeOf<CylinderShape>(), 0);
 
 	// See Shape::GetVolume
-	public override float GetVolume()
-	{
-		return 2.0f * JPH_PI * mHalfHeight * Square(mRadius);
-	}
+	public override float GetVolume() => 2.0f * JPH_PI * mHalfHeight * Square(mRadius);
 
 	/// <summary>
 	/// Get the convex radius of this cylinder
 	/// </summary>
-	public float GetConvexRadius()
-	{
-		return mConvexRadius;
-	}
+	public float GetConvexRadius() => mConvexRadius;
 
 	// See Shape::IsValidScale
-	public override bool IsValidScale(Vec3Arg inScale)
-	{
-		return base.IsValidScale(inScale) && ScaleHelpers.IsUniformScaleXZ(inScale.Abs());
-	}
+	public override bool IsValidScale(Vec3Arg inScale) => base.IsValidScale(inScale) && ScaleHelpers.IsUniformScaleXZ(inScale.Abs());
 
 	// See Shape::MakeScaleValid
 	public override Vec3 MakeScaleValid(Vec3Arg inScale)
@@ -497,10 +473,7 @@ public sealed class CylinderShape : ConvexShape
 				return new Vec3(0, Sign(y) * mHalfHeight, 0);
 		}
 
-		public override float GetConvexRadius()
-		{
-			return mConvexRadius;
-		}
+		public override float GetConvexRadius() => mConvexRadius;
 
 		private float mHalfHeight;
 		private float mRadius;

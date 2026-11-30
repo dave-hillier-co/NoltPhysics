@@ -162,14 +162,8 @@ public static partial class JPH
 	/// <summary>
 	/// Implementation of quick sort algorithm without comparator.
 	/// </summary>
-	public static void QuickSort<T>(Span<T> ioElements, int inBegin, int inEnd) where T : IComparable<T>
-	{
-		QuickSort(ioElements, inBegin, inEnd, new DefaultLess<T>());
-	}
+	public static void QuickSort<T>(Span<T> ioElements, int inBegin, int inEnd) where T : IComparable<T> => QuickSort(ioElements, inBegin, inEnd, new DefaultLess<T>());
 
 	// Overloads taking a delegate, for call sites that keep the source's lambda
-	public static void QuickSort<T>(Span<T> ioElements, int inBegin, int inEnd, Func<T, T, bool> inCompare)
-	{
-		QuickSort(ioElements, inBegin, inEnd, new FuncLess<T>(inCompare));
-	}
+	public static void QuickSort<T>(Span<T> ioElements, int inBegin, int inEnd, Func<T, T, bool> inCompare) => QuickSort(ioElements, inBegin, inEnd, new FuncLess<T>(inCompare));
 }

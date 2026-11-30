@@ -211,10 +211,7 @@ public class ConvexHullBuilder : IDisposable
 	/// <summary>
 	/// Destructor
 	/// </summary>
-	public void Dispose()
-	{
-		FreeFaces();
-	}
+	public void Dispose() => FreeFaces();
 
 	/// <summary>
 	/// Result enum that indicates how the hull got created
@@ -733,7 +730,7 @@ public class ConvexHullBuilder : IDisposable
 	/// <summary>
 	/// Access to the created faces. Memory is owned by the convex hull builder.
 	/// </summary>
-	public List<Face> GetFaces() { return mFaces; }
+	public List<Face> GetFaces() => mFaces;
 
 	/// <summary>
 	/// Minimal square area of a triangle (used for merging and checking if a triangle is degenerate)

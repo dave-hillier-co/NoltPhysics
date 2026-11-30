@@ -26,10 +26,7 @@ public readonly struct Ellipse
 	/// <summary>
 	/// Check if inPoint is inside the ellipse
 	/// </summary>
-	public readonly bool IsInside(in Float2 inPoint)
-	{
-		return Square(inPoint.x / mA) + Square(inPoint.y / mB) <= 1.0f;
-	}
+	public readonly bool IsInside(in Float2 inPoint) => Square(inPoint.x / mA) + Square(inPoint.y / mB) <= 1.0f;
 
 	/// <summary>
 	/// Get the closest point on the ellipse to inPoint
@@ -74,11 +71,9 @@ public readonly struct Ellipse
 	/// <summary>
 	/// Get normal at point inPoint (non-normalized vector)
 	/// </summary>
-	public readonly Float2 GetNormal(in Float2 inPoint)
-	{
+	public readonly Float2 GetNormal(in Float2 inPoint) =>
 		// Calculated by [d/dx f(x, y), d/dy f(x, y)], where f(x, y) is the ellipse equation from above
-		return new Float2(inPoint.x / Square(mA), inPoint.y / Square(mB));
-	}
+		new Float2(inPoint.x / Square(mA), inPoint.y / Square(mB));
 
 	/// <summary>
 	/// Radius along X-axis

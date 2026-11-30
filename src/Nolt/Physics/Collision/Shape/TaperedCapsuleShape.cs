@@ -29,18 +29,12 @@ public class TaperedCapsuleShapeSettings : ConvexShapeSettings
 	/// <summary>
 	/// Check if the settings are valid
 	/// </summary>
-	public bool IsValid()
-	{
-		return mTopRadius > 0.0f && mBottomRadius > 0.0f && mHalfHeightOfTaperedCylinder >= 0.0f;
-	}
+	public bool IsValid() => mTopRadius > 0.0f && mBottomRadius > 0.0f && mHalfHeightOfTaperedCylinder >= 0.0f;
 
 	/// <summary>
 	/// Checks if the settings of this tapered capsule make this shape a sphere
 	/// </summary>
-	public bool IsSphere()
-	{
-		return MathF.Abs(mTopRadius - mBottomRadius) >= 2.0f * mHalfHeightOfTaperedCylinder;
-	}
+	public bool IsSphere() => MathF.Abs(mTopRadius - mBottomRadius) >= 2.0f * mHalfHeightOfTaperedCylinder;
 
 	/// <summary>
 	/// Create a shape according to the settings specified by this object.
@@ -166,32 +160,20 @@ public class TaperedCapsuleShape : ConvexShape
 	/// <summary>
 	/// Get top radius of the tapered capsule
 	/// </summary>
-	public float GetTopRadius()
-	{
-		return mTopRadius;
-	}
+	public float GetTopRadius() => mTopRadius;
 
 	/// <summary>
 	/// Get bottom radius of the tapered capsule
 	/// </summary>
-	public float GetBottomRadius()
-	{
-		return mBottomRadius;
-	}
+	public float GetBottomRadius() => mBottomRadius;
 
 	/// <summary>
 	/// Get half height between the top and bottom sphere center
 	/// </summary>
-	public float GetHalfHeight()
-	{
-		return 0.5f * (mTopCenter - mBottomCenter);
-	}
+	public float GetHalfHeight() => 0.5f * (mTopCenter - mBottomCenter);
 
 	// See Shape::GetCenterOfMass
-	public override Vec3 GetCenterOfMass()
-	{
-		return mCenterOfMass;
-	}
+	public override Vec3 GetCenterOfMass() => mCenterOfMass;
 
 	// See Shape::GetLocalBounds
 	public override AABox GetLocalBounds()
@@ -219,10 +201,7 @@ public class TaperedCapsuleShape : ConvexShape
 	// using Shape::GetWorldSpaceBounds;
 
 	// See Shape::GetInnerRadius
-	public override float GetInnerRadius()
-	{
-		return mBottomRadius < mTopRadius ? mBottomRadius : mTopRadius;
-	}
+	public override float GetInnerRadius() => mBottomRadius < mTopRadius ? mBottomRadius : mTopRadius;
 
 	// See Shape::GetMassProperties
 	public override MassProperties GetMassProperties()
@@ -444,22 +423,13 @@ public class TaperedCapsuleShape : ConvexShape
 	}
 
 	// See Shape::GetStats
-	public override Stats GetStats()
-	{
-		return new Stats((size_t)Unsafe.SizeOf<TaperedCapsuleShape>(), 0);
-	}
+	public override Stats GetStats() => new Stats((size_t)Unsafe.SizeOf<TaperedCapsuleShape>(), 0);
 
 	// See Shape::GetVolume
-	public override float GetVolume()
-	{
-		return GetLocalBounds().GetVolume(); // Volume is approximate!
-	}
+	public override float GetVolume() => GetLocalBounds().GetVolume(); // Volume is approximate!
 
 	// See Shape::IsValidScale
-	public override bool IsValidScale(Vec3Arg inScale)
-	{
-		return base.IsValidScale(inScale) && ScaleHelpers.IsUniformScale(inScale.Abs());
-	}
+	public override bool IsValidScale(Vec3Arg inScale) => base.IsValidScale(inScale) && ScaleHelpers.IsUniformScale(inScale.Abs());
 
 	// See Shape::MakeScaleValid
 	public override Vec3 MakeScaleValid(Vec3Arg inScale)
@@ -524,10 +494,7 @@ public class TaperedCapsuleShape : ConvexShape
 			return Vector128.ConditionalSelect(top_bigger, support_top.mValue, support_bottom.mValue);
 		}
 
-		public override float GetConvexRadius()
-		{
-			return mConvexRadius;
-		}
+		public override float GetConvexRadius() => mConvexRadius;
 
 		private Vec3 mTopCenter;
 		private Vec3 mBottomCenter;

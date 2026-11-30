@@ -73,26 +73,17 @@ public class MotionProperties
 	/// <summary>
 	/// Motion quality, or how well it detects collisions when it has a high velocity
 	/// </summary>
-	public EMotionQuality GetMotionQuality()
-	{
-		return mMotionQuality;
-	}
+	public EMotionQuality GetMotionQuality() => mMotionQuality;
 
 	/// <summary>
 	/// Get the allowed degrees of freedom that this body has (this can be changed by calling SetMassProperties)
 	/// </summary>
-	public EAllowedDOFs GetAllowedDOFs()
-	{
-		return mAllowedDOFs;
-	}
+	public EAllowedDOFs GetAllowedDOFs() => mAllowedDOFs;
 
 	/// <summary>
 	/// If this body can go to sleep.
 	/// </summary>
-	public bool GetAllowSleeping()
-	{
-		return mAllowSleeping;
-	}
+	public bool GetAllowSleeping() => mAllowSleeping;
 
 	/// <summary>
 	/// Get world space linear velocity of the center of mass
@@ -199,10 +190,7 @@ public class MotionProperties
 	/// <summary>
 	/// Maximum linear velocity that a body can achieve. Used to prevent the system from exploding.
 	/// </summary>
-	public float GetMaxLinearVelocity()
-	{
-		return mMaxLinearVelocity;
-	}
+	public float GetMaxLinearVelocity() => mMaxLinearVelocity;
 
 	public void SetMaxLinearVelocity(float inLinearVelocity)
 	{
@@ -213,10 +201,7 @@ public class MotionProperties
 	/// <summary>
 	/// Maximum angular velocity that a body can achieve. Used to prevent the system from exploding.
 	/// </summary>
-	public float GetMaxAngularVelocity()
-	{
-		return mMaxAngularVelocity;
-	}
+	public float GetMaxAngularVelocity() => mMaxAngularVelocity;
 
 	public void SetMaxAngularVelocity(float inAngularVelocity)
 	{
@@ -258,10 +243,7 @@ public class MotionProperties
 	/// <summary>
 	/// Get linear damping: dv/dt = -c * v. c. Value should be zero or positive and is usually close to 0.
 	/// </summary>
-	public float GetLinearDamping()
-	{
-		return mLinearDamping;
-	}
+	public float GetLinearDamping() => mLinearDamping;
 
 	public void SetLinearDamping(float inLinearDamping)
 	{
@@ -272,10 +254,7 @@ public class MotionProperties
 	/// <summary>
 	/// Get angular damping: dw/dt = -c * w. c. Value should be zero or positive and is usually close to 0.
 	/// </summary>
-	public float GetAngularDamping()
-	{
-		return mAngularDamping;
-	}
+	public float GetAngularDamping() => mAngularDamping;
 
 	public void SetAngularDamping(float inAngularDamping)
 	{
@@ -286,15 +265,9 @@ public class MotionProperties
 	/// <summary>
 	/// Get gravity factor (1 = normal gravity, 0 = no gravity)
 	/// </summary>
-	public float GetGravityFactor()
-	{
-		return mGravityFactor;
-	}
+	public float GetGravityFactor() => mGravityFactor;
 
-	public void SetGravityFactor(float inGravityFactor)
-	{
-		mGravityFactor = inGravityFactor;
-	}
+	public void SetGravityFactor(float inGravityFactor) => mGravityFactor = inGravityFactor;
 
 	/// <summary>
 	/// Set the mass and inertia tensor
@@ -361,10 +334,7 @@ public class MotionProperties
 		return mInvMass;
 	}
 
-	public float GetInverseMassUnchecked()
-	{
-		return mInvMass;
-	}
+	public float GetInverseMassUnchecked() => mInvMass;
 
 	/// <summary>
 	/// Set the inverse mass (1 / mass).
@@ -372,10 +342,7 @@ public class MotionProperties
 	/// If you change mass, inertia should probably change as well. You can use ScaleToMass to update mass and inertia at the same time.
 	/// If all your translation degrees of freedom are restricted, make sure this is zero (see EAllowedDOFs).
 	/// </summary>
-	public void SetInverseMass(float inInverseMass)
-	{
-		mInvMass = inInverseMass;
-	}
+	public void SetInverseMass(float inInverseMass) => mInvMass = inInverseMass;
 
 	/// <summary>
 	/// Diagonal of inverse inertia matrix: D. Should only be called on a dynamic object (static or kinematic bodies have infinite mass so should be treated as D = 0)
@@ -391,10 +358,7 @@ public class MotionProperties
 	/// <summary>
 	/// Rotation (R) that takes inverse inertia diagonal to local space: \f$I_{body}^{-1} = R \: D \: R^{-1}\f$
 	/// </summary>
-	public Quat GetInertiaRotation()
-	{
-		return mInertiaRotation;
-	}
+	public Quat GetInertiaRotation() => mInertiaRotation;
 
 	/// <summary>
 	/// Set the inverse inertia tensor in local space by setting the diagonal and the rotation: \f$I_{body}^{-1} = R \: D \: R^{-1}\f$.
@@ -453,10 +417,7 @@ public class MotionProperties
 	/// </summary>
 	// Port: kept out of line for the contact constraint callers (position solve and setup), which are large; the constraint parts use GetInverseInertiaForRotationInlined.
 	[MethodImpl(MethodImplOptions.NoInlining)]
-	public Mat44 GetInverseInertiaForRotation(Mat44Arg inRotation)
-	{
-		return GetInverseInertiaForRotationInlined(inRotation);
-	}
+	public Mat44 GetInverseInertiaForRotation(Mat44Arg inRotation) => GetInverseInertiaForRotationInlined(inRotation);
 
 	/// <summary>
 	/// GetInverseInertiaForRotation(inRotation) multiplied by inScale, as the contact constraint callers need it
@@ -474,10 +435,7 @@ public class MotionProperties
 	/// <summary>Same as GetScaledInverseInertiaForRotation, forced inline</summary>
 	// Port: for the position solve, which the C++ inlines it into; the setup callers (TemplatedGetContactsFromCache, TemplatedAddContactConstraint) keep the out of line version.
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public Mat44 GetScaledInverseInertiaForRotationInlined(Mat44Arg inRotation, float inScale)
-	{
-		return GetInverseInertiaForRotationInlined(inRotation) * inScale;
-	}
+	public Mat44 GetScaledInverseInertiaForRotationInlined(Mat44Arg inRotation, float inScale) => GetInverseInertiaForRotationInlined(inRotation) * inScale;
 
 	/// <summary>Same as GetInverseInertiaForRotation, forced inline</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -531,38 +489,23 @@ public class MotionProperties
 	/// Velocity of point inPoint (in center of mass space, e.g. on the surface of the body) of the body (unit: m/s)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public Vec3 GetPointVelocityCOM(Vec3Arg inPointRelativeToCOM)
-	{
-		return mLinearVelocity + mAngularVelocity.Cross(inPointRelativeToCOM);
-	}
+	public Vec3 GetPointVelocityCOM(Vec3Arg inPointRelativeToCOM) => mLinearVelocity + mAngularVelocity.Cross(inPointRelativeToCOM);
 
 	// Get the total amount of force applied to the center of mass this time step (through Body::AddForce calls). Note that it will reset to zero after PhysicsSystem::Update.
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public Vec3 GetAccumulatedForce()
-	{
-		return Vec3.sLoadFloat3Unsafe(mForce);
-	}
+	public Vec3 GetAccumulatedForce() => Vec3.sLoadFloat3Unsafe(mForce);
 
 	// Get the total amount of torque applied to the center of mass this time step (through Body::AddForce/Body::AddTorque calls). Note that it will reset to zero after PhysicsSystem::Update.
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public Vec3 GetAccumulatedTorque()
-	{
-		return Vec3.sLoadFloat3Unsafe(mTorque);
-	}
+	public Vec3 GetAccumulatedTorque() => Vec3.sLoadFloat3Unsafe(mTorque);
 
 	// Reset the total accumulated force, note that this will be done automatically after every time step.
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void ResetForce()
-	{
-		mForce = new Float3(0, 0, 0);
-	}
+	public void ResetForce() => mForce = new Float3(0, 0, 0);
 
 	// Reset the total accumulated torque, note that this will be done automatically after every time step.
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void ResetTorque()
-	{
-		mTorque = new Float3(0, 0, 0);
-	}
+	public void ResetTorque() => mTorque = new Float3(0, 0, 0);
 
 	// Reset the current velocity and accumulated force and torque.
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -589,10 +532,7 @@ public class MotionProperties
 	/// Takes a translation vector inV and returns a vector where the components that are not allowed by mAllowedDOFs are set to 0
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public Vec3 LockTranslation(Vec3Arg inV)
-	{
-		return Vec3.sAnd(inV, new Vec3(GetLinearDOFsMask().ReinterpretAsFloat()));
-	}
+	public Vec3 LockTranslation(Vec3Arg inV) => Vec3.sAnd(inV, new Vec3(GetLinearDOFsMask().ReinterpretAsFloat()));
 
 	/// <summary>
 	/// Returns a vector where the angular components that are not allowed by mAllowedDOFs are set to 0 and the rest to 0xffffffff
@@ -608,10 +548,7 @@ public class MotionProperties
 	/// Takes an angular velocity / torque vector inV and returns a vector where the components that are not allowed by mAllowedDOFs are set to 0
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public Vec3 LockAngular(Vec3Arg inV)
-	{
-		return Vec3.sAnd(inV, new Vec3(GetAngularDOFsMask().ReinterpretAsFloat()));
-	}
+	public Vec3 LockAngular(Vec3Arg inV) => Vec3.sAnd(inV, new Vec3(GetAngularDOFsMask().ReinterpretAsFloat()));
 
 	/// <summary>
 	/// Used only when this body is dynamic and colliding. Override for the number of solver velocity iterations to run, 0 means use the default in PhysicsSettings::mNumVelocitySteps. The number of iterations to use is the max of all contacts and constraints in the island.
@@ -622,10 +559,7 @@ public class MotionProperties
 		mNumVelocityStepsOverride = (uint8)inN;
 	}
 
-	public uint GetNumVelocityStepsOverride()
-	{
-		return mNumVelocityStepsOverride;
-	}
+	public uint GetNumVelocityStepsOverride() => mNumVelocityStepsOverride;
 
 	/// <summary>
 	/// Used only when this body is dynamic and colliding. Override for the number of solver position iterations to run, 0 means use the default in PhysicsSettings::mNumPositionSteps. The number of iterations to use is the max of all contacts and constraints in the island.
@@ -636,10 +570,7 @@ public class MotionProperties
 		mNumPositionStepsOverride = (uint8)inN;
 	}
 
-	public uint GetNumPositionStepsOverride()
-	{
-		return mNumPositionStepsOverride;
-	}
+	public uint GetNumPositionStepsOverride() => mNumPositionStepsOverride;
 
 
 	////////////////////////////////////////////////////////////
@@ -661,15 +592,9 @@ public class MotionProperties
 		mLinearVelocity = LockTranslation(inLinearVelocity);
 	}
 
-	public void AddLinearVelocityStep(Vec3Arg inLinearVelocityChange)
-	{
-		ApplyLinearVelocityStep(mLinearVelocity + inLinearVelocityChange);
-	}
+	public void AddLinearVelocityStep(Vec3Arg inLinearVelocityChange) => ApplyLinearVelocityStep(mLinearVelocity + inLinearVelocityChange);
 
-	public void SubLinearVelocityStep(Vec3Arg inLinearVelocityChange)
-	{
-		ApplyLinearVelocityStep(mLinearVelocity - inLinearVelocityChange);
-	}
+	public void SubLinearVelocityStep(Vec3Arg inLinearVelocityChange) => ApplyLinearVelocityStep(mLinearVelocity - inLinearVelocityChange);
 
 	public void ApplyAngularVelocityStep(Vec3Arg inAngularVelocity)
 	{
@@ -684,15 +609,9 @@ public class MotionProperties
 		mAngularVelocity = inAngularVelocity;
 	}
 
-	public void AddAngularVelocityStep(Vec3Arg inAngularVelocityChange)
-	{
-		ApplyAngularVelocityStep(mAngularVelocity + inAngularVelocityChange);
-	}
+	public void AddAngularVelocityStep(Vec3Arg inAngularVelocityChange) => ApplyAngularVelocityStep(mAngularVelocity + inAngularVelocityChange);
 
-	public void SubAngularVelocityStep(Vec3Arg inAngularVelocityChange)
-	{
-		ApplyAngularVelocityStep(mAngularVelocity - inAngularVelocityChange);
-	}
+	public void SubAngularVelocityStep(Vec3Arg inAngularVelocityChange) => ApplyAngularVelocityStep(mAngularVelocity - inAngularVelocityChange);
 	// @}
 
 	/// <summary>
@@ -769,23 +688,14 @@ public class MotionProperties
 	/// <summary>
 	/// Access to the island index
 	/// </summary>
-	public uint32 GetIslandIndexInternal()
-	{
-		return mIslandIndex;
-	}
+	public uint32 GetIslandIndexInternal() => mIslandIndex;
 
-	public void SetIslandIndexInternal(uint32 inIndex)
-	{
-		mIslandIndex = inIndex;
-	}
+	public void SetIslandIndexInternal(uint32 inIndex) => mIslandIndex = inIndex;
 
 	/// <summary>
 	/// Access to the index in the active bodies array
 	/// </summary>
-	public uint32 GetIndexInActiveBodiesInternal()
-	{
-		return Volatile.Read(ref mIndexInActiveBodies);
-	}
+	public uint32 GetIndexInActiveBodiesInternal() => Volatile.Read(ref mIndexInActiveBodies);
 
 #if JPH_DOUBLE_PRECISION
 	public DVec3 GetSleepTestOffset()
@@ -818,10 +728,7 @@ public class MotionProperties
 	/// <summary>
 	/// Reset the sleep test timer without resetting the sleep test spheres
 	/// </summary>
-	public void ResetSleepTestTimer()
-	{
-		mSleepTestTimer = 0.0f;
-	}
+	public void ResetSleepTestTimer() => mSleepTestTimer = 0.0f;
 
 	/// <summary>
 	/// Accumulate sleep time and return if a body can go to sleep

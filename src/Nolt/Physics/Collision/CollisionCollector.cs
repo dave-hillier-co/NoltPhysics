@@ -110,7 +110,7 @@ public abstract class CollisionCollector<ResultTypeArg, TraitsType> : ICollision
 	/// <summary>
 	/// If you want to reuse this collector, call Reset()
 	/// </summary>
-	public virtual void Reset() { mEarlyOutFraction = TraitsType.InitialEarlyOutFraction; }
+	public virtual void Reset() => mEarlyOutFraction = TraitsType.InitialEarlyOutFraction;
 
 	/// <summary>
 	/// When running a query through the NarrowPhaseQuery class, this will be called for every body that is potentially colliding.
@@ -128,9 +128,9 @@ public abstract class CollisionCollector<ResultTypeArg, TraitsType> : ICollision
 	/// Set by the collision detection functions to the current TransformedShape that we're colliding against before calling the AddHit function.
 	/// Note: Only valid during AddHit! For performance reasons, the pointer is not reset after leaving AddHit so the context may point to freed memory.
 	/// </summary>
-	public void SetContext(TransformedShape inContext) { mContext = inContext; }
+	public void SetContext(TransformedShape inContext) => mContext = inContext;
 
-	public TransformedShape GetContext() { return mContext; }
+	public TransformedShape GetContext() => mContext;
 
 	/// <summary>
 	/// This function can be used to set some user data on the collision collector
@@ -151,32 +151,32 @@ public abstract class CollisionCollector<ResultTypeArg, TraitsType> : ICollision
 	/// Reset the early out fraction to a specific value
 	/// </summary>
 	// The default argument TraitsType::InitialEarlyOutFraction is not a C# constant: the call without an argument is the overload below
-	public void ResetEarlyOutFraction(float inFraction) { mEarlyOutFraction = inFraction; }
-	public void ResetEarlyOutFraction() { ResetEarlyOutFraction(TraitsType.InitialEarlyOutFraction); }
+	public void ResetEarlyOutFraction(float inFraction) => mEarlyOutFraction = inFraction;
+	public void ResetEarlyOutFraction() => ResetEarlyOutFraction(TraitsType.InitialEarlyOutFraction);
 
 	/// <summary>
 	/// Force the collision detection algorithm to terminate as soon as possible. Call this from the AddHit function when a satisfying hit is found.
 	/// </summary>
-	public void ForceEarlyOut() { mEarlyOutFraction = TraitsType.ShouldEarlyOutFraction; }
+	public void ForceEarlyOut() => mEarlyOutFraction = TraitsType.ShouldEarlyOutFraction;
 
 	/// <summary>
 	/// When true, the collector will no longer accept any additional hits and the collision detection routine should early out as soon as possible
 	/// </summary>
 	// Port: small function defined in the class body in the source (inline there); a separate frame under Native AOT in the mesh triangle walk
 	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-	public bool ShouldEarlyOut() { return mEarlyOutFraction <= TraitsType.ShouldEarlyOutFraction; }
+	public bool ShouldEarlyOut() => mEarlyOutFraction <= TraitsType.ShouldEarlyOutFraction;
 
 	/// <summary>
 	/// Get the current early out value
 	/// </summary>
 	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-	public float GetEarlyOutFraction() { return mEarlyOutFraction; }
+	public float GetEarlyOutFraction() => mEarlyOutFraction;
 
 	/// <summary>
 	/// Get the current early out value but make sure it's bigger than zero, this is used for shape casting as negative values are used for penetration
 	/// </summary>
 	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-	public float GetPositiveEarlyOutFraction() { return (FLT_MIN < mEarlyOutFraction ? mEarlyOutFraction : FLT_MIN); }
+	public float GetPositiveEarlyOutFraction() => (FLT_MIN < mEarlyOutFraction ? mEarlyOutFraction : FLT_MIN);
 
 	/// <summary>
 	/// The early out fraction determines the fraction below which the collector is still accepting a hit (can be used to reduce the amount of work)

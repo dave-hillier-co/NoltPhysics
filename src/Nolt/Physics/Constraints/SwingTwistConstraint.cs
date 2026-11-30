@@ -38,10 +38,7 @@ public sealed class SwingTwistConstraintSettings : TwoBodyConstraintSettings
 	/// <summary>
 	/// Create an instance of this constraint
 	/// </summary>
-	public override TwoBodyConstraint Create(Body inBody1, Body inBody2)
-	{
-		return new SwingTwistConstraint(inBody1, inBody2, this);
-	}
+	public override TwoBodyConstraint Create(Body inBody1, Body inBody2) => new SwingTwistConstraint(inBody1, inBody2, this);
 
 	/// <summary>
 	/// This determines in which space the constraint is setup, all properties below should be in the specified space
@@ -197,10 +194,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 	/// <summary>
 	/// @name Generic interface of a constraint
 	/// </summary>
-	public override EConstraintSubType GetSubType()
-	{
-		return EConstraintSubType.SwingTwist;
-	}
+	public override EConstraintSubType GetSubType() => EConstraintSubType.SwingTwist;
 
 	public override void NotifyShapeChanged(in BodyID inBodyID, Vec3Arg inDeltaCOM)
 	{
@@ -561,43 +555,22 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 	/// <summary>
 	/// @name Constraint reference frame
 	/// </summary>
-	public override Mat44 GetConstraintToBody1Matrix()
-	{
-		return Mat44.sRotationTranslation(mConstraintToBody1, mLocalSpacePosition1);
-	}
+	public override Mat44 GetConstraintToBody1Matrix() => Mat44.sRotationTranslation(mConstraintToBody1, mLocalSpacePosition1);
 
-	public override Mat44 GetConstraintToBody2Matrix()
-	{
-		return Mat44.sRotationTranslation(mConstraintToBody2, mLocalSpacePosition2);
-	}
+	public override Mat44 GetConstraintToBody2Matrix() => Mat44.sRotationTranslation(mConstraintToBody2, mLocalSpacePosition2);
 
-	public Vec3 GetLocalSpacePosition1()
-	{
-		return mLocalSpacePosition1;
-	}
+	public Vec3 GetLocalSpacePosition1() => mLocalSpacePosition1;
 
-	public Vec3 GetLocalSpacePosition2()
-	{
-		return mLocalSpacePosition2;
-	}
+	public Vec3 GetLocalSpacePosition2() => mLocalSpacePosition2;
 
-	public Quat GetConstraintToBody1()
-	{
-		return mConstraintToBody1;
-	}
+	public Quat GetConstraintToBody1() => mConstraintToBody1;
 
-	public Quat GetConstraintToBody2()
-	{
-		return mConstraintToBody2;
-	}
+	public Quat GetConstraintToBody2() => mConstraintToBody2;
 
 	/// <summary>
 	/// @name Constraint limits
 	/// </summary>
-	public float GetNormalHalfConeAngle()
-	{
-		return mNormalHalfConeAngle;
-	}
+	public float GetNormalHalfConeAngle() => mNormalHalfConeAngle;
 
 	public void SetNormalHalfConeAngle(float inAngle)
 	{
@@ -605,10 +578,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 		UpdateLimits();
 	}
 
-	public float GetPlaneHalfConeAngle()
-	{
-		return mPlaneHalfConeAngle;
-	}
+	public float GetPlaneHalfConeAngle() => mPlaneHalfConeAngle;
 
 	public void SetPlaneHalfConeAngle(float inAngle)
 	{
@@ -616,10 +586,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 		UpdateLimits();
 	}
 
-	public float GetTwistMinAngle()
-	{
-		return mTwistMinAngle;
-	}
+	public float GetTwistMinAngle() => mTwistMinAngle;
 
 	public void SetTwistMinAngle(float inAngle)
 	{
@@ -627,10 +594,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 		UpdateLimits();
 	}
 
-	public float GetTwistMaxAngle()
-	{
-		return mTwistMaxAngle;
-	}
+	public float GetTwistMaxAngle() => mTwistMaxAngle;
 
 	public void SetTwistMaxAngle(float inAngle)
 	{
@@ -642,29 +606,17 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 	/// @name Motor settings
 	/// </summary>
 	// const MotorSettings &GetSwingMotorSettings() const { return mSwingMotorSettings; }
-	public ref MotorSettings GetSwingMotorSettings()
-	{
-		return ref mSwingMotorSettings;
-	}
+	public ref MotorSettings GetSwingMotorSettings() => ref mSwingMotorSettings;
 
 	// const MotorSettings &GetTwistMotorSettings() const { return mTwistMotorSettings; }
-	public ref MotorSettings GetTwistMotorSettings()
-	{
-		return ref mTwistMotorSettings;
-	}
+	public ref MotorSettings GetTwistMotorSettings() => ref mTwistMotorSettings;
 
 	/// <summary>
 	/// @name Friction control
 	/// </summary>
-	public void SetMaxFrictionTorque(float inFrictionTorque)
-	{
-		mMaxFrictionTorque = inFrictionTorque;
-	}
+	public void SetMaxFrictionTorque(float inFrictionTorque) => mMaxFrictionTorque = inFrictionTorque;
 
-	public float GetMaxFrictionTorque()
-	{
-		return mMaxFrictionTorque;
-	}
+	public float GetMaxFrictionTorque() => mMaxFrictionTorque;
 
 	/// <summary>
 	/// @name Motor controls
@@ -686,10 +638,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 		}
 	}
 
-	public EMotorState GetSwingMotorState()
-	{
-		return mSwingMotorState;
-	}
+	public EMotorState GetSwingMotorState() => mSwingMotorState;
 
 	public void SetTwistMotorState(EMotorState inState)
 	{
@@ -704,31 +653,19 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 		}
 	}
 
-	public EMotorState GetTwistMotorState()
-	{
-		return mTwistMotorState;
-	}
+	public EMotorState GetTwistMotorState() => mTwistMotorState;
 
 	/// <summary>
 	/// Set the target angular velocity of body 2 in constraint space of body 2
 	/// </summary>
-	public void SetTargetAngularVelocityCS(Vec3Arg inAngularVelocity)
-	{
-		mTargetAngularVelocity = inAngularVelocity;
-	}
+	public void SetTargetAngularVelocityCS(Vec3Arg inAngularVelocity) => mTargetAngularVelocity = inAngularVelocity;
 
-	public Vec3 GetTargetAngularVelocityCS()
-	{
-		return mTargetAngularVelocity;
-	}
+	public Vec3 GetTargetAngularVelocityCS() => mTargetAngularVelocity;
 
 	/// <summary>
 	/// Set the target angular velocity of body 2 in body 2 space
 	/// </summary>
-	public void SetTargetAngularVelocityBS(Vec3Arg inAngularVelocity)
-	{
-		mTargetAngularVelocity = mConstraintToBody2.InverseRotate(inAngularVelocity);
-	}
+	public void SetTargetAngularVelocityBS(Vec3Arg inAngularVelocity) => mTargetAngularVelocity = mConstraintToBody2.InverseRotate(inAngularVelocity);
 
 	/// <summary>
 	/// Set the target orientation in constraint space (drives constraint to: GetRotationInConstraintSpace() == inOrientation)
@@ -747,19 +684,13 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 			mTargetOrientation = inOrientation;
 	}
 
-	public Quat GetTargetOrientationCS()
-	{
-		return mTargetOrientation;
-	}
+	public Quat GetTargetOrientationCS() => mTargetOrientation;
 
 	/// <summary>
 	/// Set the target orientation in body space (R2 = R1 * inOrientation, where R1 and R2 are the world space rotations for body 1 and 2).
 	/// Solve: R2 * ConstraintToBody2 = R1 * ConstraintToBody1 * q (see SwingTwistConstraint::GetSwingTwist) and R2 = R1 * inOrientation for q.
 	/// </summary>
-	public void SetTargetOrientationBS(QuatArg inOrientation)
-	{
-		SetTargetOrientationCS(mConstraintToBody1.Conjugated() * inOrientation * mConstraintToBody2);
-	}
+	public void SetTargetOrientationBS(QuatArg inOrientation) => SetTargetOrientationCS(mConstraintToBody1.Conjugated() * inOrientation * mConstraintToBody2);
 
 	/// <summary>
 	/// Get current rotation of constraint in constraint space.
@@ -786,37 +717,20 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 	/// <summary>
 	/// @name Get Lagrange multiplier from last physics update (the linear/angular impulse applied to satisfy the constraint)
 	/// </summary>
-	public Vec3 GetTotalLambdaPosition()
-	{
-		return mPointConstraintPart.GetTotalLambda();
-	}
+	public Vec3 GetTotalLambdaPosition() => mPointConstraintPart.GetTotalLambda();
 
-	public float GetTotalLambdaTwist()
-	{
-		return mSwingTwistConstraintPart.GetTotalTwistLambda();
-	}
+	public float GetTotalLambdaTwist() => mSwingTwistConstraintPart.GetTotalTwistLambda();
 
-	public float GetTotalLambdaSwingY()
-	{
-		return mSwingTwistConstraintPart.GetTotalSwingYLambda();
-	}
+	public float GetTotalLambdaSwingY() => mSwingTwistConstraintPart.GetTotalSwingYLambda();
 
-	public float GetTotalLambdaSwingZ()
-	{
-		return mSwingTwistConstraintPart.GetTotalSwingZLambda();
-	}
+	public float GetTotalLambdaSwingZ() => mSwingTwistConstraintPart.GetTotalSwingZLambda();
 
-	public Vec3 GetTotalLambdaMotor()
-	{
-		return new Vec3(MotorPart(0).GetTotalLambda(), MotorPart(1).GetTotalLambda(), MotorPart(2).GetTotalLambda());
-	}
+	public Vec3 GetTotalLambdaMotor() => new Vec3(MotorPart(0).GetTotalLambda(), MotorPart(1).GetTotalLambda(), MotorPart(2).GetTotalLambda());
 
 	// Update the limits in the swing twist constraint part
-	private void UpdateLimits()
-	{
+	private void UpdateLimits() =>
 		// Pass limits on to swing twist constraint part
 		mSwingTwistConstraintPart.SetLimits(mTwistMinAngle, mTwistMaxAngle, -mPlaneHalfConeAngle, mPlaneHalfConeAngle, -mNormalHalfConeAngle, mNormalHalfConeAngle);
-	}
 
 	// CONFIGURATION PROPERTIES FOLLOW
 
@@ -850,22 +764,13 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 	// Port: the C++ members are arrays inside the constraint. Storage_3 keeps them inline, and these accessors index it without the
 	// inline array indexer (a call to AsSpan and InlineArrayFirstElementRef under Native AOT) and without a bounds check; i is 0 to 2.
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private ref AngleConstraintPart MotorPart(int inIndex)
-	{
-		return ref Unsafe.Add(ref Unsafe.As<Storage_3<AngleConstraintPart>, AngleConstraintPart>(ref mMotorConstraintPart), inIndex);
-	}
+	private ref AngleConstraintPart MotorPart(int inIndex) => ref Unsafe.Add(ref Unsafe.As<Storage_3<AngleConstraintPart>, AngleConstraintPart>(ref mMotorConstraintPart), inIndex);
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private Span<AngleConstraintPart> MotorParts()
-	{
-		return MemoryMarshal.CreateSpan(ref MotorPart(0), 3);
-	}
+	private Span<AngleConstraintPart> MotorParts() => MemoryMarshal.CreateSpan(ref MotorPart(0), 3);
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private ref Vec3 MotorAxis(int inIndex)
-	{
-		return ref Unsafe.Add(ref Unsafe.As<Storage_3<Vec3>, Vec3>(ref mWorldSpaceMotorAxis), inIndex);
-	}
+	private ref Vec3 MotorAxis(int inIndex) => ref Unsafe.Add(ref Unsafe.As<Storage_3<Vec3>, Vec3>(ref mWorldSpaceMotorAxis), inIndex);
 
 	// Rotation axis for motor constraint parts
 	// Port: inline storage (Storage_3 holds the elements inside the constraint), as the C++ array member does; a managed array is a second object with bounds checks and a cache line apart.

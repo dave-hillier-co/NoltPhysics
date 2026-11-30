@@ -135,10 +135,7 @@ public class VehicleConstraint : Constraint, IDisposable
 	/// <summary>
 	/// The PhysicsStepListener face of this constraint (C# has single class inheritance); register this with PhysicsSystem.AddStepListener
 	/// </summary>
-	public PhysicsStepListener GetStepListener()
-	{
-		return mStepListener ??= new StepListener(this);
-	}
+	public PhysicsStepListener GetStepListener() => mStepListener ??= new StepListener(this);
 
 	private sealed class StepListener : PhysicsStepListener
 	{
@@ -147,10 +144,7 @@ public class VehicleConstraint : Constraint, IDisposable
 			mVehicle = inVehicle;
 		}
 
-		public void OnStep(in PhysicsStepListenerContext inContext)
-		{
-			mVehicle.OnStep(inContext);
-		}
+		public void OnStep(in PhysicsStepListenerContext inContext) => mVehicle.OnStep(inContext);
 
 		private readonly VehicleConstraint mVehicle;
 	}
@@ -198,36 +192,21 @@ public class VehicleConstraint : Constraint, IDisposable
 	/// <summary>
 	/// Get the type of a constraint
 	/// </summary>
-	public override EConstraintSubType GetSubType()
-	{
-		return EConstraintSubType.Vehicle;
-	}
+	public override EConstraintSubType GetSubType() => EConstraintSubType.Vehicle;
 
 	/// <summary>
 	/// Defines the maximum pitch/roll angle (rad), can be used to avoid the car from getting upside down. The vehicle up direction will stay within a cone centered around the up axis with half top angle mMaxPitchRollAngle, set to pi to turn off.
 	/// </summary>
-	public void SetMaxPitchRollAngle(float inMaxPitchRollAngle)
-	{
-		mCosMaxPitchRollAngle = Cos(inMaxPitchRollAngle);
-	}
+	public void SetMaxPitchRollAngle(float inMaxPitchRollAngle) => mCosMaxPitchRollAngle = Cos(inMaxPitchRollAngle);
 
-	public float GetMaxPitchRollAngle()
-	{
-		return ACos(mCosMaxPitchRollAngle);
-	}
+	public float GetMaxPitchRollAngle() => ACos(mCosMaxPitchRollAngle);
 
 	/// <summary>
 	/// Set the interface that tests collision between wheel and ground
 	/// </summary>
-	public void SetVehicleCollisionTester(VehicleCollisionTester inTester)
-	{
-		mVehicleCollisionTester = inTester;
-	}
+	public void SetVehicleCollisionTester(VehicleCollisionTester inTester) => mVehicleCollisionTester = inTester;
 
-	public VehicleCollisionTester GetVehicleCollisionTester()
-	{
-		return mVehicleCollisionTester;
-	}
+	public VehicleCollisionTester GetVehicleCollisionTester() => mVehicleCollisionTester;
 
 	/// <summary>
 	/// Callback function to combine the friction of a tire with the friction of the body it is colliding with.
@@ -240,15 +219,9 @@ public class VehicleConstraint : Constraint, IDisposable
 	/// Set the function that combines the friction of two bodies and returns it
 	/// Default method is the geometric mean: sqrt(friction1 * friction2).
 	/// </summary>
-	public void SetCombineFriction(CombineFunction inCombineFriction)
-	{
-		mCombineFriction = inCombineFriction;
-	}
+	public void SetCombineFriction(CombineFunction inCombineFriction) => mCombineFriction = inCombineFriction;
 
-	public CombineFunction GetCombineFriction()
-	{
-		return mCombineFriction;
-	}
+	public CombineFunction GetCombineFriction() => mCombineFriction;
 
 	/// <summary>
 	/// Callback function to notify of current stage in PhysicsStepListener::OnStep.
@@ -260,45 +233,27 @@ public class VehicleConstraint : Constraint, IDisposable
 	/// Can be used to allow higher-level code to e.g. control steering. This is the last moment that the position/orientation of the vehicle can be changed.
 	/// Wheel collision checks have not been performed yet.
 	/// </summary>
-	public Action<VehicleConstraint, PhysicsStepListenerContext> GetPreStepCallback()
-	{
-		return mPreStepCallback;
-	}
+	public Action<VehicleConstraint, PhysicsStepListenerContext> GetPreStepCallback() => mPreStepCallback;
 
-	public void SetPreStepCallback(Action<VehicleConstraint, PhysicsStepListenerContext> inPreStepCallback)
-	{
-		mPreStepCallback = inPreStepCallback;
-	}
+	public void SetPreStepCallback(Action<VehicleConstraint, PhysicsStepListenerContext> inPreStepCallback) => mPreStepCallback = inPreStepCallback;
 
 	/// <summary>
 	/// Callback function to notify that PhysicsStepListener::OnStep has just completed wheel collision checks. Default is to do nothing.
 	/// Can be used to allow higher-level code to e.g. detect tire contact or to modify the velocity of the vehicle based on the wheel contacts.
 	/// You should not change the position of the vehicle in this callback as the wheel collision checks have already been performed.
 	/// </summary>
-	public Action<VehicleConstraint, PhysicsStepListenerContext> GetPostCollideCallback()
-	{
-		return mPostCollideCallback;
-	}
+	public Action<VehicleConstraint, PhysicsStepListenerContext> GetPostCollideCallback() => mPostCollideCallback;
 
-	public void SetPostCollideCallback(Action<VehicleConstraint, PhysicsStepListenerContext> inPostCollideCallback)
-	{
-		mPostCollideCallback = inPostCollideCallback;
-	}
+	public void SetPostCollideCallback(Action<VehicleConstraint, PhysicsStepListenerContext> inPostCollideCallback) => mPostCollideCallback = inPostCollideCallback;
 
 	/// <summary>
 	/// Callback function to notify that PhysicsStepListener::OnStep has completed for this vehicle. Default is to do nothing.
 	/// Can be used to allow higher-level code to e.g. control the vehicle in the air.
 	/// You should not change the position of the vehicle in this callback as the wheel collision checks have already been performed.
 	/// </summary>
-	public Action<VehicleConstraint, PhysicsStepListenerContext> GetPostStepCallback()
-	{
-		return mPostStepCallback;
-	}
+	public Action<VehicleConstraint, PhysicsStepListenerContext> GetPostStepCallback() => mPostStepCallback;
 
-	public void SetPostStepCallback(Action<VehicleConstraint, PhysicsStepListenerContext> inPostStepCallback)
-	{
-		mPostStepCallback = inPostStepCallback;
-	}
+	public void SetPostStepCallback(Action<VehicleConstraint, PhysicsStepListenerContext> inPostStepCallback) => mPostStepCallback = inPostStepCallback;
 
 	/// <summary>
 	/// Override gravity for this vehicle. Note that overriding gravity will set the gravity factor of the vehicle body to 0 and apply gravity in the PhysicsStepListener instead.
@@ -309,15 +264,9 @@ public class VehicleConstraint : Constraint, IDisposable
 		mIsGravityOverridden = true;
 	}
 
-	public bool IsGravityOverridden()
-	{
-		return mIsGravityOverridden;
-	}
+	public bool IsGravityOverridden() => mIsGravityOverridden;
 
-	public Vec3 GetGravityOverride()
-	{
-		return mGravityOverride;
-	}
+	public Vec3 GetGravityOverride() => mGravityOverride;
 
 	public void ResetGravityOverride() // Note that resetting the gravity override will restore the gravity factor of the vehicle body to 1.
 	{
@@ -328,34 +277,22 @@ public class VehicleConstraint : Constraint, IDisposable
 	/// <summary>
 	/// Get the local space forward vector of the vehicle
 	/// </summary>
-	public Vec3 GetLocalForward()
-	{
-		return mForward;
-	}
+	public Vec3 GetLocalForward() => mForward;
 
 	/// <summary>
 	/// Get the local space up vector of the vehicle
 	/// </summary>
-	public Vec3 GetLocalUp()
-	{
-		return mUp;
-	}
+	public Vec3 GetLocalUp() => mUp;
 
 	/// <summary>
 	/// Vector indicating the world space up direction (used to limit vehicle pitch/roll), calculated every frame by inverting gravity
 	/// </summary>
-	public Vec3 GetWorldUp()
-	{
-		return mWorldUp;
-	}
+	public Vec3 GetWorldUp() => mWorldUp;
 
 	/// <summary>
 	/// Access to the vehicle body
 	/// </summary>
-	public Body GetVehicleBody()
-	{
-		return mBody;
-	}
+	public Body GetVehicleBody() => mBody;
 
 	// const overload: const is dropped, see the non-const method below
 	// public const VehicleController GetController() const { return mController; }
@@ -363,10 +300,7 @@ public class VehicleConstraint : Constraint, IDisposable
 	/// <summary>
 	/// Access to the vehicle controller interface (determines acceleration / deceleration)
 	/// </summary>
-	public VehicleController GetController()
-	{
-		return mController;
-	}
+	public VehicleController GetController() => mController;
 
 	// const overload: const is dropped, see the non-const method below
 	// public const Wheels GetWheels() const { return mWheels; }
@@ -374,10 +308,7 @@ public class VehicleConstraint : Constraint, IDisposable
 	/// <summary>
 	/// Get the state of a wheels (writable interface, allows you to make changes to the configuration which will take effect the next time step)
 	/// </summary>
-	public Wheels GetWheels()
-	{
-		return mWheels;
-	}
+	public Wheels GetWheels() => mWheels;
 
 	// const overload: const is dropped, see the non-const method below
 	// public const Wheel GetWheel(uint inIdx) const { return mWheels[inIdx]; }
@@ -385,10 +316,7 @@ public class VehicleConstraint : Constraint, IDisposable
 	/// <summary>
 	/// Get the state of a wheel
 	/// </summary>
-	public Wheel GetWheel(uint inIdx)
-	{
-		return mWheels[(int)inIdx];
-	}
+	public Wheel GetWheel(uint inIdx) => mWheels[(int)inIdx];
 
 	/// <summary>
 	/// Get the basis vectors for the wheel in local space to the vehicle body (note: basis does not rotate when the wheel rotates around its axis)
@@ -440,10 +368,7 @@ public class VehicleConstraint : Constraint, IDisposable
 	/// <param name="inWheelIndex">Index of the wheel to fetch</param>
 	/// <param name="inWheelRight">Unit vector that indicates right in model space of the wheel (so if you only have 1 wheel model, you probably want to specify the opposite direction for the left and right wheels)</param>
 	/// <param name="inWheelUp">Unit vector that indicates up in model space of the wheel</param>
-	public RMat44 GetWheelWorldTransform(uint inWheelIndex, Vec3Arg inWheelRight, Vec3Arg inWheelUp)
-	{
-		return mBody.GetWorldTransform() * GetWheelLocalTransform(inWheelIndex, inWheelRight, inWheelUp);
-	}
+	public RMat44 GetWheelWorldTransform(uint inWheelIndex, Vec3Arg inWheelRight, Vec3Arg inWheelUp) => mBody.GetWorldTransform() * GetWheelLocalTransform(inWheelIndex, inWheelRight, inWheelUp);
 
 	// const overload: const is dropped, see the non-const method below
 	// public const VehicleAntiRollBars GetAntiRollBars() const { return mAntiRollBars; }
@@ -451,10 +376,7 @@ public class VehicleConstraint : Constraint, IDisposable
 	/// <summary>
 	/// Access to the vehicle's anti roll bars
 	/// </summary>
-	public VehicleAntiRollBars GetAntiRollBars()
-	{
-		return mAntiRollBars;
-	}
+	public VehicleAntiRollBars GetAntiRollBars() => mAntiRollBars;
 
 	/// <summary>
 	/// Number of simulation steps between wheel collision tests when the vehicle is active. Default is 1. 0 = never, 1 = every step, 2 = every other step, etc.
@@ -462,15 +384,9 @@ public class VehicleConstraint : Constraint, IDisposable
 	/// If there are multiple vehicles, the tests will be spread out based on the BodyID of the vehicle.
 	/// If you set this to test less than every step, you may see simulation artifacts. This setting can be used to reduce the cost of simulating vehicles in the distance.
 	/// </summary>
-	public void SetNumStepsBetweenCollisionTestActive(uint inSteps)
-	{
-		mNumStepsBetweenCollisionTestActive = inSteps;
-	}
+	public void SetNumStepsBetweenCollisionTestActive(uint inSteps) => mNumStepsBetweenCollisionTestActive = inSteps;
 
-	public uint GetNumStepsBetweenCollisionTestActive()
-	{
-		return mNumStepsBetweenCollisionTestActive;
-	}
+	public uint GetNumStepsBetweenCollisionTestActive() => mNumStepsBetweenCollisionTestActive;
 
 	/// <summary>
 	/// Number of simulation steps between wheel collision tests when the vehicle is inactive. Default is 1. 0 = never, 1 = every step, 2 = every other step, etc.
@@ -479,21 +395,12 @@ public class VehicleConstraint : Constraint, IDisposable
 	/// This number can be lower than the number of steps when the vehicle is active as the only purpose of this test is
 	/// to allow the vehicle to wake up in response to bodies moving into the wheels but not touching the body of the vehicle.
 	/// </summary>
-	public void SetNumStepsBetweenCollisionTestInactive(uint inSteps)
-	{
-		mNumStepsBetweenCollisionTestInactive = inSteps;
-	}
+	public void SetNumStepsBetweenCollisionTestInactive(uint inSteps) => mNumStepsBetweenCollisionTestInactive = inSteps;
 
-	public uint GetNumStepsBetweenCollisionTestInactive()
-	{
-		return mNumStepsBetweenCollisionTestInactive;
-	}
+	public uint GetNumStepsBetweenCollisionTestInactive() => mNumStepsBetweenCollisionTestInactive;
 
 	// Generic interface of a constraint
-	public override bool IsActive()
-	{
-		return mIsActive && mBody.IsInBroadPhase() && base.IsActive();
-	}
+	public override bool IsActive() => mIsActive && mBody.IsInBroadPhase() && base.IsActive();
 
 	public override void NotifyShapeChanged(in BodyID inBodyID, Vec3Arg inDeltaCOM)
 	{
@@ -761,10 +668,7 @@ public class VehicleConstraint : Constraint, IDisposable
 		ioBuilder.LinkConstraint(inConstraintIndex, mBody.GetIndexInActiveBodiesInternal());
 	}
 
-	public override uint BuildIslandSplits(LargeIslandSplitter ioSplitter)
-	{
-		return ioSplitter.AssignToNonParallelSplit(mBody);
-	}
+	public override uint BuildIslandSplits(LargeIslandSplitter ioSplitter) => ioSplitter.AssignToNonParallelSplit(mBody);
 
 #if JPH_DEBUG_RENDERER
 	public override void DrawConstraint(DebugRenderer inRenderer)

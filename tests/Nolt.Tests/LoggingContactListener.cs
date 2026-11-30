@@ -74,20 +74,11 @@ public class LoggingContactListener : ContactListener
 		mLog.Add(new LogEntry { mType = EType.Remove, mBody1 = inSubShapePair.GetBody1ID(), mBody2 = inSubShapePair.GetBody2ID(), mManifold = manifold });
 	}
 
-	public void Clear()
-	{
-		mLog.Clear();
-	}
+	public void Clear() => mLog.Clear();
 
-	public size_t GetEntryCount()
-	{
-		return (size_t)mLog.Count;
-	}
+	public size_t GetEntryCount() => (size_t)mLog.Count;
 
-	public ref readonly LogEntry GetEntry(size_t inIdx)
-	{
-		return ref CollectionsMarshal.AsSpan(mLog)[(int)inIdx];
-	}
+	public ref readonly LogEntry GetEntry(size_t inIdx) => ref CollectionsMarshal.AsSpan(mLog)[(int)inIdx];
 
 	// Find first event with a particular type and involving two particular bodies
 	public int Find(EType inType, in BodyID inBody1, in BodyID inBody2)
@@ -103,10 +94,7 @@ public class LoggingContactListener : ContactListener
 	}
 
 	// Check if event with a particular type and involving two particular bodies exists
-	public bool Contains(EType inType, in BodyID inBody1, in BodyID inBody2)
-	{
-		return Find(inType, inBody1, inBody2) >= 0;
-	}
+	public bool Contains(EType inType, in BodyID inBody1, in BodyID inBody2) => Find(inType, inBody1, inBody2) >= 0;
 
 	// Find first event with a particular type and involving two particular bodies and sub shape IDs
 	public int Find(EType inType, in BodyID inBody1, in SubShapeID inSubShapeID1, in BodyID inBody2, in SubShapeID inSubShapeID2)
@@ -124,10 +112,7 @@ public class LoggingContactListener : ContactListener
 	}
 
 	// Check if event with a particular type and involving two particular bodies and sub shape IDs exists
-	public bool Contains(EType inType, in BodyID inBody1, in SubShapeID inSubShapeID1, in BodyID inBody2, in SubShapeID inSubShapeID2)
-	{
-		return Find(inType, inBody1, inSubShapeID1, inBody2, inSubShapeID2) >= 0;
-	}
+	public bool Contains(EType inType, in BodyID inBody1, in SubShapeID inSubShapeID1, in BodyID inBody2, in SubShapeID inSubShapeID2) => Find(inType, inBody1, inSubShapeID1, inBody2, inSubShapeID2) >= 0;
 
 	private readonly Lock mLogMutex = new(); // Callbacks are made from a thread, make sure we don't corrupt the log
 	private readonly List<LogEntry> mLog = new();

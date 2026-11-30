@@ -130,10 +130,7 @@ public struct SpringPart
 	/// @param outEffectiveMass On return, this contains the new effective mass K^-1
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void CalculateSpringPropertiesWithMassNormalizedStiffnessAndDamping(float inDeltaTime, float inInvEffectiveMass, float inBias, float inC, float inStiffness, float inDamping, out float outEffectiveMass)
-	{
-		CalculateSpringPropertiesWithStiffnessAndDamping(inDeltaTime, inInvEffectiveMass, inBias, inC, inStiffness / inInvEffectiveMass, inDamping / inInvEffectiveMass, out outEffectiveMass);
-	}
+	public void CalculateSpringPropertiesWithMassNormalizedStiffnessAndDamping(float inDeltaTime, float inInvEffectiveMass, float inBias, float inC, float inStiffness, float inDamping, out float outEffectiveMass) => CalculateSpringPropertiesWithStiffnessAndDamping(inDeltaTime, inInvEffectiveMass, inBias, inC, inStiffness / inInvEffectiveMass, inDamping / inInvEffectiveMass, out outEffectiveMass);
 
 	/// <summary>
 	/// Calculate spring properties based on SpringSettings object.
@@ -162,17 +159,13 @@ public struct SpringPart
 	/// Returns if this spring is active
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool IsActive()
-	{
-		return mSoftness != 0.0f;
-	}
+	public readonly bool IsActive() => mSoftness != 0.0f;
 
 	/// <summary>
 	/// Get total bias b, including supplied bias and bias for spring: lambda = J v + b
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly float GetBias(float inTotalLambda)
-	{
+	public readonly float GetBias(float inTotalLambda) =>
 		// Remainder of post by Erin Catto: http://www.bulletphysics.org/Bullet/phpBB3/viewtopic.php?f=4&t=1354
 		//
 		// Each iteration we are not computing the whole impulse, we are computing an increment to the impulse and we are updating the velocity.
@@ -195,8 +188,7 @@ public struct SpringPart
 		// lambda = -K^-1 (J v + softness * total_lambda + b)
 		//
 		// So we return the bias: softness * total_lambda + b
-		return mSoftness * inTotalLambda + mBias;
-	}
+		mSoftness * inTotalLambda + mBias;
 
 	private float mBias = 0.0f;
 	private float mSoftness = 0.0f;

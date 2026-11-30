@@ -53,17 +53,11 @@ public static partial class JPH
 	}
 
 	/// As above for a block of memory given as pointer and size, as the source passes it
-	public static unsafe uint64 HashBytes(void* inData, uint inSize, uint64 inSeed = 0xcbf29ce484222325UL)
-	{
-		return HashBytes(new ReadOnlySpan<byte>(inData, (int)inSize), inSeed);
-	}
+	public static unsafe uint64 HashBytes(void* inData, uint inSize, uint64 inSeed = 0xcbf29ce484222325UL) => HashBytes(new ReadOnlySpan<byte>(inData, (int)inSize), inSeed);
 
 	/// Hash the memory image of a value (the source's HashBytes(&value, sizeof(value)) and HashBytes(this, sizeof(Type))).
 	/// The result depends on the field layout of T, so it is only bit-identical to the source for types with the source's layout.
-	public static uint64 HashBytes<T>(in T inValue, uint64 inSeed = 0xcbf29ce484222325UL) where T : unmanaged
-	{
-		return HashBytes(MemoryMarshal.AsBytes(new ReadOnlySpan<T>(in inValue)), inSeed);
-	}
+	public static uint64 HashBytes<T>(in T inValue, uint64 inSeed = 0xcbf29ce484222325UL) where T : unmanaged => HashBytes(MemoryMarshal.AsBytes(new ReadOnlySpan<T>(in inValue)), inSeed);
 
 	/// Calculate the FNV-1a hash of inString (hashed as UTF-8 bytes, zero extended: identical to the source for ASCII).
 	/// @see https://en.wikipedia.org/wiki/Fowler%E2%80%93Noll%E2%80%93Vo_hash_function

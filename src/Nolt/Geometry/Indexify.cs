@@ -7,16 +7,10 @@ namespace Nolt;
 public static partial class JPH
 {
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private static Float3 sIndexifyGetFloat3(TriangleList inTriangles, uint32 inVertexIndex)
-	{
-		return inTriangles[(int)(inVertexIndex / 3)].mV[(int)(inVertexIndex % 3)];
-	}
+	private static Float3 sIndexifyGetFloat3(TriangleList inTriangles, uint32 inVertexIndex) => inTriangles[(int)(inVertexIndex / 3)].mV[(int)(inVertexIndex % 3)];
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private static Vec3 sIndexifyGetVec3(TriangleList inTriangles, uint32 inVertexIndex)
-	{
-		return Vec3.sLoadFloat3Unsafe(sIndexifyGetFloat3(inTriangles, inVertexIndex));
-	}
+	private static Vec3 sIndexifyGetVec3(TriangleList inTriangles, uint32 inVertexIndex) => Vec3.sLoadFloat3Unsafe(sIndexifyGetFloat3(inTriangles, inVertexIndex));
 
 	private static void sIndexifyVerticesBruteForce(TriangleList inTriangles, ReadOnlySpan<uint32> inVertexIndices, ref List<uint32> ioWeldedVertices, float inVertexWeldDistance)
 	{

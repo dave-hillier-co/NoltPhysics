@@ -95,10 +95,7 @@ public class Vec3Tests
 	}
 
 	[Fact]
-	public void TestVec3Replicate()
-	{
-		CHECK(Vec3.sReplicate(2) == new Vec3(2, 2, 2));
-	}
+	public void TestVec3Replicate() => CHECK(Vec3.sReplicate(2) == new Vec3(2, 2, 2));
 
 	[Fact]
 	public void TestVec3MinMax()
@@ -144,10 +141,7 @@ public class Vec3Tests
 	}
 
 	[Fact]
-	public void TestVec3FMA()
-	{
-		CHECK(Vec3.sFusedMultiplyAdd(new Vec3(1, 2, 3), new Vec3(4, 5, 6), new Vec3(7, 8, 9)) == new Vec3(1 * 4 + 7, 2 * 5 + 8, 3 * 6 + 9));
-	}
+	public void TestVec3FMA() => CHECK(Vec3.sFusedMultiplyAdd(new Vec3(1, 2, 3), new Vec3(4, 5, 6), new Vec3(7, 8, 9)) == new Vec3(1 * 4 + 7, 2 * 5 + 8, 3 * 6 + 9));
 
 	[Fact]
 	public void TestVec3Select()
@@ -315,10 +309,7 @@ public class Vec3Tests
 	}
 
 	[Fact]
-	public void TestVec3Sqrt()
-	{
-		CHECK_APPROX_EQUAL(new Vec3(13, 15, 17).Sqrt(), new Vec3(Sqrt(13.0f), Sqrt(15.0f), Sqrt(17.0f)));
-	}
+	public void TestVec3Sqrt() => CHECK_APPROX_EQUAL(new Vec3(13, 15, 17).Sqrt(), new Vec3(Sqrt(13.0f), Sqrt(15.0f), Sqrt(17.0f)));
 
 	[Fact]
 	public void TestVec3Cross()

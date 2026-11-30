@@ -36,10 +36,7 @@ public static partial class JPH
 			mHits.EnsureCapacity((int)cMaxLocalLeafShapes);
 		}
 
-		public override void AddHit(in TransformedShape inShape)
-		{
-			mHits.Add(new CollideShapeVsShapePerLeaf_LeafShape(inShape.GetWorldSpaceBounds(), inShape.GetCenterOfMassTransform().ToMat44(), inShape.GetShapeScale(), inShape.mShape, inShape.mSubShapeIDCreator));
-		}
+		public override void AddHit(in TransformedShape inShape) => mHits.Add(new CollideShapeVsShapePerLeaf_LeafShape(inShape.GetWorldSpaceBounds(), inShape.GetCenterOfMassTransform().ToMat44(), inShape.GetShapeScale(), inShape.mShape, inShape.mSubShapeIDCreator));
 
 		public List<CollideShapeVsShapePerLeaf_LeafShape> mHits = new();
 	}

@@ -72,10 +72,7 @@ public sealed class PathConstraintSettings : TwoBodyConstraintSettings
 	/// <summary>
 	/// Create an instance of this constraint
 	/// </summary>
-	public override TwoBodyConstraint Create(Body inBody1, Body inBody2)
-	{
-		return new PathConstraint(inBody1, inBody2, this);
-	}
+	public override TwoBodyConstraint Create(Body inBody1, Body inBody2) => new PathConstraint(inBody1, inBody2, this);
 
 	/// <summary>
 	/// The path that constrains the two bodies
@@ -158,10 +155,7 @@ public sealed class PathConstraint : TwoBodyConstraint
 	}
 
 	// Generic interface of a constraint
-	public override EConstraintSubType GetSubType()
-	{
-		return EConstraintSubType.Path;
-	}
+	public override EConstraintSubType GetSubType() => EConstraintSubType.Path;
 
 	public override void NotifyShapeChanged(in BodyID inBodyID, Vec3Arg inDeltaCOM)
 	{
@@ -171,10 +165,7 @@ public sealed class PathConstraint : TwoBodyConstraint
 			mPathToBody2.SetTranslation(mPathToBody2.GetTranslation() - inDeltaCOM);
 	}
 
-	public override void SetupVelocityConstraint(float inDeltaTime)
-	{
-		CalculateConstraintProperties(inDeltaTime);
-	}
+	public override void SetupVelocityConstraint(float inDeltaTime) => CalculateConstraintProperties(inDeltaTime);
 
 	public override void ResetWarmStart()
 	{
@@ -393,10 +384,7 @@ public sealed class PathConstraint : TwoBodyConstraint
 		inStream.Read(ref mPathFraction);
 	}
 
-	public override bool IsActive()
-	{
-		return base.IsActive() && mPath != null;
-	}
+	public override bool IsActive() => base.IsActive() && mPath != null;
 
 	public override ConstraintSettings GetConstraintSettings()
 	{
@@ -405,15 +393,9 @@ public sealed class PathConstraint : TwoBodyConstraint
 	}
 
 	// See: TwoBodyConstraint
-	public override Mat44 GetConstraintToBody1Matrix()
-	{
-		return mPathToBody1;
-	}
+	public override Mat44 GetConstraintToBody1Matrix() => mPathToBody1;
 
-	public override Mat44 GetConstraintToBody2Matrix()
-	{
-		return mPathToBody2;
-	}
+	public override Mat44 GetConstraintToBody2Matrix() => mPathToBody2;
 
 	/// <summary>
 	/// Update the path for this constraint
@@ -443,39 +425,24 @@ public sealed class PathConstraint : TwoBodyConstraint
 	/// <summary>
 	/// Access to the current path
 	/// </summary>
-	public PathConstraintPath GetPath()
-	{
-		return mPath;
-	}
+	public PathConstraintPath GetPath() => mPath;
 
 	/// <summary>
 	/// Access to the current fraction along the path e [0, GetPath()-&gt;GetMaxPathFraction()]
 	/// </summary>
-	public float GetPathFraction()
-	{
-		return mPathFraction;
-	}
+	public float GetPathFraction() => mPathFraction;
 
 	/// <summary>
 	/// Friction control
 	/// </summary>
-	public void SetMaxFrictionForce(float inFrictionForce)
-	{
-		mMaxFrictionForce = inFrictionForce;
-	}
+	public void SetMaxFrictionForce(float inFrictionForce) => mMaxFrictionForce = inFrictionForce;
 
-	public float GetMaxFrictionForce()
-	{
-		return mMaxFrictionForce;
-	}
+	public float GetMaxFrictionForce() => mMaxFrictionForce;
 
 	/// <summary>
 	/// Position motor settings
 	/// </summary>
-	public ref MotorSettings GetPositionMotorSettings()
-	{
-		return ref mPositionMotorSettings;
-	}
+	public ref MotorSettings GetPositionMotorSettings() => ref mPositionMotorSettings;
 
 	// The C++ const overload returns ref readonly and differs only by return kind, which C# cannot overload, so the single ref overload above serves both
 	// public ref readonly MotorSettings GetPositionMotorSettings() { return ref mPositionMotorSettings; }
@@ -487,20 +454,11 @@ public sealed class PathConstraint : TwoBodyConstraint
 		mPositionMotorState = inState;
 	}
 
-	public EMotorState GetPositionMotorState()
-	{
-		return mPositionMotorState;
-	}
+	public EMotorState GetPositionMotorState() => mPositionMotorState;
 
-	public void SetTargetVelocity(float inVelocity)
-	{
-		mTargetVelocity = inVelocity;
-	}
+	public void SetTargetVelocity(float inVelocity) => mTargetVelocity = inVelocity;
 
-	public float GetTargetVelocity()
-	{
-		return mTargetVelocity;
-	}
+	public float GetTargetVelocity() => mTargetVelocity;
 
 	public void SetTargetPathFraction(float inFraction)
 	{
@@ -508,38 +466,20 @@ public sealed class PathConstraint : TwoBodyConstraint
 		mTargetPathFraction = inFraction;
 	}
 
-	public float GetTargetPathFraction()
-	{
-		return mTargetPathFraction;
-	}
+	public float GetTargetPathFraction() => mTargetPathFraction;
 
 	/// <summary>
 	/// @name Get Lagrange multiplier from last physics update (the linear/angular impulse applied to satisfy the constraint)
 	/// </summary>
-	public Vector_2 GetTotalLambdaPosition()
-	{
-		return mPositionConstraintPart.GetTotalLambda();
-	}
+	public Vector_2 GetTotalLambdaPosition() => mPositionConstraintPart.GetTotalLambda();
 
-	public float GetTotalLambdaPositionLimits()
-	{
-		return mPositionLimitsConstraintPart.GetTotalLambda();
-	}
+	public float GetTotalLambdaPositionLimits() => mPositionLimitsConstraintPart.GetTotalLambda();
 
-	public float GetTotalLambdaMotor()
-	{
-		return mPositionMotorConstraintPart.GetTotalLambda();
-	}
+	public float GetTotalLambdaMotor() => mPositionMotorConstraintPart.GetTotalLambda();
 
-	public Vector_2 GetTotalLambdaRotationHinge()
-	{
-		return mHingeConstraintPart.GetTotalLambda();
-	}
+	public Vector_2 GetTotalLambdaRotationHinge() => mHingeConstraintPart.GetTotalLambda();
 
-	public Vec3 GetTotalLambdaRotation()
-	{
-		return mRotationConstraintPart.GetTotalLambda();
-	}
+	public Vec3 GetTotalLambdaRotation() => mRotationConstraintPart.GetTotalLambda();
 
 	// Internal helper function to calculate the values below
 	private void CalculateConstraintProperties(float inDeltaTime)

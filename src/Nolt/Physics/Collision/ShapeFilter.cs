@@ -18,10 +18,7 @@ public class ShapeFilter
 	/// @param inShape2 Shape we're colliding against
 	/// @param inSubShapeIDOfShape2 The sub shape ID that will lead from the root shape to inShape2 (i.e. the shape of mBodyID2)
 	/// </summary>
-	public virtual bool ShouldCollide(Shape inShape2, in SubShapeID inSubShapeIDOfShape2)
-	{
-		return true;
-	}
+	public virtual bool ShouldCollide(Shape inShape2, in SubShapeID inSubShapeIDOfShape2) => true;
 
 	/// <summary>
 	/// Filter function to determine if two shapes should collide. Returns true if the filter passes.
@@ -33,10 +30,7 @@ public class ShapeFilter
 	/// @param inShape2 2nd shape that is colliding
 	/// @param inSubShapeIDOfShape2 The sub shape ID that will lead from the root shape to inShape2 (i.e. the shape of mBodyID2)
 	/// </summary>
-	public virtual bool ShouldCollide(Shape inShape1, in SubShapeID inSubShapeIDOfShape1, Shape inShape2, in SubShapeID inSubShapeIDOfShape2)
-	{
-		return true;
-	}
+	public virtual bool ShouldCollide(Shape inShape1, in SubShapeID inSubShapeIDOfShape1, Shape inShape2, in SubShapeID inSubShapeIDOfShape2) => true;
 
 	/// <summary>
 	/// Used during NarrowPhase queries and TransformedShape queries. Set to the body ID of inShape2 before calling ShouldCollide.
@@ -59,15 +53,9 @@ public class ReversedShapeFilter : ShapeFilter
 		mBodyID2 = inFilter.mBodyID2;
 	}
 
-	public override bool ShouldCollide(Shape inShape2, in SubShapeID inSubShapeIDOfShape2)
-	{
-		return mFilter.ShouldCollide(inShape2, inSubShapeIDOfShape2);
-	}
+	public override bool ShouldCollide(Shape inShape2, in SubShapeID inSubShapeIDOfShape2) => mFilter.ShouldCollide(inShape2, inSubShapeIDOfShape2);
 
-	public override bool ShouldCollide(Shape inShape1, in SubShapeID inSubShapeIDOfShape1, Shape inShape2, in SubShapeID inSubShapeIDOfShape2)
-	{
-		return mFilter.ShouldCollide(inShape2, inSubShapeIDOfShape2, inShape1, inSubShapeIDOfShape1);
-	}
+	public override bool ShouldCollide(Shape inShape1, in SubShapeID inSubShapeIDOfShape1, Shape inShape2, in SubShapeID inSubShapeIDOfShape2) => mFilter.ShouldCollide(inShape2, inSubShapeIDOfShape2, inShape1, inSubShapeIDOfShape1);
 
 	private readonly ShapeFilter mFilter;
 }

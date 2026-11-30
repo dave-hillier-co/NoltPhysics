@@ -270,10 +270,7 @@ public class ContactListenerTests
 			mSystem = inSystem;
 		}
 
-		public override void OnContactAdded(Body inBody1, Body inBody2, in ContactManifold inManifold, ref ContactSettings ioSettings)
-		{
-			++mAdded;
-		}
+		public override void OnContactAdded(Body inBody1, Body inBody2, in ContactManifold inManifold, ref ContactSettings ioSettings) => ++mAdded;
 
 		public override void OnContactRemoved(in SubShapeIDPair inSubShapePair)
 		{
@@ -282,10 +279,7 @@ public class ContactListenerTests
 			CHECK(mWasInContact == mSystem.WereBodiesInContact(inSubShapePair.GetBody2ID(), inSubShapePair.GetBody1ID())); // Returned value should be the same regardless of order
 		}
 
-		public int GetAddCount()
-		{
-			return mAdded - mRemoved;
-		}
+		public int GetAddCount() => mAdded - mRemoved;
 
 		public void Reset()
 		{
@@ -384,10 +378,7 @@ public class ContactListenerTests
 			ioSettings.mRelativeAngularSurfaceVelocity = -(inBody1.GetRotation() * mLocalSpaceAngularVelocity);
 		}
 
-		public override void OnContactPersisted(Body inBody1, Body inBody2, in ContactManifold inManifold, ref ContactSettings ioSettings)
-		{
-			OnContactAdded(inBody1, inBody2, inManifold, ref ioSettings);
-		}
+		public override void OnContactPersisted(Body inBody1, Body inBody2, in ContactManifold inManifold, ref ContactSettings ioSettings) => OnContactAdded(inBody1, inBody2, inManifold, ref ioSettings);
 
 		public Body mFloor;
 		public Body mBox;
@@ -448,10 +439,7 @@ public class ContactListenerTests
 			ioSettings.mInvInertiaScale2 = scale2;
 		}
 
-		public override void OnContactPersisted(Body inBody1, Body inBody2, in ContactManifold inManifold, ref ContactSettings ioSettings)
-		{
-			OnContactAdded(inBody1, inBody2, inManifold, ref ioSettings);
-		}
+		public override void OnContactPersisted(Body inBody1, Body inBody2, in ContactManifold inManifold, ref ContactSettings ioSettings) => OnContactAdded(inBody1, inBody2, inManifold, ref ioSettings);
 	}
 
 	[Fact]
@@ -542,10 +530,7 @@ public class ContactListenerTests
 			}
 		}
 
-		public override void OnContactPersisted(Body inBody1, Body inBody2, in ContactManifold inManifold, ref ContactSettings ioSettings)
-		{
-			OnContactAdded(inBody1, inBody2, inManifold, ref ioSettings);
-		}
+		public override void OnContactPersisted(Body inBody1, Body inBody2, in ContactManifold inManifold, ref ContactSettings ioSettings) => OnContactAdded(inBody1, inBody2, inManifold, ref ioSettings);
 
 		private BodyID mBodyID = new();
 	}

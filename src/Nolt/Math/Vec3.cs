@@ -130,29 +130,23 @@ public struct Vec3 : IHashable
 	/// Vector with all ones
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 sOne()
-	{
-		return sReplicate(1.0f);
-	}
+	public static Vec3 sOne() => sReplicate(1.0f);
 
 	/// <summary>
 	/// Vector with all NaN's
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 sNaN()
-	{
-		return sReplicate(float.NaN);
-	}
+	public static Vec3 sNaN() => sReplicate(float.NaN);
 
 	/// <summary>
 	/// Vectors with the principal axis
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 sAxisX() { return new Vec3(1, 0, 0); }
+	public static Vec3 sAxisX() => new Vec3(1, 0, 0);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 sAxisY() { return new Vec3(0, 1, 0); }
+	public static Vec3 sAxisY() => new Vec3(0, 1, 0);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 sAxisZ() { return new Vec3(0, 0, 1); }
+	public static Vec3 sAxisZ() => new Vec3(0, 0, 1);
 
 	/// <summary>
 	/// Replicate inV across all components
@@ -248,10 +242,7 @@ public struct Vec3 : IHashable
 	/// Clamp a vector between min and max (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 sClamp(Vec3Arg inV, Vec3Arg inMin, Vec3Arg inMax)
-	{
-		return sMax(sMin(inV, inMax), inMin);
-	}
+	public static Vec3 sClamp(Vec3Arg inV, Vec3Arg inMin, Vec3Arg inMax) => sMax(sMin(inV, inMax), inMin);
 
 	/// <summary>
 	/// Equals (component wise)
@@ -655,9 +646,9 @@ public struct Vec3 : IHashable
 	/// Set individual components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetX(float inX) { mValue = mValue.WithElement(0, inX); }
+	public void SetX(float inX) => mValue = mValue.WithElement(0, inX);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetY(float inY) { mValue = mValue.WithElement(1, inY); }
+	public void SetY(float inY) => mValue = mValue.WithElement(1, inY);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public void SetZ(float inZ) { mValue = mValue.WithElement(3, inZ); mValue = mValue.WithElement(2, inZ); } // Assure Z and W are the same
 
@@ -665,7 +656,7 @@ public struct Vec3 : IHashable
 	/// Set all components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void Set(float inX, float inY, float inZ) { this = new Vec3(inX, inY, inZ); }
+	public void Set(float inX, float inY, float inZ) => this = new Vec3(inX, inY, inZ);
 
 	/// <summary>
 	/// Get float component by index
@@ -686,44 +677,32 @@ public struct Vec3 : IHashable
 	/// Comparison
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool operator ==(Vec3 inLHS, Vec3Arg inV2)
-	{
-		return sEquals(inLHS, inV2).TestAllXYZTrue();
-	}
+	public static bool operator ==(Vec3 inLHS, Vec3Arg inV2) => sEquals(inLHS, inV2).TestAllXYZTrue();
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool operator !=(Vec3 inLHS, Vec3Arg inV2) { return !(inLHS == inV2); }
+	public static bool operator !=(Vec3 inLHS, Vec3Arg inV2) => !(inLHS == inV2);
 
-	public override readonly bool Equals(object obj) { return obj is Vec3 other && this == other; }
+	public override readonly bool Equals(object obj) => obj is Vec3 other && this == other;
 
-	public override readonly int GetHashCode() { return (int)GetHash(); }
+	public override readonly int GetHashCode() => (int)GetHash();
 
 	/// <summary>
 	/// Test if two vectors are close
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool IsClose(Vec3Arg inV2, float inMaxDistSq = 1.0e-12f)
-	{
-		return (inV2 - this).LengthSq() <= inMaxDistSq;
-	}
+	public readonly bool IsClose(Vec3Arg inV2, float inMaxDistSq = 1.0e-12f) => (inV2 - this).LengthSq() <= inMaxDistSq;
 
 	/// <summary>
 	/// Test if vector is near zero
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool IsNearZero(float inMaxDistSq = 1.0e-12f)
-	{
-		return LengthSq() <= inMaxDistSq;
-	}
+	public readonly bool IsNearZero(float inMaxDistSq = 1.0e-12f) => LengthSq() <= inMaxDistSq;
 
 	/// <summary>
 	/// Test if length^2 of this vector is within the range [1 - inTolerance, 1 + inTolerance]
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool IsNormalized(float inTolerance = 1.0e-6f)
-	{
-		return Math.Abs(LengthSq() - 1.0f) <= inTolerance;
-	}
+	public readonly bool IsNormalized(float inTolerance = 1.0e-6f) => Math.Abs(LengthSq() - 1.0f) <= inTolerance;
 
 	/// <summary>
 	/// Test if vector contains NaN elements
@@ -1044,19 +1023,13 @@ public struct Vec3 : IHashable
 	/// Get index of component with lowest value
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly int GetLowestComponentIndex()
-	{
-		return GetX() < GetY() ? (GetZ() < GetX() ? 2 : 0) : (GetZ() < GetY() ? 2 : 1);
-	}
+	public readonly int GetLowestComponentIndex() => GetX() < GetY() ? (GetZ() < GetX() ? 2 : 0) : (GetZ() < GetY() ? 2 : 1);
 
 	/// <summary>
 	/// Get index of component with highest value
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly int GetHighestComponentIndex()
-	{
-		return GetX() > GetY() ? (GetZ() > GetX() ? 2 : 0) : (GetZ() > GetY() ? 2 : 1);
-	}
+	public readonly int GetHighestComponentIndex() => GetX() > GetY() ? (GetZ() > GetX() ? 2 : 0) : (GetZ() > GetY() ? 2 : 1);
 
 	/// <summary>
 	/// Return the absolute value of each of the components
@@ -1087,10 +1060,7 @@ public struct Vec3 : IHashable
 	/// Reciprocal vector (1 / value) for each of the components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec3 Reciprocal()
-	{
-		return sOne() / mValue;
-	}
+	public readonly Vec3 Reciprocal() => sOne() / mValue;
 
 	/// <summary>
 	/// Calculates inA * inB - inC * inD with more precision when FMA instructions are available. See DifferenceOfProducts.
@@ -1149,64 +1119,43 @@ public struct Vec3 : IHashable
 	/// Cross product (more precise version when FMA is available)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec3 CrossPrecise(Vec3Arg inV2)
-	{
-		return sDifferenceOfProducts(this, inV2.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X), Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X), inV2).Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X);
-	}
+	public readonly Vec3 CrossPrecise(Vec3Arg inV2) => sDifferenceOfProducts(this, inV2.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X), Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X), inV2).Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X);
 
 	/// <summary>
 	/// Dot product, returns the dot product in X, Y and Z components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec3 DotV(Vec3Arg inV2)
-	{
-		return Vec3.sReplicate(Dot(inV2));
-	}
+	public readonly Vec3 DotV(Vec3Arg inV2) => Vec3.sReplicate(Dot(inV2));
 
 	/// <summary>
 	/// Dot product, returns the dot product in X, Y, Z and W components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec4 DotV4(Vec3Arg inV2)
-	{
-		return Vec4.sReplicate(Dot(inV2));
-	}
+	public readonly Vec4 DotV4(Vec3Arg inV2) => Vec4.sReplicate(Dot(inV2));
 
 	/// <summary>
 	/// Dot product
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly float Dot(Vec3Arg inV2)
-	{
-		return (this * inV2).ReduceSum();
-	}
+	public readonly float Dot(Vec3Arg inV2) => (this * inV2).ReduceSum();
 
 	/// <summary>
 	/// Squared length of vector
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly float LengthSq()
-	{
-		return Dot(this);
-	}
+	public readonly float LengthSq() => Dot(this);
 
 	/// <summary>
 	/// Length of vector
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly float Length()
-	{
-		return JPH.Sqrt(LengthSq());
-	}
+	public readonly float Length() => JPH.Sqrt(LengthSq());
 
 	/// <summary>
 	/// Normalize vector
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec3 Normalized()
-	{
-		return this / Length();
-	}
+	public readonly Vec3 Normalized() => this / Length();
 
 	/// <summary>
 	/// Normalize vector or return inZeroValue if the length of the vector is zero
@@ -1516,13 +1465,11 @@ public struct Vec3 : IHashable
 	/// Flips the signs of the components, e.g. FlipSign&lt;-1, 1, -1&gt;() will flip the signs of the X and Z components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec3 FlipSign(int X, int Y, int Z)
-	{
+	public readonly Vec3 FlipSign(int X, int Y, int Z) =>
 		// static_assert(X == 1 || X == -1, "X must be 1 or -1");
 		// static_assert(Y == 1 || Y == -1, "Y must be 1 or -1");
 		// static_assert(Z == 1 || Z == -1, "Z must be 1 or -1");
-		return Vec3.sXor(this, new Vec3(new UVec4(X > 0 ? 0 : 0x80000000, Y > 0 ? 0 : 0x80000000, Z > 0 ? 0 : 0x80000000, Z > 0 ? 0 : 0x80000000).ReinterpretAsFloat()));
-	}
+		Vec3.sXor(this, new Vec3(new UVec4(X > 0 ? 0 : 0x80000000, Y > 0 ? 0 : 0x80000000, Z > 0 ? 0 : 0x80000000, Z > 0 ? 0 : 0x80000000).ReinterpretAsFloat()));
 
 	/// <summary>
 	/// Compress a unit vector to a 32 bit value, precision is around 10^-4
@@ -1639,14 +1586,11 @@ public struct Vec3 : IHashable
 	/// Internal helper function that ensures that the Z component is replicated to the W component to prevent divisions by zero
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vector128<float> sFixW(Vector128<float> inValue)
-	{
-		return inValue;
-	}
+	public static Vector128<float> sFixW(Vector128<float> inValue) => inValue;
 
 	// union { Type mValue; float mF32[4]; };
 	// mF32[i] is accessed through mValue.GetElement(i) and mValue.WithElement(i, v)
 	public Vector128<float> mValue;
 
-	public readonly uint64 GetHash() { return HashCombineArgs(GetX(), GetY(), GetZ()); }
+	public readonly uint64 GetHash() => HashCombineArgs(GetX(), GetY(), GetZ());
 }

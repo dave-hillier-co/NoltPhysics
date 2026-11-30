@@ -127,25 +127,25 @@ public sealed class TaperedCylinderShape : ConvexShape
 	/// <summary>
 	/// Get top radius of the tapered cylinder
 	/// </summary>
-	public float GetTopRadius() { return mTopRadius; }
+	public float GetTopRadius() => mTopRadius;
 
 	/// <summary>
 	/// Get bottom radius of the tapered cylinder
 	/// </summary>
-	public float GetBottomRadius() { return mBottomRadius; }
+	public float GetBottomRadius() => mBottomRadius;
 
 	/// <summary>
 	/// Get convex radius of the tapered cylinder
 	/// </summary>
-	public float GetConvexRadius() { return mConvexRadius; }
+	public float GetConvexRadius() => mConvexRadius;
 
 	/// <summary>
 	/// Get half height of the tapered cylinder
 	/// </summary>
-	public float GetHalfHeight() { return 0.5f * (mTop - mBottom); }
+	public float GetHalfHeight() => 0.5f * (mTop - mBottom);
 
 	// See Shape::GetCenterOfMass
-	public override Vec3 GetCenterOfMass() { return new Vec3(0, -0.5f * (mTop + mBottom), 0); }
+	public override Vec3 GetCenterOfMass() => new Vec3(0, -0.5f * (mTop + mBottom), 0);
 
 	// See Shape::GetLocalBounds
 	public override AABox GetLocalBounds()
@@ -155,7 +155,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 	}
 
 	// See Shape::GetInnerRadius
-	public override float GetInnerRadius() { return (mBottomRadius < mTopRadius ? mBottomRadius : mTopRadius); }
+	public override float GetInnerRadius() => (mBottomRadius < mTopRadius ? mBottomRadius : mTopRadius);
 
 	// See Shape::GetMassProperties
 	public override MassProperties GetMassProperties()
@@ -598,20 +598,15 @@ public sealed class TaperedCylinderShape : ConvexShape
 	}
 
 	// See Shape::GetStats
-	public override Stats GetStats() { return new Stats((nuint)Unsafe.SizeOf<TaperedCylinderShape>(), 0); }
+	public override Stats GetStats() => new Stats((nuint)Unsafe.SizeOf<TaperedCylinderShape>(), 0);
 
 	// See Shape::GetVolume
-	public override float GetVolume()
-	{
+	public override float GetVolume() =>
 		// Volume of a tapered cylinder is: integrate(%pi*(b+x*(t-b)/h)^2,x,0,h) where t is the top radius, b is the bottom radius and h is the height
-		return (JPH_PI / 3.0f) * (mTop - mBottom) * (Square(mTopRadius) + mTopRadius * mBottomRadius + Square(mBottomRadius));
-	}
+		(JPH_PI / 3.0f) * (mTop - mBottom) * (Square(mTopRadius) + mTopRadius * mBottomRadius + Square(mBottomRadius));
 
 	// See Shape::IsValidScale
-	public override bool IsValidScale(Vec3Arg inScale)
-	{
-		return base.IsValidScale(inScale) && ScaleHelpers.IsUniformScaleXZ(inScale.Abs());
-	}
+	public override bool IsValidScale(Vec3Arg inScale) => base.IsValidScale(inScale) && ScaleHelpers.IsUniformScaleXZ(inScale.Abs());
 
 	// See Shape::MakeScaleValid
 	public override Vec3 MakeScaleValid(Vec3Arg inScale)
@@ -676,10 +671,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 			}
 		}
 
-		public override float GetConvexRadius()
-		{
-			return mConvexRadius;
-		}
+		public override float GetConvexRadius() => mConvexRadius;
 
 		private float mTop;
 		private float mBottom;
@@ -739,10 +731,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 	};
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private static Vec3 sCalculateSideNormalXZ(Vec3Arg inSurfacePosition)
-	{
-		return (new Vec3(1, 0, 1) * inSurfacePosition).NormalizedOr(Vec3.sAxisX());
-	}
+	private static Vec3 sCalculateSideNormalXZ(Vec3Arg inSurfacePosition) => (new Vec3(1, 0, 1) * inSurfacePosition).NormalizedOr(Vec3.sAxisX());
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private static Vec3 sCalculateSideNormal(Vec3Arg inNormalXZ, float inTop, float inBottom, float inTopRadius, float inBottomRadius)

@@ -26,10 +26,7 @@ public class ConvexHullBuilder2D : IDisposable
 	/// <summary>
 	/// Destructor
 	/// </summary>
-	public void Dispose()
-	{
-		FreeEdges();
-	}
+	public void Dispose() => FreeEdges();
 
 	/// <summary>
 	/// Result enum that indicates how the hull got created
@@ -339,10 +336,7 @@ public class ConvexHullBuilder2D : IDisposable
 		/// <summary>
 		/// Check if this edge is facing inPosition
 		/// </summary>
-		public bool IsFacing(Vec3Arg inPosition)
-		{
-			return mNormal.Dot(inPosition - mCenter) > 0.0f;
-		}
+		public bool IsFacing(Vec3Arg inPosition) => mNormal.Dot(inPosition - mCenter) > 0.0f;
 
 		/// <summary>
 		/// Normal of the edge (not normalized)

@@ -75,10 +75,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 	// repeated in both (flattened bases). C# has no operator -> and operator *, they are GetValue().
 
 	// Get the maximum number of elements that we can support given a number of buckets
-	private static uint32 sGetMaxLoad(uint32 inBucketCount)
-	{
-		return (uint32)((cMaxLoadFactorNumerator * inBucketCount) / cMaxLoadFactorDenominator);
-	}
+	private static uint32 sGetMaxLoad(uint32 inBucketCount) => (uint32)((cMaxLoadFactorNumerator * inBucketCount) / cMaxLoadFactorDenominator);
 
 	// Update the control value for a bucket
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -182,10 +179,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 	/// <summary>
 	/// Get an element by index
 	/// </summary>
-	protected ref KeyValue GetElement(uint32 inIndex)
-	{
-		return ref mData![inIndex];
-	}
+	protected ref KeyValue GetElement(uint32 inIndex) => ref mData![inIndex];
 
 	/// <summary>
 	/// Insert a key into the map, returns true if the element was inserted, false if it already existed.
@@ -385,25 +379,13 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		/// <summary>
 		/// Equality operator
 		/// </summary>
-		public static bool operator ==(iterator inLHS, iterator inRHS)
-		{
-			return inLHS.mIndex == inRHS.mIndex && inLHS.mTable == inRHS.mTable;
-		}
+		public static bool operator ==(iterator inLHS, iterator inRHS) => inLHS.mIndex == inRHS.mIndex && inLHS.mTable == inRHS.mTable;
 
-		public static bool operator !=(iterator inLHS, iterator inRHS)
-		{
-			return !(inLHS == inRHS);
-		}
+		public static bool operator !=(iterator inLHS, iterator inRHS) => !(inLHS == inRHS);
 
-		public override readonly bool Equals(object? inObj)
-		{
-			return inObj is iterator inRHS && this == inRHS;
-		}
+		public override readonly bool Equals(object? inObj) => inObj is iterator inRHS && this == inRHS;
 
-		public override readonly int GetHashCode()
-		{
-			return (int)mIndex;
-		}
+		public override readonly int GetHashCode() => (int)mIndex;
 
 		/// <summary>
 		/// Check that the iterator is valid
@@ -473,25 +455,13 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		/// <summary>
 		/// Equality operator
 		/// </summary>
-		public static bool operator ==(const_iterator inLHS, const_iterator inRHS)
-		{
-			return inLHS.mIndex == inRHS.mIndex && inLHS.mTable == inRHS.mTable;
-		}
+		public static bool operator ==(const_iterator inLHS, const_iterator inRHS) => inLHS.mIndex == inRHS.mIndex && inLHS.mTable == inRHS.mTable;
 
-		public static bool operator !=(const_iterator inLHS, const_iterator inRHS)
-		{
-			return !(inLHS == inRHS);
-		}
+		public static bool operator !=(const_iterator inLHS, const_iterator inRHS) => !(inLHS == inRHS);
 
-		public override readonly bool Equals(object? inObj)
-		{
-			return inObj is const_iterator inRHS && this == inRHS;
-		}
+		public override readonly bool Equals(object? inObj) => inObj is const_iterator inRHS && this == inRHS;
 
-		public override readonly int GetHashCode()
-		{
-			return (int)mIndex;
-		}
+		public override readonly int GetHashCode() => (int)mIndex;
 
 		/// <summary>
 		/// Check that the iterator is valid
@@ -510,10 +480,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		/// <summary>
 		/// Conversion from iterator: const_iterator(const iterator &inIterator)
 		/// </summary>
-		public static implicit operator const_iterator(iterator inIterator)
-		{
-			return new const_iterator(inIterator.mTable, inIterator.mIndex);
-		}
+		public static implicit operator const_iterator(iterator inIterator) => new const_iterator(inIterator.mTable, inIterator.mIndex);
 	}
 
 	/// <summary>
@@ -614,18 +581,12 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 	/// <summary>
 	/// Iterator to first element
 	/// </summary>
-	public iterator begin()
-	{
-		return new iterator(this);
-	}
+	public iterator begin() => new iterator(this);
 
 	/// <summary>
 	/// Iterator to one beyond last element
 	/// </summary>
-	public iterator end()
-	{
-		return new iterator(this, mMaxSize);
-	}
+	public iterator end() => new iterator(this, mMaxSize);
 
 	// Iterator to first element (const)
 	// Port: begin() const and end() const are cbegin() and cend()
@@ -633,18 +594,12 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 	/// <summary>
 	/// Iterator to first element
 	/// </summary>
-	public const_iterator cbegin()
-	{
-		return new const_iterator(this);
-	}
+	public const_iterator cbegin() => new const_iterator(this);
 
 	/// <summary>
 	/// Iterator to one beyond last element
 	/// </summary>
-	public const_iterator cend()
-	{
-		return new const_iterator(this, mMaxSize);
-	}
+	public const_iterator cend() => new const_iterator(this, mMaxSize);
 
 	/// <summary>
 	/// Enumerator for a range-for over the table: visits the used buckets in bucket order, like begin() to end()
@@ -675,58 +630,37 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		private uint32 mIndex;
 	}
 
-	public Enumerator GetEnumerator()
-	{
-		return new Enumerator(this);
-	}
+	public Enumerator GetEnumerator() => new Enumerator(this);
 
 	/// <summary>
 	/// Number of buckets in the table
 	/// </summary>
-	public uint32 bucket_count()
-	{
-		return mMaxSize;
-	}
+	public uint32 bucket_count() => mMaxSize;
 
 	/// <summary>
 	/// Max number of buckets that the table can have
 	/// </summary>
-	public uint32 max_bucket_count()
-	{
-		return (uint32)1 << (sizeof(uint32) * 8 - 1);
-	}
+	public uint32 max_bucket_count() => (uint32)1 << (sizeof(uint32) * 8 - 1);
 
 	/// <summary>
 	/// Check if there are no elements in the table
 	/// </summary>
-	public bool empty()
-	{
-		return mSize == 0;
-	}
+	public bool empty() => mSize == 0;
 
 	/// <summary>
 	/// Number of elements in the table
 	/// </summary>
-	public uint32 size()
-	{
-		return mSize;
-	}
+	public uint32 size() => mSize;
 
 	/// <summary>
 	/// Max number of elements that the table can hold
 	/// </summary>
-	public uint32 max_size()
-	{
-		return (uint32)(((uint64)max_bucket_count() * cMaxLoadFactorNumerator) / cMaxLoadFactorDenominator);
-	}
+	public uint32 max_size() => (uint32)(((uint64)max_bucket_count() * cMaxLoadFactorNumerator) / cMaxLoadFactorDenominator);
 
 	/// <summary>
 	/// Get the max load factor for this table (max number of elements / number of buckets)
 	/// </summary>
-	public float max_load_factor()
-	{
-		return (float)cMaxLoadFactorNumerator / (float)cMaxLoadFactorDenominator;
-	}
+	public float max_load_factor() => (float)cMaxLoadFactorNumerator / (float)cMaxLoadFactorDenominator;
 
 	/// <summary>
 	/// Insert a new element, returns iterator and if the element was inserted

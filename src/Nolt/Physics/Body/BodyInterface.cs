@@ -80,45 +80,30 @@ public class BodyInterface
 	/// This can be used to decouple allocation from registering the body. A call to CreateBodyWithoutID followed by AssignBodyID is equivalent to calling CreateBodyWithID.
 	/// @return Created body
 	/// </summary>
-	public Body CreateBodyWithoutID(BodyCreationSettings inSettings)
-	{
-		return mBodyManager.AllocateBody(inSettings);
-	}
+	public Body CreateBodyWithoutID(BodyCreationSettings inSettings) => mBodyManager.AllocateBody(inSettings);
 
 	/// <summary>
 	/// Advanced use only. Creates a body without specifying an ID. See comments at CreateBodyWithoutID.
 	/// </summary>
-	public Body CreateSoftBodyWithoutID(in SoftBodyCreationSettings inSettings)
-	{
-		return mBodyManager.AllocateSoftBody(inSettings);
-	}
+	public Body CreateSoftBodyWithoutID(in SoftBodyCreationSettings inSettings) => mBodyManager.AllocateSoftBody(inSettings);
 
 	/// <summary>
 	/// Advanced use only. Destroy a body previously created with CreateBodyWithoutID that hasn't gotten an ID yet through the AssignBodyID function,
 	/// or a body that has had its body ID unassigned through UnassignBodyIDs. Bodies that have an ID should be destroyed through DestroyBody.
 	/// </summary>
-	public void DestroyBodyWithoutID(Body inBody)
-	{
-		mBodyManager.FreeBody(inBody);
-	}
+	public void DestroyBodyWithoutID(Body inBody) => mBodyManager.FreeBody(inBody);
 
 	/// <summary>
 	/// Advanced use only. Assigns the next available body ID to a body that was created using CreateBodyWithoutID. After this call, the body can be added to the physics system.
 	/// @return false if the body already has an ID or out of body ids.
 	/// </summary>
-	public bool AssignBodyID(Body ioBody)
-	{
-		return mBodyManager.AddBody(ioBody);
-	}
+	public bool AssignBodyID(Body ioBody) => mBodyManager.AddBody(ioBody);
 
 	/// <summary>
 	/// Advanced use only. Assigns a body ID to a body that was created using CreateBodyWithoutID. After this call, the body can be added to the physics system.
 	/// @return false if the body already has an ID or if the ID is not valid.
 	/// </summary>
-	public bool AssignBodyID(Body ioBody, in BodyID inBodyID)
-	{
-		return mBodyManager.AddBodyWithCustomID(ioBody, inBodyID);
-	}
+	public bool AssignBodyID(Body ioBody, in BodyID inBodyID) => mBodyManager.AddBodyWithCustomID(ioBody, inBodyID);
 
 	/// <summary>
 	/// Advanced use only. See UnassignBodyIDs. Unassigns the ID of a single body.
@@ -137,28 +122,19 @@ public class BodyInterface
 	/// @param inNumber Number of bodies in the list
 	/// @param outBodies If not null on input, this will contain a list of body pointers corresponding to inBodyIDs that can be destroyed afterwards (caller assumes ownership over these).
 	/// </summary>
-	public void UnassignBodyIDs(ReadOnlySpan<BodyID> inBodyIDs, Span<Body?> outBodies)
-	{
-		mBodyManager.RemoveBodies(inBodyIDs, outBodies);
-	}
+	public void UnassignBodyIDs(ReadOnlySpan<BodyID> inBodyIDs, Span<Body?> outBodies) => mBodyManager.RemoveBodies(inBodyIDs, outBodies);
 
 	/// <summary>
 	/// Destroy a body.
 	/// Make sure that you remove the body from the physics system using BodyInterface::RemoveBody before calling this function.
 	/// </summary>
-	public void DestroyBody(in BodyID inBodyID)
-	{
-		mBodyManager.DestroyBodies(new ReadOnlySpan<BodyID>(in inBodyID));
-	}
+	public void DestroyBody(in BodyID inBodyID) => mBodyManager.DestroyBodies(new ReadOnlySpan<BodyID>(in inBodyID));
 
 	/// <summary>
 	/// Destroy multiple bodies
 	/// Make sure that you remove the bodies from the physics system using BodyInterface::RemoveBody before calling this function.
 	/// </summary>
-	public void DestroyBodies(ReadOnlySpan<BodyID> inBodyIDs)
-	{
-		mBodyManager.DestroyBodies(inBodyIDs);
-	}
+	public void DestroyBodies(ReadOnlySpan<BodyID> inBodyIDs) => mBodyManager.DestroyBodies(inBodyIDs);
 
 	/// <summary>
 	/// Add body to the physics system.
@@ -252,10 +228,7 @@ public class BodyInterface
 	/// This can be done on a background thread without influencing the PhysicsSystem.
 	/// ioBodies may be shuffled around by this function and should be kept that way until AddBodiesFinalize/Abort is called.
 	/// </summary>
-	public object? AddBodiesPrepare(Span<BodyID> ioBodies)
-	{
-		return mBroadPhase.AddBodiesPrepare(ioBodies);
-	}
+	public object? AddBodiesPrepare(Span<BodyID> ioBodies) => mBroadPhase.AddBodiesPrepare(ioBodies);
 
 	/// <summary>
 	/// Finalize adding bodies to the PhysicsSystem, supply the return value of AddBodiesPrepare in inAddState.
@@ -278,10 +251,7 @@ public class BodyInterface
 	/// This can be done on a background thread without influencing the PhysicsSystem.
 	/// Please ensure that the ioBodies array passed to AddBodiesPrepare is unmodified and passed again to this function.
 	/// </summary>
-	public void AddBodiesAbort(Span<BodyID> ioBodies, object? inAddState)
-	{
-		mBroadPhase.AddBodiesAbort(ioBodies, inAddState);
-	}
+	public void AddBodiesAbort(Span<BodyID> ioBodies, object? inAddState) => mBroadPhase.AddBodiesAbort(ioBodies, inAddState);
 
 	/// <summary>
 	/// Remove inNumber bodies in ioBodies from the PhysicsSystem. Note that bodies need to be added to the physics system before they can be removed.

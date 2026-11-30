@@ -63,10 +63,7 @@ public struct BodyID : IHashable, IEquatable<BodyID>
 	/// <summary>
 	/// Get index in body array
 	/// </summary>
-	public readonly uint32 GetIndex()
-	{
-		return mID & cMaxBodyIndex;
-	}
+	public readonly uint32 GetIndex() => mID & cMaxBodyIndex;
 
 	/// <summary>
 	/// Get sequence number of body.
@@ -74,82 +71,52 @@ public struct BodyID : IHashable, IEquatable<BodyID>
 	/// It is mainly used in multi threaded situations where a body is removed and its body index is immediately reused by a body created from another thread.
 	/// Functions querying the broadphase can (after acquiring a body lock) detect that the body has been removed (we assume that this won't happen more than 128 times in a row).
 	/// </summary>
-	public readonly uint8 GetSequenceNumber()
-	{
-		return (uint8)(mID >> (int)cSequenceNumberShift);
-	}
+	public readonly uint8 GetSequenceNumber() => (uint8)(mID >> (int)cSequenceNumberShift);
 
 	/// <summary>
 	/// Returns the index and sequence number combined in an uint32
 	/// </summary>
-	public readonly uint32 GetIndexAndSequenceNumber()
-	{
-		return mID;
-	}
+	public readonly uint32 GetIndexAndSequenceNumber() => mID;
 
 	/// <summary>
 	/// Check if the ID is valid
 	/// </summary>
-	public readonly bool IsInvalid()
-	{
-		return mID == cInvalidBodyID;
-	}
+	public readonly bool IsInvalid() => mID == cInvalidBodyID;
 
 	/// <summary>
 	/// Equals check
 	/// </summary>
-	public static bool operator ==(in BodyID inLHS, in BodyID inRHS)
-	{
-		return inLHS.mID == inRHS.mID;
-	}
+	public static bool operator ==(in BodyID inLHS, in BodyID inRHS) => inLHS.mID == inRHS.mID;
 
 	/// <summary>
 	/// Not equals check
 	/// </summary>
-	public static bool operator !=(in BodyID inLHS, in BodyID inRHS)
-	{
-		return inLHS.mID != inRHS.mID;
-	}
+	public static bool operator !=(in BodyID inLHS, in BodyID inRHS) => inLHS.mID != inRHS.mID;
 
 	/// <summary>
 	/// Equals check for object
 	/// </summary>
-	public override readonly bool Equals(object obj)
-	{
-		return obj is BodyID other && this == other;
-	}
+	public override readonly bool Equals(object obj) => obj is BodyID other && this == other;
 
 	// Port: so that the hash table's default KeyEqual compares without boxing
-	public readonly bool Equals(BodyID inRHS)
-	{
-		return this == inRHS;
-	}
+	public readonly bool Equals(BodyID inRHS) => this == inRHS;
 
 	/// <summary>
 	/// Hash code for use in hash containers
 	/// </summary>
-	public override readonly int GetHashCode()
-	{
-		return (int)GetHash();
-	}
+	public override readonly int GetHashCode() => (int)GetHash();
 
 	/// <summary>
 	/// Smaller than operator, can be used for sorting bodies
 	/// </summary>
-	public static bool operator <(in BodyID inLHS, in BodyID inRHS)
-	{
-		return inLHS.mID < inRHS.mID;
-	}
+	public static bool operator <(in BodyID inLHS, in BodyID inRHS) => inLHS.mID < inRHS.mID;
 
 	/// <summary>
 	/// Greater than operator, can be used for sorting bodies
 	/// </summary>
-	public static bool operator >(in BodyID inLHS, in BodyID inRHS)
-	{
-		return inLHS.mID > inRHS.mID;
-	}
+	public static bool operator >(in BodyID inLHS, in BodyID inRHS) => inLHS.mID > inRHS.mID;
 
 	private readonly uint32 mID;
 
-	public readonly uint64 GetHash() { return HashCombineArgs(GetIndexAndSequenceNumber()); }
+	public readonly uint64 GetHash() => HashCombineArgs(GetIndexAndSequenceNumber());
 }

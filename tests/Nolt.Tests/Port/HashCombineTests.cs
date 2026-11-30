@@ -6,16 +6,10 @@ namespace Nolt.Tests;
 public class HashCombineTests
 {
 	[Fact]
-	public void TestHashBytes()
-	{
-		Xunit.Assert.Equal(2733878766136413408UL, HashBytes("This is a test"u8));
-	}
+	public void TestHashBytes() => Xunit.Assert.Equal(2733878766136413408UL, HashBytes("This is a test"u8));
 
 	[Fact]
-	public void TestHashString()
-	{
-		Xunit.Assert.Equal(2733878766136413408UL, HashString("This is a test"));
-	}
+	public void TestHashString() => Xunit.Assert.Equal(2733878766136413408UL, HashString("This is a test"));
 
 	[Fact]
 	public void TestHashStruct()
@@ -102,7 +96,7 @@ public class HashCombineTests
 	private struct Hashable : IHashable
 	{
 		public float x, y, z;
-		public readonly uint64 GetHash() { return HashCombineArgs(x, y, z); }
+		public readonly uint64 GetHash() => HashCombineArgs(x, y, z);
 	}
 
 	[Fact]
@@ -133,8 +127,5 @@ public class HashCombineTests
 	}
 
 	[Fact]
-	public void NonAsciiStringIsHashedAsUtf8()
-	{
-		Xunit.Assert.Equal(HashBytes(System.Text.Encoding.UTF8.GetBytes("café")), HashString("café"));
-	}
+	public void NonAsciiStringIsHashedAsUtf8() => Xunit.Assert.Equal(HashBytes(System.Text.Encoding.UTF8.GetBytes("café")), HashString("café"));
 }

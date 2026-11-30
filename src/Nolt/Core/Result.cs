@@ -67,10 +67,7 @@ public struct Result<Type> : IDisposable
 	/// <summary>
 	/// Destructor
 	/// </summary>
-	public void Dispose()
-	{
-		Clear();
-	}
+	public void Dispose() => Clear();
 
 	/// <summary>
 	/// Copy assignment
@@ -153,18 +150,12 @@ public struct Result<Type> : IDisposable
 	/// <summary>
 	/// Checks if the result is still uninitialized
 	/// </summary>
-	public readonly bool IsEmpty()
-	{
-		return mState == EState.Invalid;
-	}
+	public readonly bool IsEmpty() => mState == EState.Invalid;
 
 	/// <summary>
 	/// Checks if the result is valid
 	/// </summary>
-	public readonly bool IsValid()
-	{
-		return mState == EState.Valid;
-	}
+	public readonly bool IsValid() => mState == EState.Valid;
 
 	/// <summary>
 	/// Get the result value
@@ -198,10 +189,7 @@ public struct Result<Type> : IDisposable
 	/// <summary>
 	/// Check if we had an error
 	/// </summary>
-	public readonly bool HasError()
-	{
-		return mState == EState.Error;
-	}
+	public readonly bool HasError() => mState == EState.Error;
 
 	/// <summary>
 	/// Get the error value

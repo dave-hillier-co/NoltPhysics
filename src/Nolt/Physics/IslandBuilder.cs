@@ -176,7 +176,7 @@ public unsafe class IslandBuilder : IDisposable
 	/// <summary>
 	/// Get the amount of islands formed
 	/// </summary>
-	public uint32 GetNumIslands() { return mNumIslands; }
+	public uint32 GetNumIslands() => mNumIslands;
 
 	/// <summary>
 	/// Get iterator for a particular island, return false if there are no constraints
@@ -571,9 +571,6 @@ public unsafe class IslandBuilder : IDisposable
 		public IslandsSorted_Less(uint32* inNumConstraints) { mNumConstraints = inNumConstraints; }
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public bool Invoke(uint32 inLHS, uint32 inRHS)
-		{
-			return mNumConstraints[inLHS] > mNumConstraints[inRHS];
-		}
+		public bool Invoke(uint32 inLHS, uint32 inRHS) => mNumConstraints[inLHS] > mNumConstraints[inRHS];
 	}
 }

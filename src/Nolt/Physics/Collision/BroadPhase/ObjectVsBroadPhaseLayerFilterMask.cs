@@ -21,11 +21,9 @@ public class ObjectVsBroadPhaseLayerFilterMask : ObjectVsBroadPhaseLayerFilter
 	/// <summary>
 	/// Returns true if an object layer should collide with a broadphase layer
 	/// </summary>
-	public override bool ShouldCollide(ObjectLayer inLayer1, BroadPhaseLayer inLayer2)
-	{
+	public override bool ShouldCollide(ObjectLayer inLayer1, BroadPhaseLayer inLayer2) =>
 		// Just defer to BroadPhaseLayerInterface
-		return mBroadPhaseLayerInterface.ShouldCollide(inLayer1, inLayer2);
-	}
+		mBroadPhaseLayerInterface.ShouldCollide(inLayer1, inLayer2);
 
 	private readonly BroadPhaseLayerInterfaceMask mBroadPhaseLayerInterface;
 }

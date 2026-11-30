@@ -42,8 +42,8 @@ public struct Matrix_2_2 : IMatrix
 	/// <summary>
 	/// Dimensions
 	/// </summary>
-	public readonly uint GetRows()														{ return Rows; }
-	public readonly uint GetCols()														{ return Cols; }
+	public readonly uint GetRows() => Rows;
+	public readonly uint GetCols() => Cols;
 
 	/// <summary>
 	/// Zero matrix
@@ -86,7 +86,7 @@ public struct Matrix_2_2 : IMatrix
 	/// <summary>
 	/// Check if this matrix is identity
 	/// </summary>
-	public readonly bool IsIdentity()													{ return this == sIdentity(); }
+	public readonly bool IsIdentity() => this == sIdentity();
 
 	/// <summary>
 	/// Diagonal matrix
@@ -177,9 +177,9 @@ public struct Matrix_2_2 : IMatrix
 		return false;
 	}
 
-	public override readonly bool Equals(object obj)									{ return obj is Matrix_2_2 other && this == other; }
+	public override readonly bool Equals(object obj) => obj is Matrix_2_2 other && this == other;
 
-	public override readonly int GetHashCode()											{ throw new NotSupportedException(); }
+	public override readonly int GetHashCode() => throw new NotSupportedException();
 
 	/// <summary>
 	/// Multiply matrix by matrix
@@ -226,10 +226,7 @@ public struct Matrix_2_2 : IMatrix
 		return m;
 	}
 
-	public static Matrix_2_2 operator *(float inV, in Matrix_2_2 inM)
-	{
-		return inM * inV;
-	}
+	public static Matrix_2_2 operator *(float inV, in Matrix_2_2 inM) => inM * inV;
 
 	/// <summary>
 	/// Per element addition of matrix
@@ -313,7 +310,7 @@ public struct Matrix_2_2 : IMatrix
 	/// Column access
 	/// </summary>
 	[UnscopedRef]
-	public ref Vector_2 GetColumn(int inIdx)												{ return ref mCol[inIdx]; }
+	public ref Vector_2 GetColumn(int inIdx) => ref mCol[inIdx];
 
 	public ColArray mCol;																///< Column
 }
@@ -341,8 +338,8 @@ public struct Matrix_3_3 : IMatrix
 	/// <summary>
 	/// Dimensions
 	/// </summary>
-	public readonly uint GetRows()														{ return Rows; }
-	public readonly uint GetCols()														{ return Cols; }
+	public readonly uint GetRows() => Rows;
+	public readonly uint GetCols() => Cols;
 
 	/// <summary>
 	/// Zero matrix
@@ -385,7 +382,7 @@ public struct Matrix_3_3 : IMatrix
 	/// <summary>
 	/// Check if this matrix is identity
 	/// </summary>
-	public readonly bool IsIdentity()													{ return this == sIdentity(); }
+	public readonly bool IsIdentity() => this == sIdentity();
 
 	/// <summary>
 	/// Diagonal matrix
@@ -476,9 +473,9 @@ public struct Matrix_3_3 : IMatrix
 		return false;
 	}
 
-	public override readonly bool Equals(object obj)									{ return obj is Matrix_3_3 other && this == other; }
+	public override readonly bool Equals(object obj) => obj is Matrix_3_3 other && this == other;
 
-	public override readonly int GetHashCode()											{ throw new NotSupportedException(); }
+	public override readonly int GetHashCode() => throw new NotSupportedException();
 
 	/// <summary>
 	/// Multiply matrix by matrix
@@ -561,10 +558,7 @@ public struct Matrix_3_3 : IMatrix
 		return m;
 	}
 
-	public static Matrix_3_3 operator *(float inV, in Matrix_3_3 inM)
-	{
-		return inM * inV;
-	}
+	public static Matrix_3_3 operator *(float inV, in Matrix_3_3 inM) => inM * inV;
 
 	/// <summary>
 	/// Per element addition of matrix
@@ -638,7 +632,7 @@ public struct Matrix_3_3 : IMatrix
 	/// Column access
 	/// </summary>
 	[UnscopedRef]
-	public ref Vector_3 GetColumn(int inIdx)												{ return ref mCol[inIdx]; }
+	public ref Vector_3 GetColumn(int inIdx) => ref mCol[inIdx];
 
 	public ColArray mCol;																///< Column
 }
@@ -666,8 +660,8 @@ public struct Matrix_3_4 : IMatrix
 	/// <summary>
 	/// Dimensions
 	/// </summary>
-	public readonly uint GetRows()														{ return Rows; }
-	public readonly uint GetCols()														{ return Cols; }
+	public readonly uint GetRows() => Rows;
+	public readonly uint GetCols() => Cols;
 
 	/// <summary>
 	/// Zero matrix
@@ -710,7 +704,7 @@ public struct Matrix_3_4 : IMatrix
 	/// <summary>
 	/// Check if this matrix is identity
 	/// </summary>
-	public readonly bool IsIdentity()													{ return this == sIdentity(); }
+	public readonly bool IsIdentity() => this == sIdentity();
 
 	/// <summary>
 	/// Diagonal matrix
@@ -801,9 +795,9 @@ public struct Matrix_3_4 : IMatrix
 		return false;
 	}
 
-	public override readonly bool Equals(object obj)									{ return obj is Matrix_3_4 other && this == other; }
+	public override readonly bool Equals(object obj) => obj is Matrix_3_4 other && this == other;
 
-	public override readonly int GetHashCode()											{ throw new NotSupportedException(); }
+	public override readonly int GetHashCode() => throw new NotSupportedException();
 
 	/// <summary>
 	/// Multiply matrix by matrix
@@ -850,10 +844,7 @@ public struct Matrix_3_4 : IMatrix
 		return m;
 	}
 
-	public static Matrix_3_4 operator *(float inV, in Matrix_3_4 inM)
-	{
-		return inM * inV;
-	}
+	public static Matrix_3_4 operator *(float inV, in Matrix_3_4 inM) => inM * inV;
 
 	/// <summary>
 	/// Per element addition of matrix
@@ -918,7 +909,7 @@ public struct Matrix_3_4 : IMatrix
 	/// Column access
 	/// </summary>
 	[UnscopedRef]
-	public ref Vector_3 GetColumn(int inIdx)												{ return ref mCol[inIdx]; }
+	public ref Vector_3 GetColumn(int inIdx) => ref mCol[inIdx];
 
 	public ColArray mCol;																///< Column
 }
@@ -946,8 +937,8 @@ public struct Matrix_3_5 : IMatrix
 	/// <summary>
 	/// Dimensions
 	/// </summary>
-	public readonly uint GetRows()														{ return Rows; }
-	public readonly uint GetCols()														{ return Cols; }
+	public readonly uint GetRows() => Rows;
+	public readonly uint GetCols() => Cols;
 
 	/// <summary>
 	/// Zero matrix
@@ -990,7 +981,7 @@ public struct Matrix_3_5 : IMatrix
 	/// <summary>
 	/// Check if this matrix is identity
 	/// </summary>
-	public readonly bool IsIdentity()													{ return this == sIdentity(); }
+	public readonly bool IsIdentity() => this == sIdentity();
 
 	/// <summary>
 	/// Diagonal matrix
@@ -1081,9 +1072,9 @@ public struct Matrix_3_5 : IMatrix
 		return false;
 	}
 
-	public override readonly bool Equals(object obj)									{ return obj is Matrix_3_5 other && this == other; }
+	public override readonly bool Equals(object obj) => obj is Matrix_3_5 other && this == other;
 
-	public override readonly int GetHashCode()											{ throw new NotSupportedException(); }
+	public override readonly int GetHashCode() => throw new NotSupportedException();
 
 	/// <summary>
 	/// Multiply matrix by matrix
@@ -1130,10 +1121,7 @@ public struct Matrix_3_5 : IMatrix
 		return m;
 	}
 
-	public static Matrix_3_5 operator *(float inV, in Matrix_3_5 inM)
-	{
-		return inM * inV;
-	}
+	public static Matrix_3_5 operator *(float inV, in Matrix_3_5 inM) => inM * inV;
 
 	/// <summary>
 	/// Per element addition of matrix
@@ -1198,7 +1186,7 @@ public struct Matrix_3_5 : IMatrix
 	/// Column access
 	/// </summary>
 	[UnscopedRef]
-	public ref Vector_3 GetColumn(int inIdx)												{ return ref mCol[inIdx]; }
+	public ref Vector_3 GetColumn(int inIdx) => ref mCol[inIdx];
 
 	public ColArray mCol;																///< Column
 }
@@ -1226,8 +1214,8 @@ public struct Matrix_4_4 : IMatrix
 	/// <summary>
 	/// Dimensions
 	/// </summary>
-	public readonly uint GetRows()														{ return Rows; }
-	public readonly uint GetCols()														{ return Cols; }
+	public readonly uint GetRows() => Rows;
+	public readonly uint GetCols() => Cols;
 
 	/// <summary>
 	/// Zero matrix
@@ -1270,7 +1258,7 @@ public struct Matrix_4_4 : IMatrix
 	/// <summary>
 	/// Check if this matrix is identity
 	/// </summary>
-	public readonly bool IsIdentity()													{ return this == sIdentity(); }
+	public readonly bool IsIdentity() => this == sIdentity();
 
 	/// <summary>
 	/// Diagonal matrix
@@ -1361,9 +1349,9 @@ public struct Matrix_4_4 : IMatrix
 		return false;
 	}
 
-	public override readonly bool Equals(object obj)									{ return obj is Matrix_4_4 other && this == other; }
+	public override readonly bool Equals(object obj) => obj is Matrix_4_4 other && this == other;
 
-	public override readonly int GetHashCode()											{ throw new NotSupportedException(); }
+	public override readonly int GetHashCode() => throw new NotSupportedException();
 
 	/// <summary>
 	/// Multiply matrix by matrix
@@ -1410,10 +1398,7 @@ public struct Matrix_4_4 : IMatrix
 		return m;
 	}
 
-	public static Matrix_4_4 operator *(float inV, in Matrix_4_4 inM)
-	{
-		return inM * inV;
-	}
+	public static Matrix_4_4 operator *(float inV, in Matrix_4_4 inM) => inM * inV;
 
 	/// <summary>
 	/// Per element addition of matrix
@@ -1487,7 +1472,7 @@ public struct Matrix_4_4 : IMatrix
 	/// Column access
 	/// </summary>
 	[UnscopedRef]
-	public ref Vector_4 GetColumn(int inIdx)												{ return ref mCol[inIdx]; }
+	public ref Vector_4 GetColumn(int inIdx) => ref mCol[inIdx];
 
 	public ColArray mCol;																///< Column
 }
@@ -1515,8 +1500,8 @@ public struct Matrix_5_4 : IMatrix
 	/// <summary>
 	/// Dimensions
 	/// </summary>
-	public readonly uint GetRows()														{ return Rows; }
-	public readonly uint GetCols()														{ return Cols; }
+	public readonly uint GetRows() => Rows;
+	public readonly uint GetCols() => Cols;
 
 	/// <summary>
 	/// Zero matrix
@@ -1559,7 +1544,7 @@ public struct Matrix_5_4 : IMatrix
 	/// <summary>
 	/// Check if this matrix is identity
 	/// </summary>
-	public readonly bool IsIdentity()													{ return this == sIdentity(); }
+	public readonly bool IsIdentity() => this == sIdentity();
 
 	/// <summary>
 	/// Diagonal matrix
@@ -1650,9 +1635,9 @@ public struct Matrix_5_4 : IMatrix
 		return false;
 	}
 
-	public override readonly bool Equals(object obj)									{ return obj is Matrix_5_4 other && this == other; }
+	public override readonly bool Equals(object obj) => obj is Matrix_5_4 other && this == other;
 
-	public override readonly int GetHashCode()											{ throw new NotSupportedException(); }
+	public override readonly int GetHashCode() => throw new NotSupportedException();
 
 	/// <summary>
 	/// Multiply matrix by matrix
@@ -1699,10 +1684,7 @@ public struct Matrix_5_4 : IMatrix
 		return m;
 	}
 
-	public static Matrix_5_4 operator *(float inV, in Matrix_5_4 inM)
-	{
-		return inM * inV;
-	}
+	public static Matrix_5_4 operator *(float inV, in Matrix_5_4 inM) => inM * inV;
 
 	/// <summary>
 	/// Per element addition of matrix
@@ -1767,7 +1749,7 @@ public struct Matrix_5_4 : IMatrix
 	/// Column access
 	/// </summary>
 	[UnscopedRef]
-	public ref Vector_5 GetColumn(int inIdx)												{ return ref mCol[inIdx]; }
+	public ref Vector_5 GetColumn(int inIdx) => ref mCol[inIdx];
 
 	public ColArray mCol;																///< Column
 }

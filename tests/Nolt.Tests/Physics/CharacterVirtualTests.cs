@@ -87,28 +87,16 @@ public class CharacterVirtualTests
 		}
 
 		// Get the number of active contacts
-		public size_t GetNumContacts()
-		{
-			return (size_t)mCharacter.GetActiveContacts().Count;
-		}
+		public size_t GetNumContacts() => (size_t)mCharacter.GetActiveContacts().Count;
 
 		// Check if the character is in contact with another body
-		public bool HasCollidedWith(in BodyID inBody)
-		{
-			return mCharacter.HasCollidedWith(inBody);
-		}
+		public bool HasCollidedWith(in BodyID inBody) => mCharacter.HasCollidedWith(inBody);
 
 		// Check if the character is in contact with another character
-		public bool HasCollidedWith(CharacterVirtual inCharacter)
-		{
-			return mCharacter.HasCollidedWith(inCharacter);
-		}
+		public bool HasCollidedWith(CharacterVirtual inCharacter) => mCharacter.HasCollidedWith(inCharacter);
 
 		// Get position of character
-		public RVec3 GetPosition()
-		{
-			return mCharacter.GetPosition();
-		}
+		public RVec3 GetPosition() => mCharacter.GetPosition();
 
 		// Configuration
 		public RVec3 mInitialPosition = RVec3.sZero();
@@ -134,45 +122,21 @@ public class CharacterVirtualTests
 		public LoggingCharacterContactListener mContactLog = new();
 
 		// CharacterContactListener callback
-		public override bool OnContactValidate(CharacterVirtual inCharacter, in CharacterContact inContact)
-		{
-			return mContactLog.OnContactValidate(inCharacter, inContact);
-		}
+		public override bool OnContactValidate(CharacterVirtual inCharacter, in CharacterContact inContact) => mContactLog.OnContactValidate(inCharacter, inContact);
 
-		public override bool OnCharacterContactValidate(CharacterVirtual inCharacter, in CharacterContact inContact)
-		{
-			return mContactLog.OnCharacterContactValidate(inCharacter, inContact);
-		}
+		public override bool OnCharacterContactValidate(CharacterVirtual inCharacter, in CharacterContact inContact) => mContactLog.OnCharacterContactValidate(inCharacter, inContact);
 
-		public override void OnContactAdded(CharacterVirtual inCharacter, in CharacterContact inContact, ref CharacterContactSettings ioSettings)
-		{
-			mContactLog.OnContactAdded(inCharacter, inContact, ref ioSettings);
-		}
+		public override void OnContactAdded(CharacterVirtual inCharacter, in CharacterContact inContact, ref CharacterContactSettings ioSettings) => mContactLog.OnContactAdded(inCharacter, inContact, ref ioSettings);
 
-		public override void OnContactPersisted(CharacterVirtual inCharacter, in CharacterContact inContact, ref CharacterContactSettings ioSettings)
-		{
-			mContactLog.OnContactPersisted(inCharacter, inContact, ref ioSettings);
-		}
+		public override void OnContactPersisted(CharacterVirtual inCharacter, in CharacterContact inContact, ref CharacterContactSettings ioSettings) => mContactLog.OnContactPersisted(inCharacter, inContact, ref ioSettings);
 
-		public override void OnContactRemoved(CharacterVirtual inCharacter, in BodyID inBodyID2, in SubShapeID inSubShapeID2)
-		{
-			mContactLog.OnContactRemoved(inCharacter, inBodyID2, inSubShapeID2);
-		}
+		public override void OnContactRemoved(CharacterVirtual inCharacter, in BodyID inBodyID2, in SubShapeID inSubShapeID2) => mContactLog.OnContactRemoved(inCharacter, inBodyID2, inSubShapeID2);
 
-		public override void OnCharacterContactAdded(CharacterVirtual inCharacter, in CharacterContact inContact, ref CharacterContactSettings ioSettings)
-		{
-			mContactLog.OnCharacterContactAdded(inCharacter, inContact, ref ioSettings);
-		}
+		public override void OnCharacterContactAdded(CharacterVirtual inCharacter, in CharacterContact inContact, ref CharacterContactSettings ioSettings) => mContactLog.OnCharacterContactAdded(inCharacter, inContact, ref ioSettings);
 
-		public override void OnCharacterContactPersisted(CharacterVirtual inCharacter, in CharacterContact inContact, ref CharacterContactSettings ioSettings)
-		{
-			mContactLog.OnCharacterContactPersisted(inCharacter, inContact, ref ioSettings);
-		}
+		public override void OnCharacterContactPersisted(CharacterVirtual inCharacter, in CharacterContact inContact, ref CharacterContactSettings ioSettings) => mContactLog.OnCharacterContactPersisted(inCharacter, inContact, ref ioSettings);
 
-		public override void OnCharacterContactRemoved(CharacterVirtual inCharacter, in CharacterID inOtherCharacterID, in SubShapeID inSubShapeID2)
-		{
-			mContactLog.OnCharacterContactRemoved(inCharacter, inOtherCharacterID, inSubShapeID2);
-		}
+		public override void OnCharacterContactRemoved(CharacterVirtual inCharacter, in CharacterID inOtherCharacterID, in SubShapeID inSubShapeID2) => mContactLog.OnCharacterContactRemoved(inCharacter, inOtherCharacterID, inSubShapeID2);
 
 		public override void OnContactSolve(CharacterVirtual inCharacter, in BodyID inBodyID2, in SubShapeID inSubShapeID2, RVec3Arg inContactPosition, Vec3Arg inContactNormal, Vec3Arg inContactVelocity, PhysicsMaterial inContactMaterial, Vec3Arg inCharacterVelocity, ref Vec3 ioNewCharacterVelocity)
 		{

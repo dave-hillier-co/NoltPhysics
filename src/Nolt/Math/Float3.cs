@@ -38,35 +38,20 @@ public struct Float3 : IHashable
 		}
 	}
 
-	public static bool operator ==(in Float3 inLHS, in Float3 inRHS)
-	{
-		return inLHS.x == inRHS.x && inLHS.y == inRHS.y && inLHS.z == inRHS.z;
-	}
+	public static bool operator ==(in Float3 inLHS, in Float3 inRHS) => inLHS.x == inRHS.x && inLHS.y == inRHS.y && inLHS.z == inRHS.z;
 
-	public static bool operator !=(in Float3 inLHS, in Float3 inRHS)
-	{
-		return inLHS.x != inRHS.x || inLHS.y != inRHS.y || inLHS.z != inRHS.z;
-	}
+	public static bool operator !=(in Float3 inLHS, in Float3 inRHS) => inLHS.x != inRHS.x || inLHS.y != inRHS.y || inLHS.z != inRHS.z;
 
-	public override readonly bool Equals(object obj)
-	{
-		return obj is Float3 other && this == other;
-	}
+	public override readonly bool Equals(object obj) => obj is Float3 other && this == other;
 
-	public override readonly int GetHashCode()
-	{
-		return (int)GetHash();
-	}
+	public override readonly int GetHashCode() => (int)GetHash();
 
 	public float x;
 	public float y;
 	public float z;
 
 	// Create a std::hash/JPH::Hash for Float3
-	public readonly uint64 GetHash()
-	{
-		return HashCombineArgs(x, y, z);
-	}
+	public readonly uint64 GetHash() => HashCombineArgs(x, y, z);
 }
 
 // using VertexList = Array<Float3>;

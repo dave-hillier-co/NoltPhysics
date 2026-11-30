@@ -192,10 +192,7 @@ public class MultithreadedTests
 				ragdoll.SetPose(ragdoll_pose);
 				ragdoll.DriveToPoseUsingMotors(ragdoll_pose);
 
-				sExecute(job_system, ref random, "Activate", () =>
-				{
-					ragdoll.AddToPhysicsSystem(EActivation.Activate);
-				});
+				sExecute(job_system, ref random, "Activate", () => ragdoll.AddToPhysicsSystem(EActivation.Activate));
 
 				sExecute(job_system, ref random, "Deactivate/Activate", () =>
 				{
@@ -215,10 +212,7 @@ public class MultithreadedTests
 				using Ragdoll ragdoll = ragdolls[(int)index];
 				ragdolls.RemoveAt((int)index);
 
-				sExecute(job_system, ref random, "Deactivate", () =>
-				{
-					ragdoll.RemoveFromPhysicsSystem();
-				});
+				sExecute(job_system, ref random, "Deactivate", () => ragdoll.RemoveFromPhysicsSystem());
 			}
 
 			Thread.Sleep(TimeSpan.FromMilliseconds(1));
@@ -275,11 +269,11 @@ public class MultithreadedTests
 
 		// Start threads that add / remove bodies and do queries
 		bool is_quitting = false;
-		Thread box_spawner = new(() => { sBoxSpawner(ref c, ref is_quitting); });
+		Thread box_spawner = new(() => sBoxSpawner(ref c, ref is_quitting));
 		box_spawner.Start();
-		Thread ragdoll_spawner = new(() => { sRagdollSpawner(ref c, ref is_quitting); });
+		Thread ragdoll_spawner = new(() => sRagdollSpawner(ref c, ref is_quitting));
 		ragdoll_spawner.Start();
-		Thread caster = new(() => { sCaster(ref c, ref is_quitting); });
+		Thread caster = new(() => sCaster(ref c, ref is_quitting));
 		caster.Start();
 
 		// Simulate for 2 seconds while the threads are running.

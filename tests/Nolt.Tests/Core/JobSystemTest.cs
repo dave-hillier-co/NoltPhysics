@@ -27,7 +27,7 @@ public class JobSystemTest
 		for (int i = 0; i < cMaxJobs; ++i)
 		{
 			int jobIndex = i;
-			void RunJob() { Interlocked.Add(ref values[jobIndex], 1); }
+			void RunJob() => Interlocked.Add(ref values[jobIndex], 1);
 			JobHandle handle = system.CreateJob("JobTest", Color.sRed, RunJob);
 			barrier.AddJob(handle);
 		}
@@ -123,7 +123,7 @@ public class JobSystemTest
 				for (int handleIndex = 0; handleIndex < handles.Length; ++handleIndex)
 				{
 					ref JobHandle h = ref handles[handleIndex];
-					h = system.CreateJob("Added", Color.sGreen, () => { Interlocked.Add(ref added_jobs_done, 1); });
+					h = system.CreateJob("Added", Color.sGreen, () => Interlocked.Add(ref added_jobs_done, 1));
 				}
 				barrier.AddJobs(handles);
 
@@ -180,7 +180,7 @@ public class JobSystemTest
 			for (int handleIndex = 0; handleIndex < handles.Length; ++handleIndex)
 			{
 				ref JobHandle h = ref handles[handleIndex];
-				h = system.CreateJob("Job", Color.sRed, () => { Interlocked.Add(ref counter, 1); });
+				h = system.CreateJob("Job", Color.sRed, () => Interlocked.Add(ref counter, 1));
 			}
 			barrier.AddJobs(handles);
 

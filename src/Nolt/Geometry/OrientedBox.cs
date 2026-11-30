@@ -42,11 +42,9 @@ public struct OrientedBox
 	/// <summary>
 	/// Test if two oriented boxes overlap each other
 	/// </summary>
-	public readonly bool Overlaps(in OrientedBox inBox, float inEpsilon = 1.0e-6f)
-	{
+	public readonly bool Overlaps(in OrientedBox inBox, float inEpsilon = 1.0e-6f) =>
 		// Note that A is this, B is inBox
-		return sOverlaps(mOrientation.InversedRotationTranslation() * inBox.mOrientation, mHalfExtents, inBox.mHalfExtents, inEpsilon);
-	}
+		sOverlaps(mOrientation.InversedRotationTranslation() * inBox.mOrientation, mHalfExtents, inBox.mHalfExtents, inEpsilon);
 
 	/// <summary>
 	/// Transform that positions and rotates the local space axis aligned box into world space

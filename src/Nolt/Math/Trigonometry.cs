@@ -37,30 +37,21 @@ public static partial class JPH
 	/// Tangent of x (input in radians)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static float Tan(float inX)
-	{
-		return Vec4.sReplicate(inX).Tan().GetX();
-	}
+	public static float Tan(float inX) => Vec4.sReplicate(inX).Tan().GetX();
 
 	/// <summary>
 	/// Arc sine of x (returns value in the range [-PI / 2, PI / 2])
 	/// Note that all input values will be clamped to the range [-1, 1] and this function will not return NaNs like std::asin
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static float ASin(float inX)
-	{
-		return Vec4.sReplicate(inX).ASin().GetX();
-	}
+	public static float ASin(float inX) => Vec4.sReplicate(inX).ASin().GetX();
 
 	/// <summary>
 	/// Arc cosine of x (returns value in the range [0, PI])
 	/// Note that all input values will be clamped to the range [-1, 1] and this function will not return NaNs like std::acos
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static float ACos(float inX)
-	{
-		return Vec4.sReplicate(inX).ACos().GetX();
-	}
+	public static float ACos(float inX) => Vec4.sReplicate(inX).ACos().GetX();
 
 	/// <summary>
 	/// An approximation of ACos, max error is 4.2e-3 over the entire range [-1, 1], is approximately 2.5x faster than ACos
@@ -89,17 +80,11 @@ public static partial class JPH
 	/// Arc tangent of x (returns value in the range [-PI / 2, PI / 2])
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static float ATan(float inX)
-	{
-		return Vec4.sReplicate(inX).ATan().GetX();
-	}
+	public static float ATan(float inX) => Vec4.sReplicate(inX).ATan().GetX();
 
 	/// <summary>
 	/// Arc tangent of y / x using the signs of the arguments to determine the correct quadrant (returns value in the range [-PI, PI])
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static float ATan2(float inY, float inX)
-	{
-		return Vec4.sATan2(Vec4.sReplicate(inY), Vec4.sReplicate(inX)).GetX();
-	}
+	public static float ATan2(float inY, float inX) => Vec4.sATan2(Vec4.sReplicate(inY), Vec4.sReplicate(inX)).GetX();
 }

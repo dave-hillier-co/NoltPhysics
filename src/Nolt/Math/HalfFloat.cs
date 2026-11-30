@@ -197,10 +197,7 @@ public static partial class HalfFloatConversion
 	/// keeping their mantissa as vcvt does; the sign is put back. Results are bit-identical to ToFloatFallback for every input.
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 ToFloatNeon(UVec4Arg inValue)
-	{
-		return ToFloatNeonExpanded(inValue.Expand4Uint16Lo().mValue);
-	}
+	public static Vec4 ToFloatNeon(UVec4Arg inValue) => ToFloatNeonExpanded(inValue.Expand4Uint16Lo().mValue);
 
 	/// <summary>
 	/// The conversion of ToFloatNeon for four half floats already widened to uint32

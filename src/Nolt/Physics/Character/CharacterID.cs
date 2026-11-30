@@ -35,68 +35,41 @@ public struct CharacterID : IHashable
 	/// <summary>
 	/// Get the numeric value of the ID
 	/// </summary>
-	public readonly uint32 GetValue()
-	{
-		return mID;
-	}
+	public readonly uint32 GetValue() => mID;
 
 	/// <summary>
 	/// Check if the ID is valid
 	/// </summary>
-	public readonly bool IsInvalid()
-	{
-		return mID == cInvalidCharacterID;
-	}
+	public readonly bool IsInvalid() => mID == cInvalidCharacterID;
 
 	/// <summary>
 	/// Equals check
 	/// </summary>
-	public static bool operator ==(in CharacterID inLHS, in CharacterID inRHS)
-	{
-		return inLHS.mID == inRHS.mID;
-	}
+	public static bool operator ==(in CharacterID inLHS, in CharacterID inRHS) => inLHS.mID == inRHS.mID;
 
 	/// <summary>
 	/// Not equals check
 	/// </summary>
-	public static bool operator !=(in CharacterID inLHS, in CharacterID inRHS)
-	{
-		return inLHS.mID != inRHS.mID;
-	}
+	public static bool operator !=(in CharacterID inLHS, in CharacterID inRHS) => inLHS.mID != inRHS.mID;
 
 	/// <summary>
 	/// Smaller than operator, can be used for sorting characters
 	/// </summary>
-	public static bool operator <(in CharacterID inLHS, in CharacterID inRHS)
-	{
-		return inLHS.mID < inRHS.mID;
-	}
+	public static bool operator <(in CharacterID inLHS, in CharacterID inRHS) => inLHS.mID < inRHS.mID;
 
 	/// <summary>
 	/// Greater than operator, can be used for sorting characters
 	/// </summary>
-	public static bool operator >(in CharacterID inLHS, in CharacterID inRHS)
-	{
-		return inLHS.mID > inRHS.mID;
-	}
+	public static bool operator >(in CharacterID inLHS, in CharacterID inRHS) => inLHS.mID > inRHS.mID;
 
-	public override readonly bool Equals(object obj)
-	{
-		return obj is CharacterID other && this == other;
-	}
+	public override readonly bool Equals(object obj) => obj is CharacterID other && this == other;
 
-	public override readonly int GetHashCode()
-	{
-		return (int)GetHash();
-	}
+	public override readonly int GetHashCode() => (int)GetHash();
 
 	/// <summary>
 	/// Get the hash for this character ID
 	/// </summary>
-	public readonly uint64 GetHash()
-	{
-		return Hash(mID);
-	}
+	public readonly uint64 GetHash() => Hash(mID);
 
 	/// <summary>
 	/// Generate the next available character ID
@@ -114,10 +87,7 @@ public struct CharacterID : IHashable
 	/// <summary>
 	/// Set the next available character ID, can be used after destroying all character to prepare for a second deterministic run
 	/// </summary>
-	public static void sSetNextCharacterID(uint32 inNextValue = 1)
-	{
-		Volatile.Write(ref sNextID, inNextValue);
-	}
+	public static void sSetNextCharacterID(uint32 inNextValue = 1) => Volatile.Write(ref sNextID, inNextValue);
 
 	/// <summary>
 	/// Next character ID to be assigned

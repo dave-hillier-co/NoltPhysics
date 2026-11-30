@@ -33,32 +33,17 @@ public struct Double3 : IHashable
 		}
 	}
 
-	public static bool operator ==(in Double3 inLHS, in Double3 inRHS)
-	{
-		return inLHS.x == inRHS.x && inLHS.y == inRHS.y && inLHS.z == inRHS.z;
-	}
+	public static bool operator ==(in Double3 inLHS, in Double3 inRHS) => inLHS.x == inRHS.x && inLHS.y == inRHS.y && inLHS.z == inRHS.z;
 
-	public static bool operator !=(in Double3 inLHS, in Double3 inRHS)
-	{
-		return inLHS.x != inRHS.x || inLHS.y != inRHS.y || inLHS.z != inRHS.z;
-	}
+	public static bool operator !=(in Double3 inLHS, in Double3 inRHS) => inLHS.x != inRHS.x || inLHS.y != inRHS.y || inLHS.z != inRHS.z;
 
-	public readonly override bool Equals(object? obj)
-	{
-		return obj is Double3 other && this == other;
-	}
+	public readonly override bool Equals(object? obj) => obj is Double3 other && this == other;
 
 	public double x;
 	public double y;
 	public double z;
 
-	public readonly uint64 GetHash()
-	{
-		return HashCombineArgs(x, y, z);
-	}
+	public readonly uint64 GetHash() => HashCombineArgs(x, y, z);
 
-	public readonly override int GetHashCode()
-	{
-		return (int)GetHash();
-	}
+	public readonly override int GetHashCode() => (int)GetHash();
 }

@@ -15,8 +15,5 @@ public static class ListData<T>
 	private static extern ref T[] Items(List<T> inList);
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static ref T DataRef(List<T> inList)
-	{
-		return ref MemoryMarshal.GetArrayDataReference(Items(inList));
-	}
+	public static ref T DataRef(List<T> inList) => ref MemoryMarshal.GetArrayDataReference(Items(inList));
 }

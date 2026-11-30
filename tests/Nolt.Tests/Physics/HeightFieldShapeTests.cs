@@ -785,22 +785,13 @@ public class HeightFieldShapeTests
 		}
 
 		// Analytic height function
-		public static float sHeight(uint inX, uint inY)
-		{
-			return Sin(0.3f * (float)inX) * Cos(0.25f * (float)inY);
-		}
+		public static float sHeight(uint inX, uint inY) => Sin(0.3f * (float)inX) * Cos(0.25f * (float)inY);
 
 		// Check if a sample is the hole
-		public static bool IsHole(uint inX, uint inY)
-		{
-			return inX == cHoleX && inY == cHoleY;
-		}
+		public static bool IsHole(uint inX, uint inY) => inX == cHoleX && inY == cHoleY;
 
 		// Get the position of a sample in the local space of the height field
-		public readonly Vec3 GetPosition(uint inX, uint inY)
-		{
-			return mSettings.mOffset + mSettings.mScale * new Vec3((float)inX, sHeight(inX, inY), (float)inY);
-		}
+		public readonly Vec3 GetPosition(uint inX, uint inY) => mSettings.mOffset + mSettings.mScale * new Vec3((float)inX, sHeight(inX, inY), (float)inY);
 
 		// Get the vertices of a triangle, triangle 0 is (x, y), (x, y + 1), (x + 1, y + 1) and triangle 1 is (x, y), (x + 1, y + 1), (x + 1, y)
 		// @return False if the triangle has no collision because it touches the hole
@@ -1236,7 +1227,7 @@ public class HeightFieldShapeTests
 						// CAPTURE(inX);
 						// CAPTURE(inY);
 						// CAPTURE(inTriangle);
-						CHECK(count[(int)(2 * (inY * num_quads + inX) + inTriangle)] == (inHasCollision? 1u : 0u));
+						CHECK(count[(int)(2 * (inY * num_quads + inX) + inTriangle)] == (inHasCollision ? 1u : 0u));
 					});
 				}
 			}

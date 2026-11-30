@@ -61,37 +61,31 @@ public struct DMat44
 	/// Zero matrix
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DMat44 sZero()
-	{
-		return new DMat44(Vec4.sZero(), Vec4.sZero(), Vec4.sZero(), DVec3.sZero());
-	}
+	public static DMat44 sZero() => new DMat44(Vec4.sZero(), Vec4.sZero(), Vec4.sZero(), DVec3.sZero());
 
 	/// <summary>
 	/// Identity matrix
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DMat44 sIdentity()
-	{
-		return new DMat44(new Vec4(1, 0, 0, 0), new Vec4(0, 1, 0, 0), new Vec4(0, 0, 1, 0), DVec3.sZero());
-	}
+	public static DMat44 sIdentity() => new DMat44(new Vec4(1, 0, 0, 0), new Vec4(0, 1, 0, 0), new Vec4(0, 0, 1, 0), DVec3.sZero());
 
 	/// <summary>
 	/// Rotate from quaternion
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DMat44 sRotation(QuatArg inQuat) { return new DMat44(Mat44.sRotation(inQuat), DVec3.sZero()); }
+	public static DMat44 sRotation(QuatArg inQuat) => new DMat44(Mat44.sRotation(inQuat), DVec3.sZero());
 
 	/// <summary>
 	/// Get matrix that translates
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DMat44 sTranslation(in DVec3Arg inV) { return new DMat44(new Vec4(1, 0, 0, 0), new Vec4(0, 1, 0, 0), new Vec4(0, 0, 1, 0), inV); }
+	public static DMat44 sTranslation(in DVec3Arg inV) => new DMat44(new Vec4(1, 0, 0, 0), new Vec4(0, 1, 0, 0), new Vec4(0, 0, 1, 0), inV);
 
 	/// <summary>
 	/// Get matrix that rotates and translates
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DMat44 sRotationTranslation(QuatArg inR, in DVec3Arg inT) { return new DMat44(Mat44.sRotation(inR), inT); }
+	public static DMat44 sRotationTranslation(QuatArg inR, in DVec3Arg inT) => new DMat44(Mat44.sRotation(inR), inT);
 
 	/// <summary>
 	/// Get inverse matrix of sRotationTranslation
@@ -109,13 +103,13 @@ public struct DMat44
 	/// Get matrix that scales (produces a matrix with (inV, 1) on its diagonal)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DMat44 sScale(Vec3Arg inV) { return new DMat44(Mat44.sScale(inV), DVec3.sZero()); }
+	public static DMat44 sScale(Vec3Arg inV) => new DMat44(Mat44.sScale(inV), DVec3.sZero());
 
 	/// <summary>
 	/// Convert to Mat44 rounding to nearest
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Mat44 ToMat44() { return new Mat44(mCol[0], mCol[1], mCol[2], (Vec3)mCol3); }
+	public readonly Mat44 ToMat44() => new Mat44(mCol[0], mCol[1], mCol[2], (Vec3)mCol3);
 
 	/// <summary>
 	/// Comparison
@@ -130,17 +124,11 @@ public struct DMat44
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool operator !=(in DMat44 inLHS, in DMat44Arg inM2) { return !(inLHS == inM2); }
+	public static bool operator !=(in DMat44 inLHS, in DMat44Arg inM2) => !(inLHS == inM2);
 
-	public override readonly bool Equals(object? inObj)
-	{
-		return inObj is DMat44 other && this == other;
-	}
+	public override readonly bool Equals(object? inObj) => inObj is DMat44 other && this == other;
 
-	public override readonly int GetHashCode()
-	{
-		throw new NotSupportedException();
-	}
+	public override readonly int GetHashCode() => throw new NotSupportedException();
 
 	/// <summary>
 	/// Test if two matrices are close
@@ -348,7 +336,7 @@ public struct DMat44
 	/// Multiply vector by only 3x3 part of the matrix
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec3 Multiply3x3(Vec3Arg inV) { return GetRotation().Multiply3x3(inV); }
+	public readonly Vec3 Multiply3x3(Vec3Arg inV) => GetRotation().Multiply3x3(inV);
 
 	/// <summary>
 	/// Multiply vector by only 3x3 part of the matrix
@@ -409,16 +397,13 @@ public struct DMat44
 	/// Multiply vector by only 3x3 part of the transpose of the matrix (\f$result = this^T \: inV\f$)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec3 Multiply3x3Transposed(Vec3Arg inV) { return GetRotation().Multiply3x3Transposed(inV); }
+	public readonly Vec3 Multiply3x3Transposed(Vec3Arg inV) => GetRotation().Multiply3x3Transposed(inV);
 
 	/// <summary>
 	/// Scale a matrix: result = this * Mat44::sScale(inScale)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly DMat44 PreScaled(Vec3Arg inScale)
-	{
-		return new DMat44(inScale.GetX() * mCol[0], inScale.GetY() * mCol[1], inScale.GetZ() * mCol[2], mCol3);
-	}
+	public readonly DMat44 PreScaled(Vec3Arg inScale) => new DMat44(inScale.GetX() * mCol[0], inScale.GetY() * mCol[1], inScale.GetZ() * mCol[2], mCol3);
 
 	/// <summary>
 	/// Scale a matrix: result = Mat44::sScale(inScale) * this
@@ -434,57 +419,45 @@ public struct DMat44
 	/// Pre multiply by translation matrix: result = this * Mat44::sTranslation(inTranslation)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly DMat44 PreTranslated(Vec3Arg inTranslation)
-	{
-		return new DMat44(mCol[0], mCol[1], mCol[2], GetTranslation() + Multiply3x3(inTranslation));
-	}
+	public readonly DMat44 PreTranslated(Vec3Arg inTranslation) => new DMat44(mCol[0], mCol[1], mCol[2], GetTranslation() + Multiply3x3(inTranslation));
 
 	/// <summary>
 	/// Pre multiply by translation matrix: result = this * Mat44::sTranslation(inTranslation)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly DMat44 PreTranslated(in DVec3Arg inTranslation)
-	{
-		return new DMat44(mCol[0], mCol[1], mCol[2], GetTranslation() + Multiply3x3(inTranslation));
-	}
+	public readonly DMat44 PreTranslated(in DVec3Arg inTranslation) => new DMat44(mCol[0], mCol[1], mCol[2], GetTranslation() + Multiply3x3(inTranslation));
 
 	/// <summary>
 	/// Post multiply by translation matrix: result = Mat44::sTranslation(inTranslation) * this (i.e. add inTranslation to the 4-th column)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly DMat44 PostTranslated(Vec3Arg inTranslation)
-	{
-		return new DMat44(mCol[0], mCol[1], mCol[2], GetTranslation() + inTranslation);
-	}
+	public readonly DMat44 PostTranslated(Vec3Arg inTranslation) => new DMat44(mCol[0], mCol[1], mCol[2], GetTranslation() + inTranslation);
 
 	/// <summary>
 	/// Post multiply by translation matrix: result = Mat44::sTranslation(inTranslation) * this (i.e. add inTranslation to the 4-th column)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly DMat44 PostTranslated(in DVec3Arg inTranslation)
-	{
-		return new DMat44(mCol[0], mCol[1], mCol[2], GetTranslation() + inTranslation);
-	}
+	public readonly DMat44 PostTranslated(in DVec3Arg inTranslation) => new DMat44(mCol[0], mCol[1], mCol[2], GetTranslation() + inTranslation);
 
 	/// <summary>
 	/// Access to the columns
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec3 GetAxisX() { return new Vec3(mCol[0]); }
+	public readonly Vec3 GetAxisX() => new Vec3(mCol[0]);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetAxisX(Vec3Arg inV) { mCol[0] = new Vec4(inV, 0.0f); }
+	public void SetAxisX(Vec3Arg inV) => mCol[0] = new Vec4(inV, 0.0f);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec3 GetAxisY() { return new Vec3(mCol[1]); }
+	public readonly Vec3 GetAxisY() => new Vec3(mCol[1]);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetAxisY(Vec3Arg inV) { mCol[1] = new Vec4(inV, 0.0f); }
+	public void SetAxisY(Vec3Arg inV) => mCol[1] = new Vec4(inV, 0.0f);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec3 GetAxisZ() { return new Vec3(mCol[2]); }
+	public readonly Vec3 GetAxisZ() => new Vec3(mCol[2]);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetAxisZ(Vec3Arg inV) { mCol[2] = new Vec4(inV, 0.0f); }
+	public void SetAxisZ(Vec3Arg inV) => mCol[2] = new Vec4(inV, 0.0f);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly DVec3 GetTranslation() { return mCol3; }
+	public readonly DVec3 GetTranslation() => mCol3;
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetTranslation(in DVec3Arg inV) { mCol3 = inV; }
+	public void SetTranslation(in DVec3Arg inV) => mCol3 = inV;
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Vec3 GetColumn3(uint inCol) { JPH.Assert(inCol < 3); return new Vec3(mCol[(int)inCol]); }
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -498,7 +471,7 @@ public struct DMat44
 	/// Transpose 3x3 subpart of matrix
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Mat44 Transposed3x3() { return GetRotation().Transposed3x3(); }
+	public readonly Mat44 Transposed3x3() => GetRotation().Transposed3x3();
 
 	/// <summary>
 	/// Inverse 4x4 matrix
@@ -526,7 +499,7 @@ public struct DMat44
 	/// Get rotation part only (note: retains the first 3 values from the bottom row)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Mat44 GetRotation() { return new Mat44(mCol[0], mCol[1], mCol[2], new Vec4(0, 0, 0, 1)); }
+	public readonly Mat44 GetRotation() => new Mat44(mCol[0], mCol[1], mCol[2], new Vec4(0, 0, 0, 1));
 
 	/// <summary>
 	/// Updates the rotation part of this matrix (the first 3 columns)
@@ -543,19 +516,19 @@ public struct DMat44
 	/// Convert to quaternion
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Quat GetQuaternion() { return GetRotation().GetQuaternion(); }
+	public readonly Quat GetQuaternion() => GetRotation().GetQuaternion();
 
 	/// <summary>
 	/// Get matrix that transforms a direction with the same transform as this matrix (length is not preserved)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Mat44 GetDirectionPreservingMatrix() { return GetRotation().Inversed3x3().Transposed3x3(); }
+	public readonly Mat44 GetDirectionPreservingMatrix() => GetRotation().Inversed3x3().Transposed3x3();
 
 	/// <summary>
 	/// Works identical to Mat44::Decompose
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly DMat44 Decompose(out Vec3 outScale) { return new DMat44(GetRotation().Decompose(out outScale), mCol3); }
+	public readonly DMat44 Decompose(out Vec3 outScale) => new DMat44(GetRotation().Decompose(out outScale), mCol3);
 
 	/// <summary>
 	/// To String

@@ -64,26 +64,14 @@ public struct UVec4
 	/// Comparison
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool operator ==(UVec4 inLHS, UVec4Arg inV2)
-	{
-		return sEquals(inLHS, inV2).TestAllTrue();
-	}
+	public static bool operator ==(UVec4 inLHS, UVec4Arg inV2) => sEquals(inLHS, inV2).TestAllTrue();
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool operator !=(UVec4 inLHS, UVec4Arg inV2)
-	{
-		return !(inLHS == inV2);
-	}
+	public static bool operator !=(UVec4 inLHS, UVec4Arg inV2) => !(inLHS == inV2);
 
-	public override readonly bool Equals(object obj)
-	{
-		return obj is UVec4 other && this == other;
-	}
+	public override readonly bool Equals(object obj) => obj is UVec4 other && this == other;
 
-	public override int GetHashCode()
-	{
-		throw new NotSupportedException();
-	}
+	public override int GetHashCode() => throw new NotSupportedException();
 
 	/// <summary>
 	/// Swizzle the elements in inV
@@ -565,28 +553,16 @@ public struct UVec4
 	/// Set individual components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetX(uint32 inX)
-	{
-		mValue = mValue.WithElement(0, inX);
-	}
+	public void SetX(uint32 inX) => mValue = mValue.WithElement(0, inX);
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetY(uint32 inY)
-	{
-		mValue = mValue.WithElement(1, inY);
-	}
+	public void SetY(uint32 inY) => mValue = mValue.WithElement(1, inY);
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetZ(uint32 inZ)
-	{
-		mValue = mValue.WithElement(2, inZ);
-	}
+	public void SetZ(uint32 inZ) => mValue = mValue.WithElement(2, inZ);
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetW(uint32 inW)
-	{
-		mValue = mValue.WithElement(3, inW);
-	}
+	public void SetW(uint32 inW) => mValue = mValue.WithElement(3, inW);
 
 	/// <summary>
 	/// Get component by index
@@ -908,37 +884,25 @@ public struct UVec4
 	/// Test if any of the components are true (true is when highest bit of component is set)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool TestAnyTrue()
-	{
-		return GetTrues() != 0;
-	}
+	public readonly bool TestAnyTrue() => GetTrues() != 0;
 
 	/// <summary>
 	/// Test if any of X, Y or Z components are true (true is when highest bit of component is set)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool TestAnyXYZTrue()
-	{
-		return (GetTrues() & 0b111) != 0;
-	}
+	public readonly bool TestAnyXYZTrue() => (GetTrues() & 0b111) != 0;
 
 	/// <summary>
 	/// Test if all components are true (true is when highest bit of component is set)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool TestAllTrue()
-	{
-		return GetTrues() == 0b1111;
-	}
+	public readonly bool TestAllTrue() => GetTrues() == 0b1111;
 
 	/// <summary>
 	/// Test if X, Y and Z components are true (true is when highest bit of component is set)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool TestAllXYZTrue()
-	{
-		return (GetTrues() & 0b111) == 0b111;
-	}
+	public readonly bool TestAllXYZTrue() => (GetTrues() & 0b111) == 0b111;
 
 	/// <summary>
 	/// Count the number of components that are true (true is when highest bit of component is set)

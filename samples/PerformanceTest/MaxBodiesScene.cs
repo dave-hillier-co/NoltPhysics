@@ -10,30 +10,15 @@ namespace Nolt;
 // A scene that creates the max number of bodies that Jolt supports and simulates them
 public class MaxBodiesScene : PerformanceTestScene
 {
-	public override string GetName()
-	{
-		return "MaxBodies";
-	}
+	public override string GetName() => "MaxBodies";
 
-	public override size_t GetTempAllocatorSizeMB()
-	{
-		return 8192;
-	}
+	public override size_t GetTempAllocatorSizeMB() => 8192;
 
-	public override uint GetMaxBodies()
-	{
-		return PhysicsSystem.cMaxBodiesLimit;
-	}
+	public override uint GetMaxBodies() => PhysicsSystem.cMaxBodiesLimit;
 
-	public override uint GetMaxBodyPairs()
-	{
-		return PhysicsSystem.cMaxBodyPairsLimit;
-	}
+	public override uint GetMaxBodyPairs() => PhysicsSystem.cMaxBodyPairsLimit;
 
-	public override uint GetMaxContactConstraints()
-	{
-		return PhysicsSystem.cMaxContactConstraintsLimit;
-	}
+	public override uint GetMaxContactConstraints() => PhysicsSystem.cMaxContactConstraintsLimit;
 
 	public override void StartTest(PhysicsSystem inPhysicsSystem, EMotionQuality inMotionQuality)
 	{

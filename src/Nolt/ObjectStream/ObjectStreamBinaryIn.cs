@@ -32,20 +32,11 @@ public class ObjectStreamBinaryIn : ObjectStreamIn
 		return true;
 	}
 
-	public override bool ReadName(out string outName)
-	{
-		return ReadPrimitiveData(out outName);
-	}
+	public override bool ReadName(out string outName) => ReadPrimitiveData(out outName);
 
-	public override bool ReadIdentifier(out uint32 outIdentifier)
-	{
-		return ReadUInt32(out outIdentifier);
-	}
+	public override bool ReadIdentifier(out uint32 outIdentifier) => ReadUInt32(out outIdentifier);
 
-	public override bool ReadCount(out uint32 outCount)
-	{
-		return ReadUInt32(out outCount);
-	}
+	public override bool ReadCount(out uint32 outCount) => ReadUInt32(out outCount);
 
 	public override bool ReadPrimitiveData(out uint8 outPrimitive)
 	{
@@ -74,10 +65,7 @@ public class ObjectStreamBinaryIn : ObjectStreamIn
 		return true;
 	}
 
-	public override bool ReadPrimitiveData(out uint32 outPrimitive)
-	{
-		return ReadUInt32(out outPrimitive);
-	}
+	public override bool ReadPrimitiveData(out uint32 outPrimitive) => ReadUInt32(out outPrimitive);
 
 	public override bool ReadPrimitiveData(out uint64 outPrimitive)
 	{

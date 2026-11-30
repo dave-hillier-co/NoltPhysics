@@ -55,10 +55,7 @@ public static class BodyLockMultiBaseExtensions
 	/// <summary>
 	/// Returns the number of bodies that were locked
 	/// </summary>
-	public static int GetNumBodies<T>(this ref T inThis) where T : struct, IBodyLockMultiBase, allows ref struct
-	{
-		return inThis.mNumBodyIDs;
-	}
+	public static int GetNumBodies<T>(this ref T inThis) where T : struct, IBodyLockMultiBase, allows ref struct => inThis.mNumBodyIDs;
 
 	/// <summary>
 	/// Access the body (returns null if body was not properly locked)
@@ -138,10 +135,7 @@ public ref struct BodyLockMultiRead : IBodyLockMultiBase
 	/// <summary>
 	/// Destructor will unlock the bodies
 	/// </summary>
-	public void Dispose()
-	{
-		BodyLockMultiBaseExtensions.ReleaseLocks(ref this);
-	}
+	public void Dispose() => BodyLockMultiBaseExtensions.ReleaseLocks(ref this);
 
 	// Mixin methods forwarded so they can be called on a `using var` (a using variable cannot be passed by ref)
 	public void ReleaseLocks() => BodyLockMultiBaseExtensions.ReleaseLocks(ref this);
@@ -187,10 +181,7 @@ public ref struct BodyLockMultiWrite : IBodyLockMultiBase
 	/// <summary>
 	/// Destructor will unlock the bodies
 	/// </summary>
-	public void Dispose()
-	{
-		BodyLockMultiBaseExtensions.ReleaseLocks(ref this);
-	}
+	public void Dispose() => BodyLockMultiBaseExtensions.ReleaseLocks(ref this);
 
 	// Mixin methods forwarded so they can be called on a `using var` (a using variable cannot be passed by ref)
 	public void ReleaseLocks() => BodyLockMultiBaseExtensions.ReleaseLocks(ref this);

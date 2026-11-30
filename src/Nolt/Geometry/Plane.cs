@@ -28,64 +28,37 @@ public struct Plane
 	/// Create from point and normal
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Plane sFromPointAndNormal(Vec3Arg inPoint, Vec3Arg inNormal)
-	{
-		return new Plane(new Vec4(inNormal, -inNormal.Dot(inPoint)));
-	}
+	public static Plane sFromPointAndNormal(Vec3Arg inPoint, Vec3Arg inNormal) => new Plane(new Vec4(inNormal, -inNormal.Dot(inPoint)));
 
 	/// <summary>
 	/// Create from point and normal, double precision version that more accurately calculates the plane constant
 	/// </summary>
-	public static Plane sFromPointAndNormal(DVec3Arg inPoint, Vec3Arg inNormal)
-	{
-		return new Plane(new Vec4(inNormal, -(float)(new DVec3(inNormal).Dot(inPoint))));
-	}
+	public static Plane sFromPointAndNormal(DVec3Arg inPoint, Vec3Arg inNormal) => new Plane(new Vec4(inNormal, -(float)(new DVec3(inNormal).Dot(inPoint))));
 
 	/// <summary>
 	/// Create from 3 counter clockwise points
 	/// </summary>
-	public static Plane sFromPointsCCW(Vec3Arg inV1, Vec3Arg inV2, Vec3Arg inV3)
-	{
-		return sFromPointAndNormal(inV1, (inV2 - inV1).Cross(inV3 - inV1).Normalized());
-	}
+	public static Plane sFromPointsCCW(Vec3Arg inV1, Vec3Arg inV2, Vec3Arg inV3) => sFromPointAndNormal(inV1, (inV2 - inV1).Cross(inV3 - inV1).Normalized());
 
 	// Properties
-	public readonly Vec3 GetNormal()
-	{
-		return new Vec3(mNormalAndConstant);
-	}
+	public readonly Vec3 GetNormal() => new Vec3(mNormalAndConstant);
 
-	public void SetNormal(Vec3Arg inNormal)
-	{
-		mNormalAndConstant = new Vec4(inNormal, mNormalAndConstant.GetW());
-	}
+	public void SetNormal(Vec3Arg inNormal) => mNormalAndConstant = new Vec4(inNormal, mNormalAndConstant.GetW());
 
-	public readonly float GetConstant()
-	{
-		return mNormalAndConstant.GetW();
-	}
+	public readonly float GetConstant() => mNormalAndConstant.GetW();
 
-	public void SetConstant(float inConstant)
-	{
-		mNormalAndConstant.SetW(inConstant);
-	}
+	public void SetConstant(float inConstant) => mNormalAndConstant.SetW(inConstant);
 
 	/// <summary>
 	/// Store as 4 floats
 	/// </summary>
-	public readonly void StoreFloat4(ref Float4 outV)
-	{
-		mNormalAndConstant.StoreFloat4(out outV);
-	}
+	public readonly void StoreFloat4(ref Float4 outV) => mNormalAndConstant.StoreFloat4(out outV);
 
 	/// <summary>
 	/// Offset the plane (positive value means move it in the direction of the plane normal)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Plane Offset(float inDistance)
-	{
-		return new Plane(mNormalAndConstant - new Vec4(Vec3.sZero(), inDistance));
-	}
+	public readonly Plane Offset(float inDistance) => new Plane(mNormalAndConstant - new Vec4(Vec3.sZero(), inDistance));
 
 	/// <summary>
 	/// Transform the plane by a matrix
@@ -109,18 +82,12 @@ public struct Plane
 	/// <summary>
 	/// Distance point to plane
 	/// </summary>
-	public readonly float SignedDistance(Vec3Arg inPoint)
-	{
-		return inPoint.Dot(GetNormal()) + GetConstant();
-	}
+	public readonly float SignedDistance(Vec3Arg inPoint) => inPoint.Dot(GetNormal()) + GetConstant();
 
 	/// <summary>
 	/// Project inPoint onto the plane
 	/// </summary>
-	public readonly Vec3 ProjectPointOnPlane(Vec3Arg inPoint)
-	{
-		return inPoint - GetNormal() * SignedDistance(inPoint);
-	}
+	public readonly Vec3 ProjectPointOnPlane(Vec3Arg inPoint) => inPoint - GetNormal() * SignedDistance(inPoint);
 
 	/// <summary>
 	/// Returns intersection point between 3 planes

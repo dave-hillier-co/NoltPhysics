@@ -61,14 +61,8 @@ public static partial class JPH
 	/// <summary>
 	/// Implementation of insertion sort algorithm without comparator.
 	/// </summary>
-	public static void InsertionSort<T>(Span<T> ioElements, int inBegin, int inEnd) where T : IComparable<T>
-	{
-		InsertionSort(ioElements, inBegin, inEnd, new DefaultLess<T>());
-	}
+	public static void InsertionSort<T>(Span<T> ioElements, int inBegin, int inEnd) where T : IComparable<T> => InsertionSort(ioElements, inBegin, inEnd, new DefaultLess<T>());
 
 	// Overloads taking a delegate, for call sites that keep the source's lambda
-	public static void InsertionSort<T>(Span<T> ioElements, int inBegin, int inEnd, Func<T, T, bool> inCompare)
-	{
-		InsertionSort(ioElements, inBegin, inEnd, new FuncLess<T>(inCompare));
-	}
+	public static void InsertionSort<T>(Span<T> ioElements, int inBegin, int inEnd, Func<T, T, bool> inCompare) => InsertionSort(ioElements, inBegin, inEnd, new FuncLess<T>(inCompare));
 }

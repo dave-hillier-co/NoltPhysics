@@ -14,7 +14,7 @@ public struct BroadPhaseCastResult : ICollisionCollectorResult
 	/// <summary>
 	/// Function required by the CollisionCollector. A smaller fraction is considered to be a 'better hit'. For rays/cast shapes we can just use the collision fraction.
 	/// </summary>
-	public readonly float GetEarlyOutFraction() { return mFraction; }
+	public readonly float GetEarlyOutFraction() => mFraction;
 
 	/// <summary>
 	/// Reset this result so it can be reused for a new cast.
@@ -41,7 +41,7 @@ public struct RayCastResult : ICollisionCollectorResult
 	/// <summary>
 	/// Function required by the CollisionCollector. A smaller fraction is considered to be a 'better hit'. For rays/cast shapes we can just use the collision fraction.
 	/// </summary>
-	public readonly float GetEarlyOutFraction() { return mFraction; }
+	public readonly float GetEarlyOutFraction() => mFraction;
 
 	/// <summary>
 	/// Reset this result so it can be reused for a new cast.

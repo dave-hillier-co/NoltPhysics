@@ -33,10 +33,7 @@ public class AllHitCollisionCollector<ResultType, TraitsType> : CollisionCollect
 	}
 
 	// See: CollectorType::AddHit
-	public override void AddHit(in ResultType inResult)
-	{
-		mHits.Add(inResult);
-	}
+	public override void AddHit(in ResultType inResult) => mHits.Add(inResult);
 
 	/// <summary>
 	/// Order hits on closest first
@@ -46,10 +43,7 @@ public class AllHitCollisionCollector<ResultType, TraitsType> : CollisionCollect
 	/// <summary>
 	/// Check if any hits were collected
 	/// </summary>
-	public bool HadHit()
-	{
-		return !(mHits.Count == 0);
-	}
+	public bool HadHit() => !(mHits.Count == 0);
 
 	public List<ResultType> mHits = new();
 }
@@ -60,10 +54,7 @@ public static class AllHitCollisionCollectorExtensions
 	/// <summary>
 	/// Order hits on closest first
 	/// </summary>
-	public static void Sort<ResultType, TraitsType>(this AllHitCollisionCollector<ResultType, TraitsType> inCollector) where ResultType : ICollisionCollectorResult where TraitsType : ICollisionCollectorTraits
-	{
-		QuickSort(CollectionsMarshal.AsSpan(inCollector.mHits), 0, inCollector.mHits.Count, (ResultType inLHS, ResultType inRHS) => inLHS.GetEarlyOutFraction() < inRHS.GetEarlyOutFraction());
-	}
+	public static void Sort<ResultType, TraitsType>(this AllHitCollisionCollector<ResultType, TraitsType> inCollector) where ResultType : ICollisionCollectorResult where TraitsType : ICollisionCollectorTraits => QuickSort(CollectionsMarshal.AsSpan(inCollector.mHits), 0, inCollector.mHits.Count, (ResultType inLHS, ResultType inRHS) => inLHS.GetEarlyOutFraction() < inRHS.GetEarlyOutFraction());
 }
 
 /// <summary>
@@ -103,10 +94,7 @@ public class ClosestHitCollisionCollector<ResultType, TraitsType> : CollisionCol
 	/// <summary>
 	/// Check if this collector has had a hit
 	/// </summary>
-	public bool HadHit()
-	{
-		return mHadHit;
-	}
+	public bool HadHit() => mHadHit;
 
 	public ResultType mHit = new();
 
@@ -134,11 +122,9 @@ public class ClosestHitPerBodyCollisionCollector<ResultType, TraitsType> : Colli
 	}
 
 	// See: CollectorType::OnBody
-	public override void OnBody(Body inBody)
-	{
+	public override void OnBody(Body inBody) =>
 		// Store the early out fraction so we can restore it after we've collected all hits for this body
 		mPreviousEarlyOutFraction = base.GetEarlyOutFraction();
-	}
 
 	// See: CollectorType::AddHit
 	public override void AddHit(in ResultType inResult)
@@ -184,18 +170,12 @@ public class ClosestHitPerBodyCollisionCollector<ResultType, TraitsType> : Colli
 	/// <summary>
 	/// Order hits on closest first
 	/// </summary>
-	public void Sort()
-	{
-		QuickSort(CollectionsMarshal.AsSpan(mHits), 0, mHits.Count, (ResultType inLHS, ResultType inRHS) => inLHS.GetEarlyOutFraction() < inRHS.GetEarlyOutFraction());
-	}
+	public void Sort() => QuickSort(CollectionsMarshal.AsSpan(mHits), 0, mHits.Count, (ResultType inLHS, ResultType inRHS) => inLHS.GetEarlyOutFraction() < inRHS.GetEarlyOutFraction());
 
 	/// <summary>
 	/// Check if any hits were collected
 	/// </summary>
-	public bool HadHit()
-	{
-		return !(mHits.Count == 0);
-	}
+	public bool HadHit() => !(mHits.Count == 0);
 
 	public List<ResultType> mHits = new();
 
@@ -242,10 +222,7 @@ public class AnyHitCollisionCollector<ResultType, TraitsType> : CollisionCollect
 	/// <summary>
 	/// Check if this collector has had a hit
 	/// </summary>
-	public bool HadHit()
-	{
-		return mHadHit;
-	}
+	public bool HadHit() => mHadHit;
 
 	public ResultType mHit = new();
 

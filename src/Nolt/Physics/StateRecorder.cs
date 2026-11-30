@@ -101,17 +101,17 @@ public class StateRecorderFilter
 	/// <summary>
 	/// If the state of a specific body should be saved
 	/// </summary>
-	public virtual bool ShouldSaveBody(Body inBody) { return true; }
+	public virtual bool ShouldSaveBody(Body inBody) => true;
 
 	/// <summary>
 	/// If the state of a specific constraint should be saved
 	/// </summary>
-	public virtual bool ShouldSaveConstraint(Constraint inConstraint) { return true; }
+	public virtual bool ShouldSaveConstraint(Constraint inConstraint) => true;
 
 	/// <summary>
 	/// If the state of a specific contact should be saved
 	/// </summary>
-	public virtual bool ShouldSaveContact(in BodyID inBody1, in BodyID inBody2) { return true; }
+	public virtual bool ShouldSaveContact(in BodyID inBody1, in BodyID inBody2) => true;
 
 	// @}
 	// @name Functions called during RestoreState
@@ -120,7 +120,7 @@ public class StateRecorderFilter
 	/// <summary>
 	/// If the state of a specific contact should be restored
 	/// </summary>
-	public virtual bool ShouldRestoreContact(in BodyID inBody1, in BodyID inBody2) { return true; }
+	public virtual bool ShouldRestoreContact(in BodyID inBody1, in BodyID inBody2) => true;
 
 	// @}
 }
@@ -150,9 +150,9 @@ public abstract class StateRecorder : StreamIn
 	/// due to a ReadBytes function can be caught to find out which part of the simulation is not deterministic.
 	/// Note that validation only works when saving the full state of the simulation (EStateRecorderState::All, StateRecorderFilter == nullptr).
 	/// </summary>
-	public void SetValidating(bool inValidating) { mIsValidating = inValidating; }
+	public void SetValidating(bool inValidating) => mIsValidating = inValidating;
 
-	public bool IsValidating() { return mIsValidating; }
+	public bool IsValidating() => mIsValidating;
 
 	/// <summary>
 	/// This allows splitting the state in multiple parts. While restoring, only the last part should have this flag set to true.
@@ -160,9 +160,9 @@ public abstract class StateRecorder : StreamIn
 	/// E.g. if you restore the same contact twice, you get undefined behavior. In order to create disjoint sets you can use the StateRecorderFilter.
 	/// Note that validation is not compatible with restoring a simulation state in multiple parts.
 	/// </summary>
-	public void SetIsLastPart(bool inIsLastPart) { mIsLastPart = inIsLastPart; }
+	public void SetIsLastPart(bool inIsLastPart) => mIsLastPart = inIsLastPart;
 
-	public bool IsLastPart() { return mIsLastPart; }
+	public bool IsLastPart() => mIsLastPart;
 
 	// Members of StreamOut: C# allows one base class, so they are repeated here
 	// ReadBytes, IsEOF and IsFailed come from StreamIn; IsFailed is shared with StreamOut
@@ -175,10 +175,7 @@ public abstract class StateRecorder : StreamIn
 	/// <summary>
 	/// Write a primitive (e.g. float, int, etc.) to the binary stream
 	/// </summary>
-	public void Write<T>(in T inT) where T : unmanaged
-	{
-		WriteBytes(MemoryMarshal.AsBytes(new ReadOnlySpan<T>(in inT)));
-	}
+	public void Write<T>(in T inT) where T : unmanaged => WriteBytes(MemoryMarshal.AsBytes(new ReadOnlySpan<T>(in inT)));
 
 	/// <summary>
 	/// Write a vector of primitives to the binary stream
@@ -236,18 +233,12 @@ public abstract class StateRecorder : StreamIn
 	/// <summary>
 	/// Write a Vec3 (don't write W)
 	/// </summary>
-	public void Write(in Vec3 inVec)
-	{
-		WriteBytes(MemoryMarshal.AsBytes(new ReadOnlySpan<Vec3>(in inVec)).Slice(0, 3 * sizeof(float)));
-	}
+	public void Write(in Vec3 inVec) => WriteBytes(MemoryMarshal.AsBytes(new ReadOnlySpan<Vec3>(in inVec)).Slice(0, 3 * sizeof(float)));
 
 	/// <summary>
 	/// Write a DVec3 (don't write W)
 	/// </summary>
-	public void Write(in DVec3 inVec)
-	{
-		WriteBytes(MemoryMarshal.AsBytes(new ReadOnlySpan<DVec3>(in inVec)).Slice(0, 3 * sizeof(double)));
-	}
+	public void Write(in DVec3 inVec) => WriteBytes(MemoryMarshal.AsBytes(new ReadOnlySpan<DVec3>(in inVec)).Slice(0, 3 * sizeof(double)));
 
 	/// <summary>
 	/// Write a DMat44 (don't write W component of translation)
@@ -264,19 +255,16 @@ public abstract class StateRecorder : StreamIn
 	/// <summary>
 	/// The recorder as a StreamOut, for functions that take one
 	/// </summary>
-	public static implicit operator StreamOut(StateRecorder inRecorder)
-	{
-		return inRecorder.mStreamOut ??= new StreamOutAdapter(inRecorder);
-	}
+	public static implicit operator StreamOut(StateRecorder inRecorder) => inRecorder.mStreamOut ??= new StreamOutAdapter(inRecorder);
 
 	// Exposes the recorder as a StreamOut by forwarding the abstract members of StreamOut to it
 	private sealed class StreamOutAdapter : StreamOut
 	{
 		public StreamOutAdapter(StateRecorder inRecorder) { mRecorder = inRecorder; }
 
-		public override void WriteBytes(ReadOnlySpan<byte> inData) { mRecorder.WriteBytes(inData); }
+		public override void WriteBytes(ReadOnlySpan<byte> inData) => mRecorder.WriteBytes(inData);
 
-		public override bool IsFailed() { return mRecorder.IsFailed(); }
+		public override bool IsFailed() => mRecorder.IsFailed();
 
 		private readonly StateRecorder mRecorder;
 	}

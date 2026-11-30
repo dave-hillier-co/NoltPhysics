@@ -32,34 +32,34 @@ public struct SkeletonPose
 		mJointMatrices.Resize(mSkeleton.GetJointCount());
 	}
 
-	public readonly Skeleton GetSkeleton() { return mSkeleton; }
+	public readonly Skeleton GetSkeleton() => mSkeleton;
 	// @}
 
 	/// <summary>Extra offset applied to the root (and therefore also to all of its children)</summary>
-	public void SetRootOffset(RVec3Arg inOffset) { mRootOffset = inOffset; }
+	public void SetRootOffset(RVec3Arg inOffset) => mRootOffset = inOffset;
 
-	public readonly RVec3 GetRootOffset() { return mRootOffset; }
+	public readonly RVec3 GetRootOffset() => mRootOffset;
 
 	// @name Properties of the joints
 	// @{
-	public readonly uint GetJointCount() { return (uint)mJoints.Count; }
+	public readonly uint GetJointCount() => (uint)mJoints.Count;
 
 	// public readonly List<JointState> GetJoints() { return mJoints; }
-	public readonly List<SkeletalAnimation.JointState> GetJoints() { return mJoints; }
+	public readonly List<SkeletalAnimation.JointState> GetJoints() => mJoints;
 
 	// public readonly JointState GetJoint(int inJoint) { return mJoints[inJoint]; }
 	[UnscopedRef]
-	public readonly ref SkeletalAnimation.JointState GetJoint(int inJoint) { return ref CollectionsMarshal.AsSpan(mJoints)[inJoint]; }
+	public readonly ref SkeletalAnimation.JointState GetJoint(int inJoint) => ref CollectionsMarshal.AsSpan(mJoints)[inJoint];
 	// @}
 
 	// @name Joint matrices
 	// @{
 	// public readonly List<Mat44> GetJointMatrices() { return mJointMatrices; }
-	public readonly List<Mat44> GetJointMatrices() { return mJointMatrices; }
+	public readonly List<Mat44> GetJointMatrices() => mJointMatrices;
 
 	// public readonly Mat44 GetJointMatrix(int inJoint) { return mJointMatrices[inJoint]; }
 	[UnscopedRef]
-	public readonly ref Mat44 GetJointMatrix(int inJoint) { return ref CollectionsMarshal.AsSpan(mJointMatrices)[inJoint]; }
+	public readonly ref Mat44 GetJointMatrix(int inJoint) => ref CollectionsMarshal.AsSpan(mJointMatrices)[inJoint];
 	// @}
 
 	/// <summary>Convert the joint states to joint matrices</summary>

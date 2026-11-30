@@ -33,10 +33,7 @@ public sealed class SliderConstraintSettings : TwoBodyConstraintSettings
 	/// Create an instance of this constraint.
 	/// Note that the rotation constraint will be solved from body 1. This means that if body 1 and body 2 have different masses / inertias (kinematic body = infinite mass / inertia), body 1 should be the heaviest body.
 	/// </summary>
-	public override TwoBodyConstraint Create(Body inBody1, Body inBody2)
-	{
-		return new SliderConstraint(inBody1, inBody2, this);
-	}
+	public override TwoBodyConstraint Create(Body inBody1, Body inBody2) => new SliderConstraint(inBody1, inBody2, this);
 
 	/// <summary>
 	/// Simple way of setting the slider and normal axis in world space (assumes the bodies are already oriented correctly when the constraint is created)
@@ -214,10 +211,7 @@ public sealed class SliderConstraint : TwoBodyConstraint
 	}
 
 	// Generic interface of a constraint
-	public override EConstraintSubType GetSubType()
-	{
-		return EConstraintSubType.Slider;
-	}
+	public override EConstraintSubType GetSubType() => EConstraintSubType.Slider;
 
 	public override void NotifyShapeChanged(in BodyID inBodyID, Vec3Arg inDeltaCOM)
 	{
@@ -453,10 +447,7 @@ public sealed class SliderConstraint : TwoBodyConstraint
 	}
 
 	// See: TwoBodyConstraint
-	public override Mat44 GetConstraintToBody1Matrix()
-	{
-		return new Mat44(new Vec4(mLocalSpaceSliderAxis1, 0), new Vec4(mLocalSpaceNormal1, 0), new Vec4(mLocalSpaceNormal2, 0), new Vec4(mLocalSpacePosition1, 1));
-	}
+	public override Mat44 GetConstraintToBody1Matrix() => new Mat44(new Vec4(mLocalSpaceSliderAxis1, 0), new Vec4(mLocalSpaceNormal1, 0), new Vec4(mLocalSpaceNormal2, 0), new Vec4(mLocalSpacePosition1, 1));
 
 	public override Mat44 GetConstraintToBody2Matrix()
 	{
@@ -480,23 +471,14 @@ public sealed class SliderConstraint : TwoBodyConstraint
 	/// <summary>
 	/// Friction control
 	/// </summary>
-	public void SetMaxFrictionForce(float inFrictionForce)
-	{
-		mMaxFrictionForce = inFrictionForce;
-	}
+	public void SetMaxFrictionForce(float inFrictionForce) => mMaxFrictionForce = inFrictionForce;
 
-	public float GetMaxFrictionForce()
-	{
-		return mMaxFrictionForce;
-	}
+	public float GetMaxFrictionForce() => mMaxFrictionForce;
 
 	/// <summary>
 	/// Motor settings
 	/// </summary>
-	public ref MotorSettings GetMotorSettings()
-	{
-		return ref mMotorSettings;
-	}
+	public ref MotorSettings GetMotorSettings() => ref mMotorSettings;
 
 	// public ref readonly MotorSettings GetMotorSettings() { return ref mMotorSettings; }
 
@@ -507,30 +489,15 @@ public sealed class SliderConstraint : TwoBodyConstraint
 		mMotorState = inState;
 	}
 
-	public EMotorState GetMotorState()
-	{
-		return mMotorState;
-	}
+	public EMotorState GetMotorState() => mMotorState;
 
-	public void SetTargetVelocity(float inVelocity)
-	{
-		mTargetVelocity = inVelocity;
-	}
+	public void SetTargetVelocity(float inVelocity) => mTargetVelocity = inVelocity;
 
-	public float GetTargetVelocity()
-	{
-		return mTargetVelocity;
-	}
+	public float GetTargetVelocity() => mTargetVelocity;
 
-	public void SetTargetPosition(float inPosition)
-	{
-		mTargetPosition = mHasLimits ? Clamp(inPosition, mLimitsMin, mLimitsMax) : inPosition;
-	}
+	public void SetTargetPosition(float inPosition) => mTargetPosition = mHasLimits ? Clamp(inPosition, mLimitsMin, mLimitsMax) : inPosition;
 
-	public float GetTargetPosition()
-	{
-		return mTargetPosition;
-	}
+	public float GetTargetPosition() => mTargetPosition;
 
 	/// <summary>
 	/// Update the limits of the slider constraint (see SliderConstraintSettings)
@@ -544,58 +511,31 @@ public sealed class SliderConstraint : TwoBodyConstraint
 		mHasLimits = mLimitsMin != -FLT_MAX || mLimitsMax != FLT_MAX;
 	}
 
-	public float GetLimitsMin()
-	{
-		return mLimitsMin;
-	}
+	public float GetLimitsMin() => mLimitsMin;
 
-	public float GetLimitsMax()
-	{
-		return mLimitsMax;
-	}
+	public float GetLimitsMax() => mLimitsMax;
 
-	public bool HasLimits()
-	{
-		return mHasLimits;
-	}
+	public bool HasLimits() => mHasLimits;
 
 	/// <summary>
 	/// Update the limits spring settings
 	/// </summary>
-	public ref SpringSettings GetLimitsSpringSettings()
-	{
-		return ref mLimitsSpringSettings;
-	}
+	public ref SpringSettings GetLimitsSpringSettings() => ref mLimitsSpringSettings;
 
 	// public ref readonly SpringSettings GetLimitsSpringSettings() { return ref mLimitsSpringSettings; }
 
-	public void SetLimitsSpringSettings(in SpringSettings inLimitsSpringSettings)
-	{
-		mLimitsSpringSettings = inLimitsSpringSettings;
-	}
+	public void SetLimitsSpringSettings(in SpringSettings inLimitsSpringSettings) => mLimitsSpringSettings = inLimitsSpringSettings;
 
 	/// <summary>
 	/// @name Get Lagrange multiplier from last physics update (the linear/angular impulse applied to satisfy the constraint)
 	/// </summary>
-	public Vector_2 GetTotalLambdaPosition()
-	{
-		return mPositionConstraintPart.GetTotalLambda();
-	}
+	public Vector_2 GetTotalLambdaPosition() => mPositionConstraintPart.GetTotalLambda();
 
-	public float GetTotalLambdaPositionLimits()
-	{
-		return mPositionLimitsConstraintPart.GetTotalLambda();
-	}
+	public float GetTotalLambdaPositionLimits() => mPositionLimitsConstraintPart.GetTotalLambda();
 
-	public Vec3 GetTotalLambdaRotation()
-	{
-		return mRotationConstraintPart.GetTotalLambda();
-	}
+	public Vec3 GetTotalLambdaRotation() => mRotationConstraintPart.GetTotalLambda();
 
-	public float GetTotalLambdaMotor()
-	{
-		return mMotorConstraintPart.GetTotalLambda();
-	}
+	public float GetTotalLambdaMotor() => mMotorConstraintPart.GetTotalLambda();
 
 	// Internal helper function to calculate the values below
 	private void CalculateR1R2U(Mat44Arg inRotation1, Mat44Arg inRotation2)

@@ -36,10 +36,7 @@ public sealed class StateRecorderImpl : StateRecorder
 	/// <summary>
 	/// Rewind the stream for reading
 	/// </summary>
-	public void Rewind()
-	{
-		mReadPosition = 0;
-	}
+	public void Rewind() => mReadPosition = 0;
 
 	/// <summary>
 	/// Clear the stream for reuse
@@ -88,10 +85,10 @@ public sealed class StateRecorderImpl : StateRecorder
 	}
 
 	// See StreamIn
-	public override bool IsEOF() { return mReadPosition == mStream.Length; }
+	public override bool IsEOF() => mReadPosition == mStream.Length;
 
 	// See StreamIn / StreamOut
-	public override bool IsFailed() { return mFailed; }
+	public override bool IsFailed() => mFailed;
 
 	/// <summary>
 	/// Compare this state with a reference state and ensure they are the same
@@ -134,12 +131,12 @@ public sealed class StateRecorderImpl : StateRecorder
 	/// <summary>
 	/// Convert the binary data to a string
 	/// </summary>
-	public string GetData() { return System.Text.Encoding.Latin1.GetString(mStream.ToArray()); }
+	public string GetData() => System.Text.Encoding.Latin1.GetString(mStream.ToArray());
 
 	/// <summary>
 	/// Get size of the binary data in bytes
 	/// </summary>
-	public size_t GetDataSize() { return (size_t)mStream.Length; }
+	public size_t GetDataSize() => (size_t)mStream.Length;
 
 	private readonly MemoryStream mStream = new();
 	private long mReadPosition = 0;

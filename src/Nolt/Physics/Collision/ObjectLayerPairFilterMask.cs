@@ -31,18 +31,12 @@ public class ObjectLayerPairFilterMask : ObjectLayerPairFilter
 	/// <summary>
 	/// Get the group bits from an ObjectLayer
 	/// </summary>
-	public static uint32 sGetGroup(ObjectLayer inObjectLayer)
-	{
-		return (uint32)inObjectLayer & cMask;
-	}
+	public static uint32 sGetGroup(ObjectLayer inObjectLayer) => (uint32)inObjectLayer & cMask;
 
 	/// <summary>
 	/// Get the mask bits from an ObjectLayer
 	/// </summary>
-	public static uint32 sGetMask(ObjectLayer inObjectLayer)
-	{
-		return (uint32)(inObjectLayer >> (int)cNumBits);
-	}
+	public static uint32 sGetMask(ObjectLayer inObjectLayer) => (uint32)(inObjectLayer >> (int)cNumBits);
 
 	/// <summary>
 	/// Returns true if two layers can collide

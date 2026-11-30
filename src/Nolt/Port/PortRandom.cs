@@ -95,10 +95,7 @@ public class UniformRealDistribution<T> where T : IFloatingPointIeee754<T>
 	public T min() => mA;
 	public T max() => mB;
 
-	public T Invoke(IRandomEngine inRandom)
-	{
-		return (GenerateCanonical(inRandom) * (mB - mA)) + mA;
-	}
+	public T Invoke(IRandomEngine inRandom) => (GenerateCanonical(inRandom) * (mB - mA)) + mA;
 
 	/// <summary>std::generate_canonical with the full mantissa: float needs 1 draw of the 32 bit engine, double 2</summary>
 	private static T GenerateCanonical(IRandomEngine inRandom)

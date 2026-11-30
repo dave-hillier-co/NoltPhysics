@@ -23,25 +23,13 @@ public struct Float2
 		y = inY;
 	}
 
-	public static bool operator ==(in Float2 inLHS, in Float2 inRHS)
-	{
-		return inLHS.x == inRHS.x && inLHS.y == inRHS.y;
-	}
+	public static bool operator ==(in Float2 inLHS, in Float2 inRHS) => inLHS.x == inRHS.x && inLHS.y == inRHS.y;
 
-	public static bool operator !=(in Float2 inLHS, in Float2 inRHS)
-	{
-		return inLHS.x != inRHS.x || inLHS.y != inRHS.y;
-	}
+	public static bool operator !=(in Float2 inLHS, in Float2 inRHS) => inLHS.x != inRHS.x || inLHS.y != inRHS.y;
 
-	public readonly override bool Equals(object obj)
-	{
-		return obj is Float2 other && this == other;
-	}
+	public readonly override bool Equals(object obj) => obj is Float2 other && this == other;
 
-	public readonly override int GetHashCode()
-	{
-		throw new NotSupportedException();
-	}
+	public readonly override int GetHashCode() => throw new NotSupportedException();
 
 	/// <summary>
 	/// To String

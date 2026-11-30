@@ -136,10 +136,7 @@ public struct IndependentAxisConstraintPart
 	/// <summary>
 	/// Check if constraint is active
 	/// </summary>
-	public readonly bool IsActive()
-	{
-		return mEffectiveMass != 0.0f;
-	}
+	public readonly bool IsActive() => mEffectiveMass != 0.0f;
 
 	/// <summary>
 	/// Must be called from the WarmStartVelocityConstraint call to apply the previous frame's impulses
@@ -182,10 +179,7 @@ public struct IndependentAxisConstraintPart
 	/// <summary>
 	/// Return lagrange multiplier
 	/// </summary>
-	public readonly float GetTotalLambda()
-	{
-		return mTotalLambda;
-	}
+	public readonly float GetTotalLambda() => mTotalLambda;
 
 	/// <summary>
 	/// Iteratively update the position constraint. Makes sure C(...) == 0.
@@ -242,18 +236,12 @@ public struct IndependentAxisConstraintPart
 	/// <summary>
 	/// Save state of this constraint part
 	/// </summary>
-	public readonly void SaveState(StateRecorder inStream)
-	{
-		inStream.Write(mTotalLambda);
-	}
+	public readonly void SaveState(StateRecorder inStream) => inStream.Write(mTotalLambda);
 
 	/// <summary>
 	/// Restore state of this constraint part
 	/// </summary>
-	public void RestoreState(StateRecorder inStream)
-	{
-		inStream.Read(ref mTotalLambda);
-	}
+	public void RestoreState(StateRecorder inStream) => inStream.Read(ref mTotalLambda);
 
 	private Vec3 mR1xN1;
 	private Vec3 mInvI1_R1xN1;

@@ -57,8 +57,8 @@ public sealed class ConvexHullShapeSettings : ConvexShapeSettings
 public sealed class ConvexHullShape : ConvexShape
 {
 	// The source's min(a, b) and max(a, b), written as the exact expressions (b < a ? b : a) and (a < b ? b : a)
-	private static T min<T>(T a, T b) where T : System.Numerics.IComparisonOperators<T, T, bool> { return (b < a ? b : a); }
-	private static T max<T>(T a, T b) where T : System.Numerics.IComparisonOperators<T, T, bool> { return (a < b ? b : a); }
+	private static T min<T>(T a, T b) where T : System.Numerics.IComparisonOperators<T, T, bool> => (b < a ? b : a);
+	private static T max<T>(T a, T b) where T : System.Numerics.IComparisonOperators<T, T, bool> => (a < b ? b : a);
 
 	/// <summary>Maximum amount of points supported in a convex hull. Note that while constructing a hull, interior points are discarded so you can provide more points.
 	/// The ConvexHullShapeSettings::Create function will return an error when too many points are provided.</summary>
@@ -409,13 +409,13 @@ public sealed class ConvexHullShape : ConvexShape
 	}
 
 	// See Shape::GetCenterOfMass
-	public override Vec3 GetCenterOfMass() { return mCenterOfMass; }
+	public override Vec3 GetCenterOfMass() => mCenterOfMass;
 
 	// See Shape::GetLocalBounds
-	public override AABox GetLocalBounds() { return mLocalBounds; }
+	public override AABox GetLocalBounds() => mLocalBounds;
 
 	// See Shape::GetInnerRadius
-	public override float GetInnerRadius() { return mInnerRadius; }
+	public override float GetInnerRadius() => mInnerRadius;
 
 	// See Shape::GetMassProperties
 	public override MassProperties GetMassProperties()
@@ -1042,13 +1042,11 @@ public sealed class ConvexHullShape : ConvexShape
 	}
 
 	// See Shape::GetTrianglesStart
-	public override void GetTrianglesStart(ref GetTrianglesContext ioContext, in AABox inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale)
-	{
+	public override void GetTrianglesStart(ref GetTrianglesContext ioContext, in AABox inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale) =>
 		// static_assert(sizeof(CHSGetTrianglesContext) <= sizeof(GetTrianglesContext), "GetTrianglesContext too small");
 		// JPH_ASSERT(IsAligned(&ioContext, alignof(CHSGetTrianglesContext)));
 
 		ioContext.mData = new CHSGetTrianglesContext(Mat44.sRotationTranslation(inRotation, inPositionCOM) * Mat44.sScale(inScale), ScaleHelpers.IsInsideOut(inScale));
-	}
 
 	// See Shape::GetTrianglesNext
 	public override int GetTrianglesNext(ref GetTrianglesContext ioContext, int inMaxTrianglesRequested, Span<Float3> outTriangleVertices, Span<PhysicsMaterial> outMaterials = default)
@@ -1165,25 +1163,25 @@ public sealed class ConvexHullShape : ConvexShape
 	}
 
 	// See Shape::GetVolume
-	public override float GetVolume() { return mVolume; }
+	public override float GetVolume() => mVolume;
 
 	/// <summary>Get the convex radius of this convex hull</summary>
-	public float GetConvexRadius() { return mConvexRadius; }
+	public float GetConvexRadius() => mConvexRadius;
 
 	/// <summary>Get the planes of this convex hull</summary>
-	public List<Plane> GetPlanes() { return mPlanes; }
+	public List<Plane> GetPlanes() => mPlanes;
 
 	/// <summary>Get the number of vertices in this convex hull</summary>
-	public uint GetNumPoints() { return (uint)mPoints.Count; }
+	public uint GetNumPoints() => (uint)mPoints.Count;
 
 	/// <summary>Get a vertex of this convex hull relative to the center of mass</summary>
-	public Vec3 GetPoint(uint inIndex) { return mPoints[(int)inIndex].mPosition; }
+	public Vec3 GetPoint(uint inIndex) => mPoints[(int)inIndex].mPosition;
 
 	/// <summary>Get the number of faces in this convex hull</summary>
-	public uint GetNumFaces() { return (uint)mFaces.Count; }
+	public uint GetNumFaces() => (uint)mFaces.Count;
 
 	/// <summary>Get the number of vertices in a face</summary>
-	public uint GetNumVerticesInFace(uint inFaceIndex) { return mFaces[(int)inFaceIndex].mNumVertices; }
+	public uint GetNumVerticesInFace(uint inFaceIndex) => mFaces[(int)inFaceIndex].mNumVertices;
 
 	/// <summary>Get the vertices indices of a face
 	/// @param inFaceIndex Index of the face.
@@ -1403,17 +1401,11 @@ public sealed class ConvexHullShape : ConvexShape
 			return best_point;
 		}
 
-		public override float GetConvexRadius()
-		{
-			return mConvexRadius;
-		}
+		public override float GetConvexRadius() => mConvexRadius;
 
 		// using PointsArray = StaticArray<Vec3, cMaxPointsInHull>;
 
-		public ref StaticArray<Vec3, Storage_256<Vec3>> GetPoints()
-		{
-			return ref mPoints;
-		}
+		public ref StaticArray<Vec3, Storage_256<Vec3>> GetPoints() => ref mPoints;
 
 		// const PointsArray &		GetPoints() const
 		// {
@@ -1456,10 +1448,7 @@ public sealed class ConvexHullShape : ConvexShape
 			return best_point;
 		}
 
-		public override float GetConvexRadius()
-		{
-			return 0.0f;
-		}
+		public override float GetConvexRadius() => 0.0f;
 
 		private ConvexHullShape mShape;
 	}
@@ -1498,10 +1487,7 @@ public sealed class ConvexHullShape : ConvexShape
 			return best_point;
 		}
 
-		public override float GetConvexRadius()
-		{
-			return 0.0f;
-		}
+		public override float GetConvexRadius() => 0.0f;
 
 		private ConvexHullShape mShape;
 		private Vec3 mScale;

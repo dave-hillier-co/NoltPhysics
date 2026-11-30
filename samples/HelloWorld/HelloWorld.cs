@@ -74,10 +74,7 @@ public sealed class BPLayerInterfaceImpl : BroadPhaseLayerInterface
 		mObjectToBroadPhase[Layers.MOVING] = BroadPhaseLayers.MOVING;
 	}
 
-	public override uint GetNumBroadPhaseLayers()
-	{
-		return BroadPhaseLayers.NUM_LAYERS;
-	}
+	public override uint GetNumBroadPhaseLayers() => BroadPhaseLayers.NUM_LAYERS;
 
 	public override BroadPhaseLayer GetBroadPhaseLayer(ObjectLayer inLayer)
 	{
@@ -120,44 +117,27 @@ public class MyContactListener : ContactListener
 		return ValidateResult.AcceptAllContactsForThisBodyPair;
 	}
 
-	public override void OnContactAdded(Body inBody1, Body inBody2, in ContactManifold inManifold, ref ContactSettings ioSettings)
-	{
-		Console.WriteLine("A contact was added");
-	}
+	public override void OnContactAdded(Body inBody1, Body inBody2, in ContactManifold inManifold, ref ContactSettings ioSettings) => Console.WriteLine("A contact was added");
 
-	public override void OnContactPersisted(Body inBody1, Body inBody2, in ContactManifold inManifold, ref ContactSettings ioSettings)
-	{
-		Console.WriteLine("A contact was persisted");
-	}
+	public override void OnContactPersisted(Body inBody1, Body inBody2, in ContactManifold inManifold, ref ContactSettings ioSettings) => Console.WriteLine("A contact was persisted");
 
-	public override void OnContactRemoved(in SubShapeIDPair inSubShapePair)
-	{
-		Console.WriteLine("A contact was removed");
-	}
+	public override void OnContactRemoved(in SubShapeIDPair inSubShapePair) => Console.WriteLine("A contact was removed");
 }
 
 // An example activation listener
 public class MyBodyActivationListener : BodyActivationListener
 {
-	public override void OnBodyActivated(in BodyID inBodyID, uint64 inBodyUserData)
-	{
-		Console.WriteLine("A body got activated");
-	}
+	public override void OnBodyActivated(in BodyID inBodyID, uint64 inBodyUserData) => Console.WriteLine("A body got activated");
 
-	public override void OnBodyDeactivated(in BodyID inBodyID, uint64 inBodyUserData)
-	{
-		Console.WriteLine("A body went to sleep");
-	}
+	public override void OnBodyDeactivated(in BodyID inBodyID, uint64 inBodyUserData) => Console.WriteLine("A body went to sleep");
 }
 
 public static class Program
 {
 	// Callback for traces, connect this to your own trace function if you have one
-	private static void TraceImpl(string inMessage)
-	{
+	private static void TraceImpl(string inMessage) =>
 		// Print to the TTY
 		Console.WriteLine(inMessage);
-	}
 
 #if JPH_ENABLE_ASSERTS
 

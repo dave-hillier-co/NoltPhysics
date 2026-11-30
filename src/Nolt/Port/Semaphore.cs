@@ -36,10 +36,7 @@ public sealed class Semaphore
 	}
 
 	/// Get the current value of the semaphore
-	public int GetValue()
-	{
-		return Volatile.Read(ref mCount);
-	}
+	public int GetValue() => Volatile.Read(ref mCount);
 
 	// We increment mCount for every release, to acquire we decrement the count. If the count is negative we know
 	// that we are waiting on the actual semaphore.

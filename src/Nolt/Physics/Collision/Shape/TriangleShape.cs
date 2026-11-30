@@ -74,12 +74,12 @@ public sealed class TriangleShape : ConvexShape
 	}
 
 	/// Get the vertices of the triangle
-	public Vec3 GetVertex1() { return mV1; }
-	public Vec3 GetVertex2() { return mV2; }
-	public Vec3 GetVertex3() { return mV3; }
+	public Vec3 GetVertex1() => mV1;
+	public Vec3 GetVertex2() => mV2;
+	public Vec3 GetVertex3() => mV3;
 
 	/// Convex radius
-	public float GetConvexRadius() { return mConvexRadius; }
+	public float GetConvexRadius() => mConvexRadius;
 
 	// See Shape::GetLocalBounds
 	public override AABox GetLocalBounds()
@@ -109,11 +109,10 @@ public sealed class TriangleShape : ConvexShape
 	// using Shape::GetWorldSpaceBounds;
 
 	// See Shape::GetInnerRadius
-	public override float GetInnerRadius() { return mConvexRadius; }
+	public override float GetInnerRadius() => mConvexRadius;
 
 	// See Shape::GetMassProperties
-	public override MassProperties GetMassProperties()
-	{
+	public override MassProperties GetMassProperties() =>
 		// We cannot calculate the volume for a triangle, so we return invalid mass properties.
 		// If you want your triangle to be dynamic, then you should provide the mass properties yourself when
 		// creating a Body:
@@ -124,8 +123,7 @@ public sealed class TriangleShape : ConvexShape
 		// Note that this makes the triangle shape behave the same as a mesh shape with a single triangle.
 		// In practice there is very little use for a dynamic triangle shape as back side collisions will be ignored
 		// so if the triangle falls the wrong way it will sink through the floor.
-		return new MassProperties();
-	}
+		new MassProperties();
 
 	// See Shape::GetSurfaceNormal
 	public override Vec3 GetSurfaceNormal(in SubShapeID inSubShapeID, Vec3Arg inLocalSurfacePosition)
@@ -318,16 +316,13 @@ public sealed class TriangleShape : ConvexShape
 	}
 
 	// See Shape::GetStats
-	public override Stats GetStats() { return new Stats((size_t)Unsafe.SizeOf<TriangleShape>(), 1); }
+	public override Stats GetStats() => new Stats((size_t)Unsafe.SizeOf<TriangleShape>(), 1);
 
 	// See Shape::GetVolume
-	public override float GetVolume() { return 0; }
+	public override float GetVolume() => 0;
 
 	// See Shape::IsValidScale
-	public override bool IsValidScale(Vec3Arg inScale)
-	{
-		return base.IsValidScale(inScale) && (mConvexRadius == 0.0f || ScaleHelpers.IsUniformScale(inScale.Abs()));
-	}
+	public override bool IsValidScale(Vec3Arg inScale) => base.IsValidScale(inScale) && (mConvexRadius == 0.0f || ScaleHelpers.IsUniformScale(inScale.Abs()));
 
 	// See Shape::MakeScaleValid
 	public override Vec3 MakeScaleValid(Vec3Arg inScale)
@@ -458,15 +453,9 @@ public sealed class TriangleShape : ConvexShape
 			return this;
 		}
 
-		public override Vec3 GetSupport(Vec3Arg inDirection)
-		{
-			return mTriangleSupport.GetSupport(inDirection);
-		}
+		public override Vec3 GetSupport(Vec3Arg inDirection) => mTriangleSupport.GetSupport(inDirection);
 
-		public override float GetConvexRadius()
-		{
-			return mConvexRadius;
-		}
+		public override float GetConvexRadius() => mConvexRadius;
 
 		private TriangleConvexSupport mTriangleSupport;
 		private float mConvexRadius;
@@ -493,10 +482,7 @@ public sealed class TriangleShape : ConvexShape
 			return support;
 		}
 
-		public override float GetConvexRadius()
-		{
-			return 0.0f;
-		}
+		public override float GetConvexRadius() => 0.0f;
 
 		private float mConvexRadius;
 		private TriangleConvexSupport mTriangleSupport;

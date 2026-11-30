@@ -62,14 +62,14 @@ public class AABBTreeBuilder
 		public const uint cInvalidNodeIndex = ~(uint)0;
 
 		/// <summary>Get number of triangles in this node</summary>
-		public readonly uint GetTriangleCount() { return mNumTriangles; }
+		public readonly uint GetTriangleCount() => mNumTriangles;
 
 		/// <summary>Check if this node has any children</summary>
-		public readonly bool HasChildren() { return mChild[0] != cInvalidNodeIndex || mChild[1] != cInvalidNodeIndex; }
+		public readonly bool HasChildren() => mChild[0] != cInvalidNodeIndex || mChild[1] != cInvalidNodeIndex;
 
 		/// <summary>Get child node</summary>
 		// The const Node * result is the node index in inNodes, cInvalidNodeIndex stands for nullptr
-		public readonly uint GetChild(uint inIdx, List<Node> inNodes) { return mChild[(int)inIdx] != cInvalidNodeIndex ? mChild[(int)inIdx] : cInvalidNodeIndex; }
+		public readonly uint GetChild(uint inIdx, List<Node> inNodes) => mChild[(int)inIdx] != cInvalidNodeIndex ? mChild[(int)inIdx] : cInvalidNodeIndex;
 
 		/// <summary>Min depth of tree</summary>
 		public readonly uint GetMinDepth(List<Node> inNodes)
@@ -287,10 +287,10 @@ public class AABBTreeBuilder
 	}
 
 	/// <summary>Get all nodes</summary>
-	public List<Node> GetNodes() { return mNodes; }
+	public List<Node> GetNodes() => mNodes;
 
 	/// <summary>Get all triangles</summary>
-	public List<IndexedTriangle> GetTriangles() { return mTriangles; }
+	public List<IndexedTriangle> GetTriangles() => mTriangles;
 
 	private uint BuildInternal(in TriangleSplitter.Range inTriangles)
 	{

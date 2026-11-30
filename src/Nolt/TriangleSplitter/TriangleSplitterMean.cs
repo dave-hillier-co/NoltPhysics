@@ -18,10 +18,7 @@ public class TriangleSplitterMean : TriangleSplitter
 	}
 
 	// See TriangleSplitter::GetStats
-	public override void GetStats(ref Stats outStats)
-	{
-		outStats.mSplitterName = "TriangleSplitterMean";
-	}
+	public override void GetStats(ref Stats outStats) => outStats.mSplitterName = "TriangleSplitterMean";
 
 	// See TriangleSplitter::Split
 	public override bool Split(in Range inTriangles, out Range outLeft, out Range outRight)

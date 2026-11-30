@@ -55,62 +55,31 @@ public class ObjectStreamTextOut : ObjectStreamOut
 		}
 	}
 
-	public override void WriteName(string inName)
-	{
-		WriteWord(inName + " ");
-	}
+	public override void WriteName(string inName) => WriteWord(inName + " ");
 
-	public override void WriteIdentifier(uint32 inIdentifier)
-	{
-		WriteWord(inIdentifier.ToString("X8", CultureInfo.InvariantCulture));
-	}
+	public override void WriteIdentifier(uint32 inIdentifier) => WriteWord(inIdentifier.ToString("X8", CultureInfo.InvariantCulture));
 
-	public override void WriteCount(uint32 inCount)
-	{
-		WriteWord(inCount.ToString(CultureInfo.InvariantCulture));
-	}
+	public override void WriteCount(uint32 inCount) => WriteWord(inCount.ToString(CultureInfo.InvariantCulture));
 
-	public override void WritePrimitiveData(uint8 inPrimitive)
-	{
-		WriteWord(inPrimitive.ToString(CultureInfo.InvariantCulture));
-	}
+	public override void WritePrimitiveData(uint8 inPrimitive) => WriteWord(inPrimitive.ToString(CultureInfo.InvariantCulture));
 
-	public override void WritePrimitiveData(uint16 inPrimitive)
-	{
-		WriteWord(inPrimitive.ToString(CultureInfo.InvariantCulture));
-	}
+	public override void WritePrimitiveData(uint16 inPrimitive) => WriteWord(inPrimitive.ToString(CultureInfo.InvariantCulture));
 
-	public override void WritePrimitiveData(int inPrimitive)
-	{
-		WriteWord(inPrimitive.ToString(CultureInfo.InvariantCulture));
-	}
+	public override void WritePrimitiveData(int inPrimitive) => WriteWord(inPrimitive.ToString(CultureInfo.InvariantCulture));
 
-	public override void WritePrimitiveData(uint32 inPrimitive)
-	{
-		WriteWord(inPrimitive.ToString(CultureInfo.InvariantCulture));
-	}
+	public override void WritePrimitiveData(uint32 inPrimitive) => WriteWord(inPrimitive.ToString(CultureInfo.InvariantCulture));
 
-	public override void WritePrimitiveData(uint64 inPrimitive)
-	{
-		WriteWord(inPrimitive.ToString(CultureInfo.InvariantCulture));
-	}
+	public override void WritePrimitiveData(uint64 inPrimitive) => WriteWord(inPrimitive.ToString(CultureInfo.InvariantCulture));
 
-	public override void WritePrimitiveData(float inPrimitive)
-	{
+	public override void WritePrimitiveData(float inPrimitive) =>
 		// std::ostringstream with precision 9 and the default float field: printf's %.9g
 		WriteWord(FormatG((double)inPrimitive, 9));
-	}
 
-	public override void WritePrimitiveData(double inPrimitive)
-	{
+	public override void WritePrimitiveData(double inPrimitive) =>
 		// std::ostringstream with precision 17 and the default float field: printf's %.17g
 		WriteWord(FormatG(inPrimitive, 17));
-	}
 
-	public override void WritePrimitiveData(bool inPrimitive)
-	{
-		WriteWord(inPrimitive? "true" : "false");
-	}
+	public override void WritePrimitiveData(bool inPrimitive) => WriteWord(inPrimitive ? "true" : "false");
 
 	public override void WritePrimitiveData(in Float3 inPrimitive)
 	{
@@ -232,15 +201,9 @@ public class ObjectStreamTextOut : ObjectStreamOut
 			WriteWord("  ");
 	}
 
-	public override void HintIndentUp()
-	{
-		++mIndentation;
-	}
+	public override void HintIndentUp() => ++mIndentation;
 
-	public override void HintIndentDown()
-	{
-		--mIndentation;
-	}
+	public override void HintIndentDown() => --mIndentation;
 
 	private void WriteChar(char inChar)
 	{
@@ -250,10 +213,7 @@ public class ObjectStreamTextOut : ObjectStreamOut
 	}
 
 	// Text is written as UTF-8, the encoding a String holds in the source
-	private void WriteWord(string inWord)
-	{
-		StreamWrite(Encoding.UTF8.GetBytes(inWord));
-	}
+	private void WriteWord(string inWord) => StreamWrite(Encoding.UTF8.GetBytes(inWord));
 
 	private int mIndentation = 0;
 }

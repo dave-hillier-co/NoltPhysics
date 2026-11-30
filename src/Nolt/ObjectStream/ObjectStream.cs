@@ -89,16 +89,10 @@ public abstract class IObjectStreamIn : ObjectStream
 	public abstract bool ReadPointerData(System.Type inRTTI, Action<object?> inPointer);
 
 	// Reads class data into an instance whose location is known, so that pointers resolved later can be stored into a boxed struct and copied back to its owner
-	internal virtual bool ReadClassData(string inClassName, object? inInstance, OSLocation? inInstanceLocation)
-	{
-		return ReadClassData(inClassName, inInstance);
-	}
+	internal virtual bool ReadClassData(string inClassName, object? inInstance, OSLocation? inInstanceLocation) => ReadClassData(inClassName, inInstance);
 
 	// Reads a pointer whose location is known (see above)
-	internal virtual bool ReadPointerData(System.Type inRTTI, OSLocation inPointer)
-	{
-		return ReadPointerData(inRTTI, inPointer.SetDeferred);
-	}
+	internal virtual bool ReadPointerData(System.Type inRTTI, OSLocation inPointer) => ReadPointerData(inRTTI, inPointer.SetDeferred);
 }
 
 /// <summary>
@@ -235,18 +229,12 @@ internal sealed class OSType
 	/// <summary>
 	/// Get the behaviour for a type. inMode says how a class kind (as the type or as the innermost element of an array) is held.
 	/// </summary>
-	public static OSType sGet(System.Type inType, EOSClassMode inMode)
-	{
-		return sCache.GetOrAdd((inType, inMode), static key => new OSType(key.Item1, key.Item2));
-	}
+	public static OSType sGet(System.Type inType, EOSClassMode inMode) => sCache.GetOrAdd((inType, inMode), static key => new OSType(key.Item1, key.Item2));
 
 	/// <summary>
 	/// The primitive data type of a type, Invalid if it is not one of the source's primitives
 	/// </summary>
-	public static EOSDataType sGetPrimitiveDataType(System.Type inType)
-	{
-		return sPrimitives.TryGetValue(inType, out EOSDataType type) ? type : EOSDataType.Invalid;
-	}
+	public static EOSDataType sGetPrimitiveDataType(System.Type inType) => sPrimitives.TryGetValue(inType, out EOSDataType type) ? type : EOSDataType.Invalid;
 
 	/// <summary>
 	/// Name of a class in the stream: the Jolt class name, Outer::Inner for a nested type (the name JPH_IMPLEMENT_SERIALIZABLE_* registers)
@@ -342,10 +330,7 @@ internal sealed class OSType
 	/// <summary>
 	/// The message for a type that the stream cannot handle
 	/// </summary>
-	private string GetUnsupportedMessage()
-	{
-		return "ObjectStream: type " + mType.FullName + " cannot be serialized (declare it with PortRTTI.Declare or PortRTTI.DeclareInlineArray)";
-	}
+	private string GetUnsupportedMessage() => "ObjectStream: type " + mType.FullName + " cannot be serialized (declare it with PortRTTI.Declare or PortRTTI.DeclareInlineArray)";
 
 	/// <summary>
 	/// GetPrimitiveTypeOfType: the class this type refers to or contains (the element of an array), null for primitives and enums

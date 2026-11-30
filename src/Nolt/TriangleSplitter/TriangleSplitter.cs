@@ -65,10 +65,7 @@ public abstract class TriangleSplitter
 		/// <summary>
 		/// Get number of triangles in range
 		/// </summary>
-		public readonly uint Count()
-		{
-			return mEnd - mBegin;
-		}
+		public readonly uint Count() => mEnd - mBegin;
 
 		/// <summary>
 		/// Start and end index (end = 1 beyond end)
@@ -80,10 +77,7 @@ public abstract class TriangleSplitter
 	/// <summary>
 	/// Range of triangles to start with
 	/// </summary>
-	public Range GetInitialRange()
-	{
-		return new Range(0, (uint)mSortedTriangleIdx.Count);
-	}
+	public Range GetInitialRange() => new Range(0, (uint)mSortedTriangleIdx.Count);
 
 	/// <summary>
 	/// Split triangles into two groups left and right, returns false if no split could be made
@@ -97,18 +91,12 @@ public abstract class TriangleSplitter
 	/// <summary>
 	/// Get the list of vertices
 	/// </summary>
-	public VertexList GetVertices()
-	{
-		return mVertices;
-	}
+	public VertexList GetVertices() => mVertices;
 
 	/// <summary>
 	/// Get triangle by index
 	/// </summary>
-	public ref readonly IndexedTriangle GetTriangle(uint inIdx)
-	{
-		return ref CollectionsMarshal.AsSpan(mTriangles)[(int)mSortedTriangleIdx[(int)inIdx]];
-	}
+	public ref readonly IndexedTriangle GetTriangle(uint inIdx) => ref CollectionsMarshal.AsSpan(mTriangles)[(int)mSortedTriangleIdx[(int)inIdx]];
 
 	/// <summary>
 	/// Helper function to split triangles based on dimension and split value

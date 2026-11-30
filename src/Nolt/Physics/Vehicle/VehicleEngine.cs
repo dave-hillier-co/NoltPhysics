@@ -116,18 +116,12 @@ public class VehicleEngine : VehicleEngineSettings
 	/// <summary>
 	/// Clamp the RPM between min and max RPM
 	/// </summary>
-	public void ClampRPM()
-	{
-		mCurrentRPM = Clamp(mCurrentRPM, mMinRPM, mMaxRPM);
-	}
+	public void ClampRPM() => mCurrentRPM = Clamp(mCurrentRPM, mMinRPM, mMaxRPM);
 
 	/// <summary>
 	/// Current rotation speed of engine in rounds per minute
 	/// </summary>
-	public float GetCurrentRPM()
-	{
-		return mCurrentRPM;
-	}
+	public float GetCurrentRPM() => mCurrentRPM;
 
 	/// <summary>
 	/// Update rotation speed of engine in rounds per minute
@@ -141,19 +135,13 @@ public class VehicleEngine : VehicleEngineSettings
 	/// <summary>
 	/// Get current angular velocity of the engine in radians / second
 	/// </summary>
-	public float GetAngularVelocity()
-	{
-		return mCurrentRPM / cAngularVelocityToRPM;
-	}
+	public float GetAngularVelocity() => mCurrentRPM / cAngularVelocityToRPM;
 
 	/// <summary>
 	/// Get the amount of torque (N m) that the engine can supply
 	/// @param inAcceleration How much the gas pedal is pressed [0, 1]
 	/// </summary>
-	public float GetTorque(float inAcceleration)
-	{
-		return inAcceleration * mMaxTorque * mNormalizedTorque.GetValue(mCurrentRPM / mMaxRPM);
-	}
+	public float GetTorque(float inAcceleration) => inAcceleration * mMaxTorque * mNormalizedTorque.GetValue(mCurrentRPM / mMaxRPM);
 
 	/// <summary>
 	/// Apply a torque to the engine rotation speed
@@ -240,23 +228,14 @@ public class VehicleEngine : VehicleEngineSettings
 	/// <summary>
 	/// If the engine is idle we allow the vehicle to sleep
 	/// </summary>
-	public bool AllowSleep()
-	{
-		return mCurrentRPM <= 1.01f * mMinRPM;
-	}
+	public bool AllowSleep() => mCurrentRPM <= 1.01f * mMinRPM;
 
 	/// <summary>
 	/// Saving state for replay
 	/// </summary>
-	public void SaveState(StateRecorder inStream)
-	{
-		inStream.Write(mCurrentRPM);
-	}
+	public void SaveState(StateRecorder inStream) => inStream.Write(mCurrentRPM);
 
-	public void RestoreState(StateRecorder inStream)
-	{
-		inStream.Read(ref mCurrentRPM);
-	}
+	public void RestoreState(StateRecorder inStream) => inStream.Read(ref mCurrentRPM);
 
 	/// <summary>
 	/// Current rotation speed of engine in rounds per minute

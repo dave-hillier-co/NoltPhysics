@@ -25,10 +25,7 @@ public class ConvexVsTrianglesTest
 			return adapter;
 		}
 
-		public void Collide(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 inActiveEdges, in SubShapeID inSubShapeID2)
-		{
-			mCollider.Collide(inV0, inV1, inV2, inActiveEdges, inSubShapeID2);
-		}
+		public void Collide(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 inActiveEdges, in SubShapeID inSubShapeID2) => mCollider.Collide(inV0, inV1, inV2, inActiveEdges, inSubShapeID2);
 	}
 
 	private struct CollideSphereVsTriangles_Adapter : ICollider<CollideSphereVsTriangles_Adapter>
@@ -42,10 +39,7 @@ public class ConvexVsTrianglesTest
 			return adapter;
 		}
 
-		public void Collide(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 inActiveEdges, in SubShapeID inSubShapeID2)
-		{
-			mCollider.Collide(inV0, inV1, inV2, inActiveEdges, inSubShapeID2);
-		}
+		public void Collide(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 inActiveEdges, in SubShapeID inSubShapeID2) => mCollider.Collide(inV0, inV1, inV2, inActiveEdges, inSubShapeID2);
 	}
 
 	private static void sCheckCollisionNoHit<Collider>(in CollideShapeSettings inSettings, Vec3Arg inCenter, float inRadius, uint8 inActiveEdges) where Collider : struct, ICollider<Collider>
@@ -378,16 +372,10 @@ public class ConvexVsTrianglesTest
 	}
 
 	[Fact]
-	public void TestConvexVsTriangles()
-	{
-		sTestConvexVsTriangles<CollideConvexVsTriangles_Adapter>();
-	}
+	public void TestConvexVsTriangles() => sTestConvexVsTriangles<CollideConvexVsTriangles_Adapter>();
 
 	[Fact]
-	public void TestSphereVsTriangles()
-	{
-		sTestConvexVsTriangles<CollideSphereVsTriangles_Adapter>();
-	}
+	public void TestSphereVsTriangles() => sTestConvexVsTriangles<CollideSphereVsTriangles_Adapter>();
 
 	// Regression test for EPA producing a degenerate contact when the mesh triangle has
 	// a very long edge relative to the query shape. In production a ~200 m needle triangle

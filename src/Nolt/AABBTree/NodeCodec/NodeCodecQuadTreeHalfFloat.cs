@@ -305,18 +305,12 @@ public struct NodeCodecQuadTreeHalfFloat
 		/// <summary>
 		/// Get the amount of bits needed to store an ID to a triangle block
 		/// </summary>
-		public static uint sTriangleBlockIDBits(in Header inHeader)
-		{
-			return inHeader.mBlockIDBits;
-		}
+		public static uint sTriangleBlockIDBits(in Header inHeader) => inHeader.mBlockIDBits;
 
 		/// <summary>
 		/// Convert a triangle block ID to the start of the triangle buffer
 		/// </summary>
-		public static ReadOnlySpan<byte> sGetTriangleBlockStart(ReadOnlySpan<byte> inBufferStart, uint inTriangleBlockID)
-		{
-			return inBufferStart.Slice((int)(inTriangleBlockID << OFFSET_NON_SIGNIFICANT_BITS));
-		}
+		public static ReadOnlySpan<byte> sGetTriangleBlockStart(ReadOnlySpan<byte> inBufferStart, uint inTriangleBlockID) => inBufferStart.Slice((int)(inTriangleBlockID << OFFSET_NON_SIGNIFICANT_BITS));
 
 		public DecodingContext() { }
 
@@ -397,10 +391,7 @@ public struct NodeCodecQuadTreeHalfFloat
 		/// <summary>
 		/// This can be used to have the visitor early out (ioVisitor.ShouldAbort() returns true) and later continue again (call WalkTree() again)
 		/// </summary>
-		public readonly bool IsDoneWalking()
-		{
-			return mTop < 0;
-		}
+		public readonly bool IsDoneWalking() => mTop < 0;
 
 		[InlineArray(StackSize)]
 		public struct mNodeStack_Array

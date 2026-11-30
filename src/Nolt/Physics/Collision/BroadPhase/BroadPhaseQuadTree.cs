@@ -102,15 +102,14 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		mNextLayerToUpdate = 0;
 	}
 
-	public override void LockModifications()
-	{
+	public override void LockModifications() =>
 		// From this point on we prevent modifications to the tree
 #if JPH_ENABLE_ASSERTS
 		PhysicsLock.sLock(mUpdateMutex, mLockContext, EPhysicsLockTypes.BroadPhaseUpdate);
 #else
 		PhysicsLock.sLock(mUpdateMutex);
 #endif
-	}
+
 
 	public override UpdateState UpdatePrepare()
 	{
@@ -161,15 +160,14 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		Volatile.Write(ref mQueryLockIdx, Volatile.Read(ref mQueryLockIdx) ^ 1);
 	}
 
-	public override void UnlockModifications()
-	{
+	public override void UnlockModifications() =>
 		// From this point on we allow modifications to the tree again
 #if JPH_ENABLE_ASSERTS
 		PhysicsLock.sUnlock(mUpdateMutex, mLockContext, EPhysicsLockTypes.BroadPhaseUpdate);
 #else
 		PhysicsLock.sUnlock(mUpdateMutex);
 #endif
-	}
+
 
 	public override object? AddBodiesPrepare(Span<BodyID> ioBodies)
 	{
@@ -705,7 +703,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		public BodyBroadPhaseLayer_UpperLess(BodyVector inBodies) { mBodies = inBodies; }
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public bool Invoke(uint8 inLayer, BodyID inBodyID) { return inLayer < (uint8)mBodies[(int)inBodyID.GetIndex()].GetBroadPhaseLayer(); }
+		public bool Invoke(uint8 inLayer, BodyID inBodyID) => inLayer < (uint8)mBodies[(int)inBodyID.GetIndex()].GetBroadPhaseLayer();
 	}
 
 	private readonly struct TrackingBroadPhaseLayer_UpperLess : ILess<uint8, BodyID>
@@ -714,7 +712,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		public TrackingBroadPhaseLayer_UpperLess(List<Tracking> inTracking) { mTracking = inTracking; }
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public bool Invoke(uint8 inLayer, BodyID inBodyID) { return inLayer < mTracking[(int)inBodyID.GetIndex()].mBroadPhaseLayer; }
+		public bool Invoke(uint8 inLayer, BodyID inBodyID) => inLayer < mTracking[(int)inBodyID.GetIndex()].mBroadPhaseLayer;
 	}
 
 	private readonly struct TrackingObjectLayer_UpperLess : ILess<ObjectLayer, BodyID>
@@ -723,7 +721,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		public TrackingObjectLayer_UpperLess(List<Tracking> inTracking) { mTracking = inTracking; }
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public bool Invoke(ObjectLayer inLayer, BodyID inBodyID) { return inLayer < mTracking[(int)inBodyID.GetIndex()].mObjectLayer; }
+		public bool Invoke(ObjectLayer inLayer, BodyID inBodyID) => inLayer < mTracking[(int)inBodyID.GetIndex()].mObjectLayer;
 	}
 
 	private readonly struct BodyBroadPhaseLayer_Less : ILess<BodyID>
@@ -732,7 +730,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		public BodyBroadPhaseLayer_Less(BodyVector inBodies) { mBodies = inBodies; }
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public bool Invoke(BodyID inLHS, BodyID inRHS) { return mBodies[(int)inLHS.GetIndex()].GetBroadPhaseLayer() < mBodies[(int)inRHS.GetIndex()].GetBroadPhaseLayer(); }
+		public bool Invoke(BodyID inLHS, BodyID inRHS) => mBodies[(int)inLHS.GetIndex()].GetBroadPhaseLayer() < mBodies[(int)inRHS.GetIndex()].GetBroadPhaseLayer();
 	}
 
 	private readonly struct TrackingBroadPhaseLayer_Less : ILess<BodyID>
@@ -741,7 +739,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		public TrackingBroadPhaseLayer_Less(List<Tracking> inTracking) { mTracking = inTracking; }
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public bool Invoke(BodyID inLHS, BodyID inRHS) { return mTracking[(int)inLHS.GetIndex()].mBroadPhaseLayer < mTracking[(int)inRHS.GetIndex()].mBroadPhaseLayer; }
+		public bool Invoke(BodyID inLHS, BodyID inRHS) => mTracking[(int)inLHS.GetIndex()].mBroadPhaseLayer < mTracking[(int)inRHS.GetIndex()].mBroadPhaseLayer;
 	}
 
 	private readonly struct TrackingObjectLayer_Less : ILess<BodyID>
@@ -750,6 +748,6 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		public TrackingObjectLayer_Less(List<Tracking> inTracking) { mTracking = inTracking; }
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public bool Invoke(BodyID inLHS, BodyID inRHS) { return mTracking[(int)inLHS.GetIndex()].mObjectLayer < mTracking[(int)inRHS.GetIndex()].mObjectLayer; }
+		public bool Invoke(BodyID inLHS, BodyID inRHS) => mTracking[(int)inLHS.GetIndex()].mObjectLayer < mTracking[(int)inRHS.GetIndex()].mObjectLayer;
 	}
 }

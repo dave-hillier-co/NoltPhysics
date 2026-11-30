@@ -15,12 +15,12 @@ public unsafe class LockFreeHashMapTests
 	{
 		public TestKey(uint inA, uint inB) { mA = inA; mB = inB; }
 
-		public static bool operator ==(in TestKey inLHS, in TestKey inRHS) { return inLHS.mA == inRHS.mA && inLHS.mB == inRHS.mB; }
-		public static bool operator !=(in TestKey inLHS, in TestKey inRHS) { return !(inLHS == inRHS); }
-		public override readonly bool Equals(object obj) { return obj is TestKey other && this == other; }
-		public override int GetHashCode() { throw new System.NotSupportedException(); }
+		public static bool operator ==(in TestKey inLHS, in TestKey inRHS) => inLHS.mA == inRHS.mA && inLHS.mB == inRHS.mB;
+		public static bool operator !=(in TestKey inLHS, in TestKey inRHS) => !(inLHS == inRHS);
+		public override readonly bool Equals(object obj) => obj is TestKey other && this == other;
+		public override int GetHashCode() => throw new System.NotSupportedException();
 
-		public readonly uint64 GetHash() { return ((uint64)mA * 0x9E3779B97F4A7C15UL) ^ mB; }
+		public readonly uint64 GetHash() => ((uint64)mA * 0x9E3779B97F4A7C15UL) ^ mB;
 
 		public uint mA;
 		public uint mB;
@@ -32,16 +32,13 @@ public unsafe class LockFreeHashMapTests
 	{
 		public TestValue() { }
 
-		public static int sGetRequiredExtraSize(int inNumPoints) { return System.Math.Max(0, inNumPoints - 1) * sizeof(float); }
+		public static int sGetRequiredExtraSize(int inNumPoints) => System.Math.Max(0, inNumPoints - 1) * sizeof(float);
 
 		public int mNumPoints = 0;
 		public float mPoints0 = 0.0f;					// First element of the tail
 	}
 
-	private static float *GetPoints(LockFreeHashMap<TestKey, TestValue>.KeyValue *inKV)
-	{
-		return (float *)Unsafe.AsPointer(ref inKV->GetValue().mPoints0);
-	}
+	private static float* GetPoints(LockFreeHashMap<TestKey, TestValue>.KeyValue* inKV) => (float*)Unsafe.AsPointer(ref inKV->GetValue().mPoints0);
 
 	[Fact]
 	public void CreateFindIterate()

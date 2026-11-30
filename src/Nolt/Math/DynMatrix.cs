@@ -49,13 +49,7 @@ public readonly struct DynMatrix : IMatrix
 	/// <summary>
 	/// Get dimensions
 	/// </summary>
-	public readonly uint GetCols()
-	{
-		return mCols;
-	}
+	public readonly uint GetCols() => mCols;
 
-	public readonly uint GetRows()
-	{
-		return mRows;
-	}
+	public readonly uint GetRows() => mRows;
 }

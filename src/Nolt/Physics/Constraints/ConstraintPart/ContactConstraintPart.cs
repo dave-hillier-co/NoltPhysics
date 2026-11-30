@@ -22,26 +22,17 @@ public struct ContactConstraintPart1
 	/// <summary>
 	/// Check if constraint is active
 	/// </summary>
-	public readonly bool IsActive()
-	{
-		return mEffectiveMass != 0.0f;
-	}
+	public readonly bool IsActive() => mEffectiveMass != 0.0f;
 
 	/// <summary>
 	/// Override total lagrange multiplier, can be used to set the initial value for warm starting
 	/// </summary>
-	public void SetTotalLambda(float inLambda)
-	{
-		mTotalLambda = inLambda;
-	}
+	public void SetTotalLambda(float inLambda) => mTotalLambda = inLambda;
 
 	/// <summary>
 	/// Return lagrange multiplier
 	/// </summary>
-	public readonly float GetTotalLambda()
-	{
-		return mTotalLambda;
-	}
+	public readonly float GetTotalLambda() => mTotalLambda;
 
 	// Note: C# has no protected access for struct members, so protected members are internal
 	// Note: Constructor will not be called
@@ -91,26 +82,17 @@ public struct ContactConstraintPart
 	/// <summary>
 	/// Check if constraint is active
 	/// </summary>
-	public readonly bool IsActive()
-	{
-		return mEffectiveMass != 0.0f;
-	}
+	public readonly bool IsActive() => mEffectiveMass != 0.0f;
 
 	/// <summary>
 	/// Override total lagrange multiplier, can be used to set the initial value for warm starting
 	/// </summary>
-	public void SetTotalLambda(float inLambda)
-	{
-		mTotalLambda = inLambda;
-	}
+	public void SetTotalLambda(float inLambda) => mTotalLambda = inLambda;
 
 	/// <summary>
 	/// Return lagrange multiplier
 	/// </summary>
-	public readonly float GetTotalLambda()
-	{
-		return mTotalLambda;
-	}
+	public readonly float GetTotalLambda() => mTotalLambda;
 
 	// Note: Constructor will not be called
 	internal float mEffectiveMass;
@@ -125,18 +107,12 @@ public struct ContactConstraintPart
 	/// <summary>
 	/// Conversion to the flattened base ContactConstraintPart1
 	/// </summary>
-	public static implicit operator ContactConstraintPart1(in ContactConstraintPart inValue)
-	{
-		return new ContactConstraintPart1 { mEffectiveMass = inValue.mEffectiveMass, mTotalLambda = inValue.mTotalLambda, mR1PlusUxAxis = inValue.mR1PlusUxAxis, mInvI1_R1PlusUxAxis = inValue.mInvI1_R1PlusUxAxis };
-	}
+	public static implicit operator ContactConstraintPart1(in ContactConstraintPart inValue) => new ContactConstraintPart1 { mEffectiveMass = inValue.mEffectiveMass, mTotalLambda = inValue.mTotalLambda, mR1PlusUxAxis = inValue.mR1PlusUxAxis, mInvI1_R1PlusUxAxis = inValue.mInvI1_R1PlusUxAxis };
 
 	/// <summary>
 	/// Conversion to the flattened base ContactConstraintPart2
 	/// </summary>
-	public static implicit operator ContactConstraintPart2(in ContactConstraintPart inValue)
-	{
-		return new ContactConstraintPart2 { mR2xAxis = inValue.mR2xAxis, mInvI2_R2xAxis = inValue.mInvI2_R2xAxis };
-	}
+	public static implicit operator ContactConstraintPart2(in ContactConstraintPart inValue) => new ContactConstraintPart2 { mR2xAxis = inValue.mR2xAxis, mInvI2_R2xAxis = inValue.mInvI2_R2xAxis };
 
 	// Members of ContactConstraintPart
 	/// <summary>

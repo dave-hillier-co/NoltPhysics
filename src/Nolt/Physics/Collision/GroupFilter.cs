@@ -19,20 +19,14 @@ public abstract class GroupFilter : SerializableObject, IBinarySaveable<GroupFil
 	/// <summary>
 	/// Saves the contents of the group filter in binary form to inStream.
 	/// </summary>
-	public virtual void SaveBinaryState(StreamOut inStream)
-	{
-		inStream.Write(PortRTTI.GetHash(GetType()));
-	}
+	public virtual void SaveBinaryState(StreamOut inStream) => inStream.Write(PortRTTI.GetHash(GetType()));
 
 	// using GroupFilterResult = Result<Ref<GroupFilter>>;
 
 	/// <summary>
 	/// Creates a GroupFilter of the correct type and restores its contents from the binary stream inStream.
 	/// </summary>
-	public static Result<GroupFilter> sRestoreFromBinaryState(StreamIn inStream)
-	{
-		return StreamUtils.RestoreObject<GroupFilter>(inStream, (inObject, inRestoreStream) => inObject.RestoreBinaryState(inRestoreStream));
-	}
+	public static Result<GroupFilter> sRestoreFromBinaryState(StreamIn inStream) => StreamUtils.RestoreObject<GroupFilter>(inStream, (inObject, inRestoreStream) => inObject.RestoreBinaryState(inRestoreStream));
 
 	// Don't allow (copy) constructing this base class, but allow derived classes to (copy) construct themselves
 

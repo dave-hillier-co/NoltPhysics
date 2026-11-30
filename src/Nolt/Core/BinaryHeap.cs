@@ -96,13 +96,7 @@ public static partial class JPH
 	}
 
 	// Overloads taking a delegate, for call sites that keep the source's lambda
-	public static void BinaryHeapPush<T>(Span<T> ioElements, int inBegin, int inEnd, Func<T, T, bool> inPred)
-	{
-		BinaryHeapPush(ioElements, inBegin, inEnd, new FuncLess<T>(inPred));
-	}
+	public static void BinaryHeapPush<T>(Span<T> ioElements, int inBegin, int inEnd, Func<T, T, bool> inPred) => BinaryHeapPush(ioElements, inBegin, inEnd, new FuncLess<T>(inPred));
 
-	public static void BinaryHeapPop<T>(Span<T> ioElements, int inBegin, int inEnd, Func<T, T, bool> inPred)
-	{
-		BinaryHeapPop(ioElements, inBegin, inEnd, new FuncLess<T>(inPred));
-	}
+	public static void BinaryHeapPop<T>(Span<T> ioElements, int inBegin, int inEnd, Func<T, T, bool> inPred) => BinaryHeapPop(ioElements, inBegin, inEnd, new FuncLess<T>(inPred));
 }

@@ -27,8 +27,8 @@ public enum EMotorState
 public static partial class JPH
 {
 	// Ability to check if position/velocity is enabled for a motor state
-	public static bool IsVelocityMotor(EMotorState inMotorState) { return ((int)inMotorState & (int)EMotorState.Velocity) != 0; }
-	public static bool IsPositionMotor(EMotorState inMotorState) { return ((int)inMotorState & (int)EMotorState.Position) != 0; }
+	public static bool IsVelocityMotor(EMotorState inMotorState) => ((int)inMotorState & (int)EMotorState.Velocity) != 0;
+	public static bool IsPositionMotor(EMotorState inMotorState) => ((int)inMotorState & (int)EMotorState.Position) != 0;
 }
 
 // static_assert(!IsVelocityMotor(EMotorState::Off));
@@ -127,10 +127,7 @@ public struct MotorSettings
 	/// <summary>
 	/// Check if settings are valid
 	/// </summary>
-	public readonly bool IsValid()
-	{
-		return mSpringSettings.mFrequency >= 0.0f && mSpringSettings.mDamping >= 0.0f && mMinForceLimit <= mMaxForceLimit && mMinTorqueLimit <= mMaxTorqueLimit;
-	}
+	public readonly bool IsValid() => mSpringSettings.mFrequency >= 0.0f && mSpringSettings.mDamping >= 0.0f && mMinForceLimit <= mMaxForceLimit && mMinTorqueLimit <= mMaxTorqueLimit;
 
 	/// <summary>
 	/// Saves the contents of the motor settings in binary form to inStream.

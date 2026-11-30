@@ -22,10 +22,7 @@ public abstract class BroadPhase : BroadPhaseQuery
 	/// @param inLayerInterface Interface that maps object layers to broadphase layers.
 	/// Note that the broadphase takes a pointer to the data inside inObjectToBroadPhaseLayer so this object should remain static.
 	/// </summary>
-	public virtual void Init(BodyManager inBodyManager, BroadPhaseLayerInterface inLayerInterface)
-	{
-		mBodyManager = inBodyManager;
-	}
+	public virtual void Init(BodyManager inBodyManager, BroadPhaseLayerInterface inLayerInterface) => mBodyManager = inBodyManager;
 
 	/// <summary>
 	/// Should be called after many objects have been inserted to make the broadphase more efficient, usually done on startup only
@@ -60,7 +57,7 @@ public abstract class BroadPhase : BroadPhaseQuery
 	/// Update the broadphase, needs to be called frequently to update the internal state when bodies have been modified.
 	/// The UpdatePrepare() function can run in a background thread without influencing the broadphase
 	/// </summary>
-	public virtual UpdateState UpdatePrepare() { return new UpdateState(); }
+	public virtual UpdateState UpdatePrepare() => new UpdateState();
 
 	/// <summary>
 	/// Finalizing the update will quickly apply the changes
@@ -82,7 +79,7 @@ public abstract class BroadPhase : BroadPhaseQuery
 	/// This can be done on a background thread without influencing the broadphase.
 	/// ioBodies may be shuffled around by this function and should be kept that way until AddBodiesFinalize/Abort is called.
 	/// </summary>
-	public virtual object? AddBodiesPrepare(Span<BodyID> ioBodies) { return null; } // By default the broadphase doesn't support this
+	public virtual object? AddBodiesPrepare(Span<BodyID> ioBodies) => null;  // By default the broadphase doesn't support this
 
 	/// <summary>
 	/// Finalize adding bodies to the broadphase, supply the return value of AddBodiesPrepare in inAddState.

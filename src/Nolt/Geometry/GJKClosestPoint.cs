@@ -20,10 +20,7 @@ public struct GJKClosestPoint
 
 	// Port: the state of the constructor without zeroing the simplex arrays, which the source leaves uninitialised. For a struct made with Unsafe.SkipInit.
 	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-	public void Init()
-	{
-		mNumPoints = 0;
-	}
+	public void Init() => mNumPoints = 0;
 
 	/// <summary>
 	/// Get new closest point to origin given simplex mY of mNumPoints points
@@ -41,10 +38,7 @@ public struct GJKClosestPoint
 	// Port: GetClosest is inlined into GetClosestPoints, CastRay and CastShape as the source's in-class definition is; Intersects
 	// calls a non-inlined copy so its code does not grow
 	[MethodImpl(MethodImplOptions.NoInlining)]
-	private bool GetClosest(float inPrevVLenSq, ref Vec3 outV, ref float outVLenSq, ref uint32 outSet, bool LastPointPartOfClosestFeature)
-	{
-		return GetClosestInline(inPrevVLenSq, ref outV, ref outVLenSq, ref outSet, LastPointPartOfClosestFeature);
-	}
+	private bool GetClosest(float inPrevVLenSq, ref Vec3 outV, ref float outVLenSq, ref uint32 outSet, bool LastPointPartOfClosestFeature) => GetClosestInline(inPrevVLenSq, ref outV, ref outVLenSq, ref outSet, LastPointPartOfClosestFeature);
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private readonly bool GetClosestInline(float inPrevVLenSq, ref Vec3 outV, ref float outVLenSq, ref uint32 outSet, bool LastPointPartOfClosestFeature)

@@ -24,10 +24,7 @@ public sealed class RackAndPinionConstraintSettings : TwoBodyConstraintSettings
 	/// Create an instance of this constraint.
 	/// Body1 should be the pinion (gear) and body 2 the rack (slider).
 	/// </summary>
-	public override TwoBodyConstraint Create(Body inBody1, Body inBody2)
-	{
-		return new RackAndPinionConstraint(inBody1, inBody2, this);
-	}
+	public override TwoBodyConstraint Create(Body inBody1, Body inBody2) => new RackAndPinionConstraint(inBody1, inBody2, this);
 
 	/// <summary>
 	/// Defines the ratio between the rotation of the pinion and the translation of the rack.
@@ -36,10 +33,7 @@ public sealed class RackAndPinionConstraintSettings : TwoBodyConstraintSettings
 	/// @param inRackLength Length of the rack
 	/// @param inNumTeethPinion Number of teeth the pinion has
 	/// </summary>
-	public void SetRatio(int inNumTeethRack, float inRackLength, int inNumTeethPinion)
-	{
-		mRatio = 2.0f * JPH_PI * inNumTeethRack / (inRackLength * inNumTeethPinion);
-	}
+	public void SetRatio(int inNumTeethRack, float inRackLength, int inNumTeethPinion) => mRatio = 2.0f * JPH_PI * inNumTeethRack / (inRackLength * inNumTeethPinion);
 
 	/// <summary>
 	/// This determines in which space the constraint is setup, all properties below should be in the specified space
@@ -101,10 +95,7 @@ public sealed class RackAndPinionConstraint : TwoBodyConstraint
 	}
 
 	// Generic interface of a constraint
-	public override EConstraintSubType GetSubType()
-	{
-		return EConstraintSubType.RackAndPinion;
-	}
+	public override EConstraintSubType GetSubType() => EConstraintSubType.RackAndPinion;
 
 	public override void NotifyShapeChanged(in BodyID inBodyID, Vec3Arg inDeltaCOM)
 	{
@@ -119,21 +110,13 @@ public sealed class RackAndPinionConstraint : TwoBodyConstraint
 		CalculateConstraintProperties(rotation1, rotation2);
 	}
 
-	public override void ResetWarmStart()
-	{
-		mRackAndPinionConstraintPart.Deactivate();
-	}
+	public override void ResetWarmStart() => mRackAndPinionConstraintPart.Deactivate();
 
-	public override void WarmStartVelocityConstraint(float inWarmStartImpulseRatio)
-	{
+	public override void WarmStartVelocityConstraint(float inWarmStartImpulseRatio) =>
 		// Warm starting: Apply previous frame impulse
 		mRackAndPinionConstraintPart.WarmStart(mBody1, mBody2, inWarmStartImpulseRatio);
-	}
 
-	public override bool SolveVelocityConstraint(float inDeltaTime)
-	{
-		return mRackAndPinionConstraintPart.SolveVelocityConstraint(mBody1, mWorldSpaceHingeAxis, mBody2, mWorldSpaceSliderAxis, mRatio);
-	}
+	public override bool SolveVelocityConstraint(float inDeltaTime) => mRackAndPinionConstraintPart.SolveVelocityConstraint(mBody1, mWorldSpaceHingeAxis, mBody2, mWorldSpaceSliderAxis, mRatio);
 
 	public override bool SolvePositionConstraint(float inDeltaTime, float inBaumgarte)
 	{
@@ -235,10 +218,7 @@ public sealed class RackAndPinionConstraint : TwoBodyConstraint
 	/// <summary>
 	/// Get Lagrange multiplier from last physics update (the linear/angular impulse applied to satisfy the constraint)
 	/// </summary>
-	public float GetTotalLambda()
-	{
-		return mRackAndPinionConstraintPart.GetTotalLambda();
-	}
+	public float GetTotalLambda() => mRackAndPinionConstraintPart.GetTotalLambda();
 
 	// Internal helper function to calculate the values below
 	private void CalculateConstraintProperties(Mat44Arg inRotation1, Mat44Arg inRotation2)

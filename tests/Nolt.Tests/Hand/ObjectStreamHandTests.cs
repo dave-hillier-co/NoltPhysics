@@ -613,10 +613,7 @@ public class ObjectStreamHandTests
 	}
 
 	[Fact]
-	public void NestedTypesUseJoltNames()
-	{
-		Xunit.Assert.Contains("declare OSHandDerived::Inner 1", Encoding.UTF8.GetString(Write(CreateFull(), ObjectStream.EStreamType.Text)));
-	}
+	public void NestedTypesUseJoltNames() => Xunit.Assert.Contains("declare OSHandDerived::Inner 1", Encoding.UTF8.GetString(Write(CreateFull(), ObjectStream.EStreamType.Text)));
 
 	private static string FormatFloat(float inValue)
 	{
@@ -904,10 +901,7 @@ public class ObjectStreamHandTests
 		"AAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAAAAAAAAAAAAAAAAAAAAAAIA/AAAAAAAAAAAAAAAAAAAAAAAAgD8AAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8A" +
 		"AAAAAAAAAAAAAAAAAAAAAACAPwAAAAAAAAAAAAAAAAAAAAAAAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==";
 
-	private static OSHandMotor CreateMotor()
-	{
-		return new OSHandMotor { mMinForce = -1.5f, mMaxForce = 2.5f, mSpring = new OSHandSpring { mMode = OSHandEnum.C, mFrequency = 3.25f, mDamping = 0.5f } };
-	}
+	private static OSHandMotor CreateMotor() => new OSHandMotor { mMinForce = -1.5f, mMaxForce = 2.5f, mSpring = new OSHandSpring { mMode = OSHandEnum.C, mFrequency = 3.25f, mDamping = 0.5f } };
 
 	private static void CompareMotor(OSHandMotor inExpected, OSHandMotor inActual)
 	{

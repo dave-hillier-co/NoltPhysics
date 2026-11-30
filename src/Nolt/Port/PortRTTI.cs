@@ -152,10 +152,7 @@ public static partial class PortRTTI
 	/// <summary>
 	/// Declare a serializable class or struct (JPH_IMPLEMENT_SERIALIZABLE_*): its [Serialize] fields can be read and written and it can be created
 	/// </summary>
-	public static void Declare<[DynamicallyAccessedMembers(cDeclaredMembers)] T>()
-	{
-		sDeclared.TryAdd(typeof(T), new PortDeclaredType(typeof(T), new OSElementAccess<T>(), null));
-	}
+	public static void Declare<[DynamicallyAccessedMembers(cDeclaredMembers)] T>() => sDeclared.TryAdd(typeof(T), new PortDeclaredType(typeof(T), new OSElementAccess<T>(), null));
 
 	/// <summary>
 	/// Declare an [InlineArray] struct (a C array T[N] held by a serializable struct) so its elements can be read and written
@@ -172,23 +169,14 @@ public static partial class PortRTTI
 	/// <summary>
 	/// True if the type was declared with Declare or DeclareInlineArray
 	/// </summary>
-	public static bool IsDeclared(Type inType)
-	{
-		return sDeclared.ContainsKey(inType);
-	}
+	public static bool IsDeclared(Type inType) => sDeclared.ContainsKey(inType);
 
-	internal static PortDeclaredType? FindDeclared(Type inType)
-	{
-		return sDeclared.TryGetValue(inType, out PortDeclaredType? declared) ? declared : null;
-	}
+	internal static PortDeclaredType? FindDeclared(Type inType) => sDeclared.TryGetValue(inType, out PortDeclaredType? declared) ? declared : null;
 
 	/// <summary>
 	/// RTTI::CreateObject: a new default constructed instance (boxed for a struct), null for an abstract or undeclared type
 	/// </summary>
-	public static object? CreateObject(Type inRTTI)
-	{
-		return FindDeclared(inRTTI)?.CreateObject();
-	}
+	public static object? CreateObject(Type inRTTI) => FindDeclared(inRTTI)?.CreateObject();
 
 	/// RTTI::GetHash: the FNV-1a 64 bit hash of the class name, folded to 32 bits. Written to binary state, so bit-identical to the source.
 	public static uint32 GetHash(string inName)
@@ -200,15 +188,9 @@ public static partial class PortRTTI
 
 	/// RTTI::GetHash: the C# type name equals the Jolt class name
 	/// The class name as the source's RTTI gives it: a nested type is Outer::Inner
-	public static string GetName(Type inType)
-	{
-		return inType.IsNested && !inType.IsGenericParameter ? GetName(inType.DeclaringType!) + "::" + inType.Name : inType.Name;
-	}
+	public static string GetName(Type inType) => inType.IsNested && !inType.IsGenericParameter ? GetName(inType.DeclaringType!) + "::" + inType.Name : inType.Name;
 
-	public static uint32 GetHash(Type inType)
-	{
-		return GetHash(GetName(inType));
-	}
+	public static uint32 GetHash(Type inType) => GetHash(GetName(inType));
 
 	/// RTTI::GetBaseClassCount: 1 when the type derives from another model class, otherwise 0 (C# has single inheritance).
 	/// A base class of the runtime library (object, ValueType, Enum, or List<T> for RagdollSettings::PartVector) has no RTTI in the source.

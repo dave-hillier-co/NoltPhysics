@@ -25,10 +25,7 @@ public sealed class ConeConstraintSettings : TwoBodyConstraintSettings
 	/// <summary>
 	/// Create an instance of this constraint
 	/// </summary>
-	public override TwoBodyConstraint Create(Body inBody1, Body inBody2)
-	{
-		return new ConeConstraint(inBody1, inBody2, this);
-	}
+	public override TwoBodyConstraint Create(Body inBody1, Body inBody2) => new ConeConstraint(inBody1, inBody2, this);
 
 	/// <summary>
 	/// This determines in which space the constraint is setup, all properties below should be in the specified space
@@ -137,10 +134,7 @@ public sealed class ConeConstraint : TwoBodyConstraint
 		}
 	}
 
-	public override EConstraintSubType GetSubType()
-	{
-		return EConstraintSubType.Cone;
-	}
+	public override EConstraintSubType GetSubType() => EConstraintSubType.Cone;
 
 	public override void NotifyShapeChanged(in BodyID inBodyID, Vec3Arg inDeltaCOM)
 	{
@@ -307,23 +301,14 @@ public sealed class ConeConstraint : TwoBodyConstraint
 		mCosHalfConeAngle = Cos(inHalfConeAngle);
 	}
 
-	public float GetCosHalfConeAngle()
-	{
-		return mCosHalfConeAngle;
-	}
+	public float GetCosHalfConeAngle() => mCosHalfConeAngle;
 
 	/// <summary>
 	/// @name Get Lagrange multiplier from last physics update (the linear/angular impulse applied to satisfy the constraint)
 	/// </summary>
-	public Vec3 GetTotalLambdaPosition()
-	{
-		return mPointConstraintPart.GetTotalLambda();
-	}
+	public Vec3 GetTotalLambdaPosition() => mPointConstraintPart.GetTotalLambda();
 
-	public float GetTotalLambdaRotation()
-	{
-		return mAngleConstraintPart.GetTotalLambda();
-	}
+	public float GetTotalLambdaRotation() => mAngleConstraintPart.GetTotalLambda();
 
 	// CONFIGURATION PROPERTIES FOLLOW
 

@@ -86,10 +86,7 @@ public unsafe class ByteBuffer : IDisposable
 	}
 
 	/// clear(): the size becomes 0, the capacity stays
-	public void Clear()
-	{
-		mSize = 0;
-	}
+	public void Clear() => mSize = 0;
 
 	/// reserve(n): grows the capacity, never moves the data otherwise
 	public void EnsureCapacity(int inCapacity)
@@ -111,10 +108,7 @@ public unsafe class ByteBuffer : IDisposable
 	}
 
 	/// resize(n): new bytes are zero
-	public void Resize(int inNewSize)
-	{
-		Resize(inNewSize, 0);
-	}
+	public void Resize(int inNewSize) => Resize(inNewSize, 0);
 
 	/// resize(n, value)
 	public void Resize(int inNewSize, byte inValue)
@@ -173,10 +167,7 @@ public unsafe class ByteBuffer : IDisposable
 	}
 
 	/// Append inData to the buffer
-	public void AppendVector<Type>(List<Type> inData) where Type : unmanaged
-	{
-		AppendVector((ReadOnlySpan<Type>)CollectionsMarshal.AsSpan(inData));
-	}
+	public void AppendVector<Type>(List<Type> inData) where Type : unmanaged => AppendVector((ReadOnlySpan<Type>)CollectionsMarshal.AsSpan(inData));
 
 	public void AppendVector<Type>(ReadOnlySpan<Type> inData) where Type : unmanaged
 	{

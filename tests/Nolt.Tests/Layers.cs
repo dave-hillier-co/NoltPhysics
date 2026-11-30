@@ -99,10 +99,7 @@ public sealed class BPLayerInterfaceImpl : BroadPhaseLayerInterface
 			mObjectToBroadPhase[i] = inRHS.mObjectToBroadPhase[i];
 	}
 
-	public override uint GetNumBroadPhaseLayers()
-	{
-		return BroadPhaseLayers.NUM_LAYERS;
-	}
+	public override uint GetNumBroadPhaseLayers() => BroadPhaseLayers.NUM_LAYERS;
 
 	public override BroadPhaseLayer GetBroadPhaseLayer(ObjectLayer inLayer)
 	{

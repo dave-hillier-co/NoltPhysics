@@ -113,15 +113,9 @@ public class VehicleTrack : VehicleTrackSettings
 	/// <summary>
 	/// Saving state for replay
 	/// </summary>
-	public void SaveState(StateRecorder inStream)
-	{
-		inStream.Write(mAngularVelocity);
-	}
+	public void SaveState(StateRecorder inStream) => inStream.Write(mAngularVelocity);
 
-	public void RestoreState(StateRecorder inStream)
-	{
-		inStream.Read(ref mAngularVelocity);
-	}
+	public void RestoreState(StateRecorder inStream) => inStream.Read(ref mAngularVelocity);
 
 	/// <summary>
 	/// Angular velocity of the driven wheel, will determine the speed of the entire track

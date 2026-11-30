@@ -10,10 +10,7 @@ namespace Nolt;
 // A scene that contains a large number of fast moving objects
 public class HighSpeedScene : PerformanceTestScene
 {
-	public override string GetName()
-	{
-		return "HighSpeed";
-	}
+	public override string GetName() => "HighSpeed";
 
 	public override bool Load(string inAssetPath)
 	{
@@ -65,7 +62,7 @@ public class HighSpeedScene : PerformanceTestScene
 
 		// Create many instances with high velocity (don't use std::uniform_real_distribution as that is not cross platform deterministic)
 		Mt19937 rnd = new();
-		var random_float = (Mt19937 inRnd, float inMin, float inMax) => { return inMin + (float)(inRnd.Invoke() - inRnd.min()) * (inMax - inMin) / (float)(inRnd.max() - inRnd.min()); };
+		var random_float = (Mt19937 inRnd, float inMin, float inMax) => inMin + (float)(inRnd.Invoke() - inRnd.min()) * (inMax - inMin) / (float)(inRnd.max() - inRnd.min());
 		for (int i = 0; i < 5000; ++i)
 		{
 			// Note that we explicitly order x, y and z. Calling this in the constructor means they get called in a different order on different platforms. This breaks cross platform determinism.

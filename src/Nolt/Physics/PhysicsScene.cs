@@ -12,10 +12,7 @@ public class PhysicsScene
 	/// <summary>
 	/// Add a body to the scene
 	/// </summary>
-	public void AddBody(BodyCreationSettings inBody)
-	{
-		mBodies.Add(new BodyCreationSettings(inBody));
-	}
+	public void AddBody(BodyCreationSettings inBody) => mBodies.Add(new BodyCreationSettings(inBody));
 
 	/// <summary>
 	/// Body constant to use to indicate that the constraint is attached to the fixed world
@@ -28,28 +25,22 @@ public class PhysicsScene
 	/// @param inBody1 Index in the bodies list of first body to attach constraint to
 	/// @param inBody2 Index in the bodies list of the second body to attach constraint to
 	/// </summary>
-	public void AddConstraint(TwoBodyConstraintSettings inConstraint, uint32 inBody1, uint32 inBody2)
-	{
-		mConstraints.Add(new ConnectedConstraint(inConstraint, inBody1, inBody2));
-	}
+	public void AddConstraint(TwoBodyConstraintSettings inConstraint, uint32 inBody1, uint32 inBody2) => mConstraints.Add(new ConnectedConstraint(inConstraint, inBody1, inBody2));
 
 	/// <summary>
 	/// Add a soft body to the scene
 	/// </summary>
-	public void AddSoftBody(in SoftBodyCreationSettings inSoftBody)
-	{
-		mSoftBodies.Add(inSoftBody);
-	}
+	public void AddSoftBody(in SoftBodyCreationSettings inSoftBody) => mSoftBodies.Add(inSoftBody);
 
 	/// <summary>
 	/// Get number of bodies in this scene
 	/// </summary>
-	public size_t GetNumBodies() { return (size_t)mBodies.Count; }
+	public size_t GetNumBodies() => (size_t)mBodies.Count;
 
 	/// <summary>
 	/// Access to the body settings for this scene
 	/// </summary>
-	public List<BodyCreationSettings> GetBodies() { return mBodies; }
+	public List<BodyCreationSettings> GetBodies() => mBodies;
 	// const List<BodyCreationSettings> GetBodies() const { return mBodies; }
 
 	/// <summary>
@@ -85,23 +76,23 @@ public class PhysicsScene
 	/// <summary>
 	/// Get number of constraints in this scene
 	/// </summary>
-	public size_t GetNumConstraints() { return (size_t)mConstraints.Count; }
+	public size_t GetNumConstraints() => (size_t)mConstraints.Count;
 
 	/// <summary>
 	/// Access to the constraints for this scene
 	/// </summary>
-	public List<ConnectedConstraint> GetConstraints() { return mConstraints; }
+	public List<ConnectedConstraint> GetConstraints() => mConstraints;
 	// const List<ConnectedConstraint> GetConstraints() const { return mConstraints; }
 
 	/// <summary>
 	/// Get number of bodies in this scene
 	/// </summary>
-	public size_t GetNumSoftBodies() { return (size_t)mSoftBodies.Count; }
+	public size_t GetNumSoftBodies() => (size_t)mSoftBodies.Count;
 
 	/// <summary>
 	/// Access to the soft body settings for this scene
 	/// </summary>
-	public List<SoftBodyCreationSettings> GetSoftBodies() { return mSoftBodies; }
+	public List<SoftBodyCreationSettings> GetSoftBodies() => mSoftBodies;
 	// const List<SoftBodyCreationSettings> GetSoftBodies() const { return mSoftBodies; }
 
 	/// <summary>

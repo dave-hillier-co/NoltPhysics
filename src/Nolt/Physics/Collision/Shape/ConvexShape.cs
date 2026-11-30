@@ -27,10 +27,7 @@ public abstract class ConvexShapeSettings : ShapeSettings
 	/// <summary>
 	/// Set the density of the object in kg / m^3
 	/// </summary>
-	public void SetDensity(float inDensity)
-	{
-		mDensity = inDensity;
-	}
+	public void SetDensity(float inDensity) => mDensity = inDensity;
 
 	// Properties
 
@@ -69,10 +66,7 @@ public abstract class ConvexShape : Shape
 	}
 
 	// See Shape::GetSubShapeIDBitsRecursive
-	public override uint GetSubShapeIDBitsRecursive()
-	{
-		return 0;
-	} // Convex shapes don't have sub shapes
+	public override uint GetSubShapeIDBitsRecursive() => 0; // Convex shapes don't have sub shapes
 
 	// See Shape::GetMaterial
 	public override PhysicsMaterial GetMaterial(in SubShapeID inSubShapeID)
@@ -188,12 +182,10 @@ public abstract class ConvexShape : Shape
 	}
 
 	// See Shape::GetTrianglesStart
-	public override void GetTrianglesStart(ref GetTrianglesContext ioContext, in AABox inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale)
-	{
+	public override void GetTrianglesStart(ref GetTrianglesContext ioContext, in AABox inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale) =>
 		// static_assert(sizeof(CSGetTrianglesContext) <= sizeof(GetTrianglesContext), "GetTrianglesContext too small");
 		// JPH.Assert(IsAligned(&ioContext, alignof(CSGetTrianglesContext)));
 		ioContext.mData = new CSGetTrianglesContext(this, inPositionCOM, inRotation, inScale);
-	}
 
 	// See Shape::GetTrianglesNext
 	public override int GetTrianglesNext(ref GetTrianglesContext ioContext, int inMaxTrianglesRequested, Span<Float3> outTriangleVertices, Span<PhysicsMaterial> outMaterials = default)
@@ -342,7 +334,7 @@ public abstract class ConvexShape : Shape
 	{
 		public SupportRef(Support inSupport) { mSupport = inSupport; }
 
-		public Vec3 GetSupport(Vec3Arg inDirection) { return mSupport.GetSupport(inDirection); }
+		public Vec3 GetSupport(Vec3Arg inDirection) => mSupport.GetSupport(inDirection);
 
 		private readonly Support mSupport;
 	}
@@ -547,31 +539,19 @@ public abstract class ConvexShape : Shape
 	/// <summary>
 	/// Material of the shape
 	/// </summary>
-	public void SetMaterial(PhysicsMaterial inMaterial)
-	{
-		mMaterial = inMaterial;
-	}
+	public void SetMaterial(PhysicsMaterial inMaterial) => mMaterial = inMaterial;
 
-	public PhysicsMaterial GetMaterial()
-	{
-		return mMaterial ?? PhysicsMaterialRefC.sDefault;
-	}
+	public PhysicsMaterial GetMaterial() => mMaterial ?? PhysicsMaterialRefC.sDefault;
 
 	/// <summary>
 	/// Set density of the shape (kg / m^3)
 	/// </summary>
-	public void SetDensity(float inDensity)
-	{
-		mDensity = inDensity;
-	}
+	public void SetDensity(float inDensity) => mDensity = inDensity;
 
 	/// <summary>
 	/// Get density of the shape (kg / m^3)
 	/// </summary>
-	public float GetDensity()
-	{
-		return mDensity;
-	}
+	public float GetDensity() => mDensity;
 
 #if JPH_DEBUG_RENDERER
 	// See Shape::DrawGetSupportFunction

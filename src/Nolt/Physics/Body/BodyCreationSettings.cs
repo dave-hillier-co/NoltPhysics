@@ -170,28 +170,16 @@ public class BodyCreationSettings
 	/// <summary>
 	/// Test if two BodyCreationSettings are not equal
 	/// </summary>
-	public static bool operator !=(BodyCreationSettings inLHS, BodyCreationSettings inRHS)
-	{
-		return !(inLHS == inRHS);
-	}
+	public static bool operator !=(BodyCreationSettings inLHS, BodyCreationSettings inRHS) => !(inLHS == inRHS);
 
-	public override bool Equals(object? inObject)
-	{
-		return inObject is BodyCreationSettings other && this == other;
-	}
+	public override bool Equals(object? inObject) => inObject is BodyCreationSettings other && this == other;
 
-	public override int GetHashCode()
-	{
-		throw new NotSupportedException();
-	}
+	public override int GetHashCode() => throw new NotSupportedException();
 
 	/// <summary>
 	/// Access to the shape settings object. This contains serializable (non-runtime optimized) information about the Shape.
 	/// </summary>
-	public ShapeSettings? GetShapeSettings()
-	{
-		return mShape;
-	}
+	public ShapeSettings? GetShapeSettings() => mShape;
 
 	public void SetShapeSettings(ShapeSettings? inShape)
 	{
@@ -262,10 +250,7 @@ public class BodyCreationSettings
 	/// <summary>
 	/// Check if the mass properties of this body will be calculated (only relevant for kinematic or dynamic objects that need a MotionProperties object)
 	/// </summary>
-	public bool HasMassProperties()
-	{
-		return mAllowDynamicOrKinematic || mMotionType != EMotionType.Static;
-	}
+	public bool HasMassProperties() => mAllowDynamicOrKinematic || mMotionType != EMotionType.Static;
 
 	/// <summary>
 	/// Calculate (or return when overridden) the mass and inertia for this body

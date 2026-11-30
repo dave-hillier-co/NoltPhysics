@@ -160,48 +160,28 @@ public struct CharacterContactKey : IHashable, IEquatable<CharacterContactKey>
 	/// <summary>
 	/// Checks if two contacts refer to the same body (or virtual character)
 	/// </summary>
-	public readonly bool IsSameBody(in CharacterContactKey inOther)
-	{
-		return mBodyB == inOther.mBodyB && mCharacterIDB == inOther.mCharacterIDB;
-	}
+	public readonly bool IsSameBody(in CharacterContactKey inOther) => mBodyB == inOther.mBodyB && mCharacterIDB == inOther.mCharacterIDB;
 
 	/// <summary>
 	/// Equality operator
 	/// </summary>
-	public static bool operator ==(in CharacterContactKey inLHS, in CharacterContactKey inRHS)
-	{
-		return inLHS.mBodyB == inRHS.mBodyB && inLHS.mCharacterIDB == inRHS.mCharacterIDB && inLHS.mSubShapeIDB == inRHS.mSubShapeIDB;
-	}
+	public static bool operator ==(in CharacterContactKey inLHS, in CharacterContactKey inRHS) => inLHS.mBodyB == inRHS.mBodyB && inLHS.mCharacterIDB == inRHS.mCharacterIDB && inLHS.mSubShapeIDB == inRHS.mSubShapeIDB;
 
-	public static bool operator !=(in CharacterContactKey inLHS, in CharacterContactKey inRHS)
-	{
-		return !(inLHS == inRHS);
-	}
+	public static bool operator !=(in CharacterContactKey inLHS, in CharacterContactKey inRHS) => !(inLHS == inRHS);
 
-	public override readonly bool Equals(object inObj)
-	{
-		return inObj is CharacterContactKey inRHS && this == inRHS;
-	}
+	public override readonly bool Equals(object inObj) => inObj is CharacterContactKey inRHS && this == inRHS;
 
 	// Port: so that the hash table's default KeyEqual (std::equal_to) compares without boxing
-	public readonly bool Equals(CharacterContactKey inRHS)
-	{
-		return this == inRHS;
-	}
+	public readonly bool Equals(CharacterContactKey inRHS) => this == inRHS;
 
-	public override readonly int GetHashCode()
-	{
-		return (int)GetHash();
-	}
+	public override readonly int GetHashCode() => (int)GetHash();
 
 	/// <summary>
 	/// Hash of this structure
 	/// </summary>
-	public readonly uint64 GetHash()
-	{
+	public readonly uint64 GetHash() =>
 		// static_assert(sizeof(BodyID) + sizeof(CharacterID) + sizeof(SubShapeID) == sizeof(CharacterContactKey), "No padding expected");
-		return HashBytes(in this);
-	}
+		HashBytes(in this);
 
 	// Saving / restoring state for replay
 	public readonly void SaveState(StateRecorder inStream)
@@ -236,33 +216,18 @@ public struct CharacterContact : IHashable
 	/// <summary>
 	/// Checks if two contacts refer to the same body (or virtual character)
 	/// </summary>
-	public readonly bool IsSameBody(in CharacterContactKey inOther)
-	{
-		return mBodyB == inOther.mBodyB && mCharacterIDB == inOther.mCharacterIDB;
-	}
+	public readonly bool IsSameBody(in CharacterContactKey inOther) => mBodyB == inOther.mBodyB && mCharacterIDB == inOther.mCharacterIDB;
 
 	/// <summary>
 	/// Equality operator
 	/// </summary>
-	public static bool operator ==(in CharacterContact inLHS, in CharacterContact inRHS)
-	{
-		return inLHS.mBodyB == inRHS.mBodyB && inLHS.mCharacterIDB == inRHS.mCharacterIDB && inLHS.mSubShapeIDB == inRHS.mSubShapeIDB;
-	}
+	public static bool operator ==(in CharacterContact inLHS, in CharacterContact inRHS) => inLHS.mBodyB == inRHS.mBodyB && inLHS.mCharacterIDB == inRHS.mCharacterIDB && inLHS.mSubShapeIDB == inRHS.mSubShapeIDB;
 
-	public static bool operator !=(in CharacterContact inLHS, in CharacterContact inRHS)
-	{
-		return !(inLHS == inRHS);
-	}
+	public static bool operator !=(in CharacterContact inLHS, in CharacterContact inRHS) => !(inLHS == inRHS);
 
-	public override readonly bool Equals(object inObj)
-	{
-		return inObj is CharacterContact inRHS && this == inRHS;
-	}
+	public override readonly bool Equals(object inObj) => inObj is CharacterContact inRHS && this == inRHS;
 
-	public override readonly int GetHashCode()
-	{
-		return (int)GetHash();
-	}
+	public override readonly int GetHashCode() => (int)GetHash();
 
 	/// <summary>
 	/// Hash of this structure
@@ -391,7 +356,7 @@ public class CharacterContactListener
 	/// <summary>
 	/// Checks if a character can collide with specified body. Return true if the contact is valid.
 	/// </summary>
-	public virtual bool OnContactValidate(CharacterVirtual inCharacter, in CharacterContact inContact) { return true; }
+	public virtual bool OnContactValidate(CharacterVirtual inCharacter, in CharacterContact inContact) => true;
 
 	/// <summary>
 	/// Called whenever the character collides with a body for the first time.
@@ -421,7 +386,7 @@ public class CharacterContactListener
 	/// <summary>
 	/// Same as OnContactValidate but when colliding with a CharacterVirtual
 	/// </summary>
-	public virtual bool OnCharacterContactValidate(CharacterVirtual inCharacter, in CharacterContact inContact) { return true; }
+	public virtual bool OnCharacterContactValidate(CharacterVirtual inCharacter, in CharacterContact inContact) => true;
 
 	/// <summary>
 	/// Same as OnContactAdded but when colliding with a CharacterVirtual
@@ -499,7 +464,7 @@ public class CharacterVsCharacterCollisionSimple : CharacterVsCharacterCollision
 	/// <summary>
 	/// Add a character to the list of characters to check collision against.
 	/// </summary>
-	public void Add(CharacterVirtual inCharacter) { mCharacters.Add(inCharacter); }
+	public void Add(CharacterVirtual inCharacter) => mCharacters.Add(inCharacter);
 
 	/// <summary>
 	/// Remove a character from the list of characters to check collision against.
@@ -701,37 +666,37 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	/// <summary>
 	/// The ID of this character
 	/// </summary>
-	public ref readonly CharacterID GetID() { return ref mID; }
+	public ref readonly CharacterID GetID() => ref mID;
 
 	/// <summary>
 	/// Set the contact listener
 	/// </summary>
-	public void SetListener(CharacterContactListener inListener) { mListener = inListener; }
+	public void SetListener(CharacterContactListener inListener) => mListener = inListener;
 
 	/// <summary>
 	/// Get the current contact listener
 	/// </summary>
-	public CharacterContactListener GetListener() { return mListener; }
+	public CharacterContactListener GetListener() => mListener;
 
 	/// <summary>
 	/// Set the character vs character collision interface
 	/// </summary>
-	public void SetCharacterVsCharacterCollision(CharacterVsCharacterCollision inCharacterVsCharacterCollision) { mCharacterVsCharacterCollision = inCharacterVsCharacterCollision; }
+	public void SetCharacterVsCharacterCollision(CharacterVsCharacterCollision inCharacterVsCharacterCollision) => mCharacterVsCharacterCollision = inCharacterVsCharacterCollision;
 
 	/// <summary>
 	/// Get the linear velocity of the character (m / s)
 	/// </summary>
-	public Vec3 GetLinearVelocity() { return mLinearVelocity; }
+	public Vec3 GetLinearVelocity() => mLinearVelocity;
 
 	/// <summary>
 	/// Set the linear velocity of the character (m / s)
 	/// </summary>
-	public void SetLinearVelocity(Vec3Arg inLinearVelocity) { mLinearVelocity = inLinearVelocity; }
+	public void SetLinearVelocity(Vec3Arg inLinearVelocity) => mLinearVelocity = inLinearVelocity;
 
 	/// <summary>
 	/// Get the position of the character
 	/// </summary>
-	public RVec3 GetPosition() { return mPosition; }
+	public RVec3 GetPosition() => mPosition;
 
 	/// <summary>
 	/// Set the position of the character
@@ -741,7 +706,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	/// <summary>
 	/// Get the rotation of the character
 	/// </summary>
-	public Quat GetRotation() { return mRotation; }
+	public Quat GetRotation() => mRotation;
 
 	/// <summary>
 	/// Set the rotation of the character
@@ -749,58 +714,58 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	public void SetRotation(QuatArg inRotation) { mRotation = inRotation; UpdateInnerBodyTransform(); }
 
 	// Get the center of mass position of the shape
-	public RVec3 GetCenterOfMassPosition() { return mPosition + (mRotation * (mShapeOffset + mShape.GetCenterOfMass()) + mCharacterPadding * mUp); }
+	public RVec3 GetCenterOfMassPosition() => mPosition + (mRotation * (mShapeOffset + mShape.GetCenterOfMass()) + mCharacterPadding * mUp);
 
 	/// <summary>
 	/// Calculate the world transform of the character
 	/// </summary>
-	public RMat44 GetWorldTransform() { return RMat44.sRotationTranslation(mRotation, mPosition); }
+	public RMat44 GetWorldTransform() => RMat44.sRotationTranslation(mRotation, mPosition);
 
 	/// <summary>
 	/// Calculates the transform for this character's center of mass
 	/// </summary>
-	public RMat44 GetCenterOfMassTransform() { return GetCenterOfMassTransform(mPosition, mRotation, mShape); }
+	public RMat44 GetCenterOfMassTransform() => GetCenterOfMassTransform(mPosition, mRotation, mShape);
 
 	/// <summary>
 	/// Character mass (kg)
 	/// </summary>
-	public float GetMass() { return mMass; }
-	public void SetMass(float inMass) { mMass = inMass; }
+	public float GetMass() => mMass;
+	public void SetMass(float inMass) => mMass = inMass;
 
 	/// <summary>
 	/// Maximum force with which the character can push other bodies (N)
 	/// </summary>
-	public float GetMaxStrength() { return mMaxStrength; }
-	public void SetMaxStrength(float inMaxStrength) { mMaxStrength = inMaxStrength; }
+	public float GetMaxStrength() => mMaxStrength;
+	public void SetMaxStrength(float inMaxStrength) => mMaxStrength = inMaxStrength;
 
 	/// <summary>
 	/// This value governs how fast a penetration will be resolved, 0 = nothing is resolved, 1 = everything in one update
 	/// </summary>
-	public float GetPenetrationRecoverySpeed() { return mPenetrationRecoverySpeed; }
-	public void SetPenetrationRecoverySpeed(float inSpeed) { mPenetrationRecoverySpeed = inSpeed; }
+	public float GetPenetrationRecoverySpeed() => mPenetrationRecoverySpeed;
+	public void SetPenetrationRecoverySpeed(float inSpeed) => mPenetrationRecoverySpeed = inSpeed;
 
 	/// <summary>
 	/// Set to indicate that extra effort should be made to try to remove ghost contacts (collisions with internal edges of a mesh). This is more expensive but makes bodies move smoother over a mesh with convex edges.
 	/// </summary>
-	public bool GetEnhancedInternalEdgeRemoval() { return mEnhancedInternalEdgeRemoval; }
-	public void SetEnhancedInternalEdgeRemoval(bool inApply) { mEnhancedInternalEdgeRemoval = inApply; }
+	public bool GetEnhancedInternalEdgeRemoval() => mEnhancedInternalEdgeRemoval;
+	public void SetEnhancedInternalEdgeRemoval(bool inApply) => mEnhancedInternalEdgeRemoval = inApply;
 
 	/// <summary>
 	/// Character padding
 	/// </summary>
-	public float GetCharacterPadding() { return mCharacterPadding; }
+	public float GetCharacterPadding() => mCharacterPadding;
 
 	/// <summary>
 	/// Max num hits to collect in order to avoid excess of contact points collection
 	/// </summary>
-	public uint GetMaxNumHits() { return mMaxNumHits; }
-	public void SetMaxNumHits(uint inMaxHits) { mMaxNumHits = inMaxHits; }
+	public uint GetMaxNumHits() => mMaxNumHits;
+	public void SetMaxNumHits(uint inMaxHits) => mMaxNumHits = inMaxHits;
 
 	/// <summary>
 	/// Cos(angle) where angle is the maximum angle between two hits contact normals that are allowed to be merged during hit reduction. Default is around 2.5 degrees. Set to -1 to turn off.
 	/// </summary>
-	public float GetHitReductionCosMaxAngle() { return mHitReductionCosMaxAngle; }
-	public void SetHitReductionCosMaxAngle(float inCosMaxAngle) { mHitReductionCosMaxAngle = inCosMaxAngle; }
+	public float GetHitReductionCosMaxAngle() => mHitReductionCosMaxAngle;
+	public void SetHitReductionCosMaxAngle(float inCosMaxAngle) => mHitReductionCosMaxAngle = inCosMaxAngle;
 
 	/// <summary>
 	/// Returns if we exceeded the maximum number of hits during the last collision check and had to discard hits based on distance.
@@ -808,18 +773,18 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	/// To solve you can either increase the max number of hits or simplify the geometry. Note that the character simulation will
 	/// try to do its best to select the most relevant contacts to avoid the character from getting stuck.
 	/// </summary>
-	public bool GetMaxHitsExceeded() { return mMaxHitsExceeded; }
+	public bool GetMaxHitsExceeded() => mMaxHitsExceeded;
 
 	/// <summary>
 	/// An extra offset applied to the shape in local space. This allows applying an extra offset to the shape in local space. Note that setting it on the fly can cause the shape to teleport into collision.
 	/// </summary>
-	public Vec3 GetShapeOffset() { return mShapeOffset; }
+	public Vec3 GetShapeOffset() => mShapeOffset;
 	public void SetShapeOffset(Vec3Arg inShapeOffset) { mShapeOffset = inShapeOffset; UpdateInnerBodyTransform(); }
 
 	/// <summary>
 	/// Access to the user data, can be used for anything by the application
 	/// </summary>
-	public uint64 GetUserData() { return mUserData; }
+	public uint64 GetUserData() => mUserData;
 	public void SetUserData(uint64 inUserData)
 	{
 		mUserData = inUserData;
@@ -831,7 +796,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	/// <summary>
 	/// Optional inner rigid body that proxies the character in the world. Can be used to update body properties.
 	/// </summary>
-	public BodyID GetInnerBodyID() { return mInnerBodyID; }
+	public BodyID GetInnerBodyID() => mInnerBodyID;
 
 	/// <summary>
 	/// This function can be called prior to calling Update() to convert a desired velocity into a velocity that won't make the character move further onto steep slopes.
@@ -1461,15 +1426,12 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	/// <summary>
 	/// Updates the shape of the inner rigid body. Should be called after a successful call to SetShape.
 	/// </summary>
-	public void SetInnerBodyShape(Shape inShape)
-	{
-		mSystem.GetBodyInterface().SetShape(mInnerBodyID, inShape, false, EActivation.DontActivate);
-	}
+	public void SetInnerBodyShape(Shape inShape) => mSystem.GetBodyInterface().SetShape(mInnerBodyID, inShape, false, EActivation.DontActivate);
 
 	/// <summary>
 	/// Get the transformed shape that represents the volume of the character, can be used for collision checks.
 	/// </summary>
-	public TransformedShape GetTransformedShape() { return new TransformedShape(GetCenterOfMassPosition(), mRotation, mShape, mInnerBodyID); }
+	public TransformedShape GetTransformedShape() => new TransformedShape(GetCenterOfMassPosition(), mRotation, mShape, mInnerBodyID);
 
 	/// <summary>
 	/// @brief Get all contacts for the character at a particular location.
@@ -1615,7 +1577,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	/// Access to the internal list of contacts that the character has found.
 	/// Note that only contacts that have their mHadCollision flag set are actual contacts.
 	/// </summary>
-	public List<CharacterContact> GetActiveContacts() { return mActiveContacts; }
+	public List<CharacterContact> GetActiveContacts() => mActiveContacts;
 
 	/// <summary>
 	/// Check if the character is currently in contact with or has collided with another body in the last operation (e.g. Update or WalkStairs)
@@ -1642,16 +1604,13 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	/// <summary>
 	/// Check if the character is currently in contact with or has collided with another character in the last time step (e.g. Update or WalkStairs)
 	/// </summary>
-	public bool HasCollidedWith(CharacterVirtual inCharacter)
-	{
-		return HasCollidedWith(inCharacter.GetID());
-	}
+	public bool HasCollidedWith(CharacterVirtual inCharacter) => HasCollidedWith(inCharacter.GetID());
 
 	// Port: the source passes lambdas as the template argument of the sort; the comparer is a struct so the sort is specialised for it (a lambda here is a delegate call per comparison, and one that captures allocates)
 	private readonly struct ContactOrderingLess : ILess<CharacterContact>
 	{
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public bool Invoke(CharacterContact inLHS, CharacterContact inRHS) { return new ContactOrderingPredicate().Invoke(inLHS, inRHS); }
+		public bool Invoke(CharacterContact inLHS, CharacterContact inRHS) => new ContactOrderingPredicate().Invoke(inLHS, inRHS);
 	}
 
 	// Port: the lambda of SolveConstraints' sort as a struct comparer, see ContactOrderingLess
@@ -1757,11 +1716,9 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			mHitReductionCosMaxAngle = inHitReductionCosMaxAngle;
 		}
 
-		public override void SetUserData(uint64 inUserData)
-		{
+		public override void SetUserData(uint64 inUserData) =>
 			// The user data is a GCHandle value set by CharacterVsCharacterCollisionSimple, 0 is nullptr
 			mOtherCharacter = inUserData != 0 ? (CharacterVirtual)GCHandle.FromIntPtr((nint)inUserData).Target : null;
-		}
 
 		public override void AddHit(in CollideShapeResult inResult)
 		{
@@ -1880,11 +1837,9 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			this.IgnoreInitialOverlap = IgnoreInitialOverlap;
 		}
 
-		public override void SetUserData(uint64 inUserData)
-		{
+		public override void SetUserData(uint64 inUserData) =>
 			// The user data is a GCHandle value set by CharacterVsCharacterCollisionSimple, 0 is nullptr
 			mOtherCharacter = inUserData != 0 ? (CharacterVirtual)GCHandle.FromIntPtr((nint)inUserData).Target : null;
-		}
 
 		public override void AddHit(in ShapeCastResult inResult)
 		{
@@ -3127,16 +3082,10 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	}
 
 	// This function returns the actual center of mass of the shape, not corrected for the character padding
-	private RMat44 GetCenterOfMassTransform(RVec3Arg inPosition, QuatArg inRotation, Shape inShape)
-	{
-		return RMat44.sRotationTranslation(inRotation, inPosition).PreTranslated(mShapeOffset + inShape.GetCenterOfMass()).PostTranslated(mCharacterPadding * mUp);
-	}
+	private RMat44 GetCenterOfMassTransform(RVec3Arg inPosition, QuatArg inRotation, Shape inShape) => RMat44.sRotationTranslation(inRotation, inPosition).PreTranslated(mShapeOffset + inShape.GetCenterOfMass()).PostTranslated(mCharacterPadding * mUp);
 
 	// This function returns the position of the inner rigid body
-	private RVec3 GetInnerBodyPosition()
-	{
-		return mPosition + (mRotation * mShapeOffset + mCharacterPadding * mUp);
-	}
+	private RVec3 GetInnerBodyPosition() => mPosition + (mRotation * mShapeOffset + mCharacterPadding * mUp);
 
 	// Move the inner rigid body to the current position
 	private void UpdateInnerBodyTransform()

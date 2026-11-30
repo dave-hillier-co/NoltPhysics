@@ -136,10 +136,7 @@ public abstract class ShapeSettings : SerializableObject
 	/// When creating a shape, the result is cached so that calling Create() again will return the same shape.
 	/// If you make changes to the ShapeSettings you need to call this function to clear the cached result to allow Create() to build a new shape.
 	/// </summary>
-	public void ClearCachedResult()
-	{
-		mCachedResult.Clear();
-	}
+	public void ClearCachedResult() => mCachedResult.Clear();
 
 	/// <summary>User data (to be used freely by the application)</summary>
 	[Serialize(0)]
@@ -158,10 +155,7 @@ public class ShapeFunctions
 	public Color mColor = Color.sBlack;
 
 	/// <summary>Get an entry in the registry for a particular sub type</summary>
-	public static ref ShapeFunctions sGet(EShapeSubType inSubType)
-	{
-		return ref sRegistry[(int)inSubType];
-	}
+	public static ref ShapeFunctions sGet(EShapeSubType inSubType) => ref sRegistry[(int)inSubType];
 
 	private static readonly ShapeFunctions[] sRegistry = sCreateRegistry();
 
@@ -197,38 +191,20 @@ public abstract class Shape
 	}
 
 	/// <summary>Get type</summary>
-	public EShapeType GetType()
-	{
-		return mShapeType;
-	}
+	public EShapeType GetType() => mShapeType;
 
-	public EShapeSubType GetSubType()
-	{
-		return mShapeSubType;
-	}
+	public EShapeSubType GetSubType() => mShapeSubType;
 
 	/// <summary>User data (to be used freely by the application)</summary>
-	public uint64 GetUserData()
-	{
-		return mUserData;
-	}
+	public uint64 GetUserData() => mUserData;
 
-	public void SetUserData(uint64 inUserData)
-	{
-		mUserData = inUserData;
-	}
+	public void SetUserData(uint64 inUserData) => mUserData = inUserData;
 
 	/// <summary>Check if this shape can only be used to create a static body or if it can also be dynamic/kinematic</summary>
-	public virtual bool MustBeStatic()
-	{
-		return false;
-	}
+	public virtual bool MustBeStatic() => false;
 
 	/// <summary>All shapes are centered around their center of mass. This function returns the center of mass position that needs to be applied to transform the shape to where it was created.</summary>
-	public virtual Vec3 GetCenterOfMass()
-	{
-		return Vec3.sZero();
-	}
+	public virtual Vec3 GetCenterOfMass() => Vec3.sZero();
 
 	/// <summary>Get local bounding box including convex radius, this box is centered around the center of mass rather than the world transform</summary>
 	public abstract AABox GetLocalBounds();
@@ -241,10 +217,7 @@ public abstract class Shape
 	/// This shape is scaled by inScale in local space first.
 	/// This function can be overridden to return a closer fitting world space bounding box, by default it will just transform what GetLocalBounds() returns.
 	/// </summary>
-	public virtual AABox GetWorldSpaceBounds(Mat44Arg inCenterOfMassTransform, Vec3Arg inScale)
-	{
-		return GetLocalBounds().Scaled(inScale).Transformed(inCenterOfMassTransform);
-	}
+	public virtual AABox GetWorldSpaceBounds(Mat44Arg inCenterOfMassTransform, Vec3Arg inScale) => GetLocalBounds().Scaled(inScale).Transformed(inCenterOfMassTransform);
 
 	/// <summary>Get world space bounds including convex radius.</summary>
 	public AABox GetWorldSpaceBounds(DMat44Arg inCenterOfMassTransform, Vec3Arg inScale)
@@ -306,10 +279,7 @@ public abstract class Shape
 	}
 
 	/// <summary>Get the user data of a particular sub shape ID. Corresponds with the value stored in Shape::GetUserData of the leaf shape pointed to by inSubShapeID.</summary>
-	public virtual uint64 GetSubShapeUserData(in SubShapeID inSubShapeID)
-	{
-		return mUserData;
-	}
+	public virtual uint64 GetSubShapeUserData(in SubShapeID inSubShapeID) => mUserData;
 
 	/// <summary>
 	/// Get the direct child sub shape and its transform for a sub shape ID.
@@ -432,10 +402,7 @@ public abstract class Shape
 
 	private class ScaleShape_Collector : TransformedShapeCollector
 	{
-		public override void AddHit(in TransformedShape inResult)
-		{
-			mShapes.Add(inResult);
-		}
+		public override void AddHit(in TransformedShape inResult) => mShapes.Add(inResult);
 
 		public List<TransformedShape> mShapes = new();
 	}
@@ -569,10 +536,7 @@ public abstract class Shape
 	}
 
 	/// <summary>Restore the material references after calling sRestoreFromBinaryState. Note that the exact same materials need to be provided in the same order as returned by SaveMaterialState.</summary>
-	public virtual void RestoreMaterialState(ReadOnlySpan<PhysicsMaterial> inMaterials)
-	{
-		JPH.Assert(inMaterials.Length == 0);
-	}
+	public virtual void RestoreMaterialState(ReadOnlySpan<PhysicsMaterial> inMaterials) => JPH.Assert(inMaterials.Length == 0);
 
 	/// <summary>Outputs the shape references that this shape has to outSubShapes.</summary>
 	public virtual void SaveSubShapeState(ShapeList outSubShapes)
@@ -581,10 +545,7 @@ public abstract class Shape
 	}
 
 	/// <summary>Restore the shape references after calling sRestoreFromBinaryState. Note that the exact same shapes need to be provided in the same order as returned by SaveSubShapeState.</summary>
-	public virtual void RestoreSubShapeState(ReadOnlySpan<Shape> inSubShapes)
-	{
-		JPH.Assert(inSubShapes.Length == 0);
-	}
+	public virtual void RestoreSubShapeState(ReadOnlySpan<Shape> inSubShapes) => JPH.Assert(inSubShapes.Length == 0);
 
 	// using ShapeToIDMap = StreamUtils::ObjectToIDMap<Shape>;
 	// using IDToShapeMap = StreamUtils::IDToObjectMap<Shape>;
@@ -754,10 +715,7 @@ public abstract class Shape
 	/// * RotatedTranslatedShape: Scale must not cause shear in the child shape.
 	/// * CompoundShape: Scale must not cause shear in any of the child shapes.
 	/// </summary>
-	public virtual bool IsValidScale(Vec3Arg inScale)
-	{
-		return !ScaleHelpers.IsZeroScale(inScale);
-	}
+	public virtual bool IsValidScale(Vec3Arg inScale) => !ScaleHelpers.IsZeroScale(inScale);
 
 	/// <summary>
 	/// This function will make sure that if you wrap this shape in a ScaledShape that the scale is valid.
@@ -766,10 +724,7 @@ public abstract class Shape
 	/// @param inScale Local space scale for this shape.
 	/// @return Scale that can be used to wrap this shape in a ScaledShape. IsValidScale will return true for this scale.
 	/// </summary>
-	public virtual Vec3 MakeScaleValid(Vec3Arg inScale)
-	{
-		return ScaleHelpers.MakeNonZeroScale(inScale);
-	}
+	public virtual Vec3 MakeScaleValid(Vec3Arg inScale) => ScaleHelpers.MakeNonZeroScale(inScale);
 
 #if JPH_DEBUG_RENDERER
 	/// <summary>Debug helper which draws the intersection between water and the shapes, the center of buoyancy and the submerged volume</summary>
@@ -777,11 +732,9 @@ public abstract class Shape
 #endif // JPH_DEBUG_RENDERER
 
 	/// <summary>This function should not be called directly, it is used by sRestoreFromBinaryState.</summary>
-	protected virtual void RestoreBinaryState(StreamIn inStream)
-	{
+	protected virtual void RestoreBinaryState(StreamIn inStream) =>
 		// Type hash read by sRestoreFromBinaryState
 		inStream.Read(ref mUserData);
-	}
 
 	private class sCollidePointUsingRayCast_HitCountCollector : CastRayCollector
 	{

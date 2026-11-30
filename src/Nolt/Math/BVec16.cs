@@ -87,16 +87,10 @@ public struct BVec16
 	/// Comparison
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool operator ==(BVec16 inLHS, BVec16Arg inV2)
-	{
-		return sEquals(inLHS, inV2).TestAllTrue();
-	}
+	public static bool operator ==(BVec16 inLHS, BVec16Arg inV2) => sEquals(inLHS, inV2).TestAllTrue();
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool operator !=(BVec16 inLHS, BVec16Arg inV2)
-	{
-		return !(inLHS == inV2);
-	}
+	public static bool operator !=(BVec16 inLHS, BVec16Arg inV2) => !(inLHS == inV2);
 
 	public override readonly bool Equals(object obj) => obj is BVec16 other && this == other;
 

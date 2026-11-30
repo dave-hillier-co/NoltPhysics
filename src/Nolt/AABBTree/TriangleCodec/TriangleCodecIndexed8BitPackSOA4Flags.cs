@@ -123,10 +123,10 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 	{
 		// Port: small function defined in the class body in the source (inline there); a separate frame under Native AOT in the mesh triangle walk
 		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-		public readonly VertexData* GetVertexData() { return (VertexData*)((uint8*)Unsafe.AsPointer(ref Unsafe.AsRef(in this)) + ((mFlags & OFFSET_TO_VERTICES_MASK) << OFFSET_NON_SIGNIFICANT_BITS)); }
+		public readonly VertexData* GetVertexData() => (VertexData*)((uint8*)Unsafe.AsPointer(ref Unsafe.AsRef(in this)) + ((mFlags & OFFSET_TO_VERTICES_MASK) << OFFSET_NON_SIGNIFICANT_BITS));
 		// Port: small function defined in the class body in the source (inline there); a separate frame under Native AOT in the mesh triangle walk
 		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-		public readonly TriangleBlock* GetTriangleBlock() { return (TriangleBlock*)((uint8*)Unsafe.AsPointer(ref Unsafe.AsRef(in this)) + Unsafe.SizeOf<TriangleBlockHeader>()); }
+		public readonly TriangleBlock* GetTriangleBlock() => (TriangleBlock*)((uint8*)Unsafe.AsPointer(ref Unsafe.AsRef(in this)) + Unsafe.SizeOf<TriangleBlockHeader>());
 		public readonly uint32* GetUserData() { uint32 offset = mFlags >> OFFSET_TO_VERTICES_BITS; return offset == 0? null : (uint32*)(GetTriangleBlock() + offset); }
 
 		public uint32 mFlags;

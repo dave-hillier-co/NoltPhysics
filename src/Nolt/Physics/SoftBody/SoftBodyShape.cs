@@ -36,15 +36,12 @@ public sealed class SoftBodyShape : Shape
 	}
 
 	// See Shape
-	public override bool MustBeStatic() { return false; }
-	public override Vec3 GetCenterOfMass() { return Vec3.sZero(); }
-	public override AABox GetLocalBounds()
-	{
-		return mSoftBodyMotionProperties.GetLocalBounds();
-	}
-	public override uint GetSubShapeIDBitsRecursive() { return GetSubShapeIDBits(); }
-	public override float GetInnerRadius() { return 0.0f; }
-	public override MassProperties GetMassProperties() { return new MassProperties(); }
+	public override bool MustBeStatic() => false;
+	public override Vec3 GetCenterOfMass() => Vec3.sZero();
+	public override AABox GetLocalBounds() => mSoftBodyMotionProperties.GetLocalBounds();
+	public override uint GetSubShapeIDBitsRecursive() => GetSubShapeIDBits();
+	public override float GetInnerRadius() => 0.0f;
+	public override MassProperties GetMassProperties() => new MassProperties();
 	public override PhysicsMaterial? GetMaterial(in SubShapeID inSubShapeID)
 	{
 		SubShapeID remainder = new();
@@ -171,10 +168,7 @@ public sealed class SoftBodyShape : Shape
 			}
 		}
 	}
-	public override void CollidePoint(Vec3Arg inPoint, in SubShapeIDCreator inSubShapeIDCreator, CollidePointCollector ioCollector, ShapeFilter inShapeFilter = null)
-	{
-		sCollidePointUsingRayCast(this, inPoint, inSubShapeIDCreator, ioCollector, inShapeFilter);
-	}
+	public override void CollidePoint(Vec3Arg inPoint, in SubShapeIDCreator inSubShapeIDCreator, CollidePointCollector ioCollector, ShapeFilter inShapeFilter = null) => sCollidePointUsingRayCast(this, inPoint, inSubShapeIDCreator, ioCollector, inShapeFilter);
 	public override void CollideSoftBodyVertices(Mat44Arg inCenterOfMassTransform, Vec3Arg inScale, in CollideSoftBodyVertexIterator inVertices, uint inNumVertices, int inCollidingShapeIndex)
 	{
 		/* Not implemented */
@@ -364,12 +358,6 @@ public sealed class SoftBodyShape : Shape
 		context.mTriangleIndex += num_triangles;
 		return num_triangles;
 	}
-	public override Stats GetStats()
-	{
-		return new Stats((nuint)Unsafe.SizeOf<SoftBodyShape>(), (uint)mSoftBodyMotionProperties.GetFaces().Count);
-	}
-	public override float GetVolume()
-	{
-		return mSoftBodyMotionProperties.GetVolume();
-	}
+	public override Stats GetStats() => new Stats((nuint)Unsafe.SizeOf<SoftBodyShape>(), (uint)mSoftBodyMotionProperties.GetFaces().Count);
+	public override float GetVolume() => mSoftBodyMotionProperties.GetVolume();
 }

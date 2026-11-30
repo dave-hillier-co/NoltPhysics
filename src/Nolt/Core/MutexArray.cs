@@ -27,10 +27,7 @@ public class MutexArray<MutexType> : IDisposable where MutexType : new()
 	/// <summary>
 	/// Destructor
 	/// </summary>
-	public void Dispose()
-	{
-		mMutexStorage = null;
-	}
+	public void Dispose() => mMutexStorage = null;
 
 	/// <summary>
 	/// Initialization
@@ -50,35 +47,24 @@ public class MutexArray<MutexType> : IDisposable where MutexType : new()
 	/// <summary>
 	/// Get the number of mutexes that were allocated
 	/// </summary>
-	public uint GetNumMutexes()
-	{
-		return mNumMutexes;
-	}
+	public uint GetNumMutexes() => mNumMutexes;
 
 	/// <summary>
 	/// Convert an object index to a mutex index
 	/// </summary>
-	public uint32 GetMutexIndex(uint32 inObjectIndex)
-	{
+	public uint32 GetMutexIndex(uint32 inObjectIndex) =>
 		// Hash<uint32> hasher;
-		return (uint32)(Hash(inObjectIndex) & (mNumMutexes - 1));
-	}
+		(uint32)(Hash(inObjectIndex) & (mNumMutexes - 1));
 
 	/// <summary>
 	/// Get the mutex belonging to a certain object by index
 	/// </summary>
-	public ref MutexType GetMutexByObjectIndex(uint32 inObjectIndex)
-	{
-		return ref mMutexStorage[GetMutexIndex(inObjectIndex)].mMutex;
-	}
+	public ref MutexType GetMutexByObjectIndex(uint32 inObjectIndex) => ref mMutexStorage[GetMutexIndex(inObjectIndex)].mMutex;
 
 	/// <summary>
 	/// Get a mutex by index in the array
 	/// </summary>
-	public ref MutexType GetMutexByIndex(uint32 inMutexIndex)
-	{
-		return ref mMutexStorage[inMutexIndex].mMutex;
-	}
+	public ref MutexType GetMutexByIndex(uint32 inMutexIndex) => ref mMutexStorage[inMutexIndex].mMutex;
 
 	/// <summary>
 	/// Lock all mutexes

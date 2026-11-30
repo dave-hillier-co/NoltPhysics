@@ -11,8 +11,8 @@ namespace Nolt;
 public class SoftBodySharedSettings
 {
 	// The source's min(a, b) and max(a, b), written as the exact expressions (b < a ? b : a) and (a < b ? b : a)
-	private static T min<T>(T a, T b) where T : System.Numerics.IComparisonOperators<T, T, bool> { return (b < a ? b : a); }
-	private static T max<T>(T a, T b) where T : System.Numerics.IComparisonOperators<T, T, bool> { return (a < b ? b : a); }
+	private static T min<T>(T a, T b) where T : System.Numerics.IComparisonOperators<T, T, bool> => (b < a ? b : a);
+	private static T max<T>(T a, T b) where T : System.Numerics.IComparisonOperators<T, T, bool> => (a < b ? b : a);
 
 	public SoftBodySharedSettings()
 	{
@@ -128,15 +128,9 @@ public class SoftBodySharedSettings
 	/// @param inBendType The type of bend constraint to create
 	/// @param inAngleTolerance Shear edges are created when two connected triangles form a quad (are roughly in the same plane and form a square with roughly 90 degree angles). This defines the tolerance (in radians).
 	/// </summary>
-	public void CreateConstraints(ReadOnlySpan<VertexAttributes> inVertexAttributes)
-	{
-		CreateConstraints(inVertexAttributes, EBendType.Distance, DegreesToRadians(8.0f));
-	}
+	public void CreateConstraints(ReadOnlySpan<VertexAttributes> inVertexAttributes) => CreateConstraints(inVertexAttributes, EBendType.Distance, DegreesToRadians(8.0f));
 
-	public void CreateConstraints(ReadOnlySpan<VertexAttributes> inVertexAttributes, EBendType inBendType)
-	{
-		CreateConstraints(inVertexAttributes, inBendType, DegreesToRadians(8.0f));
-	}
+	public void CreateConstraints(ReadOnlySpan<VertexAttributes> inVertexAttributes, EBendType inBendType) => CreateConstraints(inVertexAttributes, inBendType, DegreesToRadians(8.0f));
 
 	private struct CreateConstraints_EdgeHelper
 	{
@@ -172,7 +166,7 @@ public class SoftBodySharedSettings
 		}
 
 		// Sort the edges
-		QuickSort(CollectionsMarshal.AsSpan(edges), 0, edges.Count, (CreateConstraints_EdgeHelper inLHS, CreateConstraints_EdgeHelper inRHS) => { return inLHS.mVertex[0] < inRHS.mVertex[0] || (inLHS.mVertex[0] == inRHS.mVertex[0] && inLHS.mVertex[1] < inRHS.mVertex[1]); });
+		QuickSort(CollectionsMarshal.AsSpan(edges), 0, edges.Count, (CreateConstraints_EdgeHelper inLHS, CreateConstraints_EdgeHelper inRHS) => inLHS.mVertex[0] < inRHS.mVertex[0] || (inLHS.mVertex[0] == inRHS.mVertex[0] && inLHS.mVertex[1] < inRHS.mVertex[1]));
 
 		// Only add edges if one of the vertices is movable
 		Action<uint32, uint32, float, float> add_edge = (uint32 inVtx1, uint32 inVtx2, float inCompliance1, float inCompliance2) => {
@@ -191,10 +185,7 @@ public class SoftBodySharedSettings
 
 		// Helper function to get the attributes of a vertex
 		// (a static local function taking the span as a parameter, because a local function may not capture a span)
-		static VertexAttributes attr(ReadOnlySpan<VertexAttributes> inAttributes, uint32 inVertex)
-		{
-			return inAttributes[(int)min(inVertex, (uint)inAttributes.Length - 1)];
-		}
+		static VertexAttributes attr(ReadOnlySpan<VertexAttributes> inAttributes, uint32 inVertex) => inAttributes[(int)min(inVertex, (uint)inAttributes.Length - 1)];
 
 		// Create the constraints
 		float sq_sin_tolerance = Square(Sin(inAngleTolerance));
@@ -676,10 +667,7 @@ public class SoftBodySharedSettings
 			mSkinnedConstraints = new List<uint>(inRHS.mSkinnedConstraints);
 		}
 
-		public uint GetSize()
-		{
-			return (uint)mEdgeConstraints.Count + (uint)mLRAConstraints.Count + (uint)mRodStretchShearConstraints.Count + (uint)mRodBendTwistConstraints.Count + (uint)mDihedralBendConstraints.Count + (uint)mVolumeConstraints.Count + (uint)mSkinnedConstraints.Count;
-		}
+		public uint GetSize() => (uint)mEdgeConstraints.Count + (uint)mLRAConstraints.Count + (uint)mRodStretchShearConstraints.Count + (uint)mRodBendTwistConstraints.Count + (uint)mDihedralBendConstraints.Count + (uint)mVolumeConstraints.Count + (uint)mSkinnedConstraints.Count;
 
 		public List<uint> mEdgeConstraints = new();
 		public List<uint> mLRAConstraints = new();
@@ -961,7 +949,7 @@ public class SoftBodySharedSettings
 		}
 
 		// Sort the parallel groups from big to small (this means the big groups will be scheduled first and have more time to complete)
-		QuickSort(CollectionsMarshal.AsSpan(groups), 0, groups.Count - 1, (Optimize_Group inLHS, Optimize_Group inRHS) => { return inLHS.GetSize() > inRHS.GetSize(); });
+		QuickSort(CollectionsMarshal.AsSpan(groups), 0, groups.Count - 1, (Optimize_Group inLHS, Optimize_Group inRHS) => inLHS.GetSize() > inRHS.GetSize());
 
 		// Make sure we know the closest kinematic vertex so we can sort
 		CalculateClosestKinematic();
@@ -1459,10 +1447,7 @@ public class SoftBodySharedSettings
 				}
 
 		// Function to get the vertex index of a point on the cube
-		Func<uint, uint, uint, uint> vertex_index = (uint inX, uint inY, uint inZ) =>
-		{
-			return inX + inY * inGridSize + inZ * inGridSize * inGridSize;
-		};
+		Func<uint, uint, uint, uint> vertex_index = (uint inX, uint inY, uint inZ) => inX + inY * inGridSize + inZ * inGridSize * inGridSize;
 
 		// Create edges
 		for (uint z = 0; z < inGridSize; ++z)
@@ -1647,7 +1632,7 @@ public class SoftBodySharedSettings
 		/// <summary>
 		/// Check if this is a degenerate face (a face which points to the same vertex twice)
 		/// </summary>
-		public readonly bool IsDegenerate() { return mVertex[0] == mVertex[1] || mVertex[0] == mVertex[2] || mVertex[1] == mVertex[2]; }
+		public readonly bool IsDegenerate() => mVertex[0] == mVertex[1] || mVertex[0] == mVertex[2] || mVertex[1] == mVertex[2];
 
 		/// <summary>
 		/// Indices of the vertices that form the face
@@ -1689,7 +1674,7 @@ public class SoftBodySharedSettings
 		/// <summary>
 		/// Return the lowest vertex index of this constraint
 		/// </summary>
-		public readonly uint32 GetMinVertexIndex() { return min(mVertex[0], mVertex[1]); }
+		public readonly uint32 GetMinVertexIndex() => min(mVertex[0], mVertex[1]);
 
 		/// <summary>
 		/// Indices of the vertices that form the edge
@@ -1753,7 +1738,7 @@ public class SoftBodySharedSettings
 		/// <summary>
 		/// Return the lowest vertex index of this constraint
 		/// </summary>
-		public readonly uint32 GetMinVertexIndex() { return min(min(mVertex[0], mVertex[1]), min(mVertex[2], mVertex[3])); }
+		public readonly uint32 GetMinVertexIndex() => min(min(mVertex[0], mVertex[1]), min(mVertex[2], mVertex[3]));
 
 		/// <summary>
 		/// Indices of the vertices of the 2 triangles that share an edge (the first 2 vertices are the shared edge)
@@ -1802,7 +1787,7 @@ public class SoftBodySharedSettings
 		/// <summary>
 		/// Return the lowest vertex index of this constraint
 		/// </summary>
-		public readonly uint32 GetMinVertexIndex() { return min(min(mVertex[0], mVertex[1]), min(mVertex[2], mVertex[3])); }
+		public readonly uint32 GetMinVertexIndex() => min(min(mVertex[0], mVertex[1]), min(mVertex[2], mVertex[3]));
 
 		/// <summary>
 		/// Indices of the vertices that form the tetrahedron
@@ -1991,7 +1976,7 @@ public class SoftBodySharedSettings
 		/// <summary>
 		/// Return the lowest vertex index of this constraint
 		/// </summary>
-		public readonly uint32 GetMinVertexIndex() { return min(mVertex[0], mVertex[1]); }
+		public readonly uint32 GetMinVertexIndex() => min(mVertex[0], mVertex[1]);
 
 		/// <summary>
 		/// The vertices that are connected. The first vertex should be kinematic, the 2nd dynamic.
@@ -2039,7 +2024,7 @@ public class SoftBodySharedSettings
 		/// <summary>
 		/// Return the lowest vertex index of this constraint
 		/// </summary>
-		public readonly uint32 GetMinVertexIndex() { return min(mVertex[0], mVertex[1]); }
+		public readonly uint32 GetMinVertexIndex() => min(mVertex[0], mVertex[1]);
 
 		/// <summary>
 		/// Indices of the vertices that form the rod
@@ -2253,16 +2238,10 @@ public class SoftBodySharedSettings
 	private struct CalculateClosestKinematic_Open
 	{
 		// Order so that we get the shortest distance first
-		public static bool operator <(in CalculateClosestKinematic_Open inLHS, in CalculateClosestKinematic_Open inRHS)
-		{
-			return inLHS.mDistance > inRHS.mDistance;
-		}
+		public static bool operator <(in CalculateClosestKinematic_Open inLHS, in CalculateClosestKinematic_Open inRHS) => inLHS.mDistance > inRHS.mDistance;
 
 		// Required by C#: not in the source
-		public static bool operator >(in CalculateClosestKinematic_Open inLHS, in CalculateClosestKinematic_Open inRHS)
-		{
-			return inRHS < inLHS;
-		}
+		public static bool operator >(in CalculateClosestKinematic_Open inLHS, in CalculateClosestKinematic_Open inRHS) => inRHS < inLHS;
 
 		public uint32 mVertex;
 		public float mDistance;
@@ -2310,7 +2289,7 @@ public class SoftBodySharedSettings
 				closest_kinematic[(int)v].mHops = 0;
 				closest_kinematic[(int)v].mDistance = 0.0f;
 				to_visit.Add(new CalculateClosestKinematic_Open { mVertex = v, mDistance = 0.0f });
-				BinaryHeapPush(CollectionsMarshal.AsSpan(to_visit), 0, to_visit.Count, (CalculateClosestKinematic_Open inLHS, CalculateClosestKinematic_Open inRHS) => { return inLHS < inRHS; });
+				BinaryHeapPush(CollectionsMarshal.AsSpan(to_visit), 0, to_visit.Count, (CalculateClosestKinematic_Open inLHS, CalculateClosestKinematic_Open inRHS) => inLHS < inRHS);
 			}
 
 		// Visit all vertices remembering the closest kinematic vertex and its distance
@@ -2320,7 +2299,7 @@ public class SoftBodySharedSettings
 		while (to_visit.Count != 0)
 		{
 			// Pop element from the open list
-			BinaryHeapPop(CollectionsMarshal.AsSpan(to_visit), 0, to_visit.Count, (CalculateClosestKinematic_Open inLHS, CalculateClosestKinematic_Open inRHS) => { return inLHS < inRHS; });
+			BinaryHeapPop(CollectionsMarshal.AsSpan(to_visit), 0, to_visit.Count, (CalculateClosestKinematic_Open inLHS, CalculateClosestKinematic_Open inRHS) => inLHS < inRHS);
 			CalculateClosestKinematic_Open current = to_visit[^1];
 			to_visit.RemoveAt(to_visit.Count - 1);
 #if JPH_ENABLE_ASSERTS
@@ -2340,7 +2319,7 @@ public class SoftBodySharedSettings
 					closest_kinematic[(int)v].mHops = closest_kinematic[(int)current.mVertex].mHops + 1;
 					closest_kinematic[(int)v].mDistance = new_distance;
 					to_visit.Add(new CalculateClosestKinematic_Open { mVertex = v, mDistance = new_distance });
-					BinaryHeapPush(CollectionsMarshal.AsSpan(to_visit), 0, to_visit.Count, (CalculateClosestKinematic_Open inLHS, CalculateClosestKinematic_Open inRHS) => { return inLHS < inRHS; });
+					BinaryHeapPush(CollectionsMarshal.AsSpan(to_visit), 0, to_visit.Count, (CalculateClosestKinematic_Open inLHS, CalculateClosestKinematic_Open inRHS) => inLHS < inRHS);
 				}
 			}
 		}

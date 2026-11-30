@@ -52,10 +52,7 @@ public sealed class SharedMutex
 	}
 
 	/// try_lock
-	public bool TryEnterWriteLock()
-	{
-		return Interlocked.CompareExchange(ref mState, -1, 0) == 0;
-	}
+	public bool TryEnterWriteLock() => Interlocked.CompareExchange(ref mState, -1, 0) == 0;
 
 	/// unlock
 	public void ExitWriteLock()

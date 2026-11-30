@@ -58,10 +58,7 @@ public class WheelTV : Wheel
 	/// <summary>
 	/// Override GetSettings and cast to the correct class
 	/// </summary>
-	public WheelSettingsTV GetSettings()
-	{
-		return (WheelSettingsTV)mSettings;
-	}
+	public WheelSettingsTV GetSettings() => (WheelSettingsTV)mSettings;
 
 	/// <summary>
 	/// Update the angular velocity of the wheel based on the angular velocity of the track
@@ -152,10 +149,7 @@ public class TrackedVehicleControllerSettings : VehicleControllerSettings
 	}
 
 	// See: VehicleControllerSettings
-	public override VehicleController ConstructController(VehicleConstraint inConstraint)
-	{
-		return new TrackedVehicleController(this, inConstraint);
-	}
+	public override VehicleController ConstructController(VehicleConstraint inConstraint) => new TrackedVehicleController(this, inConstraint);
 
 	public override void SaveBinaryState(StreamOut inStream)
 	{
@@ -284,15 +278,9 @@ public class TrackedVehicleController : VehicleController
 	/// <summary>
 	/// Value between -1 and 1 for auto transmission and value between 0 and 1 indicating desired driving direction and amount the gas pedal is pressed
 	/// </summary>
-	public void SetForwardInput(float inForward)
-	{
-		mForwardInput = inForward;
-	}
+	public void SetForwardInput(float inForward) => mForwardInput = inForward;
 
-	public float GetForwardInput()
-	{
-		return mForwardInput;
-	}
+	public float GetForwardInput() => mForwardInput;
 
 	/// <summary>
 	/// Value between -1 and 1 indicating an extra multiplier to the rotation rate of the left track (used for steering)
@@ -303,10 +291,7 @@ public class TrackedVehicleController : VehicleController
 		mLeftRatio = inLeftRatio;
 	}
 
-	public float GetLeftRatio()
-	{
-		return mLeftRatio;
-	}
+	public float GetLeftRatio() => mLeftRatio;
 
 	/// <summary>
 	/// Value between -1 and 1 indicating an extra multiplier to the rotation rate of the right track (used for steering)
@@ -317,23 +302,14 @@ public class TrackedVehicleController : VehicleController
 		mRightRatio = inRightRatio;
 	}
 
-	public float GetRightRatio()
-	{
-		return mRightRatio;
-	}
+	public float GetRightRatio() => mRightRatio;
 
 	/// <summary>
 	/// Value between 0 and 1 indicating how strong the brake pedal is pressed
 	/// </summary>
-	public void SetBrakeInput(float inBrake)
-	{
-		mBrakeInput = inBrake;
-	}
+	public void SetBrakeInput(float inBrake) => mBrakeInput = inBrake;
 
-	public float GetBrakeInput()
-	{
-		return mBrakeInput;
-	}
+	public float GetBrakeInput() => mBrakeInput;
 
 	// Get current engine state
 	// const VehicleEngine GetEngine() const { return mEngine; }
@@ -341,10 +317,7 @@ public class TrackedVehicleController : VehicleController
 	/// <summary>
 	/// Get current engine state (writable interface, allows you to make changes to the configuration which will take effect the next time step)
 	/// </summary>
-	public VehicleEngine GetEngine()
-	{
-		return mEngine;
-	}
+	public VehicleEngine GetEngine() => mEngine;
 
 	// Get current transmission state
 	// const VehicleTransmission GetTransmission() const { return mTransmission; }
@@ -352,10 +325,7 @@ public class TrackedVehicleController : VehicleController
 	/// <summary>
 	/// Get current transmission state (writable interface, allows you to make changes to the configuration which will take effect the next time step)
 	/// </summary>
-	public VehicleTransmission GetTransmission()
-	{
-		return mTransmission;
-	}
+	public VehicleTransmission GetTransmission() => mTransmission;
 
 	// Get the tracks this vehicle has
 	// const VehicleTracks GetTracks() const { return mTracks; }
@@ -363,10 +333,7 @@ public class TrackedVehicleController : VehicleController
 	/// <summary>
 	/// Get the tracks this vehicle has (writable interface, allows you to make changes to the configuration which will take effect the next time step)
 	/// </summary>
-	public VehicleTracks GetTracks()
-	{
-		return mTracks;
-	}
+	public VehicleTracks GetTracks() => mTracks;
 
 #if JPH_DEBUG_RENDERER
 	/// <summary>

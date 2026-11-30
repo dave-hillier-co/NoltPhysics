@@ -11,15 +11,12 @@ namespace Nolt;
 // A scene that drops a number of complex convex hulls on a flat floor
 public class ConvexHullPileScene : PerformanceTestScene
 {
-	public override string GetName()
-	{
-		return "ConvexHullPile";
-	}
+	public override string GetName() => "ConvexHullPile";
 
 	public override bool Load(string inAssetPath)
 	{
 		var random = new Mt19937();
-		var random_float = () => { return (float)random.Invoke() / (float)(random.max() - random.min()) * 2.0f - 1.0f; };
+		var random_float = () => (float)random.Invoke() / (float)(random.max() - random.min()) * 2.0f - 1.0f;
 
 		List<Vec3> points = new();
 		int cNumPoints = 40;

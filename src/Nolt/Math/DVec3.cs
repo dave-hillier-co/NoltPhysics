@@ -176,20 +176,17 @@ public struct DVec3 : IHashable
 	/// Vector with all ones
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sOne()
-	{
-		return sReplicate(1.0);
-	}
+	public static DVec3 sOne() => sReplicate(1.0);
 
 	/// <summary>
 	/// Vectors with the principal axis
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sAxisX() { return new DVec3(1, 0, 0); }
+	public static DVec3 sAxisX() => new DVec3(1, 0, 0);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sAxisY() { return new DVec3(0, 1, 0); }
+	public static DVec3 sAxisY() => new DVec3(0, 1, 0);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sAxisZ() { return new DVec3(0, 0, 1); }
+	public static DVec3 sAxisZ() => new DVec3(0, 0, 1);
 
 	/// <summary>
 	/// Replicate inV across all components
@@ -222,10 +219,7 @@ public struct DVec3 : IHashable
 	/// Vector with all NaN's
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sNaN()
-	{
-		return sReplicate(BitConverter.UInt64BitsToDouble(0x7FF8000000000000UL));
-	}
+	public static DVec3 sNaN() => sReplicate(BitConverter.UInt64BitsToDouble(0x7FF8000000000000UL));
 
 	/// <summary>
 	/// Load 3 doubles from memory (reads 64 bits extra which it doesn't use)
@@ -502,10 +496,7 @@ public struct DVec3 : IHashable
 	/// Clamp a vector between min and max (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sClamp(DVec3Arg inV, DVec3Arg inMin, DVec3Arg inMax)
-	{
-		return sMax(sMin(inV, inMax), inMin);
-	}
+	public static DVec3 sClamp(DVec3Arg inV, DVec3Arg inMin, DVec3Arg inMax) => sMax(sMin(inV, inMax), inMin);
 
 	/// <summary>
 	/// Equals (component wise)
@@ -811,19 +802,13 @@ public struct DVec3 : IHashable
 	/// Test if any of the components are true (true is when highest bit of component is set)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool TestAnyTrue()
-	{
-		return GetTrues() != 0;
-	}
+	public readonly bool TestAnyTrue() => GetTrues() != 0;
 
 	/// <summary>
 	/// Test if all components are true (true is when highest bit of component is set)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool TestAllTrue()
-	{
-		return GetTrues() == 0x7;
-	}
+	public readonly bool TestAllTrue() => GetTrues() == 0x7;
 
 	/// <summary>
 	/// Get individual components
@@ -898,9 +883,9 @@ public struct DVec3 : IHashable
 	/// Set individual components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetX(double inX) { mValue = mValue.WithElement(0, inX); }
+	public void SetX(double inX) => mValue = mValue.WithElement(0, inX);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetY(double inY) { mValue = mValue.WithElement(1, inY); }
+	public void SetY(double inY) => mValue = mValue.WithElement(1, inY);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public void SetZ(double inZ) { mValue = mValue.WithElement(3, inZ); mValue = mValue.WithElement(2, inZ); } // Assure Z and W are the same
 
@@ -908,7 +893,7 @@ public struct DVec3 : IHashable
 	/// Set all components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void Set(double inX, double inY, double inZ) { this = new DVec3(inX, inY, inZ); }
+	public void Set(double inX, double inY, double inZ) => this = new DVec3(inX, inY, inZ);
 
 	/// <summary>
 	/// Get double component by index
@@ -929,13 +914,10 @@ public struct DVec3 : IHashable
 	/// Comparison
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool operator ==(DVec3 inLHS, DVec3Arg inV2)
-	{
-		return sEquals(inLHS, inV2).TestAllTrue();
-	}
+	public static bool operator ==(DVec3 inLHS, DVec3Arg inV2) => sEquals(inLHS, inV2).TestAllTrue();
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool operator !=(DVec3 inLHS, DVec3Arg inV2) { return !(inLHS == inV2); }
+	public static bool operator !=(DVec3 inLHS, DVec3Arg inV2) => !(inLHS == inV2);
 
 	public override readonly bool Equals(object? inObj) => inObj is DVec3 inOther && this == inOther;
 
@@ -945,28 +927,19 @@ public struct DVec3 : IHashable
 	/// Test if two vectors are close
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool IsClose(DVec3Arg inV2, double inMaxDistSq = 1.0e-24)
-	{
-		return (inV2 - this).LengthSq() <= inMaxDistSq;
-	}
+	public readonly bool IsClose(DVec3Arg inV2, double inMaxDistSq = 1.0e-24) => (inV2 - this).LengthSq() <= inMaxDistSq;
 
 	/// <summary>
 	/// Test if vector is near zero
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool IsNearZero(double inMaxDistSq = 1.0e-24)
-	{
-		return LengthSq() <= inMaxDistSq;
-	}
+	public readonly bool IsNearZero(double inMaxDistSq = 1.0e-24) => LengthSq() <= inMaxDistSq;
 
 	/// <summary>
 	/// Test if length^2 of this vector is within the range [1 - inTolerance, 1 + inTolerance]
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool IsNormalized(double inTolerance = 1.0e-12)
-	{
-		return Math.Abs(LengthSq() - 1.0) <= inTolerance;
-	}
+	public readonly bool IsNormalized(double inTolerance = 1.0e-12) => Math.Abs(LengthSq() - 1.0) <= inTolerance;
 
 	/// <summary>
 	/// Test if vector contains NaN elements
@@ -1321,10 +1294,7 @@ public struct DVec3 : IHashable
 	/// Reciprocal vector (1 / value) for each of the components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly DVec3 Reciprocal()
-	{
-		return sOne() / mValue;
-	}
+	public readonly DVec3 Reciprocal() => sOne() / mValue;
 
 	/// <summary>
 	/// Cross product
@@ -1395,28 +1365,19 @@ public struct DVec3 : IHashable
 	/// Squared length of vector
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly double LengthSq()
-	{
-		return Dot(this);
-	}
+	public readonly double LengthSq() => Dot(this);
 
 	/// <summary>
 	/// Length of vector
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly double Length()
-	{
-		return JPH.Sqrt(Dot(this));
-	}
+	public readonly double Length() => JPH.Sqrt(Dot(this));
 
 	/// <summary>
 	/// Normalize vector
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly DVec3 Normalized()
-	{
-		return this / Length();
-	}
+	public readonly DVec3 Normalized() => this / Length();
 
 	/// <summary>
 	/// Component wise square root
@@ -1514,10 +1475,7 @@ public struct DVec3 : IHashable
 	/// Internal helper function that ensures that the Z component is replicated to the W component to prevent divisions by zero
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vector256<double> sFixW(Vector256<double> inValue)
-	{
-		return inValue;
-	}
+	public static Vector256<double> sFixW(Vector256<double> inValue) => inValue;
 
 	/// <summary>
 	/// Representations of true and false for boolean operations
@@ -1532,5 +1490,5 @@ public struct DVec3 : IHashable
 	// static_assert(std::is_trivially_default_constructible<DVec3>() && std::is_trivially_copyable<DVec3>(), "Is supposed to be a trivial type!");
 
 	// Create a std::hash/JPH::Hash for DVec3
-	public readonly uint64 GetHash() { return HashCombineArgs(GetX(), GetY(), GetZ()); }
+	public readonly uint64 GetHash() => HashCombineArgs(GetX(), GetY(), GetZ());
 }

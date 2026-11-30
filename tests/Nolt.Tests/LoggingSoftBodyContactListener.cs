@@ -31,10 +31,7 @@ public class LoggingSoftBodyContactListener : SoftBodyContactListener
 	}
 
 	// Value to return from the OnSoftBodyContactValidate callback
-	public void SetValidateValueToReturn(SoftBodyValidateResult inValue)
-	{
-		mValidateValueToReturn = inValue;
-	}
+	public void SetValidateValueToReturn(SoftBodyValidateResult inValue) => mValidateValueToReturn = inValue;
 
 	public override SoftBodyValidateResult OnSoftBodyContactValidate(Body inSoftBody, Body inOtherBody, ref SoftBodyContactSettings ioSettings)
 	{
@@ -60,20 +57,11 @@ public class LoggingSoftBodyContactListener : SoftBodyContactListener
 			mLog.Add(new LogEntry { mType = EType.Add, mSoftBodyID = inSoftBody.GetID(), mOtherBodyID = entry });
 	}
 
-	public void Clear()
-	{
-		mLog.Clear();
-	}
+	public void Clear() => mLog.Clear();
 
-	public size_t GetEntryCount()
-	{
-		return (size_t)mLog.Count;
-	}
+	public size_t GetEntryCount() => (size_t)mLog.Count;
 
-	public ref readonly LogEntry GetEntry(size_t inIdx)
-	{
-		return ref CollectionsMarshal.AsSpan(mLog)[(int)inIdx];
-	}
+	public ref readonly LogEntry GetEntry(size_t inIdx) => ref CollectionsMarshal.AsSpan(mLog)[(int)inIdx];
 
 	// Find the first event of a given type involving the specified soft body and other body
 	public int Find(EType inType, in BodyID inSoftBodyID, in BodyID inOtherBodyID)
@@ -88,10 +76,7 @@ public class LoggingSoftBodyContactListener : SoftBodyContactListener
 	}
 
 	// Check if an event of a given type involving the specified soft body and other body exists
-	public bool Contains(EType inType, in BodyID inSoftBodyID, in BodyID inOtherBodyID)
-	{
-		return Find(inType, inSoftBodyID, inOtherBodyID) >= 0;
-	}
+	public bool Contains(EType inType, in BodyID inSoftBodyID, in BodyID inOtherBodyID) => Find(inType, inSoftBodyID, inOtherBodyID) >= 0;
 
 	private readonly Lock mLogMutex = new(); // Callbacks may be made from multiple threads, protect the log
 	private readonly List<LogEntry> mLog = new();

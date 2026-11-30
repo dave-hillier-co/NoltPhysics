@@ -19,20 +19,15 @@ public delegate bool AssertFailedFunction(string inExpression, string? inMessage
 
 public static partial class JPH
 {
-	private static void DummyTrace(string inMessage)
-	{
+	private static void DummyTrace(string inMessage) =>
 		// Please override the 'Trace' function pointer with your own implementation so you can see the output of the physics system.
 		// Triggering a breakpoint to make it obvious that this needs to be done.
 		Assert(false, "Please override Trace");
-	}
 
 	public static TraceFunction Trace = DummyTrace;
 
 #if JPH_ENABLE_ASSERTS
-	private static bool DummyAssertFailed(string inExpression, string? inMessage, string inFile, uint inLine)
-	{
-		return true; // Trigger breakpoint
-	}
+	private static bool DummyAssertFailed(string inExpression, string? inMessage, string inFile, uint inLine) => true; // Trigger breakpoint
 
 	public static AssertFailedFunction AssertFailed = DummyAssertFailed;
 #endif

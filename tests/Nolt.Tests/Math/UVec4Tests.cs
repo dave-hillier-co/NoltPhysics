@@ -77,10 +77,7 @@ public class UVec4Tests
 	}
 
 	[Fact]
-	public void TestUVec4Replicate()
-	{
-		CHECK(UVec4.sReplicate(2) == new UVec4(2, 2, 2, 2));
-	}
+	public void TestUVec4Replicate() => CHECK(UVec4.sReplicate(2) == new UVec4(2, 2, 2, 2));
 
 	[Fact]
 	public void TestUVec4MinMax()

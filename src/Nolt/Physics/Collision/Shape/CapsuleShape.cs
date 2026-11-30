@@ -28,18 +28,12 @@ public sealed class CapsuleShapeSettings : ConvexShapeSettings
 	/// <summary>
 	/// Check if this is a valid capsule shape
 	/// </summary>
-	public bool IsValid()
-	{
-		return mRadius > 0.0f && mHalfHeightOfCylinder >= 0.0f;
-	}
+	public bool IsValid() => mRadius > 0.0f && mHalfHeightOfCylinder >= 0.0f;
 
 	/// <summary>
 	/// Checks if the settings of this capsule make this shape a sphere
 	/// </summary>
-	public bool IsSphere()
-	{
-		return mHalfHeightOfCylinder == 0.0f;
-	}
+	public bool IsSphere() => mHalfHeightOfCylinder == 0.0f;
 
 	/// <summary>
 	/// Create a shape according to the settings specified by this object.
@@ -138,18 +132,12 @@ public sealed class CapsuleShape : ConvexShape
 	/// <summary>
 	/// Radius of the cylinder
 	/// </summary>
-	public float GetRadius()
-	{
-		return mRadius;
-	}
+	public float GetRadius() => mRadius;
 
 	/// <summary>
 	/// Get half of the height of the cylinder
 	/// </summary>
-	public float GetHalfHeightOfCylinder()
-	{
-		return mHalfHeightOfCylinder;
-	}
+	public float GetHalfHeightOfCylinder() => mHalfHeightOfCylinder;
 
 	// See Shape::GetLocalBounds
 	public override AABox GetLocalBounds()
@@ -174,10 +162,7 @@ public sealed class CapsuleShape : ConvexShape
 	// using Shape::GetWorldSpaceBounds;
 
 	// See Shape::GetInnerRadius
-	public override float GetInnerRadius()
-	{
-		return mRadius;
-	}
+	public override float GetInnerRadius() => mRadius;
 
 	// See Shape::GetMassProperties
 	public override MassProperties GetMassProperties()
@@ -420,10 +405,7 @@ public sealed class CapsuleShape : ConvexShape
 	}
 
 	// See Shape::GetTrianglesNext
-	public override int GetTrianglesNext(ref GetTrianglesContext ioContext, int inMaxTrianglesRequested, Span<Float3> outTriangleVertices, Span<PhysicsMaterial> outMaterials = default)
-	{
-		return Unsafe.Unbox<GetTrianglesContextMultiVertexList>(ioContext.mData).GetTrianglesNext(inMaxTrianglesRequested, outTriangleVertices, outMaterials);
-	}
+	public override int GetTrianglesNext(ref GetTrianglesContext ioContext, int inMaxTrianglesRequested, Span<Float3> outTriangleVertices, Span<PhysicsMaterial> outMaterials = default) => Unsafe.Unbox<GetTrianglesContextMultiVertexList>(ioContext.mData).GetTrianglesNext(inMaxTrianglesRequested, outTriangleVertices, outMaterials);
 
 	// See Shape
 	public override void SaveBinaryState(StreamOut inStream)
@@ -435,22 +417,13 @@ public sealed class CapsuleShape : ConvexShape
 	}
 
 	// See Shape::GetStats
-	public override Stats GetStats()
-	{
-		return new Stats((size_t)Unsafe.SizeOf<CapsuleShape>(), 0);
-	}
+	public override Stats GetStats() => new Stats((size_t)Unsafe.SizeOf<CapsuleShape>(), 0);
 
 	// See Shape::GetVolume
-	public override float GetVolume()
-	{
-		return 4.0f / 3.0f * JPH_PI * Cubed(mRadius) + 2.0f * JPH_PI * mHalfHeightOfCylinder * Square(mRadius);
-	}
+	public override float GetVolume() => 4.0f / 3.0f * JPH_PI * Cubed(mRadius) + 2.0f * JPH_PI * mHalfHeightOfCylinder * Square(mRadius);
 
 	// See Shape::IsValidScale
-	public override bool IsValidScale(Vec3Arg inScale)
-	{
-		return base.IsValidScale(inScale) && ScaleHelpers.IsUniformScale(inScale.Abs());
-	}
+	public override bool IsValidScale(Vec3Arg inScale) => base.IsValidScale(inScale) && ScaleHelpers.IsUniformScale(inScale.Abs());
 
 	// See Shape::MakeScaleValid
 	public override Vec3 MakeScaleValid(Vec3Arg inScale)
@@ -499,16 +472,10 @@ public sealed class CapsuleShape : ConvexShape
 				return -mHalfHeightOfCylinder;
 		}
 
-		public override float GetConvexRadius()
-		{
-			return mConvexRadius;
-		}
+		public override float GetConvexRadius() => mConvexRadius;
 
 		// Port: not in the source, for CapsuleNoConvexSupport
-		internal Vec3 GetHalfHeightOfCylinder()
-		{
-			return mHalfHeightOfCylinder;
-		}
+		internal Vec3 GetHalfHeightOfCylinder() => mHalfHeightOfCylinder;
 
 		private Vec3 mHalfHeightOfCylinder;
 		private float mConvexRadius;
@@ -555,10 +522,7 @@ public sealed class CapsuleShape : ConvexShape
 				return radius - mHalfHeightOfCylinder;
 		}
 
-		public override float GetConvexRadius()
-		{
-			return 0.0f;
-		}
+		public override float GetConvexRadius() => 0.0f;
 
 		private Vec3 mHalfHeightOfCylinder;
 		private float mRadius;

@@ -35,10 +35,7 @@ public struct Triangle
 	/// <summary>
 	/// Get center of triangle
 	/// </summary>
-	public readonly Vec3 GetCentroid()
-	{
-		return (Vec3.sLoadFloat3Unsafe(mV[0]) + Vec3.sLoadFloat3Unsafe(mV[1]) + Vec3.sLoadFloat3Unsafe(mV[2])) * (1.0f / 3.0f);
-	}
+	public readonly Vec3 GetCentroid() => (Vec3.sLoadFloat3Unsafe(mV[0]) + Vec3.sLoadFloat3Unsafe(mV[1]) + Vec3.sLoadFloat3Unsafe(mV[2])) * (1.0f / 3.0f);
 
 	[System.Runtime.CompilerServices.InlineArray(3)]
 	public struct mV_Array

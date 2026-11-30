@@ -15,28 +15,16 @@ public class ContactConstraintManagerLayoutTests
 		return type;
 	}
 
-	private static int SizeOf(Type inType)
-	{
-		return (int)typeof(Unsafe).GetMethod(nameof(Unsafe.SizeOf))!.MakeGenericMethod(inType).Invoke(null, null)!;
-	}
+	private static int SizeOf(Type inType) => (int)typeof(Unsafe).GetMethod(nameof(Unsafe.SizeOf))!.MakeGenericMethod(inType).Invoke(null, null)!;
 
 	[Fact]
-	public void CachedContactPointIs28Bytes()
-	{
-		Xunit.Assert.Equal(28, SizeOf(NestedType("CachedContactPoint")));
-	}
+	public void CachedContactPointIs28Bytes() => Xunit.Assert.Equal(28, SizeOf(NestedType("CachedContactPoint")));
 
 	[Fact]
-	public void CachedManifoldIs60Bytes()
-	{
-		Xunit.Assert.Equal(60, SizeOf(NestedType("CachedManifold")));
-	}
+	public void CachedManifoldIs60Bytes() => Xunit.Assert.Equal(60, SizeOf(NestedType("CachedManifold")));
 
 	[Fact]
-	public void CachedBodyPairIs28Bytes()
-	{
-		Xunit.Assert.Equal(28, SizeOf(NestedType("CachedBodyPair")));
-	}
+	public void CachedBodyPairIs28Bytes() => Xunit.Assert.Equal(28, SizeOf(NestedType("CachedBodyPair")));
 
 	[Fact]
 	public void ManifoldMapEntryIs80Bytes()

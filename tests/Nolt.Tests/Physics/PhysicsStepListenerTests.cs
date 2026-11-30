@@ -71,24 +71,15 @@ public class StepListenerTest
 
 	// Test the step listeners with a single collision step
 	[Fact]
-	public void TestStepListener1()
-	{
-		DoTest(1);
-	}
+	public void TestStepListener1() => DoTest(1);
 
 	// Test the step listeners with two collision steps
 	[Fact]
-	public void TestStepListener2()
-	{
-		DoTest(2);
-	}
+	public void TestStepListener2() => DoTest(2);
 
 	// Test the step listeners with four collision steps
 	[Fact]
-	public void TestStepListener4()
-	{
-		DoTest(4);
-	}
+	public void TestStepListener4() => DoTest(4);
 
 	// Activate a body in a step listener
 	private class TestActivateInStepListener_MyStepListener : PhysicsStepListener

@@ -27,10 +27,7 @@ public sealed class FixedConstraintSettings : TwoBodyConstraintSettings
 	/// <summary>
 	/// Create an instance of this constraint
 	/// </summary>
-	public override TwoBodyConstraint Create(Body inBody1, Body inBody2)
-	{
-		return new FixedConstraint(inBody1, inBody2, this);
-	}
+	public override TwoBodyConstraint Create(Body inBody1, Body inBody2) => new FixedConstraint(inBody1, inBody2, this);
 
 	/// <summary>
 	/// This determines in which space the constraint is setup, all properties below should be in the specified space
@@ -141,7 +138,7 @@ public sealed class FixedConstraint : TwoBodyConstraint
 	}
 
 	// Generic interface of a constraint
-	public override EConstraintSubType GetSubType() { return EConstraintSubType.Fixed; }
+	public override EConstraintSubType GetSubType() => EConstraintSubType.Fixed;
 
 	public override void NotifyShapeChanged(in BodyID inBodyID, Vec3Arg inDeltaCOM)
 	{
@@ -243,14 +240,14 @@ public sealed class FixedConstraint : TwoBodyConstraint
 	}
 
 	// See: TwoBodyConstraint
-	public override Mat44 GetConstraintToBody1Matrix() { return Mat44.sTranslation(mLocalSpacePosition1); }
-	public override Mat44 GetConstraintToBody2Matrix() { return Mat44.sRotationTranslation(mInvInitialOrientation, mLocalSpacePosition2); }
+	public override Mat44 GetConstraintToBody1Matrix() => Mat44.sTranslation(mLocalSpacePosition1);
+	public override Mat44 GetConstraintToBody2Matrix() => Mat44.sRotationTranslation(mInvInitialOrientation, mLocalSpacePosition2);
 
 	/// <summary>
 	/// @name Get Lagrange multiplier from last physics update (the linear/angular impulse applied to satisfy the constraint)
 	/// </summary>
-	public Vec3 GetTotalLambdaPosition() { return mPointConstraintPart.GetTotalLambda(); }
-	public Vec3 GetTotalLambdaRotation() { return mRotationConstraintPart.GetTotalLambda(); }
+	public Vec3 GetTotalLambdaPosition() => mPointConstraintPart.GetTotalLambda();
+	public Vec3 GetTotalLambdaRotation() => mRotationConstraintPart.GetTotalLambda();
 
 	// CONFIGURATION PROPERTIES FOLLOW
 

@@ -120,18 +120,12 @@ public class WheelWV : Wheel
 	/// <summary>
 	/// Override GetSettings and cast to the correct class
 	/// </summary>
-	public WheelSettingsWV GetSettings()
-	{
-		return (WheelSettingsWV)mSettings;
-	}
+	public WheelSettingsWV GetSettings() => (WheelSettingsWV)mSettings;
 
 	/// <summary>
 	/// Apply a torque (N m) to the wheel for a particular delta time
 	/// </summary>
-	public void ApplyTorque(float inTorque, float inDeltaTime)
-	{
-		mAngularVelocity += inTorque * inDeltaTime / GetSettings().mInertia;
-	}
+	public void ApplyTorque(float inTorque, float inDeltaTime) => mAngularVelocity += inTorque * inDeltaTime / GetSettings().mInertia;
 
 	/// <summary>
 	/// Update the wheel rotation based on the current angular velocity
@@ -221,10 +215,7 @@ public class WheelWV : Wheel
 public class WheeledVehicleControllerSettings : VehicleControllerSettings
 {
 	// See: VehicleControllerSettings
-	public override VehicleController ConstructController(VehicleConstraint inConstraint)
-	{
-		return new WheeledVehicleController(this, inConstraint);
-	}
+	public override VehicleController ConstructController(VehicleConstraint inConstraint) => new WheeledVehicleController(this, inConstraint);
 
 	// See: VehicleControllerSettings
 	public override void SaveBinaryState(StreamOut inStream)
@@ -357,30 +348,30 @@ public class WheeledVehicleController : VehicleController
 	/// <summary>
 	/// Value between -1 and 1 for auto transmission and value between 0 and 1 indicating desired driving direction and amount the gas pedal is pressed
 	/// </summary>
-	public void SetForwardInput(float inForward) { mForwardInput = inForward; }
+	public void SetForwardInput(float inForward) => mForwardInput = inForward;
 
-	public float GetForwardInput() { return mForwardInput; }
+	public float GetForwardInput() => mForwardInput;
 
 	/// <summary>
 	/// Value between -1 and 1 indicating desired steering angle (1 = right)
 	/// </summary>
-	public void SetRightInput(float inRight) { mRightInput = inRight; }
+	public void SetRightInput(float inRight) => mRightInput = inRight;
 
-	public float GetRightInput() { return mRightInput; }
+	public float GetRightInput() => mRightInput;
 
 	/// <summary>
 	/// Value between 0 and 1 indicating how strong the brake pedal is pressed
 	/// </summary>
-	public void SetBrakeInput(float inBrake) { mBrakeInput = inBrake; }
+	public void SetBrakeInput(float inBrake) => mBrakeInput = inBrake;
 
-	public float GetBrakeInput() { return mBrakeInput; }
+	public float GetBrakeInput() => mBrakeInput;
 
 	/// <summary>
 	/// Value between 0 and 1 indicating how strong the hand brake is pulled
 	/// </summary>
-	public void SetHandBrakeInput(float inHandBrake) { mHandBrakeInput = inHandBrake; }
+	public void SetHandBrakeInput(float inHandBrake) => mHandBrakeInput = inHandBrake;
 
-	public float GetHandBrakeInput() { return mHandBrakeInput; }
+	public float GetHandBrakeInput() => mHandBrakeInput;
 
 	/// <summary>
 	/// Get current engine state
@@ -391,7 +382,7 @@ public class WheeledVehicleController : VehicleController
 	/// <summary>
 	/// Get current engine state (writable interface, allows you to make changes to the configuration which will take effect the next time step)
 	/// </summary>
-	public VehicleEngine GetEngine() { return mEngine; }
+	public VehicleEngine GetEngine() => mEngine;
 
 	/// <summary>
 	/// Get current transmission state
@@ -402,7 +393,7 @@ public class WheeledVehicleController : VehicleController
 	/// <summary>
 	/// Get current transmission state (writable interface, allows you to make changes to the configuration which will take effect the next time step)
 	/// </summary>
-	public VehicleTransmission GetTransmission() { return mTransmission; }
+	public VehicleTransmission GetTransmission() => mTransmission;
 
 	/// <summary>
 	/// Get the differentials this vehicle has
@@ -413,14 +404,14 @@ public class WheeledVehicleController : VehicleController
 	/// <summary>
 	/// Get the differentials this vehicle has (writable interface, allows you to make changes to the configuration which will take effect the next time step)
 	/// </summary>
-	public List<VehicleDifferentialSettings> GetDifferentials() { return mDifferentials; }
+	public List<VehicleDifferentialSettings> GetDifferentials() => mDifferentials;
 
 	/// <summary>
 	/// Ratio max / min average wheel speed of each differential (measured at the clutch).
 	/// </summary>
-	public float GetDifferentialLimitedSlipRatio() { return mDifferentialLimitedSlipRatio; }
+	public float GetDifferentialLimitedSlipRatio() => mDifferentialLimitedSlipRatio;
 
-	public void SetDifferentialLimitedSlipRatio(float inV) { mDifferentialLimitedSlipRatio = inV; }
+	public void SetDifferentialLimitedSlipRatio(float inV) => mDifferentialLimitedSlipRatio = inV;
 
 	/// <summary>
 	/// Get the average wheel speed of all driven wheels (measured at the clutch)
@@ -449,9 +440,9 @@ public class WheeledVehicleController : VehicleController
 	// using TireMaxImpulseCallback = function<void(uint inWheelIndex, float &outLongitudinalImpulse, float &outLateralImpulse, float inSuspensionImpulse, float inLongitudinalFriction, float inLateralFriction, float inLongitudinalSlip, float inLateralSlip, float inDeltaTime)>;
 	public delegate void TireMaxImpulseCallback(uint inWheelIndex, out float outLongitudinalImpulse, out float outLateralImpulse, float inSuspensionImpulse, float inLongitudinalFriction, float inLateralFriction, float inLongitudinalSlip, float inLateralSlip, float inDeltaTime);
 
-	public TireMaxImpulseCallback GetTireMaxImpulseCallback() { return mTireMaxImpulseCallback; }
+	public TireMaxImpulseCallback GetTireMaxImpulseCallback() => mTireMaxImpulseCallback;
 
-	public void SetTireMaxImpulseCallback(TireMaxImpulseCallback inTireMaxImpulseCallback) { mTireMaxImpulseCallback = inTireMaxImpulseCallback; }
+	public void SetTireMaxImpulseCallback(TireMaxImpulseCallback inTireMaxImpulseCallback) => mTireMaxImpulseCallback = inTireMaxImpulseCallback;
 
 #if JPH_DEBUG_RENDERER
 	/// <summary>

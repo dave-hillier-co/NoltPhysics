@@ -102,49 +102,29 @@ public sealed class PlaneShape : Shape
 	/// <summary>
 	/// Get the plane
 	/// </summary>
-	public ref readonly Plane GetPlane()
-	{
-		return ref mPlane;
-	}
+	public ref readonly Plane GetPlane() => ref mPlane;
 
 	/// <summary>
 	/// Get the half-extent of the bounding box of the plane
 	/// </summary>
-	public float GetHalfExtent()
-	{
-		return mHalfExtent;
-	}
+	public float GetHalfExtent() => mHalfExtent;
 
 	// See Shape::MustBeStatic
-	public override bool MustBeStatic()
-	{
-		return true;
-	}
+	public override bool MustBeStatic() => true;
 
 	// See Shape::GetLocalBounds
-	public override AABox GetLocalBounds()
-	{
-		return mLocalBounds;
-	}
+	public override AABox GetLocalBounds() => mLocalBounds;
 
 	// See Shape::GetSubShapeIDBitsRecursive
-	public override uint GetSubShapeIDBitsRecursive()
-	{
-		return 0;
-	}
+	public override uint GetSubShapeIDBitsRecursive() => 0;
 
 	// See Shape::GetInnerRadius
-	public override float GetInnerRadius()
-	{
-		return 0.0f;
-	}
+	public override float GetInnerRadius() => 0.0f;
 
 	// See Shape::GetMassProperties
-	public override MassProperties GetMassProperties()
-	{
+	public override MassProperties GetMassProperties() =>
 		// Object should always be static, return default mass properties
-		return new MassProperties();
-	}
+		new MassProperties();
 
 	// See Shape::GetMaterial
 	public override PhysicsMaterial? GetMaterial(in SubShapeID inSubShapeID)
@@ -409,29 +389,17 @@ public sealed class PlaneShape : Shape
 	}
 
 	// See Shape::GetStats
-	public override Stats GetStats()
-	{
-		return new Stats((size_t)Unsafe.SizeOf<PlaneShape>(), 0);
-	}
+	public override Stats GetStats() => new Stats((size_t)Unsafe.SizeOf<PlaneShape>(), 0);
 
 	// See Shape::GetVolume
-	public override float GetVolume()
-	{
-		return 0;
-	}
+	public override float GetVolume() => 0;
 
 	/// <summary>
 	/// Material of the shape
 	/// </summary>
-	public void SetMaterial(PhysicsMaterial? inMaterial)
-	{
-		mMaterial = inMaterial;
-	}
+	public void SetMaterial(PhysicsMaterial? inMaterial) => mMaterial = inMaterial;
 
-	public PhysicsMaterial? GetMaterial()
-	{
-		return mMaterial ?? PhysicsMaterialRefC.sDefault;
-	}
+	public PhysicsMaterial? GetMaterial() => mMaterial ?? PhysicsMaterialRefC.sDefault;
 
 	// Register shape functions with the registry
 	public static unsafe void sRegister()

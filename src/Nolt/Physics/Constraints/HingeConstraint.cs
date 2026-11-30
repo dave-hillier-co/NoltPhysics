@@ -31,10 +31,7 @@ public sealed class HingeConstraintSettings : TwoBodyConstraintSettings
 	/// <summary>
 	/// Create an instance of this constraint
 	/// </summary>
-	public override TwoBodyConstraint Create(Body inBody1, Body inBody2)
-	{
-		return new HingeConstraint(inBody1, inBody2, this);
-	}
+	public override TwoBodyConstraint Create(Body inBody1, Body inBody2) => new HingeConstraint(inBody1, inBody2, this);
 
 	/// <summary>
 	/// This determines in which space the constraint is setup, all properties below should be in the specified space
@@ -167,10 +164,7 @@ public sealed class HingeConstraint : TwoBodyConstraint
 	}
 
 	// Generic interface of a constraint
-	public override EConstraintSubType GetSubType()
-	{
-		return EConstraintSubType.Hinge;
-	}
+	public override EConstraintSubType GetSubType() => EConstraintSubType.Hinge;
 
 	public override void NotifyShapeChanged(in BodyID inBodyID, Vec3Arg inDeltaCOM)
 	{
@@ -371,53 +365,29 @@ public sealed class HingeConstraint : TwoBodyConstraint
 	}
 
 	// See: TwoBodyConstraint
-	public override Mat44 GetConstraintToBody1Matrix()
-	{
-		return new Mat44(new Vec4(mLocalSpaceHingeAxis1, 0), new Vec4(mLocalSpaceNormalAxis1, 0), new Vec4(mLocalSpaceHingeAxis1.Cross(mLocalSpaceNormalAxis1), 0), new Vec4(mLocalSpacePosition1, 1));
-	}
+	public override Mat44 GetConstraintToBody1Matrix() => new Mat44(new Vec4(mLocalSpaceHingeAxis1, 0), new Vec4(mLocalSpaceNormalAxis1, 0), new Vec4(mLocalSpaceHingeAxis1.Cross(mLocalSpaceNormalAxis1), 0), new Vec4(mLocalSpacePosition1, 1));
 
-	public override Mat44 GetConstraintToBody2Matrix()
-	{
-		return new Mat44(new Vec4(mLocalSpaceHingeAxis2, 0), new Vec4(mLocalSpaceNormalAxis2, 0), new Vec4(mLocalSpaceHingeAxis2.Cross(mLocalSpaceNormalAxis2), 0), new Vec4(mLocalSpacePosition2, 1));
-	}
+	public override Mat44 GetConstraintToBody2Matrix() => new Mat44(new Vec4(mLocalSpaceHingeAxis2, 0), new Vec4(mLocalSpaceNormalAxis2, 0), new Vec4(mLocalSpaceHingeAxis2.Cross(mLocalSpaceNormalAxis2), 0), new Vec4(mLocalSpacePosition2, 1));
 
 	/// <summary>
 	/// Get the attachment point for body 1 relative to body 1 COM (transform by Body::GetCenterOfMassTransform to take to world space)
 	/// </summary>
-	public Vec3 GetLocalSpacePoint1()
-	{
-		return mLocalSpacePosition1;
-	}
+	public Vec3 GetLocalSpacePoint1() => mLocalSpacePosition1;
 
 	/// <summary>
 	/// Get the attachment point for body 2 relative to body 2 COM (transform by Body::GetCenterOfMassTransform to take to world space)
 	/// </summary>
-	public Vec3 GetLocalSpacePoint2()
-	{
-		return mLocalSpacePosition2;
-	}
+	public Vec3 GetLocalSpacePoint2() => mLocalSpacePosition2;
 
 	// Local space hinge directions (transform direction by Body::GetCenterOfMassTransform to take to world space)
-	public Vec3 GetLocalSpaceHingeAxis1()
-	{
-		return mLocalSpaceHingeAxis1;
-	}
+	public Vec3 GetLocalSpaceHingeAxis1() => mLocalSpaceHingeAxis1;
 
-	public Vec3 GetLocalSpaceHingeAxis2()
-	{
-		return mLocalSpaceHingeAxis2;
-	}
+	public Vec3 GetLocalSpaceHingeAxis2() => mLocalSpaceHingeAxis2;
 
 	// Local space normal directions (transform direction by Body::GetCenterOfMassTransform to take to world space)
-	public Vec3 GetLocalSpaceNormalAxis1()
-	{
-		return mLocalSpaceNormalAxis1;
-	}
+	public Vec3 GetLocalSpaceNormalAxis1() => mLocalSpaceNormalAxis1;
 
-	public Vec3 GetLocalSpaceNormalAxis2()
-	{
-		return mLocalSpaceNormalAxis2;
-	}
+	public Vec3 GetLocalSpaceNormalAxis2() => mLocalSpaceNormalAxis2;
 
 	/// <summary>
 	/// Get the current rotation angle from the rest position
@@ -431,21 +401,12 @@ public sealed class HingeConstraint : TwoBodyConstraint
 	}
 
 	// Friction control
-	public void SetMaxFrictionTorque(float inFrictionTorque)
-	{
-		mMaxFrictionTorque = inFrictionTorque;
-	}
+	public void SetMaxFrictionTorque(float inFrictionTorque) => mMaxFrictionTorque = inFrictionTorque;
 
-	public float GetMaxFrictionTorque()
-	{
-		return mMaxFrictionTorque;
-	}
+	public float GetMaxFrictionTorque() => mMaxFrictionTorque;
 
 	// Motor settings
-	public ref MotorSettings GetMotorSettings()
-	{
-		return ref mMotorSettings;
-	}
+	public ref MotorSettings GetMotorSettings() => ref mMotorSettings;
 
 	// const MotorSettings & GetMotorSettings() const { return mMotorSettings; }
 	// public ref readonly MotorSettings GetMotorSettings()
@@ -460,30 +421,15 @@ public sealed class HingeConstraint : TwoBodyConstraint
 		mMotorState = inState;
 	}
 
-	public EMotorState GetMotorState()
-	{
-		return mMotorState;
-	}
+	public EMotorState GetMotorState() => mMotorState;
 
-	public void SetTargetAngularVelocity(float inAngularVelocity)
-	{
-		mTargetAngularVelocity = inAngularVelocity;
-	} // rad/s
+	public void SetTargetAngularVelocity(float inAngularVelocity) => mTargetAngularVelocity = inAngularVelocity; // rad/s
 
-	public float GetTargetAngularVelocity()
-	{
-		return mTargetAngularVelocity;
-	}
+	public float GetTargetAngularVelocity() => mTargetAngularVelocity;
 
-	public void SetTargetAngle(float inAngle)
-	{
-		mTargetAngle = mHasLimits ? Clamp(inAngle, mLimitsMin, mLimitsMax) : inAngle;
-	} // rad
+	public void SetTargetAngle(float inAngle) => mTargetAngle = mHasLimits ? Clamp(inAngle, mLimitsMin, mLimitsMax) : inAngle; // rad
 
-	public float GetTargetAngle()
-	{
-		return mTargetAngle;
-	}
+	public float GetTargetAngle() => mTargetAngle;
 
 	/// <summary>
 	/// Set the target orientation in body space (R2 = R1 * inOrientation, where R1 and R2 are the world space rotations for body 1 and 2).
@@ -521,28 +467,16 @@ public sealed class HingeConstraint : TwoBodyConstraint
 		mHasLimits = mLimitsMin > -JPH_PI || mLimitsMax < JPH_PI;
 	}
 
-	public float GetLimitsMin()
-	{
-		return mLimitsMin;
-	}
+	public float GetLimitsMin() => mLimitsMin;
 
-	public float GetLimitsMax()
-	{
-		return mLimitsMax;
-	}
+	public float GetLimitsMax() => mLimitsMax;
 
-	public bool HasLimits()
-	{
-		return mHasLimits;
-	}
+	public bool HasLimits() => mHasLimits;
 
 	/// <summary>
 	/// Update the limits spring settings
 	/// </summary>
-	public ref SpringSettings GetLimitsSpringSettings()
-	{
-		return ref mLimitsSpringSettings;
-	}
+	public ref SpringSettings GetLimitsSpringSettings() => ref mLimitsSpringSettings;
 
 	// const SpringSettings & GetLimitsSpringSettings() const { return mLimitsSpringSettings; }
 	// public ref readonly SpringSettings GetLimitsSpringSettings()
@@ -550,33 +484,18 @@ public sealed class HingeConstraint : TwoBodyConstraint
 	// 	return ref mLimitsSpringSettings;
 	// }
 
-	public void SetLimitsSpringSettings(in SpringSettings inLimitsSpringSettings)
-	{
-		mLimitsSpringSettings = inLimitsSpringSettings;
-	}
+	public void SetLimitsSpringSettings(in SpringSettings inLimitsSpringSettings) => mLimitsSpringSettings = inLimitsSpringSettings;
 
 	/// <summary>
 	/// @name Get Lagrange multiplier from last physics update (the linear/angular impulse applied to satisfy the constraint)
 	/// </summary>
-	public Vec3 GetTotalLambdaPosition()
-	{
-		return mPointConstraintPart.GetTotalLambda();
-	}
+	public Vec3 GetTotalLambdaPosition() => mPointConstraintPart.GetTotalLambda();
 
-	public Vector_2 GetTotalLambdaRotation()
-	{
-		return mRotationConstraintPart.GetTotalLambda();
-	}
+	public Vector_2 GetTotalLambdaRotation() => mRotationConstraintPart.GetTotalLambda();
 
-	public float GetTotalLambdaRotationLimits()
-	{
-		return mRotationLimitsConstraintPart.GetTotalLambda();
-	}
+	public float GetTotalLambdaRotationLimits() => mRotationLimitsConstraintPart.GetTotalLambda();
 
-	public float GetTotalLambdaMotor()
-	{
-		return mMotorConstraintPart.GetTotalLambda();
-	}
+	public float GetTotalLambdaMotor() => mMotorConstraintPart.GetTotalLambda();
 
 	// Internal helper function to calculate the values below
 	private void CalculateA1AndTheta()

@@ -32,10 +32,7 @@ public abstract class StreamIn
 	/// <summary>
 	/// Read a primitive (e.g. float, int, etc.) from the binary stream
 	/// </summary>
-	public void Read<T>(ref T outT) where T : unmanaged
-	{
-		ReadBytes(MemoryMarshal.AsBytes(new Span<T>(ref outT)));
-	}
+	public void Read<T>(ref T outT) where T : unmanaged => ReadBytes(MemoryMarshal.AsBytes(new Span<T>(ref outT)));
 
 	/// <summary>
 	/// Read a vector of primitives from the binary stream

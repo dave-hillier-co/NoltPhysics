@@ -226,22 +226,13 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 	}
 
 	/// <summary>Returns true if there are no elements in the array</summary>
-	public readonly bool empty()
-	{
-		return mSize == 0;
-	}
+	public readonly bool empty() => mSize == 0;
 
 	/// <summary>Returns amount of elements in the array</summary>
-	public readonly uint size()
-	{
-		return mSize;
-	}
+	public readonly uint size() => mSize;
 
 	/// <summary>Returns maximum amount of elements the array can hold</summary>
-	public readonly uint capacity()
-	{
-		return Capacity;
-	}
+	public readonly uint capacity() => Capacity;
 
 	/// <summary>Resize array to new length (new elements are default(T))</summary>
 	public void resize(uint inNewSize)
@@ -277,24 +268,15 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 	/// </summary>
 	private static bool sIsTriviallyConstructible => typeof(T).IsPrimitive || typeof(T) == typeof(Vec3);
 
-	public void resize(int inNewSize)
-	{
-		resize((uint)inNewSize);
-	}
+	public void resize(int inNewSize) => resize((uint)inNewSize);
 
 	/// <summary>The elements 0 to size(): the source's data(), begin() and end()</summary>
 	[UnscopedRef]
-	public readonly Span<T> AsSpan()
-	{
-		return All.Slice(0, (int)mSize);
-	}
+	public readonly Span<T> AsSpan() => All.Slice(0, (int)mSize);
 
 	/// <summary>foreach support: iterates the elements 0 to size()</summary>
 	[UnscopedRef]
-	public Span<T>.Enumerator GetEnumerator()
-	{
-		return AsSpan().GetEnumerator();
-	}
+	public Span<T>.Enumerator GetEnumerator() => AsSpan().GetEnumerator();
 
 	/// <summary>Access element</summary>
 	// Perf: the source has a const and a non-const operator[]; C# cannot overload on that, so the one indexer has a
@@ -365,10 +347,7 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 		--mSize;
 	}
 
-	public void erase(int inIndex)
-	{
-		erase((uint)inIndex);
-	}
+	public void erase(int inIndex) => erase((uint)inIndex);
 
 	/// <summary>Remove multiple elements from the array: the range inBegin (inclusive) to inEnd (exclusive) as element indices</summary>
 	public void erase(uint inBegin, uint inEnd)
@@ -385,19 +364,13 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 		mSize -= n;
 	}
 
-	public void erase(int inBegin, int inEnd)
-	{
-		erase((uint)inBegin, (uint)inEnd);
-	}
+	public void erase(int inBegin, int inEnd) => erase((uint)inBegin, (uint)inEnd);
 
 	// IList<T> support. The existing ref indexers stay the public indexers; the interface indexer is explicit.
 	// Generic code constrained to IList<T> and passed this struct by ref reaches the original storage.
 
 	/// <summary>Amount of elements in the array (IList: same as size())</summary>
-	public readonly int Count
-	{
-		get { return (int)mSize; }
-	}
+	public readonly int Count => (int)mSize;
 
 	/// <summary>Add element to the back of the array (IList: same as push_back)</summary>
 	public void Add(T inElement)
@@ -408,15 +381,9 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 	}
 
 	/// <summary>Set length to zero (IList: same as clear())</summary>
-	public void Clear()
-	{
-		clear();
-	}
+	public void Clear() => clear();
 
-	readonly bool ICollection<T>.IsReadOnly
-	{
-		get { return false; }
-	}
+	readonly bool ICollection<T>.IsReadOnly => false;
 
 	readonly T IList<T>.this[int index]
 	{
@@ -432,10 +399,7 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 		}
 	}
 
-	readonly bool ICollection<T>.Contains(T item)
-	{
-		return ((IList<T>)this).IndexOf(item) >= 0;
-	}
+	readonly bool ICollection<T>.Contains(T item) => ((IList<T>)this).IndexOf(item) >= 0;
 
 	readonly int IList<T>.IndexOf(T item)
 	{
@@ -466,10 +430,7 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 		return true;
 	}
 
-	void IList<T>.RemoveAt(int index)
-	{
-		erase(index);
-	}
+	void IList<T>.RemoveAt(int index) => erase(index);
 
 	readonly void ICollection<T>.CopyTo(T[] array, int arrayIndex)
 	{
@@ -492,10 +453,7 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 		return EnumerateSnapshot(snapshot);
 	}
 
-	readonly IEnumerator IEnumerable.GetEnumerator()
-	{
-		return ((IEnumerable<T>)this).GetEnumerator();
-	}
+	readonly IEnumerator IEnumerable.GetEnumerator() => ((IEnumerable<T>)this).GetEnumerator();
 
 	private static IEnumerator<T> EnumerateSnapshot(T[] inSnapshot)
 	{
@@ -548,20 +506,11 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 		return false;
 	}
 
-	public readonly bool Equals(StaticArray<T, TStorage> inRHS)
-	{
-		return this == inRHS;
-	}
+	public readonly bool Equals(StaticArray<T, TStorage> inRHS) => this == inRHS;
 
-	public override readonly bool Equals([NotNullWhen(true)] object? inRHS)
-	{
-		return inRHS is StaticArray<T, TStorage> rhs && this == rhs;
-	}
+	public override readonly bool Equals([NotNullWhen(true)] object? inRHS) => inRHS is StaticArray<T, TStorage> rhs && this == rhs;
 
-	public override readonly int GetHashCode()
-	{
-		return (int)GetHash();
-	}
+	public override readonly int GetHashCode() => (int)GetHash();
 
 	/// <summary>Get hash for this array</summary>
 	public readonly uint64 GetHash()
@@ -592,10 +541,7 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 	/// <summary>Port: reference to element 0 of the inline storage, for a caller that fills several elements and then writes mSize once (the source's pointer into the buffer); unchecked</summary>
 	[UnscopedRef]
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	internal readonly ref T GetStorageReference()
-	{
-		return ref Unsafe.As<TStorage, T>(ref Unsafe.AsRef(in mElements));
-	}
+	internal readonly ref T GetStorageReference() => ref Unsafe.As<TStorage, T>(ref Unsafe.AsRef(in mElements));
 
 	// Perf: the elements are the first bytes of the storage, whose size is the capacity: no copy, no virtual call, TStorage.Capacity is a JIT time constant.
 	// Native AOT does not inline this getter on its own (the JIT does), which left a call per element access in hot loops.
@@ -603,9 +549,6 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 	{
 		[UnscopedRef]
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		get
-		{
-			return MemoryMarshal.CreateSpan(ref Unsafe.As<TStorage, T>(ref Unsafe.AsRef(in mElements)), (int)TStorage.Capacity);
-		}
+		get => MemoryMarshal.CreateSpan(ref Unsafe.As<TStorage, T>(ref Unsafe.AsRef(in mElements)), (int)TStorage.Capacity);
 	}
 }

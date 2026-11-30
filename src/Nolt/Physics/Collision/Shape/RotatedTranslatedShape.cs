@@ -94,21 +94,18 @@ public sealed class RotatedTranslatedShape : DecoratedShape
 	/// <summary>
 	/// Access the rotation that is applied to the inner shape
 	/// </summary>
-	public Quat GetRotation() { return mRotation; }
+	public Quat GetRotation() => mRotation;
 
 	/// <summary>
 	/// Access the translation that has been applied to the inner shape
 	/// </summary>
-	public Vec3 GetPosition() { return mCenterOfMass - mRotation * mInnerShape.GetCenterOfMass(); }
+	public Vec3 GetPosition() => mCenterOfMass - mRotation * mInnerShape.GetCenterOfMass();
 
 	// See Shape::GetCenterOfMass
-	public override Vec3 GetCenterOfMass() { return mCenterOfMass; }
+	public override Vec3 GetCenterOfMass() => mCenterOfMass;
 
 	// See Shape::GetLocalBounds
-	public override AABox GetLocalBounds()
-	{
-		return mInnerShape.GetLocalBounds().Transformed(Mat44.sRotation(mRotation));
-	}
+	public override AABox GetLocalBounds() => mInnerShape.GetLocalBounds().Transformed(Mat44.sRotation(mRotation));
 
 	// See Shape::GetWorldSpaceBounds
 	// Port: SkipLocalsInit, the source's Mat44 temporaries are uninitialised; a zeroed frame costs 4 stores per call
@@ -121,7 +118,7 @@ public sealed class RotatedTranslatedShape : DecoratedShape
 	// using Shape::GetWorldSpaceBounds;
 
 	// See Shape::GetInnerRadius
-	public override float GetInnerRadius() { return mInnerShape.GetInnerRadius(); }
+	public override float GetInnerRadius() => mInnerShape.GetInnerRadius();
 
 	// See Shape::GetMassProperties
 	public override MassProperties GetMassProperties()
@@ -237,10 +234,7 @@ public sealed class RotatedTranslatedShape : DecoratedShape
 	}
 
 	// See: Shape::CollideSoftBodyVertices
-	public override void CollideSoftBodyVertices(Mat44Arg inCenterOfMassTransform, Vec3Arg inScale, in CollideSoftBodyVertexIterator inVertices, uint inNumVertices, int inCollidingShapeIndex)
-	{
-		mInnerShape.CollideSoftBodyVertices(inCenterOfMassTransform * Mat44.sRotation(mRotation), TransformScale(inScale), inVertices, inNumVertices, inCollidingShapeIndex);
-	}
+	public override void CollideSoftBodyVertices(Mat44Arg inCenterOfMassTransform, Vec3Arg inScale, in CollideSoftBodyVertexIterator inVertices, uint inNumVertices, int inCollidingShapeIndex) => mInnerShape.CollideSoftBodyVertices(inCenterOfMassTransform * Mat44.sRotation(mRotation), TransformScale(inScale), inVertices, inNumVertices, inCollidingShapeIndex);
 
 	// See Shape::CollectTransformedShapes
 	public override void CollectTransformedShapes(in AABox inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale, in SubShapeIDCreator inSubShapeIDCreator, TransformedShapeCollector ioCollector, ShapeFilter inShapeFilter)
@@ -253,16 +247,10 @@ public sealed class RotatedTranslatedShape : DecoratedShape
 	}
 
 	// See Shape::TransformShape
-	public override void TransformShape(Mat44Arg inCenterOfMassTransform, TransformedShapeCollector ioCollector)
-	{
-		mInnerShape.TransformShape(inCenterOfMassTransform * Mat44.sRotation(mRotation), ioCollector);
-	}
+	public override void TransformShape(Mat44Arg inCenterOfMassTransform, TransformedShapeCollector ioCollector) => mInnerShape.TransformShape(inCenterOfMassTransform * Mat44.sRotation(mRotation), ioCollector);
 
 	// See Shape::GetTrianglesStart
-	public override void GetTrianglesStart(ref GetTrianglesContext ioContext, in AABox inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale)
-	{
-		JPH.Assert(false, "Cannot call on non-leaf shapes, use CollectTransformedShapes to collect the leaves first!");
-	}
+	public override void GetTrianglesStart(ref GetTrianglesContext ioContext, in AABox inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale) => JPH.Assert(false, "Cannot call on non-leaf shapes, use CollectTransformedShapes to collect the leaves first!");
 
 	// See Shape::GetTrianglesNext
 	public override int GetTrianglesNext(ref GetTrianglesContext ioContext, int inMaxTrianglesRequested, Span<Float3> outTriangleVertices, Span<PhysicsMaterial> outMaterials = default)
@@ -281,10 +269,10 @@ public sealed class RotatedTranslatedShape : DecoratedShape
 	}
 
 	// See Shape::GetStats
-	public override Stats GetStats() { return new Stats((size_t)Unsafe.SizeOf<RotatedTranslatedShape>(), 0); }
+	public override Stats GetStats() => new Stats((size_t)Unsafe.SizeOf<RotatedTranslatedShape>(), 0);
 
 	// See Shape::GetVolume
-	public override float GetVolume() { return mInnerShape.GetVolume(); }
+	public override float GetVolume() => mInnerShape.GetVolume();
 
 	// See Shape::IsValidScale
 	public override bool IsValidScale(Vec3Arg inScale)

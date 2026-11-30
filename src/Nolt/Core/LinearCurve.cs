@@ -24,52 +24,34 @@ public struct LinearCurve
 	/// <summary>
 	/// Remove all points
 	/// </summary>
-	public readonly void Clear()
-	{
-		mPoints.Clear();
-	}
+	public readonly void Clear() => mPoints.Clear();
 
 	/// <summary>
 	/// Reserve memory for inNumPoints points
 	/// </summary>
-	public readonly void Reserve(uint inNumPoints)
-	{
-		mPoints.EnsureCapacity((int)inNumPoints);
-	}
+	public readonly void Reserve(uint inNumPoints) => mPoints.EnsureCapacity((int)inNumPoints);
 
 	/// <summary>
 	/// Add a point to the curve. Points must be inserted in ascending X or Sort() needs to be called when all points have been added.
 	/// @param inX X value
 	/// @param inY Y value
 	/// </summary>
-	public void AddPoint(float inX, float inY)
-	{
-		mPoints.Add(new Point { mX = inX, mY = inY });
-	}
+	public void AddPoint(float inX, float inY) => mPoints.Add(new Point { mX = inX, mY = inY });
 
 	/// <summary>
 	/// Sort the points on X ascending
 	/// </summary>
-	public readonly void Sort()
-	{
-		QuickSort(CollectionsMarshal.AsSpan(mPoints), 0, mPoints.Count, (inLHS, inRHS) => inLHS.mX < inRHS.mX);
-	}
+	public readonly void Sort() => QuickSort(CollectionsMarshal.AsSpan(mPoints), 0, mPoints.Count, (inLHS, inRHS) => inLHS.mX < inRHS.mX);
 
 	/// <summary>
 	/// Get the lowest X value
 	/// </summary>
-	public readonly float GetMinX()
-	{
-		return mPoints.Count == 0 ? 0.0f : mPoints[0].mX;
-	}
+	public readonly float GetMinX() => mPoints.Count == 0 ? 0.0f : mPoints[0].mX;
 
 	/// <summary>
 	/// Get the highest X value
 	/// </summary>
-	public readonly float GetMaxX()
-	{
-		return mPoints.Count == 0 ? 0.0f : mPoints[^1].mX;
-	}
+	public readonly float GetMaxX() => mPoints.Count == 0 ? 0.0f : mPoints[^1].mX;
 
 	/// <summary>
 	/// Sample value on the curve
@@ -95,18 +77,12 @@ public struct LinearCurve
 	/// <summary>
 	/// Saves the state of this object in binary form to inStream.
 	/// </summary>
-	public readonly void SaveBinaryState(StreamOut inStream)
-	{
-		inStream.Write(mPoints);
-	}
+	public readonly void SaveBinaryState(StreamOut inStream) => inStream.Write(mPoints);
 
 	/// <summary>
 	/// Restore the state of this object from inStream.
 	/// </summary>
-	public void RestoreBinaryState(StreamIn inStream)
-	{
-		inStream.Read(ref mPoints);
-	}
+	public void RestoreBinaryState(StreamIn inStream) => inStream.Read(ref mPoints);
 
 	/// <summary>
 	/// The points on the curve, should be sorted ascending by x

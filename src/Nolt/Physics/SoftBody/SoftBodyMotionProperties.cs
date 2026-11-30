@@ -78,92 +78,92 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Get the shared settings of the soft body
 	/// </summary>
-	public SoftBodySharedSettings GetSettings() { return mSettings; }
+	public SoftBodySharedSettings GetSettings() => mSettings;
 
 	/// <summary>
 	/// Get the vertices of the soft body
 	/// </summary>
 	// public const List<SoftBodyVertex> GetVertices() const { return mVertices; }
-	public List<SoftBodyVertex> GetVertices() { return mVertices; }
+	public List<SoftBodyVertex> GetVertices() => mVertices;
 
 	/// <summary>
 	/// Access an individual vertex
 	/// </summary>
 	// public ref readonly SoftBodyVertex GetVertex(uint inIndex) const { return mVertices[inIndex]; }
-	public ref SoftBodyVertex GetVertex(uint inIndex) { return ref CollectionsMarshal.AsSpan(mVertices)[(int)inIndex]; }
+	public ref SoftBodyVertex GetVertex(uint inIndex) => ref CollectionsMarshal.AsSpan(mVertices)[(int)inIndex];
 
 	/// <summary>
 	/// Access to the state of rods
 	/// </summary>
-	public Quat GetRodRotation(uint inIndex) { return mRodStates[(int)inIndex].mRotation; }
-	public Vec3 GetRodAngularVelocity(uint inIndex) { return mRodStates[(int)inIndex].mAngularVelocity; }
+	public Quat GetRodRotation(uint inIndex) => mRodStates[(int)inIndex].mRotation;
+	public Vec3 GetRodAngularVelocity(uint inIndex) => mRodStates[(int)inIndex].mAngularVelocity;
 
 	/// <summary>
 	/// Get the materials of the soft body
 	/// </summary>
-	public PhysicsMaterialList GetMaterials() { return mSettings.mMaterials; }
+	public PhysicsMaterialList GetMaterials() => mSettings.mMaterials;
 
 	/// <summary>
 	/// Get the faces of the soft body
 	/// </summary>
-	public List<SoftBodySharedSettings.Face> GetFaces() { return mSettings.mFaces; }
+	public List<SoftBodySharedSettings.Face> GetFaces() => mSettings.mFaces;
 
 	/// <summary>
 	/// Access to an individual face
 	/// </summary>
-	public ref readonly SoftBodySharedSettings.Face GetFace(uint inIndex) { return ref CollectionsMarshal.AsSpan(mSettings.mFaces)[(int)inIndex]; }
+	public ref readonly SoftBodySharedSettings.Face GetFace(uint inIndex) => ref CollectionsMarshal.AsSpan(mSettings.mFaces)[(int)inIndex];
 
 	/// <summary>
 	/// Get the number of solver iterations
 	/// </summary>
-	public uint32 GetNumIterations() { return mNumIterations; }
-	public void SetNumIterations(uint32 inNumIterations) { mNumIterations = inNumIterations; }
+	public uint32 GetNumIterations() => mNumIterations;
+	public void SetNumIterations(uint32 inNumIterations) => mNumIterations = inNumIterations;
 
 	/// <summary>
 	/// Get the pressure of the soft body
 	/// </summary>
-	public float GetPressure() { return mPressure; }
-	public void SetPressure(float inPressure) { mPressure = inPressure; }
+	public float GetPressure() => mPressure;
+	public void SetPressure(float inPressure) => mPressure = inPressure;
 
 	/// <summary>
 	/// Update the position of the body while simulating (set to false for something that is attached to the static world)
 	/// </summary>
-	public bool GetUpdatePosition() { return mUpdatePosition; }
-	public void SetUpdatePosition(bool inUpdatePosition) { mUpdatePosition = inUpdatePosition; }
+	public bool GetUpdatePosition() => mUpdatePosition;
+	public void SetUpdatePosition(bool inUpdatePosition) => mUpdatePosition = inUpdatePosition;
 
 	/// <summary>
 	/// If the faces in this soft body should be treated as double sided for the purpose of collision detection (ray cast / collide shape / cast shape)
 	/// </summary>
-	public bool GetFacesDoubleSided() { return mFacesDoubleSided; }
-	public void SetFacesDoubleSided(bool inDoubleSided) { mFacesDoubleSided = inDoubleSided; }
+	public bool GetFacesDoubleSided() => mFacesDoubleSided;
+	public void SetFacesDoubleSided(bool inDoubleSided) => mFacesDoubleSided = inDoubleSided;
 
 	/// <summary>
 	/// Global setting to turn on/off skin constraints
 	/// </summary>
-	public bool GetEnableSkinConstraints() { return mEnableSkinConstraints; }
-	public void SetEnableSkinConstraints(bool inEnableSkinConstraints) { mEnableSkinConstraints = inEnableSkinConstraints; }
+	public bool GetEnableSkinConstraints() => mEnableSkinConstraints;
+	public void SetEnableSkinConstraints(bool inEnableSkinConstraints) => mEnableSkinConstraints = inEnableSkinConstraints;
 
 	/// <summary>
 	/// Multiplier applied to Skinned::mMaxDistance to allow tightening or loosening of the skin constraints. 0 to hard skin all vertices.
 	/// </summary>
-	public float GetSkinnedMaxDistanceMultiplier() { return mSkinnedMaxDistanceMultiplier; }
-	public void SetSkinnedMaxDistanceMultiplier(float inSkinnedMaxDistanceMultiplier) { mSkinnedMaxDistanceMultiplier = inSkinnedMaxDistanceMultiplier; }
+	public float GetSkinnedMaxDistanceMultiplier() => mSkinnedMaxDistanceMultiplier;
+	public void SetSkinnedMaxDistanceMultiplier(float inSkinnedMaxDistanceMultiplier) => mSkinnedMaxDistanceMultiplier = inSkinnedMaxDistanceMultiplier;
 
 	/// <summary>
 	/// How big the particles are, can be used to push the vertices a little bit away from the surface of other bodies to prevent z-fighting
 	/// </summary>
-	public float GetVertexRadius() { return mVertexRadius; }
+	public float GetVertexRadius() => mVertexRadius;
 	public void SetVertexRadius(float inVertexRadius) { JPH.Assert(inVertexRadius >= 0.0f); mVertexRadius = inVertexRadius; }
 
 	/// <summary>
 	/// Get local bounding box
 	/// </summary>
-	public ref readonly AABox GetLocalBounds() { return ref mLocalBounds; }
+	public ref readonly AABox GetLocalBounds() => ref mLocalBounds;
 
 	/// <summary>
 	/// Get the volume of the soft body. Note can become negative if the shape is inside out!
 	/// </summary>
-	public float GetVolume() { return GetVolumeTimesSix() / 6.0f; }
+	public float GetVolume() => GetVolumeTimesSix() / 6.0f;
 
 	/// <summary>
 	/// Calculate the total mass and inertia of this body based on the current state of the vertices
@@ -548,7 +548,7 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// After calling SkinVertices, this gives access to the vertex positions and normals. This matrix takes the local space vertices to world space.
 	/// </summary>
-	public RMat44 GetSkinnedVertexTransform() { return mSkinStateTransform; }
+	public RMat44 GetSkinnedVertexTransform() => mSkinStateTransform;
 
 	/// <summary>
 	/// Access to the previous skinned position. During the simulation the skin constraints move from this position to the 'current position'. One entry per simulated vertex.
@@ -670,10 +670,7 @@ public class SoftBodyMotionProperties : MotionProperties
 		// Hoisted from AddHit
 		private class AddHit_LeafShapeCollector : TransformedShapeCollector
 		{
-			public override void AddHit(in TransformedShape inResult)
-			{
-				mHits.Add(new LeafShape(Mat44.sRotationTranslation(inResult.mShapeRotation, inResult.mShapePositionCOM), inResult.GetShapeScale(), inResult.mShape));
-			}
+			public override void AddHit(in TransformedShape inResult) => mHits.Add(new LeafShape(Mat44.sRotationTranslation(inResult.mShapeRotation, inResult.mShapePositionCOM), inResult.GetShapeScale(), inResult.mShape));
 
 			public List<LeafShape> mHits = new();
 		}
@@ -852,7 +849,7 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Set a flag to indicate that the ContactListener::OnSoftBodyContactAdded should be called
 	/// </summary>
-	public void RequestContactCallback() { Volatile.Write(ref mNeedContactCallback, true); }
+	public void RequestContactCallback() => Volatile.Write(ref mNeedContactCallback, true);
 
 	// SoftBodyManifold needs to have access to CollidingShape
 	// friend class SoftBodyManifold;
@@ -910,10 +907,7 @@ public class SoftBodyMotionProperties : MotionProperties
 		/// <summary>
 		/// Get the velocity of a point on this body
 		/// </summary>
-		public Vec3 GetPointVelocity(Vec3Arg inPointRelativeToCOM)
-		{
-			return mLinearVelocity + mAngularVelocity.Cross(inPointRelativeToCOM);
-		}
+		public Vec3 GetPointVelocity(Vec3Arg inPointRelativeToCOM) => mLinearVelocity + mAngularVelocity.Cross(inPointRelativeToCOM);
 
 		/// <summary>
 		/// Transform of the body relative to the soft body

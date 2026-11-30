@@ -43,50 +43,23 @@ public class LoggingCharacterContactListener : CharacterContactListener
 		return true;
 	}
 
-	public override void OnContactAdded(CharacterVirtual inCharacter, in CharacterContact inContact, ref CharacterContactSettings ioSettings)
-	{
-		mLog.Add(new LogEntry { mType = EType.AddBody, mCharacter = inCharacter, mBody2 = inContact.mBodyB, mCharacterID2 = new CharacterID(), mSubShapeID2 = inContact.mSubShapeIDB });
-	}
+	public override void OnContactAdded(CharacterVirtual inCharacter, in CharacterContact inContact, ref CharacterContactSettings ioSettings) => mLog.Add(new LogEntry { mType = EType.AddBody, mCharacter = inCharacter, mBody2 = inContact.mBodyB, mCharacterID2 = new CharacterID(), mSubShapeID2 = inContact.mSubShapeIDB });
 
-	public override void OnContactPersisted(CharacterVirtual inCharacter, in CharacterContact inContact, ref CharacterContactSettings ioSettings)
-	{
-		mLog.Add(new LogEntry { mType = EType.PersistBody, mCharacter = inCharacter, mBody2 = inContact.mBodyB, mCharacterID2 = new CharacterID(), mSubShapeID2 = inContact.mSubShapeIDB });
-	}
+	public override void OnContactPersisted(CharacterVirtual inCharacter, in CharacterContact inContact, ref CharacterContactSettings ioSettings) => mLog.Add(new LogEntry { mType = EType.PersistBody, mCharacter = inCharacter, mBody2 = inContact.mBodyB, mCharacterID2 = new CharacterID(), mSubShapeID2 = inContact.mSubShapeIDB });
 
-	public override void OnContactRemoved(CharacterVirtual inCharacter, in BodyID inBodyID2, in SubShapeID inSubShapeID2)
-	{
-		mLog.Add(new LogEntry { mType = EType.RemoveBody, mCharacter = inCharacter, mBody2 = inBodyID2, mCharacterID2 = new CharacterID(), mSubShapeID2 = inSubShapeID2 });
-	}
+	public override void OnContactRemoved(CharacterVirtual inCharacter, in BodyID inBodyID2, in SubShapeID inSubShapeID2) => mLog.Add(new LogEntry { mType = EType.RemoveBody, mCharacter = inCharacter, mBody2 = inBodyID2, mCharacterID2 = new CharacterID(), mSubShapeID2 = inSubShapeID2 });
 
-	public override void OnCharacterContactAdded(CharacterVirtual inCharacter, in CharacterContact inContact, ref CharacterContactSettings ioSettings)
-	{
-		mLog.Add(new LogEntry { mType = EType.AddCharacter, mCharacter = inCharacter, mBody2 = new BodyID(), mCharacterID2 = inContact.mCharacterB.GetID(), mSubShapeID2 = inContact.mSubShapeIDB });
-	}
+	public override void OnCharacterContactAdded(CharacterVirtual inCharacter, in CharacterContact inContact, ref CharacterContactSettings ioSettings) => mLog.Add(new LogEntry { mType = EType.AddCharacter, mCharacter = inCharacter, mBody2 = new BodyID(), mCharacterID2 = inContact.mCharacterB.GetID(), mSubShapeID2 = inContact.mSubShapeIDB });
 
-	public override void OnCharacterContactPersisted(CharacterVirtual inCharacter, in CharacterContact inContact, ref CharacterContactSettings ioSettings)
-	{
-		mLog.Add(new LogEntry { mType = EType.PersistCharacter, mCharacter = inCharacter, mBody2 = new BodyID(), mCharacterID2 = inContact.mCharacterB.GetID(), mSubShapeID2 = inContact.mSubShapeIDB });
-	}
+	public override void OnCharacterContactPersisted(CharacterVirtual inCharacter, in CharacterContact inContact, ref CharacterContactSettings ioSettings) => mLog.Add(new LogEntry { mType = EType.PersistCharacter, mCharacter = inCharacter, mBody2 = new BodyID(), mCharacterID2 = inContact.mCharacterB.GetID(), mSubShapeID2 = inContact.mSubShapeIDB });
 
-	public override void OnCharacterContactRemoved(CharacterVirtual inCharacter, in CharacterID inOtherCharacterID, in SubShapeID inSubShapeID2)
-	{
-		mLog.Add(new LogEntry { mType = EType.RemoveCharacter, mCharacter = inCharacter, mBody2 = new BodyID(), mCharacterID2 = inOtherCharacterID, mSubShapeID2 = inSubShapeID2 });
-	}
+	public override void OnCharacterContactRemoved(CharacterVirtual inCharacter, in CharacterID inOtherCharacterID, in SubShapeID inSubShapeID2) => mLog.Add(new LogEntry { mType = EType.RemoveCharacter, mCharacter = inCharacter, mBody2 = new BodyID(), mCharacterID2 = inOtherCharacterID, mSubShapeID2 = inSubShapeID2 });
 
-	public void Clear()
-	{
-		mLog.Clear();
-	}
+	public void Clear() => mLog.Clear();
 
-	public size_t GetEntryCount()
-	{
-		return (size_t)mLog.Count;
-	}
+	public size_t GetEntryCount() => (size_t)mLog.Count;
 
-	public ref readonly LogEntry GetEntry(size_t inIdx)
-	{
-		return ref CollectionsMarshal.AsSpan(mLog)[(int)inIdx];
-	}
+	public ref readonly LogEntry GetEntry(size_t inIdx) => ref CollectionsMarshal.AsSpan(mLog)[(int)inIdx];
 
 	// Find first event with a particular type and involving a particular character vs body
 	public int Find(EType inType, CharacterVirtual inCharacter, in BodyID inBody2)
@@ -102,10 +75,7 @@ public class LoggingCharacterContactListener : CharacterContactListener
 	}
 
 	// Check if event with a particular type and involving a particular character vs body
-	public bool Contains(EType inType, CharacterVirtual inCharacter, in BodyID inBody2)
-	{
-		return Find(inType, inCharacter, inBody2) >= 0;
-	}
+	public bool Contains(EType inType, CharacterVirtual inCharacter, in BodyID inBody2) => Find(inType, inCharacter, inBody2) >= 0;
 
 	// Find first event with a particular type and involving a particular character vs character
 	public int Find(EType inType, CharacterVirtual inCharacter, in CharacterID inOtherCharacterID)
@@ -121,10 +91,7 @@ public class LoggingCharacterContactListener : CharacterContactListener
 	}
 
 	// Check if event with a particular type and involving a particular character vs character
-	public bool Contains(EType inType, CharacterVirtual inCharacter, in CharacterID inOtherCharacterID)
-	{
-		return Find(inType, inCharacter, inOtherCharacterID) >= 0;
-	}
+	public bool Contains(EType inType, CharacterVirtual inCharacter, in CharacterID inOtherCharacterID) => Find(inType, inCharacter, inOtherCharacterID) >= 0;
 
 	// Find first event with a particular type and involving a particular character vs body and sub shape ID
 	public int Find(EType inType, CharacterVirtual inCharacter, in BodyID inBody2, in SubShapeID inSubShapeID2)
@@ -140,10 +107,7 @@ public class LoggingCharacterContactListener : CharacterContactListener
 	}
 
 	// Check if a particular type and involving a particular character vs body and sub shape ID exists
-	public bool Contains(EType inType, CharacterVirtual inCharacter, in BodyID inBody2, in SubShapeID inSubShapeID2)
-	{
-		return Find(inType, inCharacter, inBody2, inSubShapeID2) >= 0;
-	}
+	public bool Contains(EType inType, CharacterVirtual inCharacter, in BodyID inBody2, in SubShapeID inSubShapeID2) => Find(inType, inCharacter, inBody2, inSubShapeID2) >= 0;
 
 	// Find first event with a particular type and involving a particular character vs character and sub shape ID
 	public int Find(EType inType, CharacterVirtual inCharacter, in CharacterID inOtherCharacterID, in SubShapeID inSubShapeID2)
@@ -159,10 +123,7 @@ public class LoggingCharacterContactListener : CharacterContactListener
 	}
 
 	// Check if a particular type and involving a particular character vs character and sub shape ID exists
-	public bool Contains(EType inType, CharacterVirtual inCharacter, in CharacterID inOtherCharacterID, in SubShapeID inSubShapeID2)
-	{
-		return Find(inType, inCharacter, inOtherCharacterID, inSubShapeID2) >= 0;
-	}
+	public bool Contains(EType inType, CharacterVirtual inCharacter, in CharacterID inOtherCharacterID, in SubShapeID inSubShapeID2) => Find(inType, inCharacter, inOtherCharacterID, inSubShapeID2) >= 0;
 
 	private readonly List<LogEntry> mLog = new();
 }
