@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Nolt\Nolt.csproj" />
+  </ItemGroup>
+
+  <!-- The scene, layers and aliases are the PerformanceTest sources themselves, so the pyramid is the one PerformanceTest runs -->
+  <ItemGroup>
+    <Compile Include="..\..\PerformanceTest\GlobalUsings.cs" Link="GlobalUsings.cs" />
+    <Compile Include="..\..\PerformanceTest\Aliases.g.cs" Link="Aliases.g.cs" />
+    <Compile Include="..\..\PerformanceTest\Layers.cs" Link="Layers.cs" />
+    <Compile Include="..\..\PerformanceTest\PerformanceTestScene.cs" Link="PerformanceTestScene.cs" />
+    <Compile Include="..\..\PerformanceTest\PyramidScene.cs" Link="PyramidScene.cs" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+</Project>
