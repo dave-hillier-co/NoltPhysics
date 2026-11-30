@@ -377,7 +377,27 @@ public struct Vec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec4 sFusedMultiplyAdd(Vec4Arg inMul1, Vec4Arg inMul2, Vec4Arg inAdd)
 	{
-		return inMul1 * inMul2 + inAdd;
+#if JPH_USE_FMADD
+#if JPH_USE_AVX2
+		{
+			return Fma.MultiplyAdd(inMul1.mValue, inMul2.mValue, inAdd.mValue);
+		}
+#elif JPH_USE_NEON
+		{
+			// Port: vfmaq_f32(add, mul1, mul2) is AdvSimd.FusedMultiplyAdd(add, mul1, mul2)
+			return AdvSimd.FusedMultiplyAdd(inAdd.mValue, inMul1.mValue, inMul2.mValue);
+		}
+#else
+		{
+			// Port: the source falls back to a separate multiply and add here (its JPH_USE_FMADD implies the instruction); a build without the vector instruction fuses per component so that JPH_USE_FMADD always means fused
+			return new Vec4(MathF.FusedMultiplyAdd(inMul1.mValue.GetElement(0), inMul2.mValue.GetElement(0), inAdd.mValue.GetElement(0)), MathF.FusedMultiplyAdd(inMul1.mValue.GetElement(1), inMul2.mValue.GetElement(1), inAdd.mValue.GetElement(1)), MathF.FusedMultiplyAdd(inMul1.mValue.GetElement(2), inMul2.mValue.GetElement(2), inAdd.mValue.GetElement(2)), MathF.FusedMultiplyAdd(inMul1.mValue.GetElement(3), inMul2.mValue.GetElement(3), inAdd.mValue.GetElement(3)));
+		}
+#endif
+#else
+		{
+			return inMul1 * inMul2 + inAdd;
+		}
+#endif
 	}
 
 	/// <summary>Component wise select, returns inNotSet when highest bit of inControl = 0 and inSet when highest bit of inControl = 1</summary>
@@ -802,11 +822,27 @@ public struct Vec4
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.Subtract(AdvSimd.DuplicateToVector128(0f), inLHS.mValue);
+#if JPH_CROSS_PLATFORM_DETERMINISTIC
+			{
+				return AdvSimd.Subtract(AdvSimd.DuplicateToVector128(0f), inLHS.mValue);
+			}
+#else
+			{
+				return AdvSimd.Negate(inLHS.mValue);
+			}
+#endif
 		}
 #else
 		{
-			return new Vec4(0.0f - inLHS.mValue.GetElement(0), 0.0f - inLHS.mValue.GetElement(1), 0.0f - inLHS.mValue.GetElement(2), 0.0f - inLHS.mValue.GetElement(3));
+#if JPH_CROSS_PLATFORM_DETERMINISTIC
+			{
+				return new Vec4(0.0f - inLHS.mValue.GetElement(0), 0.0f - inLHS.mValue.GetElement(1), 0.0f - inLHS.mValue.GetElement(2), 0.0f - inLHS.mValue.GetElement(3));
+			}
+#else
+			{
+				return new Vec4(-inLHS.mValue.GetElement(0), -inLHS.mValue.GetElement(1), -inLHS.mValue.GetElement(2), -inLHS.mValue.GetElement(3));
+			}
+#endif
 		}
 #endif
 	}
@@ -1092,7 +1128,18 @@ public struct Vec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec4 sDifferenceOfProducts(Vec4Arg inA, Vec4Arg inB, Vec4Arg inC, Vec4Arg inD)
 	{
-		return inA * inB - inC * inD;
+#if JPH_USE_FMADD
+		{
+			Vec4 cd = inC * inD;
+			Vec4 err = Vec4.sFusedMultiplyAdd(-inC, inD, cd);
+			Vec4 dop = Vec4.sFusedMultiplyAdd(inA, inB, -cd);
+			return dop + err;
+		}
+#else
+		{
+			return inA * inB - inC * inD;
+		}
+#endif
 	}
 
 	/// <summary>Dot product, returns the dot product in X, Y, Z and W components</summary>

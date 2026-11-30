@@ -396,16 +396,26 @@ public struct Quat
 			Vector128<float> yzxz = Sse.Shuffle(xyzw, xyzw, (byte)((2 << 6) | (0 << 4) | (2 << 2) | 1));
 
 			Vector128<float> m2 = Sse.Multiply(bcab, zxyy);
+#if JPH_USE_FMADD && JPH_USE_AVX2
+			// Port: _mm_fmadd_ps is Fma.MultiplyAdd, which the x86 symbols only allow with avx2 (Core.h: __FMA__ or __AVX2__)
+			Vector128<float> m3 = Fma.MultiplyAdd(abca, wwwx, m2);
+#else
 			Vector128<float> m1 = Sse.Multiply(abca, wwwx);
 			Vector128<float> m3 = Sse.Add(m1, m2);
+#endif
 
 			// Negate last (logical) component.
 			m3 = Sse.Xor(Vector128.Create(0, 0, 0, unchecked((int)0x80000000)).AsSingle(), m3);
 
+#if JPH_USE_FMADD && JPH_USE_AVX2
+			Vector128<float> m5 = Fma.MultiplyAddNegated(cabc, yzxz, m3); // _mm_fnmadd_ps: m3 - cabc * yzxz
+			Vector128<float> m7 = Fma.MultiplyAdd(dddd, xyzw, m5);
+#else
 			Vector128<float> m4 = Sse.Multiply(dddd, xyzw);
 			Vector128<float> m5 = Sse.Multiply(cabc, yzxz);
 			Vector128<float> m6 = Sse.Subtract(m4, m5);
 			Vector128<float> m7 = Sse.Add(m3, m6);
+#endif
 
 			// [(aw+bz)+(dx-cy),(bw+cx)+(dy-az),(cw+ay)+(dz-bx),-(ax+by)+(dw-cz)]
 			return new Quat(new Vec4(m7));
@@ -514,8 +524,13 @@ public struct Quat
 			Vector128<float> yzxz = Sse.Shuffle(xyzw, xyzw, (byte)((2 << 6) | (0 << 4) | (2 << 2) | 1));
 
 			Vector128<float> m2 = Sse.Multiply(bcab, zxyy);
+#if JPH_USE_FMADD && JPH_USE_AVX2
+			// Port: _mm_fmadd_ps is Fma.MultiplyAdd, which the x86 symbols only allow with avx2 (Core.h: __FMA__ or __AVX2__)
+			Vector128<float> m3 = Fma.MultiplyAdd(abca, wwwx, m2);
+#else
 			Vector128<float> m1 = Sse.Multiply(abca, wwwx);
 			Vector128<float> m3 = Sse.Add(m1, m2);
+#endif
 
 			// Negate last (logical) component.
 			m3 = Sse.Xor(Vector128.Create(0, 0, 0, unchecked((int)0x80000000)).AsSingle(), m3);

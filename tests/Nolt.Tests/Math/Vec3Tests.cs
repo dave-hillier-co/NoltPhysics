@@ -191,11 +191,13 @@ public class Vec3Tests
 		Vec3 neg_zero = -Vec3.sZero();
 		CHECK(neg_zero == Vec3.sZero());
 
+#if JPH_CROSS_PLATFORM_DETERMINISTIC
 		// When cross platform deterministic, we want to make sure that -0 is represented as 0
 		UVec4 neg_zero_bin = neg_zero.ReinterpretAsInt();
 		CHECK(neg_zero_bin.GetX() == 0);
 		CHECK(neg_zero_bin.GetY() == 0);
 		CHECK(neg_zero_bin.GetZ() == 0);
+#endif
 
 		CHECK(new Vec3(1, 2, 3) + new Vec3(4, 5, 6) == new Vec3(5, 7, 9));
 		CHECK(new Vec3(1, 2, 3) - new Vec3(6, 5, 4) == new Vec3(-5, -3, -1));
@@ -273,6 +275,7 @@ public class Vec3Tests
 	public void TestVec3ReduceSum()
 	{
 		CHECK(new Vec3(1, 10, 100).ReduceSum() == 111);
+#if JPH_CROSS_PLATFORM_DETERMINISTIC
 		// Test handling of -0.0f
 		CHECK(BitCast<uint32, float>(new Vec3(-0.0f, -0.0f, -0.0f).ReduceSum()) == 0);
 		CHECK(BitCast<uint32, float>(new Vec3(-0.0f, -0.0f, 0.0f).ReduceSum()) == 0);
@@ -282,6 +285,7 @@ public class Vec3Tests
 		CHECK(BitCast<uint32, float>(new Vec3(0.0f, -0.0f, 0.0f).ReduceSum()) == 0);
 		CHECK(BitCast<uint32, float>(new Vec3(0.0f, 0.0f, -0.0f).ReduceSum()) == 0);
 		CHECK(BitCast<uint32, float>(new Vec3(0.0f, 0.0f, 0.0f).ReduceSum()) == 0);
+#endif
 	}
 
 	[Fact]
@@ -290,6 +294,7 @@ public class Vec3Tests
 		CHECK(new Vec3(1, 2, 3).Dot(new Vec3(4, 5, 6)) == (float)(1 * 4 + 2 * 5 + 3 * 6));
 		CHECK(new Vec3(1, 2, 3).DotV(new Vec3(4, 5, 6)) == Vec3.sReplicate(1 * 4 + 2 * 5 + 3 * 6));
 		CHECK(new Vec3(1, 2, 3).DotV4(new Vec3(4, 5, 6)) == Vec4.sReplicate(1 * 4 + 2 * 5 + 3 * 6));
+#if JPH_CROSS_PLATFORM_DETERMINISTIC
 		// Test handling of -0.0f
 		CHECK(BitCast<uint32, float>(new Vec3(-0.0f, -0.0f, -0.0f).Dot(Vec3.sReplicate(1.0f))) == 0);
 		CHECK(BitCast<uint32, float>(new Vec3(-0.0f, -0.0f, 0.0f).Dot(Vec3.sReplicate(1.0f))) == 0);
@@ -299,6 +304,7 @@ public class Vec3Tests
 		CHECK(BitCast<uint32, float>(new Vec3(0.0f, -0.0f, 0.0f).Dot(Vec3.sReplicate(1.0f))) == 0);
 		CHECK(BitCast<uint32, float>(new Vec3(0.0f, 0.0f, -0.0f).Dot(Vec3.sReplicate(1.0f))) == 0);
 		CHECK(BitCast<uint32, float>(new Vec3(0.0f, 0.0f, 0.0f).Dot(Vec3.sReplicate(1.0f))) == 0);
+#endif
 	}
 
 	[Fact]
@@ -359,6 +365,7 @@ public class Vec3Tests
 			CHECK(Math.Abs(v.Dot(p)) < 1.0e-6f);
 		}
 
+#if JPH_CROSS_PLATFORM_DETERMINISTIC
 		// Check treatment of -0.0f
 		CHECK(UVec4.sEquals(new Vec3(0.0f, 0.0f, 2.0f).GetNormalizedPerpendicular().ReinterpretAsInt(), new Vec3(0.0f, 1.0f, 0.0f).ReinterpretAsInt()).TestAllXYZTrue());
 		CHECK(UVec4.sEquals(new Vec3(0.0f, -0.0f, 2.0f).GetNormalizedPerpendicular().ReinterpretAsInt(), new Vec3(0.0f, 1.0f, 0.0f).ReinterpretAsInt()).TestAllXYZTrue());
@@ -372,6 +379,7 @@ public class Vec3Tests
 		CHECK(UVec4.sEquals(new Vec3(2.0f, 0.0f, -0.0f).GetNormalizedPerpendicular().ReinterpretAsInt(), new Vec3(-0.0f, 0.0f, -1.0f).ReinterpretAsInt()).TestAllXYZTrue());
 		CHECK(UVec4.sEquals(new Vec3(2.0f, -0.0f, 0.0f).GetNormalizedPerpendicular().ReinterpretAsInt(), new Vec3(0.0f, 0.0f, -1.0f).ReinterpretAsInt()).TestAllXYZTrue());
 		CHECK(UVec4.sEquals(new Vec3(2.0f, -0.0f, -0.0f).GetNormalizedPerpendicular().ReinterpretAsInt(), new Vec3(-0.0f, 0.0f, -1.0f).ReinterpretAsInt()).TestAllXYZTrue());
+#endif
 	}
 
 	// The volatile access warning suppression (JPH_SUPPRESS_WARNING_PUSH / POP, JPH_MSVC_SUPPRESS_WARNING(4746)) is deleted
@@ -436,6 +444,10 @@ public class Vec3Tests
 		Vec3 result = Vec3.sDifferenceOfProducts(a, b, c, d);
 		DVec3 expected = new DVec3(a) * new DVec3(b) - new DVec3(c) * new DVec3(d);
 		CHECK(expected == new DVec3(-75.165603637695312, 103.16904449462891, 36.836944580078125));
+#if JPH_USE_FMADD
+		CHECK(result == new Vec3((float)expected.GetX(), (float)expected.GetY(), (float)expected.GetZ()));
+#else
 		CHECK(result == new Vec3(-128.0f, 64.0f, 0.0f)); // The products are in the order of 10^9, so the subtraction causes a large loss of precision and we get a very different result. This is expected when fused multiply add instructions are not available.
+#endif
 	}
 }

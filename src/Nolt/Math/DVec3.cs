@@ -648,7 +648,27 @@ public struct DVec3 : IHashable
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static DVec3 sFusedMultiplyAdd(DVec3Arg inMul1, DVec3Arg inMul2, DVec3Arg inAdd)
 	{
-		return inMul1 * inMul2 + inAdd;
+#if JPH_USE_FMADD
+#if JPH_USE_AVX
+		{
+			return Fma.MultiplyAdd(inMul1.mValue, inMul2.mValue, inAdd.mValue);
+		}
+#elif JPH_USE_NEON
+		{
+			// Port: vfmaq_f64(add, mul1, mul2) is AdvSimd.Arm64.FusedMultiplyAdd(add, mul1, mul2)
+			return new DVec3(Vector256.Create(AdvSimd.Arm64.FusedMultiplyAdd(inAdd.mValue.GetLower(), inMul1.mValue.GetLower(), inMul2.mValue.GetLower()), AdvSimd.Arm64.FusedMultiplyAdd(inAdd.mValue.GetUpper(), inMul1.mValue.GetUpper(), inMul2.mValue.GetUpper())));
+		}
+#else
+		{
+			// Port: fuses per component without the vector instruction, as Vec3.sFusedMultiplyAdd
+			return new DVec3(Math.FusedMultiplyAdd(inMul1.mValue.GetElement(0), inMul2.mValue.GetElement(0), inAdd.mValue.GetElement(0)), Math.FusedMultiplyAdd(inMul1.mValue.GetElement(1), inMul2.mValue.GetElement(1), inAdd.mValue.GetElement(1)), Math.FusedMultiplyAdd(inMul1.mValue.GetElement(2), inMul2.mValue.GetElement(2), inAdd.mValue.GetElement(2)));
+		}
+#endif
+#else
+		{
+			return inMul1 * inMul2 + inAdd;
+		}
+#endif
 	}
 
 	/// <summary>
@@ -1159,12 +1179,28 @@ public struct DVec3 : IHashable
 		}
 #elif JPH_USE_NEON
 		{
-			Vector128<double> zero = AdvSimd.Arm64.DuplicateToVector128(0.0);
-			return new DVec3(Vector256.Create(AdvSimd.Arm64.Subtract(zero, inLHS.mValue.GetLower()), AdvSimd.Arm64.Subtract(zero, inLHS.mValue.GetUpper())));
+#if JPH_CROSS_PLATFORM_DETERMINISTIC
+			{
+				Vector128<double> zero = AdvSimd.Arm64.DuplicateToVector128(0.0);
+				return new DVec3(Vector256.Create(AdvSimd.Arm64.Subtract(zero, inLHS.mValue.GetLower()), AdvSimd.Arm64.Subtract(zero, inLHS.mValue.GetUpper())));
+			}
+#else
+			{
+				return new DVec3(Vector256.Create(AdvSimd.Arm64.Negate(inLHS.mValue.GetLower()), AdvSimd.Arm64.Negate(inLHS.mValue.GetUpper())));
+			}
+#endif
 		}
 #else
 		{
-			return new DVec3(0.0 - inLHS.mValue.GetElement(0), 0.0 - inLHS.mValue.GetElement(1), 0.0 - inLHS.mValue.GetElement(2));
+#if JPH_CROSS_PLATFORM_DETERMINISTIC
+			{
+				return new DVec3(0.0 - inLHS.mValue.GetElement(0), 0.0 - inLHS.mValue.GetElement(1), 0.0 - inLHS.mValue.GetElement(2));
+			}
+#else
+			{
+				return new DVec3(-inLHS.mValue.GetElement(0), -inLHS.mValue.GetElement(1), -inLHS.mValue.GetElement(2));
+			}
+#endif
 		}
 #endif
 	}

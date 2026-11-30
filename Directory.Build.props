@@ -59,6 +59,27 @@
 		<Error Condition="'$(NoltSimd)' != 'neon' and '$(NoltSimd)' != 'none' and '$(NoltSimdArch)' != 'x64'" Text="NoltSimd=$(NoltSimd) needs an x64 target." />
 	</Target>
 
+	<!-- The floating point configuration, as in the source: cross platform deterministic (JPH_CROSS_PLATFORM_DETERMINISTIC, no fused
+	     multiply add, exact -0 handling) or not. NoltFma=true is the source's non-deterministic configuration: it defines
+	     JPH_USE_FMADD instead and not JPH_CROSS_PLATFORM_DETERMINISTIC, as Core.h only defines JPH_USE_FMADD when the build is not
+	     cross platform deterministic. Results then differ from the C++ deterministic reference and between platforms. The x86
+	     fused vector instructions need NoltSimd=avx2 or avx512 (Core.h: __FMA__ or __AVX2__); NEON always has them, and without them the
+	     fused operations are per component scalar calls. Override from the
+	     command line, e.g. -p:NoltFma=true -->
+	<PropertyGroup>
+		<NoltFma Condition="'$(NoltFma)' == ''">false</NoltFma>
+	</PropertyGroup>
+	<PropertyGroup Condition="'$(NoltFma)' == 'true'">
+		<DefineConstants>$(DefineConstants);JPH_USE_FMADD</DefineConstants>
+	</PropertyGroup>
+	<PropertyGroup Condition="'$(NoltFma)' != 'true'">
+		<DefineConstants>$(DefineConstants);JPH_CROSS_PLATFORM_DETERMINISTIC</DefineConstants>
+	</PropertyGroup>
+	<Target Name="ValidateNoltFma" BeforeTargets="PrepareForBuild">
+		<Error Condition="'$(NoltFma)' != 'true' and '$(NoltFma)' != 'false'" Text="NoltFma must be true or false." />
+		<Warning Condition="'$(NoltFma)' == 'true' and '$(NoltSimdArch)' == 'x64' and '$(NoltSimd)' != 'avx2' and '$(NoltSimd)' != 'avx512'" Text="NoltFma=true on x64 needs NoltSimd=avx2 or avx512 for the fused vector instructions; otherwise the fused operations are per component scalar calls and the quaternion products are not fused." />
+	</Target>
+
 	<PropertyGroup Condition="'$(JoltAsserts)' == 'true'">
 		<DefineConstants>$(DefineConstants);JPH_ENABLE_ASSERTS</DefineConstants>
 	</PropertyGroup>

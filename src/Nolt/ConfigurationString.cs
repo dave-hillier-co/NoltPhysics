@@ -51,7 +51,12 @@ public static partial class JPH
 #if JPH_USE_TZCNT
 			result += "TZCNT ";
 #endif
+#if JPH_USE_FMADD
+			result += "FMADD ";
+#endif
+#if JPH_CROSS_PLATFORM_DETERMINISTIC
 		result += "(Cross Platform Deterministic) ";
+#endif
 #if JPH_DEBUG_RENDERER
 		result += "(Debug Renderer) ";
 #endif

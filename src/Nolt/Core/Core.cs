@@ -45,7 +45,11 @@ public static partial class JPH
 #else
 	private const int JPH_VERSION_FEATURE_BIT_1 = 0;
 #endif
+#if JPH_CROSS_PLATFORM_DETERMINISTIC
 	private const int JPH_VERSION_FEATURE_BIT_2 = 1;
+#else
+	private const int JPH_VERSION_FEATURE_BIT_2 = 0;
+#endif
 	private const int JPH_VERSION_FEATURE_BIT_3 = 0;
 	private const int JPH_VERSION_FEATURE_BIT_4 = 0;
 	private const int JPH_VERSION_FEATURE_BIT_5 = 0;

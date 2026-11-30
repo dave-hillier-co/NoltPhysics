@@ -127,6 +127,7 @@ public class Vec4Tests
 
 		CHECK(v1.ReduceSum() == 1 + 6 + 3 + 8);
 		CHECK(v2.ReduceSum() == -5 + 2 - 7 + 4);
+#if JPH_CROSS_PLATFORM_DETERMINISTIC
 		// Test handling of -0.0f
 		CHECK(BitCast<uint32, float>(new Vec4(-0.0f, -0.0f, -0.0f, -0.0f).ReduceSum()) == 0x80000000u);
 		CHECK(BitCast<uint32, float>(new Vec4(-0.0f, -0.0f, -0.0f, 0.0f).ReduceSum()) == 0);
@@ -144,6 +145,7 @@ public class Vec4Tests
 		CHECK(BitCast<uint32, float>(new Vec4(0.0f, 0.0f, -0.0f, 0.0f).ReduceSum()) == 0);
 		CHECK(BitCast<uint32, float>(new Vec4(0.0f, 0.0f, 0.0f, -0.0f).ReduceSum()) == 0);
 		CHECK(BitCast<uint32, float>(new Vec4(0.0f, 0.0f, 0.0f, 0.0f).ReduceSum()) == 0);
+#endif
 	}
 
 	[Fact]
@@ -214,12 +216,14 @@ public class Vec4Tests
 		Vec4 neg_zero = -Vec4.sZero();
 		CHECK(neg_zero == Vec4.sZero());
 
+#if JPH_CROSS_PLATFORM_DETERMINISTIC
 		// When cross platform deterministic, we want to make sure that -0 is represented as 0
 		UVec4 neg_zero_bin = neg_zero.ReinterpretAsInt();
 		CHECK(neg_zero_bin.GetX() == 0);
 		CHECK(neg_zero_bin.GetY() == 0);
 		CHECK(neg_zero_bin.GetZ() == 0);
 		CHECK(neg_zero_bin.GetW() == 0);
+#endif
 
 		CHECK(new Vec4(1, 2, 3, 4) + new Vec4(5, 6, 7, 8) == new Vec4(6, 8, 10, 12));
 		CHECK(new Vec4(1, 2, 3, 4) - new Vec4(8, 7, 6, 5) == new Vec4(-7, -5, -3, -1));
@@ -533,6 +537,7 @@ public class Vec4Tests
 	{
 		CHECK(new Vec4(1, 2, 3, 4).Dot(new Vec4(5, 6, 7, 8)) == (float)(1 * 5 + 2 * 6 + 3 * 7 + 4 * 8));
 		CHECK(new Vec4(1, 2, 3, 4).DotV(new Vec4(5, 6, 7, 8)) == Vec4.sReplicate(1 * 5 + 2 * 6 + 3 * 7 + 4 * 8));
+#if JPH_CROSS_PLATFORM_DETERMINISTIC
 		// Test handling of -0.0f
 		CHECK(BitCast<uint32, float>(new Vec4(-0.0f, -0.0f, -0.0f, -0.0f).Dot(Vec4.sReplicate(1.0f))) == 0x80000000u);
 		CHECK(BitCast<uint32, float>(new Vec4(-0.0f, -0.0f, -0.0f, 0.0f).Dot(Vec4.sReplicate(1.0f))) == 0);
@@ -550,6 +555,7 @@ public class Vec4Tests
 		CHECK(BitCast<uint32, float>(new Vec4(0.0f, 0.0f, -0.0f, 0.0f).Dot(Vec4.sReplicate(1.0f))) == 0);
 		CHECK(BitCast<uint32, float>(new Vec4(0.0f, 0.0f, 0.0f, -0.0f).Dot(Vec4.sReplicate(1.0f))) == 0);
 		CHECK(BitCast<uint32, float>(new Vec4(0.0f, 0.0f, 0.0f, 0.0f).Dot(Vec4.sReplicate(1.0f))) == 0);
+#endif
 	}
 
 	[Fact]
@@ -893,6 +899,10 @@ public class Vec4Tests
 		CHECK(expected[1] == 103.16904449462891);
 		CHECK(expected[2] == 36.836944580078125);
 		CHECK(expected[3] == 118.01546478271484);
+#if JPH_USE_FMADD
+		CHECK(result == new Vec4((float)expected[0], (float)expected[1], (float)expected[2], (float)expected[3]));
+#else
 		CHECK(result == new Vec4(-128.0f, 64.0f, 0.0f, 64.0f)); // The products are in the order of 10^9, so the subtraction causes a large loss of precision and we get a very different result. This is expected when fused multiply add instructions are not available.
+#endif
 	}
 }
