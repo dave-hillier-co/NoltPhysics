@@ -3118,7 +3118,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 			// Perform GJK step
 			float max_separation_distance = mCollideShapeSettings.mMaxSeparationDistance;
-			status = pen_depth.GetPenetrationDepthStepGJK(ref mShape1ExCvxRadius, mShape1ExCvxRadius.GetConvexRadius() + max_separation_distance, ref triangle, 0.0f, mCollideShapeSettings.mCollisionTolerance, ref penetration_axis, out point1, out point2);
+			status = pen_depth.GetPenetrationDepthStepGJK(mShape1ExCvxRadius, mShape1ExCvxRadius.GetConvexRadius() + max_separation_distance, ref triangle, 0.0f, mCollideShapeSettings.mCollisionTolerance, ref penetration_axis, out point1, out point2);
 
 			// Check result of collision detection
 			if (status == EPAPenetrationDepth.EStatus.NotColliding)
