@@ -204,8 +204,8 @@ public sealed class FixedConstraint : TwoBodyConstraint
 		RVec3 anchor2 = com2 * _localSpacePosition2;
 
 		// Draw constraint
-		renderer.DrawLine(com1.GetTranslation(), anchor1, Color.sGreen);
-		renderer.DrawLine(com2.GetTranslation(), anchor2, Color.sBlue);
+		renderer.DrawLine(com1.GetTranslation(), anchor1, Color.Green);
+		renderer.DrawLine(com2.GetTranslation(), anchor2, Color.Blue);
 	}
 #endif // JPH_DEBUG_RENDERER
 

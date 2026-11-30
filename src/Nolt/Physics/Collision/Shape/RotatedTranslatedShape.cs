@@ -325,9 +325,9 @@ public sealed class RotatedTranslatedShape : DecoratedShape
 	{
 		ref ShapeFunctions f = ref ShapeFunctions.sGet(EShapeSubType.RotatedTranslated);
 		f.mConstruct = () => new RotatedTranslatedShape();
-		f.mColor = Color.sBlue;
+		f.mColor = Color.Blue;
 
-		foreach (EShapeSubType s in sAllSubShapeTypes)
+		foreach (EShapeSubType s in AllSubShapeTypes)
 		{
 			CollisionDispatch.sRegisterCollideShape(EShapeSubType.RotatedTranslated, s, &sCollideRotatedTranslatedVsShape);
 			CollisionDispatch.sRegisterCollideShape(s, EShapeSubType.RotatedTranslated, &sCollideShapeVsRotatedTranslated);

@@ -70,21 +70,21 @@ public sealed class CapsuleShape : ConvexShape
 {
 	private const int CapsuleDetailLevel = 2;
 
-	private static readonly StaticArray<Vec3, Storage_192<Vec3>> sCapsuleTopTriangles = new Func<StaticArray<Vec3, Storage_192<Vec3>>>(() =>
+	private static readonly StaticArray<Vec3, Storage_192<Vec3>> s_capsuleTopTriangles = new Func<StaticArray<Vec3, Storage_192<Vec3>>>(() =>
 	{
 		StaticArray<Vec3, Storage_192<Vec3>> verts = new();
 		GetTrianglesContextVertexList.sCreateHalfUnitSphereTop(ref verts, CapsuleDetailLevel);
 		return verts;
 	})();
 
-	private static readonly StaticArray<Vec3, Storage_96<Vec3>> sCapsuleMiddleTriangles = new Func<StaticArray<Vec3, Storage_96<Vec3>>>(() =>
+	private static readonly StaticArray<Vec3, Storage_96<Vec3>> s_capsuleMiddleTriangles = new Func<StaticArray<Vec3, Storage_96<Vec3>>>(() =>
 	{
 		StaticArray<Vec3, Storage_96<Vec3>> verts = new();
 		GetTrianglesContextVertexList.sCreateUnitOpenCylinder(ref verts, CapsuleDetailLevel);
 		return verts;
 	})();
 
-	private static readonly StaticArray<Vec3, Storage_192<Vec3>> sCapsuleBottomTriangles = new Func<StaticArray<Vec3, Storage_192<Vec3>>>(() =>
+	private static readonly StaticArray<Vec3, Storage_192<Vec3>> s_capsuleBottomTriangles = new Func<StaticArray<Vec3, Storage_192<Vec3>>>(() =>
 	{
 		StaticArray<Vec3, Storage_192<Vec3>> verts = new();
 		GetTrianglesContextVertexList.sCreateHalfUnitSphereBottom(ref verts, CapsuleDetailLevel);
@@ -395,13 +395,13 @@ public sealed class CapsuleShape : ConvexShape
 		Mat44 worldMatrix = Mat44.sRotationTranslation(rotation, positionCOM) * Mat44.sScale(scale);
 
 		Mat44 topMatrix = worldMatrix * new Mat44(new Vec4(_radius, 0, 0, 0), new Vec4(0, _radius, 0, 0), new Vec4(0, 0, _radius, 0), new Vec4(0, _halfHeightOfCylinder, 0, 1));
-		context.AddPart(topMatrix, sCapsuleTopTriangles.AsSpan());
+		context.AddPart(topMatrix, s_capsuleTopTriangles.AsSpan());
 
 		Mat44 middleMatrix = worldMatrix * Mat44.sScale(new Vec3(_radius, _halfHeightOfCylinder, _radius));
-		context.AddPart(middleMatrix, sCapsuleMiddleTriangles.AsSpan());
+		context.AddPart(middleMatrix, s_capsuleMiddleTriangles.AsSpan());
 
 		Mat44 bottomMatrix = worldMatrix * new Mat44(new Vec4(_radius, 0, 0, 0), new Vec4(0, _radius, 0, 0), new Vec4(0, 0, _radius, 0), new Vec4(0, -_halfHeightOfCylinder, 0, 1));
-		context.AddPart(bottomMatrix, sCapsuleBottomTriangles.AsSpan());
+		context.AddPart(bottomMatrix, s_capsuleBottomTriangles.AsSpan());
 	}
 
 	// See Shape::GetTrianglesNext
@@ -438,7 +438,7 @@ public sealed class CapsuleShape : ConvexShape
 	{
 		ref ShapeFunctions f = ref ShapeFunctions.sGet(EShapeSubType.Capsule);
 		f.mConstruct = () => new CapsuleShape();
-		f.mColor = Color.sGreen;
+		f.mColor = Color.Green;
 	}
 
 	// See: Shape::RestoreBinaryState

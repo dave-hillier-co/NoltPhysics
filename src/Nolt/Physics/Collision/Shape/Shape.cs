@@ -102,16 +102,16 @@ public enum EShapeSubType : uint8
 public static partial class JPH
 {
 	// Sets of shape sub types
-	public static readonly EShapeSubType[] sAllSubShapeTypes = [ EShapeSubType.Sphere, EShapeSubType.Box, EShapeSubType.Triangle, EShapeSubType.Capsule, EShapeSubType.TaperedCapsule, EShapeSubType.Cylinder, EShapeSubType.ConvexHull, EShapeSubType.StaticCompound, EShapeSubType.MutableCompound, EShapeSubType.RotatedTranslated, EShapeSubType.Scaled, EShapeSubType.OffsetCenterOfMass, EShapeSubType.Mesh, EShapeSubType.HeightField, EShapeSubType.SoftBody, EShapeSubType.User1, EShapeSubType.User2, EShapeSubType.User3, EShapeSubType.User4, EShapeSubType.User5, EShapeSubType.User6, EShapeSubType.User7, EShapeSubType.User8, EShapeSubType.UserConvex1, EShapeSubType.UserConvex2, EShapeSubType.UserConvex3, EShapeSubType.UserConvex4, EShapeSubType.UserConvex5, EShapeSubType.UserConvex6, EShapeSubType.UserConvex7, EShapeSubType.UserConvex8, EShapeSubType.Plane, EShapeSubType.TaperedCylinder, EShapeSubType.Empty ];
-	public static readonly EShapeSubType[] sConvexSubShapeTypes = [ EShapeSubType.Sphere, EShapeSubType.Box, EShapeSubType.Triangle, EShapeSubType.Capsule, EShapeSubType.TaperedCapsule, EShapeSubType.Cylinder, EShapeSubType.ConvexHull, EShapeSubType.TaperedCylinder, EShapeSubType.UserConvex1, EShapeSubType.UserConvex2, EShapeSubType.UserConvex3, EShapeSubType.UserConvex4, EShapeSubType.UserConvex5, EShapeSubType.UserConvex6, EShapeSubType.UserConvex7, EShapeSubType.UserConvex8 ];
-	public static readonly EShapeSubType[] sCompoundSubShapeTypes = [ EShapeSubType.StaticCompound, EShapeSubType.MutableCompound ];
-	public static readonly EShapeSubType[] sDecoratorSubShapeTypes = [ EShapeSubType.RotatedTranslated, EShapeSubType.Scaled, EShapeSubType.OffsetCenterOfMass ];
+	public static readonly EShapeSubType[] AllSubShapeTypes = [ EShapeSubType.Sphere, EShapeSubType.Box, EShapeSubType.Triangle, EShapeSubType.Capsule, EShapeSubType.TaperedCapsule, EShapeSubType.Cylinder, EShapeSubType.ConvexHull, EShapeSubType.StaticCompound, EShapeSubType.MutableCompound, EShapeSubType.RotatedTranslated, EShapeSubType.Scaled, EShapeSubType.OffsetCenterOfMass, EShapeSubType.Mesh, EShapeSubType.HeightField, EShapeSubType.SoftBody, EShapeSubType.User1, EShapeSubType.User2, EShapeSubType.User3, EShapeSubType.User4, EShapeSubType.User5, EShapeSubType.User6, EShapeSubType.User7, EShapeSubType.User8, EShapeSubType.UserConvex1, EShapeSubType.UserConvex2, EShapeSubType.UserConvex3, EShapeSubType.UserConvex4, EShapeSubType.UserConvex5, EShapeSubType.UserConvex6, EShapeSubType.UserConvex7, EShapeSubType.UserConvex8, EShapeSubType.Plane, EShapeSubType.TaperedCylinder, EShapeSubType.Empty ];
+	public static readonly EShapeSubType[] ConvexSubShapeTypes = [ EShapeSubType.Sphere, EShapeSubType.Box, EShapeSubType.Triangle, EShapeSubType.Capsule, EShapeSubType.TaperedCapsule, EShapeSubType.Cylinder, EShapeSubType.ConvexHull, EShapeSubType.TaperedCylinder, EShapeSubType.UserConvex1, EShapeSubType.UserConvex2, EShapeSubType.UserConvex3, EShapeSubType.UserConvex4, EShapeSubType.UserConvex5, EShapeSubType.UserConvex6, EShapeSubType.UserConvex7, EShapeSubType.UserConvex8 ];
+	public static readonly EShapeSubType[] CompoundSubShapeTypes = [ EShapeSubType.StaticCompound, EShapeSubType.MutableCompound ];
+	public static readonly EShapeSubType[] DecoratorSubShapeTypes = [ EShapeSubType.RotatedTranslated, EShapeSubType.Scaled, EShapeSubType.OffsetCenterOfMass ];
 
 	/// <summary>How many shape types we support</summary>
 	public const int NumSubShapeTypes = 34;
 
 	/// <summary>Names of sub shape types</summary>
-	public static readonly string[] sSubShapeTypeNames = [ "Sphere", "Box", "Triangle", "Capsule", "TaperedCapsule", "Cylinder", "ConvexHull", "StaticCompound", "MutableCompound", "RotatedTranslated", "Scaled", "OffsetCenterOfMass", "Mesh", "HeightField", "SoftBody", "User1", "User2", "User3", "User4", "User5", "User6", "User7", "User8", "UserConvex1", "UserConvex2", "UserConvex3", "UserConvex4", "UserConvex5", "UserConvex6", "UserConvex7", "UserConvex8", "Plane", "TaperedCylinder", "Empty" ];
+	public static readonly string[] SubShapeTypeNames = [ "Sphere", "Box", "Triangle", "Capsule", "TaperedCapsule", "Cylinder", "ConvexHull", "StaticCompound", "MutableCompound", "RotatedTranslated", "Scaled", "OffsetCenterOfMass", "Mesh", "HeightField", "SoftBody", "User1", "User2", "User3", "User4", "User5", "User6", "User7", "User8", "UserConvex1", "UserConvex2", "UserConvex3", "UserConvex4", "UserConvex5", "UserConvex6", "UserConvex7", "UserConvex8", "Plane", "TaperedCylinder", "Empty" ];
 	// static_assert(std::size(sSubShapeTypeNames) == NumSubShapeTypes);
 }
 
@@ -152,12 +152,12 @@ public class ShapeFunctions
 	public Func<Shape> mConstruct = null;
 
 	/// <summary>Color of the shape when drawing</summary>
-	public Color mColor = Color.sBlack;
+	public Color mColor = Color.Black;
 
 	/// <summary>Get an entry in the registry for a particular sub type</summary>
-	public static ref ShapeFunctions sGet(EShapeSubType subType) => ref sRegistry[(int)subType];
+	public static ref ShapeFunctions sGet(EShapeSubType subType) => ref s_registry[(int)subType];
 
-	private static readonly ShapeFunctions[] sRegistry = sCreateRegistry();
+	private static readonly ShapeFunctions[] s_registry = sCreateRegistry();
 
 	private static ShapeFunctions[] sCreateRegistry()
 	{
@@ -728,7 +728,7 @@ public abstract class Shape
 
 #if JPH_DEBUG_RENDERER
 	/// <summary>Debug helper which draws the intersection between water and the shapes, the center of buoyancy and the submerged volume</summary>
-	public static bool sDrawSubmergedVolumes = false;
+	public static bool DrawSubmergedVolumes = false;
 #endif // JPH_DEBUG_RENDERER
 
 	/// <summary>This function should not be called directly, it is used by sRestoreFromBinaryState.</summary>

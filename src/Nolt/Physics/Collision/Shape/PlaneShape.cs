@@ -399,16 +399,16 @@ public sealed class PlaneShape : Shape
 	/// </summary>
 	public void SetMaterial(PhysicsMaterial? material) => _material = material;
 
-	public PhysicsMaterial? GetMaterial() => _material ?? PhysicsMaterialRefC.sDefault;
+	public PhysicsMaterial? GetMaterial() => _material ?? PhysicsMaterialRefC.Default;
 
 	// Register shape functions with the registry
 	public static unsafe void sRegister()
 	{
 		ref ShapeFunctions f = ref ShapeFunctions.sGet(EShapeSubType.Plane);
 		f.mConstruct = () => new PlaneShape();
-		f.mColor = Color.sDarkRed;
+		f.mColor = Color.DarkRed;
 
-		foreach (EShapeSubType s in sConvexSubShapeTypes)
+		foreach (EShapeSubType s in ConvexSubShapeTypes)
 		{
 			CollisionDispatch.sRegisterCollideShape(s, EShapeSubType.Plane, &sCollideConvexVsPlane);
 			CollisionDispatch.sRegisterCastShape(s, EShapeSubType.Plane, &sCastConvexVsPlane);

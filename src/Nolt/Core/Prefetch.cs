@@ -30,5 +30,5 @@ public static partial class JPH
 	}
 
 	/// <summary>Port: keeps the loads of PrefetchL1 (see there); written once per loop, never read</summary>
-	public static uint sKeepPrefetches;
+	public static uint KeepPrefetches;
 }

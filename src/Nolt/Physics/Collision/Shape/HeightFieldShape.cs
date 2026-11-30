@@ -532,7 +532,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		RangeBlock* currentBlock = _rangeBlocks;
 		for (uint level = 0; level < ranges.Count; ++level)
 		{
-			JPH.Assert((uint)(currentBlock - _rangeBlocks) == sGridOffsets[level]);
+			JPH.Assert((uint)(currentBlock - _rangeBlocks) == s_gridOffsets[level]);
 
 			uint inN = (uint)(1 << (int)level);
 			uint outN = (maxStride < inN ? maxStride : inN); // At the most detailed level we store a non-power of 2 number of blocks
@@ -723,7 +723,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	public PhysicsMaterial GetMaterial(uint x, uint y)
 	{
 		if (_materials.Count == 0)
-			return PhysicsMaterial.sDefault;
+			return PhysicsMaterial.Default;
 		if (_materials.Count == 1)
 			return _materials[0];
 
@@ -866,9 +866,9 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 				// Draw active edge as a green arrow, other edges as grey
 				if ((activeEdges & (1 << (int)edgeIdx)) != 0)
-					mRenderer.DrawArrow(v1, v2, Color.sGreen, 0.01f);
+					mRenderer.DrawArrow(v1, v2, Color.Green, 0.01f);
 				else
-					mRenderer.DrawLine(v1, v2, Color.sGrey);
+					mRenderer.DrawLine(v1, v2, Color.Grey);
 			}
 		}
 
@@ -908,7 +908,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 							{
 								Vec3 x1y1 = GetPosition(x, y);
 								Vec3 x2y2 = GetPosition(x + 1, y + 1);
-								Color color = useMaterialColors ? GetMaterial(x, y).GetDebugColor() : Color.sWhite;
+								Color color = useMaterialColors ? GetMaterial(x, y).GetDebugColor() : Color.White;
 
 								if (!IsNoCollision(x, y + 1))
 								{
@@ -972,7 +972,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		foreach (DebugRenderer.Geometry b in _geometry)
 			renderer.DrawGeometry(transform, inColor, b, cullMode, DebugRenderer.ECastShadow.On, drawMode);
 
-		if (sDrawTriangleOutlines)
+		if (DrawTriangleOutlines)
 		{
 			Draw_Visitor visitor = new Draw_Visitor(this, renderer, centerOfMassTransform.PreScaled(scale));
 			WalkHeightField(ref visitor);
@@ -1183,7 +1183,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 					// Closest is interior to the triangle, use plane as collision plane but don't allow more than sTriangleThickness penetration
 					// because otherwise a triangle half a level a way will have a huge penetration if it is back facing
 					float penetration = triangleNormal.Dot(v0 - vertex.GetPosition());
-					if (penetration < sTriangleThickness && vertex.UpdatePenetration(penetration))
+					if (penetration < TriangleThickness && vertex.UpdatePenetration(penetration))
 						vertex.SetCollision(Plane.sFromPointAndNormal(v0, triangleNormal), collidingShapeIndex);
 				}
 				else
@@ -1207,7 +1207,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		/// Make this value smaller than the smallest 'wall thickness' so that the back side of the triangle doesn't protrude through the other side.
 		/// Make this value too small and tunneling is more likely to occur.
 		/// </summary>
-		public static float sTriangleThickness = 0.1f;
+		public static float TriangleThickness = 0.1f;
 
 		public Mat44 mTransform;
 		public Mat44 mInvTransform;
@@ -1703,7 +1703,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			// Get offset and stride for destination blocks. Only the most detailed level is stored with a stride of
 			// (num_blocks + 1) / 2, all coarser levels are stored with a stride of 1 << level (see the constructor and
 			// WalkHeightField)
-			uint dstRangeBlockOffset = sGridOffsets[maxLevel - 2];
+			uint dstRangeBlockOffset = s_gridOffsets[maxLevel - 2];
 			uint dstRangeBlockStride = 1u << (int)(maxLevel - 2);
 
 			// We'll be processing 2x2 blocks below so we need the start coordinates to be even and we extend the number of blocks to correct for that
@@ -2063,7 +2063,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 #if JPH_DEBUG_RENDERER
 	// Settings
-	public static bool sDrawTriangleOutlines = false;
+	public static bool DrawTriangleOutlines = false;
 #endif // JPH_DEBUG_RENDERER
 
 	// Register shape functions with the registry
@@ -2071,9 +2071,9 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	{
 		ref ShapeFunctions f = ref ShapeFunctions.sGet(EShapeSubType.HeightField);
 		f.mConstruct = () => new HeightFieldShape();
-		f.mColor = Color.sPurple;
+		f.mColor = Color.Purple;
 
-		foreach (EShapeSubType s in sConvexSubShapeTypes)
+		foreach (EShapeSubType s in ConvexSubShapeTypes)
 		{
 			CollisionDispatch.sRegisterCollideShape(s, EShapeSubType.HeightField, &sCollideConvexVsHeightField);
 			CollisionDispatch.sRegisterCastShape(s, EShapeSubType.HeightField, &sCastConvexVsHeightField);
@@ -2396,7 +2396,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 				{
 					// Visit child grid
 					uint32 stride = ((1U << (int)level) < maxStride ? (1U << (int)level) : maxStride); // At the most detailed level we store a non-power of 2 number of blocks
-					uint32 offset = sGridOffsets[level] + stride * y + x;
+					uint32 offset = s_gridOffsets[level] + stride * y + x;
 
 					// Decode min/max height
 					JPH.Assert(offset < _shape._rangeBlocksSize);
@@ -2588,7 +2588,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	{
 		uint numBlocks = GetNumBlocks();
 		uint maxStride = (numBlocks + 1) >> 1;
-		_rangeBlocksSize = sGridOffsets[sGetMaxLevel(numBlocks) - 1] + Square(maxStride);
+		_rangeBlocksSize = s_gridOffsets[sGetMaxLevel(numBlocks) - 1] + Square(maxStride);
 		_heightSamplesSize = (_sampleCount * _sampleCount * _bitsPerSample + 7) / 8 + 2; // Since we read 3 bytes per sample, we need 2 extra bytes of padding
 		_activeEdgesSize = (Square(_sampleCount - 1) * 3 + 7) / 8 + 1; // See explanation at HeightFieldShape::CalculateActiveEdges
 
@@ -2845,7 +2845,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private static void sGetRangeBlockOffsetAndStride(uint numBlocks, uint maxLevel, out uint rangeBlockOffset, out uint rangeBlockStride)
 	{
-		rangeBlockOffset = sGridOffsets[maxLevel - 1];
+		rangeBlockOffset = s_gridOffsets[maxLevel - 1];
 		rangeBlockStride = (numBlocks + 1) >> 1;
 	}
 
@@ -3295,7 +3295,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	private ref struct sCollideSphereVsHeightField_Visitor : IHeightFieldVisitor
 	{
 		// Members from CollideSphereVsTriangles.cpp
-		private static readonly uint8[] sClosestFeatureToActiveEdgesMask = {
+		private static readonly uint8[] s_closestFeatureToActiveEdgesMask = {
 			0b000,		// 0b000: Invalid, guarded by an assert
 			0b101,		// 0b001: Vertex 1 -> edge 1 or 3
 			0b011,		// 0b010: Vertex 2 -> edge 1 or 2
@@ -3374,7 +3374,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			JPH.Assert(closestFeature != 0);
 			if (_collideShapeSettings.mActiveEdgeMode == EActiveEdgeMode.CollideOnlyWithActive
 				&& closestFeature != 0b111 // For an interior hit we should already have the right normal
-				&& (activeEdges & sClosestFeatureToActiveEdgesMask[closestFeature]) == 0 // If we didn't hit an active edge we should take the triangle normal
+				&& (activeEdges & s_closestFeatureToActiveEdgesMask[closestFeature]) == 0 // If we didn't hit an active edge we should take the triangle normal
 				&& !triangleNormal.IsNearZero()) // Shouldn't take triangle normal if it's degenerate
 			{
 				// Convert the active edge velocity hint to local space
@@ -4103,7 +4103,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	/// <summary>
 	/// Offset of first RangedBlock in grid per level
 	/// </summary>
-	private static readonly uint[] sGridOffsets =
+	private static readonly uint[] s_gridOffsets =
 	[
 		0,			// level:  0, max x/y:     0, offset: 0
 		1,			// level:  1, max x/y:     1, offset: 1

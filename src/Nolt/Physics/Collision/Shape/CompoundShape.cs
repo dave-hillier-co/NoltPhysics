@@ -307,8 +307,8 @@ public abstract partial class CompoundShape : Shape
 
 #if JPH_DEBUG_RENDERER
 		// Draw center of buoyancy
-		if (sDrawSubmergedVolumes)
-			DebugRenderer.sInstance.DrawWireSphere(baseOffset + centerOfBuoyancy, 0.05f, Color.sRed, 1);
+		if (DrawSubmergedVolumes)
+			DebugRenderer.Instance.DrawWireSphere(baseOffset + centerOfBuoyancy, 0.05f, Color.Red, 1);
 #endif // JPH_DEBUG_RENDERER
 	}
 
@@ -693,8 +693,8 @@ public abstract partial class CompoundShape : Shape
 	// Register shape functions with the registry
 	public static unsafe void sRegister()
 	{
-		foreach (EShapeSubType s1 in sCompoundSubShapeTypes)
-			foreach (EShapeSubType s2 in sAllSubShapeTypes)
+		foreach (EShapeSubType s1 in CompoundSubShapeTypes)
+			foreach (EShapeSubType s2 in AllSubShapeTypes)
 				CollisionDispatch.sRegisterCastShape(s1, s2, &sCastCompoundVsShape);
 	}
 

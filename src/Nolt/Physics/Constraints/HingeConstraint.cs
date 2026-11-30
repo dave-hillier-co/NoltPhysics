@@ -293,13 +293,13 @@ public sealed class HingeConstraint : TwoBodyConstraint
 
 		// Draw constraint
 		RVec3 constraintPos1 = transform1 * _localSpacePosition1;
-		renderer.DrawMarker(constraintPos1, Color.sRed, 0.1f);
-		renderer.DrawLine(constraintPos1, transform1 * (_localSpacePosition1 + _drawConstraintSize * _localSpaceHingeAxis1), Color.sRed);
+		renderer.DrawMarker(constraintPos1, Color.Red, 0.1f);
+		renderer.DrawLine(constraintPos1, transform1 * (_localSpacePosition1 + _drawConstraintSize * _localSpaceHingeAxis1), Color.Red);
 
 		RVec3 constraintPos2 = transform2 * _localSpacePosition2;
-		renderer.DrawMarker(constraintPos2, Color.sGreen, 0.1f);
-		renderer.DrawLine(constraintPos2, transform2 * (_localSpacePosition2 + _drawConstraintSize * _localSpaceHingeAxis2), Color.sGreen);
-		renderer.DrawLine(constraintPos2, transform2 * (_localSpacePosition2 + _drawConstraintSize * _localSpaceNormalAxis2), Color.sWhite);
+		renderer.DrawMarker(constraintPos2, Color.Green, 0.1f);
+		renderer.DrawLine(constraintPos2, transform2 * (_localSpacePosition2 + _drawConstraintSize * _localSpaceHingeAxis2), Color.Green);
+		renderer.DrawLine(constraintPos2, transform2 * (_localSpacePosition2 + _drawConstraintSize * _localSpaceNormalAxis2), Color.White);
 	}
 
 	public override void DrawConstraintLimits(DebugRenderer renderer)
@@ -312,7 +312,7 @@ public sealed class HingeConstraint : TwoBodyConstraint
 			Vec3 hingeAxis1 = transform1.Multiply3x3(_localSpaceHingeAxis1);
 			Vec3 normalAxis1 = transform1.Multiply3x3(_localSpaceNormalAxis1);
 
-			renderer.DrawPie(position1, _drawConstraintSize, hingeAxis1, normalAxis1, _limitsMin, _limitsMax, Color.sPurple, DebugRenderer.ECastShadow.Off);
+			renderer.DrawPie(position1, _drawConstraintSize, hingeAxis1, normalAxis1, _limitsMin, _limitsMax, Color.Purple, DebugRenderer.ECastShadow.Off);
 		}
 	}
 #endif // JPH_DEBUG_RENDERER

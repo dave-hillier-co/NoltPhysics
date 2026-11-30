@@ -725,9 +725,9 @@ public class StaticCompoundShape : CompoundShape
 	{
 		ref ShapeFunctions f = ref ShapeFunctions.sGet(EShapeSubType.StaticCompound);
 		f.mConstruct = () => new StaticCompoundShape();
-		f.mColor = Color.sOrange;
+		f.mColor = Color.Orange;
 
-		foreach (EShapeSubType s in sAllSubShapeTypes)
+		foreach (EShapeSubType s in AllSubShapeTypes)
 		{
 			CollisionDispatch.sRegisterCollideShape(EShapeSubType.StaticCompound, s, &sCollideCompoundVsShape);
 			CollisionDispatch.sRegisterCollideShape(s, EShapeSubType.StaticCompound, &sCollideShapeVsCompound);

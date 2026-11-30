@@ -188,39 +188,39 @@ public class VehicleEngine : VehicleEngineSettings
 		}
 
 		// Draw segment under min RPM
-		DrawPie(0, mMinRPM, Color.sGrey);
+		DrawPie(0, mMinRPM, Color.Grey);
 
 		// Draw segment until inShiftDownRPM
 		if (_currentRPM < shiftDownRPM)
 		{
-			DrawPie(mMinRPM, _currentRPM, Color.sRed);
-			DrawPie(_currentRPM, shiftDownRPM, Color.sDarkRed);
+			DrawPie(mMinRPM, _currentRPM, Color.Red);
+			DrawPie(_currentRPM, shiftDownRPM, Color.DarkRed);
 		}
 		else
 		{
-			DrawPie(mMinRPM, shiftDownRPM, Color.sRed);
+			DrawPie(mMinRPM, shiftDownRPM, Color.Red);
 		}
 
 		// Draw segment between inShiftDownRPM and inShiftUpRPM
 		if (_currentRPM > shiftDownRPM && _currentRPM < shiftUpRPM)
 		{
-			DrawPie(shiftDownRPM, _currentRPM, Color.sOrange);
-			DrawPie(_currentRPM, shiftUpRPM, Color.sDarkOrange);
+			DrawPie(shiftDownRPM, _currentRPM, Color.Orange);
+			DrawPie(_currentRPM, shiftUpRPM, Color.DarkOrange);
 		}
 		else
 		{
-			DrawPie(shiftDownRPM, shiftUpRPM, _currentRPM <= shiftDownRPM ? Color.sDarkOrange : Color.sOrange);
+			DrawPie(shiftDownRPM, shiftUpRPM, _currentRPM <= shiftDownRPM ? Color.DarkOrange : Color.Orange);
 		}
 
 		// Draw segment above inShiftUpRPM
 		if (_currentRPM > shiftUpRPM)
 		{
-			DrawPie(shiftUpRPM, _currentRPM, Color.sGreen);
-			DrawPie(_currentRPM, mMaxRPM, Color.sDarkGreen);
+			DrawPie(shiftUpRPM, _currentRPM, Color.Green);
+			DrawPie(_currentRPM, mMaxRPM, Color.DarkGreen);
 		}
 		else
 		{
-			DrawPie(shiftUpRPM, mMaxRPM, Color.sDarkGreen);
+			DrawPie(shiftUpRPM, mMaxRPM, Color.DarkGreen);
 		}
 	}
 #endif // JPH_DEBUG_RENDERER

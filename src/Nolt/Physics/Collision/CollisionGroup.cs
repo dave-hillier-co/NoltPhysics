@@ -105,7 +105,7 @@ public struct CollisionGroup
 	/// <summary>
 	/// An invalid collision group
 	/// </summary>
-	public static readonly CollisionGroup sInvalid = new();
+	public static readonly CollisionGroup Invalid = new();
 
 	[Serialize(0, "mGroupFilter")]
 	private GroupFilter? _groupFilter;

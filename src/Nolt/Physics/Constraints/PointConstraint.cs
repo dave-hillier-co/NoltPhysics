@@ -111,8 +111,8 @@ public sealed class PointConstraint : TwoBodyConstraint
 	public override void DrawConstraint(DebugRenderer renderer)
 	{
 		// Draw constraint
-		renderer.DrawMarker(mBody1.GetCenterOfMassTransform() * _localSpacePosition1, Color.sRed, 0.1f);
-		renderer.DrawMarker(mBody2.GetCenterOfMassTransform() * _localSpacePosition2, Color.sGreen, 0.1f);
+		renderer.DrawMarker(mBody1.GetCenterOfMassTransform() * _localSpacePosition1, Color.Red, 0.1f);
+		renderer.DrawMarker(mBody2.GetCenterOfMassTransform() * _localSpacePosition2, Color.Green, 0.1f);
 	}
 #endif // JPH_DEBUG_RENDERER
 

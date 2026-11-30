@@ -63,7 +63,7 @@ public sealed class CylinderShape : ConvexShape
 		new(-0.707106769f,	1.0f,	0.707106769f)
 	};
 
-	private static readonly StaticArray<Vec3, Storage_96<Vec3>> sUnitCylinderTriangles = new Func<StaticArray<Vec3, Storage_96<Vec3>>>(() =>
+	private static readonly StaticArray<Vec3, Storage_96<Vec3>> s_unitCylinderTriangles = new Func<StaticArray<Vec3, Storage_96<Vec3>>>(() =>
 	{
 		StaticArray<Vec3, Storage_96<Vec3>> verts = new();
 
@@ -389,7 +389,7 @@ public sealed class CylinderShape : ConvexShape
 	public override void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale)
 	{
 		Mat44 unitCylinderTransform = new(new Vec4(_radius, 0, 0, 0), new Vec4(0, _halfHeight, 0, 0), new Vec4(0, 0, _radius, 0), new Vec4(0, 0, 0, 1));
-		context.mData = new GetTrianglesContextVertexList(positionCOM, rotation, scale, unitCylinderTransform, sUnitCylinderTriangles.AsSpan(), GetMaterial());
+		context.mData = new GetTrianglesContextVertexList(positionCOM, rotation, scale, unitCylinderTransform, s_unitCylinderTriangles.AsSpan(), GetMaterial());
 	}
 
 	// See Shape::GetTrianglesNext
@@ -432,7 +432,7 @@ public sealed class CylinderShape : ConvexShape
 	{
 		ref ShapeFunctions f = ref ShapeFunctions.sGet(EShapeSubType.Cylinder);
 		f.mConstruct = () => new CylinderShape();
-		f.mColor = Color.sGreen;
+		f.mColor = Color.Green;
 	}
 
 	// See: Shape::RestoreBinaryState

@@ -79,7 +79,7 @@ public sealed class EmptyShape : Shape
 		return massProperties;
 	}
 
-	public override PhysicsMaterial GetMaterial(in SubShapeID subShapeID) => PhysicsMaterial.sDefault;
+	public override PhysicsMaterial GetMaterial(in SubShapeID subShapeID) => PhysicsMaterial.Default;
 
 	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3Arg localSurfacePosition) => Vec3.sZero();
 
@@ -136,12 +136,12 @@ public sealed class EmptyShape : Shape
 	{
 		ref ShapeFunctions f = ref ShapeFunctions.sGet(EShapeSubType.Empty);
 		f.mConstruct = () => new EmptyShape();
-		f.mColor = Color.sBlack;
+		f.mColor = Color.Black;
 
 		static void CollideEmpty(Shape shape1, Shape shape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter) { /* Do Nothing */ }
 		static void CastEmpty(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape shape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector) { /* Do nothing */ }
 
-		foreach (EShapeSubType s in sAllSubShapeTypes)
+		foreach (EShapeSubType s in AllSubShapeTypes)
 		{
 			CollisionDispatch.sRegisterCollideShape(EShapeSubType.Empty, s, &CollideEmpty);
 			CollisionDispatch.sRegisterCollideShape(s, EShapeSubType.Empty, &CollideEmpty);

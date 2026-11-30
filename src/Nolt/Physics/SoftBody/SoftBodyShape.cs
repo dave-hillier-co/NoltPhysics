@@ -178,9 +178,9 @@ public sealed class SoftBodyShape : Shape
 	{
 		ref ShapeFunctions f = ref ShapeFunctions.sGet(EShapeSubType.SoftBody);
 		f.mConstruct = null; // Not supposed to be constructed by users!
-		f.mColor = Color.sDarkGreen;
+		f.mColor = Color.DarkGreen;
 
-		foreach (EShapeSubType s in sConvexSubShapeTypes)
+		foreach (EShapeSubType s in ConvexSubShapeTypes)
 		{
 			CollisionDispatch.sRegisterCollideShape(s, EShapeSubType.SoftBody, &sCollideConvexVsSoftBody);
 			CollisionDispatch.sRegisterCastShape(s, EShapeSubType.SoftBody, &sCastConvexVsSoftBody);

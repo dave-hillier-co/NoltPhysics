@@ -55,5 +55,5 @@ public class PhysicsMaterialSimple : PhysicsMaterial
 	/// Color of the material, used to render the shapes
 	/// </summary>
 	[Serialize(1, "mDebugColor")]
-	private Color _debugColor = Color.sGrey;
+	private Color _debugColor = Color.Grey;
 }

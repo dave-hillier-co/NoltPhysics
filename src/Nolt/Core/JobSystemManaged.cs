@@ -28,7 +28,7 @@ public abstract class JobSystemManaged : JobSystemWithBarrier
 
 	// A linked stack through saved locals permits nested queries / barrier waits without consuming
 	// another physical execution slot. Restore it in finally so idle pool threads retain no system.
-	[ThreadStatic] private static JobSystemManaged sExecutingSystem;
+	[ThreadStatic] private static JobSystemManaged t_executingSystem;
 
 	protected void Initialize(uint maxJobs, uint maxBarriers, int numThreads)
 	{
@@ -58,7 +58,7 @@ public abstract class JobSystemManaged : JobSystemWithBarrier
 			throw new InvalidOperationException("The job system is not initialized.");
 		// Existing jobs can finish their dependency graph during shutdown. External producers must
 		// be stopped before disposal; reject them once shutdown has begun.
-		ObjectDisposedException.ThrowIf(mDisposed || (mStopping && sExecutingSystem != this), this);
+		ObjectDisposedException.ThrowIf(mDisposed || (mStopping && t_executingSystem != this), this);
 	}
 
 	public override JobHandle CreateJob(string name, ColorArg color, Action jobFunction, uint numDependencies = 0)
@@ -128,18 +128,18 @@ public abstract class JobSystemManaged : JobSystemWithBarrier
 
 	protected override void ExecuteJobFunction(Action function)
 	{
-		JobSystemManaged previous = sExecutingSystem;
+		JobSystemManaged previous = t_executingSystem;
 		bool ownsSlot = previous != this;
 		if (ownsSlot)
 			_executionSlots.Wait();
-		sExecutingSystem = this;
+		t_executingSystem = this;
 		try
 		{
 			function();
 		}
 		finally
 		{
-			sExecutingSystem = previous;
+			t_executingSystem = previous;
 			if (ownsSlot)
 				_executionSlots.Release();
 		}
@@ -153,7 +153,7 @@ public abstract class JobSystemManaged : JobSystemWithBarrier
 
 	protected void EnsureNotExecuting()
 	{
-		if (sExecutingSystem == this)
+		if (t_executingSystem == this)
 			throw new InvalidOperationException("A job cannot shut down or reconfigure its own scheduler.");
 	}
 }

@@ -16,7 +16,7 @@ public class DefaultMemberStateTests
 	[Fact]
 	public void SimShapeFilterWrapperReinitializedStartsLikeNew()
 	{
-		Body body = Body.sFixedToWorld;
+		Body body = Body.FixedToWorld;
 		SimShapeFilterWrapper wrapper = new(null, body);
 		wrapper.GetFilter().mBodyID2 = new BodyID(5);
 		wrapper.ClearReferences();

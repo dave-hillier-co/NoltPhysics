@@ -224,12 +224,12 @@ public sealed class ConeConstraint : TwoBodyConstraint
 		RVec3 p2 = transform2 * _localSpacePosition2;
 
 		// Draw constraint
-		renderer.DrawMarker(p1, Color.sRed, 0.1f);
-		renderer.DrawMarker(p2, Color.sGreen, 0.1f);
+		renderer.DrawMarker(p1, Color.Red, 0.1f);
+		renderer.DrawMarker(p2, Color.Green, 0.1f);
 
 		// Draw twist axis
-		renderer.DrawLine(p1, p1 + _drawConstraintSize * transform1.Multiply3x3(_localSpaceTwistAxis1), Color.sRed);
-		renderer.DrawLine(p2, p2 + _drawConstraintSize * transform2.Multiply3x3(_localSpaceTwistAxis2), Color.sGreen);
+		renderer.DrawLine(p1, p1 + _drawConstraintSize * transform1.Multiply3x3(_localSpaceTwistAxis1), Color.Red);
+		renderer.DrawLine(p2, p2 + _drawConstraintSize * transform2.Multiply3x3(_localSpaceTwistAxis2), Color.Green);
 	}
 
 	public override void DrawConstraintLimits(DebugRenderer renderer)
@@ -240,7 +240,7 @@ public sealed class ConeConstraint : TwoBodyConstraint
 		Vec3 twistAxis1 = transform1.Multiply3x3(_localSpaceTwistAxis1);
 		Vec3 normalAxis1 = transform1.Multiply3x3(_localSpaceTwistAxis1.GetNormalizedPerpendicular());
 
-		renderer.DrawOpenCone(position1, twistAxis1, normalAxis1, ACos(_cosHalfConeAngle), _drawConstraintSize * _cosHalfConeAngle, Color.sPurple, DebugRenderer.ECastShadow.Off);
+		renderer.DrawOpenCone(position1, twistAxis1, normalAxis1, ACos(_cosHalfConeAngle), _drawConstraintSize * _cosHalfConeAngle, Color.Purple, DebugRenderer.ECastShadow.Off);
 	}
 #endif // JPH_DEBUG_RENDERER
 

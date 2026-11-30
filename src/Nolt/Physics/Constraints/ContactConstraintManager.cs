@@ -530,7 +530,7 @@ public class ContactConstraintManager : IDisposable
 			if (body2.IsDynamic())
 				callback.Invoke(motionProperties2);
 		}
-		sKeepPrefetches = prefetched; // Port: keeps the prefetch loads, see PrefetchL1
+		KeepPrefetches = prefetched; // Port: keeps the prefetch loads, see PrefetchL1
 	}
 
 	// Specialize for the two body callback types
@@ -613,7 +613,7 @@ public class ContactConstraintManager : IDisposable
 			Body body2 = Unsafe.Add(ref bodies, (int)constraint.mBodyID2.GetIndex());
 			anyImpulseApplied |= dispatchTable[(int)body1.GetMotionType() * 3 + (int)body2.GetMotionType()](ref constraint, body1.GetMotionPropertiesUnchecked(), body2.GetMotionPropertiesUnchecked());
 		}
-		sKeepPrefetches = prefetched; // Port: keeps the prefetch loads, see PrefetchL1
+		KeepPrefetches = prefetched; // Port: keeps the prefetch loads, see PrefetchL1
 
 		return anyImpulseApplied;
 	}
@@ -666,7 +666,7 @@ public class ContactConstraintManager : IDisposable
 			// Dispatch to the correct templated form
 			dispatchTable[(int)Unsafe.Add(ref bodies, (int)constraint.mBodyID1.GetIndex()).GetMotionType() * 3 + (int)Unsafe.Add(ref bodies, (int)constraint.mBodyID2.GetIndex()).GetMotionType()](ref constraint, ref cache);
 		}
-		sKeepPrefetches = prefetched; // Port: keeps the prefetch loads, see PrefetchL1
+		KeepPrefetches = prefetched; // Port: keeps the prefetch loads, see PrefetchL1
 	}
 
 	/// <summary>
@@ -737,7 +737,7 @@ public class ContactConstraintManager : IDisposable
 			// Dispatch to the correct templated form
 			anyImpulseApplied |= dispatchTable[(int)body1.GetMotionType() * 3 + (int)body2.GetMotionType()](ref constraint, body1, body2, _physicsSettings, cache);
 		}
-		sKeepPrefetches = prefetched; // Port: keeps the prefetch loads, see PrefetchL1
+		KeepPrefetches = prefetched; // Port: keeps the prefetch loads, see PrefetchL1
 
 		return anyImpulseApplied;
 	}
@@ -869,10 +869,10 @@ public class ContactConstraintManager : IDisposable
 
 #if JPH_DEBUG_RENDERER
 	// Drawing properties
-	public static bool sDrawContactPoint = false;
-	public static bool sDrawSupportingFaces = false;
-	public static bool sDrawContactPointReduction = false;
-	public static bool sDrawContactManifolds = false;
+	public static bool DrawContactPoint = false;
+	public static bool DrawSupportingFaces = false;
+	public static bool DrawContactPointReduction = false;
+	public static bool DrawContactManifolds = false;
 #endif // JPH_DEBUG_RENDERER
 
 	//#define JPH_MANIFOLD_CACHE_DEBUG
@@ -1914,8 +1914,8 @@ public class ContactConstraintManager : IDisposable
 							&& mAngularFrictionConstraint.GetTotalLambda() == 0.0f? 0.1f :  0.2f;
 
 				RVec3 nextPoint = transformBody1 * Vec3.sLoadFloat3Unsafe(ccp.mPosition1);
-				renderer.DrawMarker(nextPoint, Color.sCyan, radius);
-				renderer.DrawMarker(transformBody2 * Vec3.sLoadFloat3Unsafe(ccp.mPosition2), Color.sPurple, radius);
+				renderer.DrawMarker(nextPoint, Color.Cyan, radius);
+				renderer.DrawMarker(transformBody2 * Vec3.sLoadFloat3Unsafe(ccp.mPosition2), Color.Purple, radius);
 
 				// Draw edge
 				renderer.DrawArrow(prevPoint, nextPoint, manifoldColor, 0.05f);
@@ -1924,15 +1924,15 @@ public class ContactConstraintManager : IDisposable
 
 			// Draw normal
 			RVec3 wp = transformBody1 * Vec3.sLoadFloat3Unsafe(cachedManifold.mContactPoints[0].mPosition1);
-			renderer.DrawArrow(wp, wp + GetWorldSpaceNormal(), Color.sRed, 0.05f);
+			renderer.DrawArrow(wp, wp + GetWorldSpaceNormal(), Color.Red, 0.05f);
 
 			// Get tangents
 			Vec3 t1, t2;
 			GetTangents(out t1, out t2);
 
 			// Draw tangents
-			renderer.DrawLine(wp, wp + t1, Color.sGreen);
-			renderer.DrawLine(wp, wp + t2, Color.sBlue);
+			renderer.DrawLine(wp, wp + t1, Color.Green);
+			renderer.DrawLine(wp, wp + t2, Color.Blue);
 		}
 #endif // JPH_DEBUG_RENDERER
 
@@ -2217,8 +2217,8 @@ public class ContactConstraintManager : IDisposable
 
 			#if JPH_DEBUG_RENDERER
 				// Draw the manifold
-				if (sDrawContactManifolds)
-					constraint.Draw(body1, body2, DebugRenderer.sInstance, _cache[_writeCache], Color.sYellow);
+				if (DrawContactManifolds)
+					constraint.Draw(body1, body2, DebugRenderer.Instance, _cache[_writeCache], Color.Yellow);
 			#endif // JPH_DEBUG_RENDERER
 			}
 
@@ -2442,8 +2442,8 @@ public class ContactConstraintManager : IDisposable
 
 #if JPH_DEBUG_RENDERER
 			// Draw the manifold
-			if (sDrawContactManifolds)
-				constraint.Draw(body1, body2, DebugRenderer.sInstance, _cache[_writeCache], Color.sOrange);
+			if (DrawContactManifolds)
+				constraint.Draw(body1, body2, DebugRenderer.Instance, _cache[_writeCache], Color.Orange);
 		#endif // JPH_DEBUG_RENDERER
 		}
 		else

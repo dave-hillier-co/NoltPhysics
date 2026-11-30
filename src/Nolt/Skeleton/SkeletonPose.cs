@@ -135,14 +135,14 @@ public struct SkeletonPose
 			{
 				int parent = joints[b].mParentJointIndex;
 				if (parent >= 0)
-					renderer.DrawLine(offset * _jointMatrices[parent].GetTranslation(), jointTransform.GetTranslation(), Color.sGreen);
+					renderer.DrawLine(offset * _jointMatrices[parent].GetTranslation(), jointTransform.GetTranslation(), Color.Green);
 			}
 
 			if (drawSettings.mDrawJointOrientations)
 				renderer.DrawCoordinateSystem(jointTransform, 0.05f);
 
 			if (drawSettings.mDrawJointNames)
-				renderer.DrawText3D(jointTransform.GetTranslation(), joints[b].mName, Color.sWhite, 0.05f);
+				renderer.DrawText3D(jointTransform.GetTranslation(), joints[b].mName, Color.White, 0.05f);
 		}
 	}
 #endif // JPH_DEBUG_RENDERER

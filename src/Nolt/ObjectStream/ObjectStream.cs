@@ -39,9 +39,9 @@ public abstract class ObjectStream
 	// Identifier for objects
 	// using Identifier = uint32;
 
-	protected const int sVersion = 1;
-	protected const int sRevision = 0;
-	protected const uint32 sNullIdentifier = 0;
+	protected const int Version = 1;
+	protected const int Revision = 0;
+	protected const uint32 NullIdentifier = 0;
 }
 
 /// <summary>
@@ -178,7 +178,7 @@ internal sealed class OSType
 	private readonly OSElementAccess? _access;										///< Values of the type in contiguous storage and in a List<T>
 	private readonly OSSpanAccessor? _spanAccessor;									///< InlineArray and StaticArray: element access in a box
 
-	private static readonly Dictionary<System.Type, EOSDataType> sPrimitives = new()
+	private static readonly Dictionary<System.Type, EOSDataType> s_primitives = new()
 	{
 		{ typeof(uint8), EOSDataType.T_uint8 },
 		{ typeof(uint16), EOSDataType.T_uint16 },
@@ -201,7 +201,7 @@ internal sealed class OSType
 		{ typeof(UVec4), EOSDataType.T_UVec4 },
 	};
 
-	private static readonly Dictionary<System.Type, OSElementAccess> sPrimitiveAccess = new()
+	private static readonly Dictionary<System.Type, OSElementAccess> s_primitiveAccess = new()
 	{
 		{ typeof(uint8), new OSElementAccess<uint8>() },
 		{ typeof(uint16), new OSElementAccess<uint16>() },
@@ -224,17 +224,17 @@ internal sealed class OSType
 		{ typeof(UVec4), new OSElementAccess<UVec4>() },
 	};
 
-	private static readonly System.Collections.Concurrent.ConcurrentDictionary<(System.Type, EOSClassMode), OSType> sCache = new();
+	private static readonly System.Collections.Concurrent.ConcurrentDictionary<(System.Type, EOSClassMode), OSType> s_cache = new();
 
 	/// <summary>
 	/// Get the behaviour for a type. inMode says how a class kind (as the type or as the innermost element of an array) is held.
 	/// </summary>
-	public static OSType sGet(System.Type type, EOSClassMode mode) => sCache.GetOrAdd((type, mode), static key => new OSType(key.Item1, key.Item2));
+	public static OSType sGet(System.Type type, EOSClassMode mode) => s_cache.GetOrAdd((type, mode), static key => new OSType(key.Item1, key.Item2));
 
 	/// <summary>
 	/// The primitive data type of a type, Invalid if it is not one of the source's primitives
 	/// </summary>
-	public static EOSDataType sGetPrimitiveDataType(System.Type inType) => sPrimitives.TryGetValue(inType, out EOSDataType type) ? type : EOSDataType.Invalid;
+	public static EOSDataType sGetPrimitiveDataType(System.Type inType) => s_primitives.TryGetValue(inType, out EOSDataType type) ? type : EOSDataType.Invalid;
 
 	/// <summary>
 	/// Name of a class in the stream: the Jolt class name, Outer::Inner for a nested type (the name JPH_IMPLEMENT_SERIALIZABLE_* registers)
@@ -270,7 +270,7 @@ internal sealed class OSType
 		{
 			mKind = EOSKind.Primitive;
 			mDataType = primitive;
-			_access = sPrimitiveAccess[type];
+			_access = s_primitiveAccess[type];
 		}
 		else if (type.IsEnum)
 		{
@@ -306,7 +306,7 @@ internal sealed class OSType
 		{
 			mKind = EOSKind.StaticArray;
 			mElement = sGet(type.GetGenericArguments()[0], mode);
-			_spanAccessor = OSStaticArrayAccessor.sInstance;
+			_spanAccessor = OSStaticArrayAccessor.Instance;
 		}
 		else if (type.IsClass && !type.IsArray && type != typeof(string) && !typeof(Delegate).IsAssignableFrom(type))
 		{
@@ -947,7 +947,7 @@ internal sealed class OSInlineArrayAccessor : OSSpanAccessor
 /// </summary>
 internal sealed class OSStaticArrayAccessor : OSSpanAccessor
 {
-	public static readonly OSStaticArrayAccessor sInstance = new();
+	public static readonly OSStaticArrayAccessor Instance = new();
 
 	public override object? Get(object box, int index) => ((IStaticArray)box).GetElement(index);
 	public override void Set(object box, int index, object? value) => ((IStaticArray)box).SetElement(index, value);

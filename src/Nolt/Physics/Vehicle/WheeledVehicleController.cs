@@ -997,12 +997,12 @@ public class WheeledVehicleController : VehicleController
 			float wheelSpeedAtClutch = GetWheelSpeedAtClutch();
 
 			// Draw the average wheel speed measured at clutch to compare engine RPM with wheel RPM
-			renderer.DrawLine(rpmMeterPos, rpmMeterPos + Quat.sRotation(rpmMeterFwd, mEngine.ConvertRPMToAngle(wheelSpeedAtClutch)) * (rpmMeterUp * 1.1f * mRPMMeterSize), Color.sYellow);
+			renderer.DrawLine(rpmMeterPos, rpmMeterPos + Quat.sRotation(rpmMeterFwd, mEngine.ConvertRPMToAngle(wheelSpeedAtClutch)) * (rpmMeterUp * 1.1f * mRPMMeterSize), Color.Yellow);
 		}
 
 		// Draw current vehicle state
 		string status = string.Create(CultureInfo.InvariantCulture, $"Forward: {(double)mForwardInput:F1}, Right: {(double)mRightInput:F1}\nBrake: {(double)mBrakeInput:F1}, HandBrake: {(double)mHandBrakeInput:F1}\nGear: {mTransmission.GetCurrentGear()}, Clutch: {(double)mTransmission.GetClutchFriction():F1}\nEngineRPM: {(double)mEngine.GetCurrentRPM():F0}, V: {(double)body.GetLinearVelocity().Length() * 3.6:F1} km/h");
-		renderer.DrawText3D(body.GetPosition(), status, Color.sWhite, constraintSize);
+		renderer.DrawText3D(body.GetPosition(), status, Color.White, constraintSize);
 
 		RMat44 bodyTransform = body.GetWorldTransform();
 
@@ -1018,12 +1018,12 @@ public class WheeledVehicleController : VehicleController
 			// Draw suspension
 			RVec3 minSuspensionPos = wsPosition + wsDirection * settings.mSuspensionMinLength;
 			RVec3 maxSuspensionPos = wsPosition + wsDirection * settings.mSuspensionMaxLength;
-			renderer.DrawLine(wsPosition, minSuspensionPos, Color.sRed);
-			renderer.DrawLine(minSuspensionPos, maxSuspensionPos, Color.sGreen);
+			renderer.DrawLine(wsPosition, minSuspensionPos, Color.Red);
+			renderer.DrawLine(minSuspensionPos, maxSuspensionPos, Color.Green);
 
 			// Draw current length
 			RVec3 wheelPos = wsPosition + wsDirection * w.GetSuspensionLength();
-			renderer.DrawMarker(wheelPos, w.GetSuspensionLength() < settings.mSuspensionMinLength ? Color.sRed : Color.sGreen, constraintSize);
+			renderer.DrawMarker(wheelPos, w.GetSuspensionLength() < settings.mSuspensionMinLength ? Color.Red : Color.Green, constraintSize);
 
 			// Draw wheel basis
 			Vec3 wheelForward, wheelUp, wheelRight;
@@ -1032,29 +1032,29 @@ public class WheeledVehicleController : VehicleController
 			wheelUp = bodyTransform.Multiply3x3(wheelUp);
 			wheelRight = bodyTransform.Multiply3x3(wheelRight);
 			Vec3 steeringAxis = bodyTransform.Multiply3x3(settings.mSteeringAxis);
-			renderer.DrawLine(wheelPos, wheelPos + wheelForward, Color.sRed);
-			renderer.DrawLine(wheelPos, wheelPos + wheelUp, Color.sGreen);
-			renderer.DrawLine(wheelPos, wheelPos + wheelRight, Color.sBlue);
-			renderer.DrawLine(wheelPos, wheelPos + steeringAxis, Color.sYellow);
+			renderer.DrawLine(wheelPos, wheelPos + wheelForward, Color.Red);
+			renderer.DrawLine(wheelPos, wheelPos + wheelUp, Color.Green);
+			renderer.DrawLine(wheelPos, wheelPos + wheelRight, Color.Blue);
+			renderer.DrawLine(wheelPos, wheelPos + steeringAxis, Color.Yellow);
 
 			// Draw wheel
 			RMat44 wheelTransform = new RMat44(new Vec4(wheelUp, 0.0f), new Vec4(wheelRight, 0.0f), new Vec4(wheelForward, 0.0f), wheelPos);
 			wheelTransform.SetRotation(wheelTransform.GetRotation() * Mat44.sRotationY(-w.GetRotationAngle()));
-			renderer.DrawCylinder(wheelTransform, settings.mWidth * 0.5f, settings.mRadius, w.GetSuspensionLength() <= settings.mSuspensionMinLength ? Color.sRed : Color.sGreen, DebugRenderer.ECastShadow.Off, DebugRenderer.EDrawMode.Wireframe);
+			renderer.DrawCylinder(wheelTransform, settings.mWidth * 0.5f, settings.mRadius, w.GetSuspensionLength() <= settings.mSuspensionMinLength ? Color.Red : Color.Green, DebugRenderer.ECastShadow.Off, DebugRenderer.EDrawMode.Wireframe);
 
 			if (w.HasContact())
 			{
 				// Draw contact
-				renderer.DrawLine(w.GetContactPosition(), w.GetContactPosition() + w.GetContactNormal(), Color.sYellow);
-				renderer.DrawLine(w.GetContactPosition(), w.GetContactPosition() + w.GetContactLongitudinal(), Color.sRed);
-				renderer.DrawLine(w.GetContactPosition(), w.GetContactPosition() + w.GetContactLateral(), Color.sBlue);
+				renderer.DrawLine(w.GetContactPosition(), w.GetContactPosition() + w.GetContactNormal(), Color.Yellow);
+				renderer.DrawLine(w.GetContactPosition(), w.GetContactPosition() + w.GetContactLongitudinal(), Color.Red);
+				renderer.DrawLine(w.GetContactPosition(), w.GetContactPosition() + w.GetContactLateral(), Color.Blue);
 
-				DebugRenderer.sInstance.DrawText3D(wheelPos, string.Create(CultureInfo.InvariantCulture, $"W: {(double)w.GetAngularVelocity():F1}, S: {(double)w.GetSuspensionLength():F2}\nSlipLateral: {(double)RadiansToDegrees(w.mLateralSlip):F1}, SlipLong: {(double)w.mLongitudinalSlip:F2}\nFrLateral: {(double)w.mCombinedLateralFriction:F1}, FrLong: {(double)w.mCombinedLongitudinalFriction:F1}"), Color.sWhite, constraintSize);
+				DebugRenderer.Instance.DrawText3D(wheelPos, string.Create(CultureInfo.InvariantCulture, $"W: {(double)w.GetAngularVelocity():F1}, S: {(double)w.GetSuspensionLength():F2}\nSlipLateral: {(double)RadiansToDegrees(w.mLateralSlip):F1}, SlipLong: {(double)w.mLongitudinalSlip:F2}\nFrLateral: {(double)w.mCombinedLateralFriction:F1}, FrLong: {(double)w.mCombinedLongitudinalFriction:F1}"), Color.White, constraintSize);
 			}
 			else
 			{
 				// Draw 'no hit'
-				DebugRenderer.sInstance.DrawText3D(wheelPos, string.Create(CultureInfo.InvariantCulture, $"W: {(double)w.GetAngularVelocity():F1}"), Color.sRed, constraintSize);
+				DebugRenderer.Instance.DrawText3D(wheelPos, string.Create(CultureInfo.InvariantCulture, $"W: {(double)w.GetAngularVelocity():F1}"), Color.Red, constraintSize);
 			}
 		}
 	}

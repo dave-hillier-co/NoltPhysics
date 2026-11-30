@@ -21,7 +21,7 @@ public static partial class StreamUtils
 		}
 
 		// Get the RTTI for the type
-		System.Type? rtti = Factory.sInstance.Find(hash);
+		System.Type? rtti = Factory.Instance.Find(hash);
 		if (rtti == null)
 		{
 			result.SetError("Failed to create instance of type");

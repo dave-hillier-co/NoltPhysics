@@ -35,14 +35,14 @@ public abstract class DebugRenderer : IDisposable
 	public DebugRenderer()
 	{
 		// Store singleton
-		JPH.Assert(sInstance == null);
-		sInstance = this;
+		JPH.Assert(Instance == null);
+		Instance = this;
 	}
 
 	public virtual void Dispose()
 	{
-		JPH.Assert(sInstance == this);
-		sInstance = null;
+		JPH.Assert(Instance == this);
+		Instance = null;
 	}
 
 	/// <summary>
@@ -193,9 +193,9 @@ public abstract class DebugRenderer : IDisposable
 	/// </summary>
 	public void DrawCoordinateSystem(RMat44Arg transform, float size = 1.0f)
 	{
-		DrawArrow(transform.GetTranslation(), transform * new Vec3(size, 0, 0), Color.sRed, 0.1f * size);
-		DrawArrow(transform.GetTranslation(), transform * new Vec3(0, size, 0), Color.sGreen, 0.1f * size);
-		DrawArrow(transform.GetTranslation(), transform * new Vec3(0, 0, size), Color.sBlue, 0.1f * size);
+		DrawArrow(transform.GetTranslation(), transform * new Vec3(size, 0, 0), Color.Red, 0.1f * size);
+		DrawArrow(transform.GetTranslation(), transform * new Vec3(0, size, 0), Color.Green, 0.1f * size);
+		DrawArrow(transform.GetTranslation(), transform * new Vec3(0, 0, size), Color.Blue, 0.1f * size);
 	}
 
 	/// <summary>
@@ -598,7 +598,7 @@ public abstract class DebugRenderer : IDisposable
 			Span<Vertex> vertices = verticesStart;
 
 			// Center of circle
-			vertices[0] = new Vertex { mPosition = center, mNormal = normal, mUV = new Float2(0, 0), mColor = Color.sWhite };
+			vertices[0] = new Vertex { mPosition = center, mNormal = normal, mUV = new Float2(0, 0), mColor = Color.White };
 			vertices = vertices.Slice(1);
 
 			// Outer edge of pie
@@ -607,7 +607,7 @@ public abstract class DebugRenderer : IDisposable
 				float angle = (float)i / (float)numParts * deltaAngle;
 
 				Float3 pos = new Float3(Cos(angle), 0, Sin(angle));
-				vertices[0] = new Vertex { mPosition = pos, mNormal = normal, mUV = new Float2(0, 0), mColor = Color.sWhite };
+				vertices[0] = new Vertex { mPosition = pos, mNormal = normal, mUV = new Float2(0, 0), mColor = Color.White };
 				vertices = vertices.Slice(1);
 			}
 
@@ -663,8 +663,8 @@ public abstract class DebugRenderer : IDisposable
 			float maxRadius = (topRadius < bottomRadius ? bottomRadius : topRadius);
 			geometry = new Geometry(new AABox(new Vec3(-maxRadius, bottom, -maxRadius), new Vec3(maxRadius, top, maxRadius)));
 
-			for (int level = sMaxLevel; level >= 1; --level)
-				geometry.mLODs.Add(new LOD { mTriangleBatch = CreateCylinder(top, bottom, topRadius, bottomRadius, level), mDistance = sLODDistanceForLevel[sMaxLevel - level] });
+			for (int level = s_maxLevel; level >= 1; --level)
+				geometry.mLODs.Add(new LOD { mTriangleBatch = CreateCylinder(top, bottom, topRadius, bottomRadius, level), mDistance = s_lodDistanceForLevel[s_maxLevel - level] });
 		}
 
 		DrawGeometry(matrix, color, geometry, ECullMode.CullBackFace, castShadow, drawMode);
@@ -673,13 +673,13 @@ public abstract class DebugRenderer : IDisposable
 	/// <summary>
 	/// Singleton instance
 	/// </summary>
-	public static DebugRenderer sInstance = null;
+	public static DebugRenderer Instance = null;
 
 	// Number of LOD levels to create
-	private const int sMaxLevel = 4;
+	private const int s_maxLevel = 4;
 
 	// Distance for each LOD level, these are tweaked for an object of approx. size 1. Use the lod scale to scale these distances.
-	private static readonly float[] sLODDistanceForLevel = [5.0f, 10.0f, 40.0f, LargeFloat];
+	private static readonly float[] s_lodDistanceForLevel = [5.0f, 10.0f, 40.0f, LargeFloat];
 
 	/// <summary>
 	/// Vertex format used by the triangle renderer
@@ -852,7 +852,7 @@ public abstract class DebugRenderer : IDisposable
 			CollectionsMarshal.AsSpan(vertices)[v].mPosition = inVertices[v];
 			CollectionsMarshal.AsSpan(vertices)[v].mNormal = new Float3(0, 0, 0);
 			CollectionsMarshal.AsSpan(vertices)[v].mUV = new Float2(0, 0);
-			CollectionsMarshal.AsSpan(vertices)[v].mColor = Color.sWhite;
+			CollectionsMarshal.AsSpan(vertices)[v].mColor = Color.White;
 		}
 
 		// Calculate normals
@@ -905,10 +905,10 @@ public abstract class DebugRenderer : IDisposable
 		Geometry geometry = null;
 
 		// Iterate over levels
-		for (int level = sMaxLevel; level >= 1; --level)
+		for (int level = s_maxLevel; level >= 1; --level)
 		{
 			// Determine at which distance this level should be active
-			float distance = sLODDistanceForLevel[sMaxLevel - level];
+			float distance = s_lodDistanceForLevel[s_maxLevel - level];
 
 			// Create triangle batch and only calculate bounds for highest LOD level
 			AABox bounds = new AABox();
@@ -968,7 +968,7 @@ public abstract class DebugRenderer : IDisposable
 
 	// Draw text
 	public abstract void DrawText3D(RVec3Arg position, string inString, ColorArg color /* = Color::sWhite */, float height = 0.5f);
-	public void DrawText3D(RVec3Arg position, string inString) { DrawText3D(position, inString, Color.sWhite); } // Required by C#: Color.sWhite is not a constant, so the default of inColor is an overload
+	public void DrawText3D(RVec3Arg position, string inString) { DrawText3D(position, inString, Color.White); } // Required by C#: Color.sWhite is not a constant, so the default of inColor is an overload
 
 	/// <summary>
 	/// Initialize the system, must be called from the constructor of the DebugRenderer implementation
@@ -1023,10 +1023,10 @@ public abstract class DebugRenderer : IDisposable
 		_cylinder = new Geometry(new AABox(new Vec3(-1, -1, -1), new Vec3(1, 1, 1)));
 
 		// Iterate over levels
-		for (int level = sMaxLevel; level >= 1; --level)
+		for (int level = s_maxLevel; level >= 1; --level)
 		{
 			// Determine at which distance this level should be active
-			float distance = sLODDistanceForLevel[sMaxLevel - level];
+			float distance = s_lodDistanceForLevel[s_maxLevel - level];
 
 			// Sphere
 			_sphere.mLODs.Add(new LOD { mTriangleBatch = CreateTriangleBatchForConvex(sphereSupport, level, ref Unsafe.NullRef<AABox>()), mDistance = distance });
@@ -1073,8 +1073,8 @@ public abstract class DebugRenderer : IDisposable
 						Float3 vb = new Float3(s, -1.0f, c);
 						Float3 n = new Float3(s, 0, c);
 
-						capsuleMidVertices.Add(new Vertex { mPosition = vt, mNormal = n, mUV = uv, mColor = Color.sWhite });
-						capsuleMidVertices.Add(new Vertex { mPosition = vb, mNormal = n, mUV = uv, mColor = Color.sWhite });
+						capsuleMidVertices.Add(new Vertex { mPosition = vt, mNormal = n, mUV = uv, mColor = Color.White });
+						capsuleMidVertices.Add(new Vertex { mPosition = vb, mNormal = n, mUV = uv, mColor = Color.White });
 					}
 
 					for (int i = 0; i < numParts; ++i)
@@ -1119,8 +1119,8 @@ public abstract class DebugRenderer : IDisposable
 						Vec3 normal = new Vec3(s, -Square(s) - Square(c), c).Normalized();
 						Float3 n; normal.StoreFloat3(out n);
 
-						openConeVertices.Add(new Vertex { mPosition = vt, mNormal = n, mUV = uv, mColor = Color.sWhite });
-						openConeVertices.Add(new Vertex { mPosition = vb, mNormal = n, mUV = uv, mColor = Color.sWhite });
+						openConeVertices.Add(new Vertex { mPosition = vt, mNormal = n, mUV = uv, mColor = Color.White });
+						openConeVertices.Add(new Vertex { mPosition = vb, mNormal = n, mUV = uv, mColor = Color.White });
 					}
 
 					for (int i = 0; i < numParts; ++i)
@@ -1185,7 +1185,7 @@ public abstract class DebugRenderer : IDisposable
 		v4.StoreFloat3(out vertices[3].mPosition);
 
 		// Set color
-		vertices[0].mColor = vertices[1].mColor = vertices[2].mColor = vertices[3].mColor = Color.sWhite;
+		vertices[0].mColor = vertices[1].mColor = vertices[2].mColor = vertices[3].mColor = Color.White;
 
 		// Calculate normal
 		Vec3 normal = (v2 - v1).Cross(v3 - v1).Normalized();
@@ -1222,7 +1222,7 @@ public abstract class DebugRenderer : IDisposable
 				Float3 position, normal;
 				getSupport(dir1).StoreFloat3(out position);
 				dir1.StoreFloat3(out normal);
-				vertices.Add(new Vertex { mPosition = position, mNormal = normal, mUV = uv, mColor = Color.sWhite });
+				vertices.Add(new Vertex { mPosition = position, mNormal = normal, mUV = uv, mColor = Color.White });
 			}
 
 			if (ioIdx2 == 0xffffffff)
@@ -1231,7 +1231,7 @@ public abstract class DebugRenderer : IDisposable
 				Float3 position, normal;
 				getSupport(dir2).StoreFloat3(out position);
 				dir2.StoreFloat3(out normal);
-				vertices.Add(new Vertex { mPosition = position, mNormal = normal, mUV = uv, mColor = Color.sWhite });
+				vertices.Add(new Vertex { mPosition = position, mNormal = normal, mUV = uv, mColor = Color.White });
 			}
 
 			if (ioIdx3 == 0xffffffff)
@@ -1240,7 +1240,7 @@ public abstract class DebugRenderer : IDisposable
 				Float3 position, normal;
 				getSupport(dir3).StoreFloat3(out position);
 				dir3.StoreFloat3(out normal);
-				vertices.Add(new Vertex { mPosition = position, mNormal = normal, mUV = uv, mColor = Color.sWhite });
+				vertices.Add(new Vertex { mPosition = position, mNormal = normal, mUV = uv, mColor = Color.White });
 			}
 
 			indices.Add(ioIdx1);
@@ -1289,8 +1289,8 @@ public abstract class DebugRenderer : IDisposable
 
 			Float3 nt = new Float3(0.0f, 1.0f, 0.0f);
 			Float3 nb = new Float3(0.0f, -1.0f, 0.0f);
-			cylinderVertices.Add(new Vertex { mPosition = new Float3(0.0f, top, 0.0f), mNormal = nt, mUV = uv, mColor = Color.sWhite });
-			cylinderVertices.Add(new Vertex { mPosition = new Float3(0.0f, bottom, 0.0f), mNormal = nb, mUV = uv, mColor = Color.sWhite });
+			cylinderVertices.Add(new Vertex { mPosition = new Float3(0.0f, top, 0.0f), mNormal = nt, mUV = uv, mColor = Color.White });
+			cylinderVertices.Add(new Vertex { mPosition = new Float3(0.0f, bottom, 0.0f), mNormal = nb, mUV = uv, mColor = Color.White });
 
 			uint32 vtxStartIdx = (uint32)cylinderVertices.Count;
 
@@ -1309,10 +1309,10 @@ public abstract class DebugRenderer : IDisposable
 				Float3 n;
 				edge.Cross(new Vec3(s, 0, c).Cross(edge)).Normalized().StoreFloat3(out n);
 
-				cylinderVertices.Add(new Vertex { mPosition = vt, mNormal = nt, mUV = uv, mColor = Color.sWhite });
-				cylinderVertices.Add(new Vertex { mPosition = vb, mNormal = nb, mUV = uv, mColor = Color.sWhite });
-				cylinderVertices.Add(new Vertex { mPosition = vt, mNormal = n, mUV = uv, mColor = Color.sWhite });
-				cylinderVertices.Add(new Vertex { mPosition = vb, mNormal = n, mUV = uv, mColor = Color.sWhite });
+				cylinderVertices.Add(new Vertex { mPosition = vt, mNormal = nt, mUV = uv, mColor = Color.White });
+				cylinderVertices.Add(new Vertex { mPosition = vb, mNormal = nb, mUV = uv, mColor = Color.White });
+				cylinderVertices.Add(new Vertex { mPosition = vt, mNormal = n, mUV = uv, mColor = Color.White });
+				cylinderVertices.Add(new Vertex { mPosition = vb, mNormal = n, mUV = uv, mColor = Color.White });
 			}
 
 			for (int i = 0; i < numParts; ++i)
@@ -1372,13 +1372,13 @@ public abstract class DebugRenderer : IDisposable
 			// Store top vertex
 			top.mPosition = new Float3(0, 0, 0);
 			normal.StoreFloat3(out top.mNormal);
-			top.mColor = Color.sWhite;
+			top.mColor = Color.White;
 			top.mUV = new Float2(0, 0);
 
 			// Store bottom vertex
 			pos.StoreFloat3(out bottom.mPosition);
 			normal.StoreFloat3(out bottom.mNormal);
-			bottom.mColor = Color.sWhite;
+			bottom.mColor = Color.White;
 			bottom.mUV = new Float2(0, 0);
 		}
 

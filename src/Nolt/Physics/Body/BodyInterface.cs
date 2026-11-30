@@ -354,7 +354,7 @@ public class BodyInterface
 		JPH.Assert(body1 != null || body2 != null);
 		JPH.Assert(body1 != body2);
 
-		return settings.Create(body1 ?? Body.sFixedToWorld, body2 ?? Body.sFixedToWorld);
+		return settings.Create(body1 ?? Body.FixedToWorld, body2 ?? Body.FixedToWorld);
 	}
 
 	/// <summary>
@@ -1414,7 +1414,7 @@ public class BodyInterface
 		if (@lock.Succeeded())
 			return @lock.GetBody().GetCollisionGroup();
 		else
-			return CollisionGroup.sInvalid;
+			return CollisionGroup.Invalid;
 	}
 	/// <summary>
 	/// @}
@@ -1460,7 +1460,7 @@ public class BodyInterface
 		if (@lock.Succeeded())
 			return @lock.GetBody().GetShape().GetMaterial(subShapeID);
 		else
-			return PhysicsMaterial.sDefault;
+			return PhysicsMaterial.Default;
 	}
 
 	/// <summary>

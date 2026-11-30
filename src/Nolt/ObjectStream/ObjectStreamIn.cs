@@ -192,7 +192,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 				if (ReadIdentifier(out identifier))
 				{
 					// Check if this object can be read or must be skipped
-					if (identifier != sNullIdentifier
+					if (identifier != NullIdentifier
 						&& classDesc.mRTTI != null
 						&& !classDesc.mRTTI.IsAbstract
 						&& !classDesc.mRTTI.IsInterface)
@@ -396,7 +396,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 		uint32 identifier;
 		if (ReadIdentifier(out identifier))
 		{
-			if (identifier == sNullIdentifier)
+			if (identifier == NullIdentifier)
 			{
 				// Set nullptr pointer: the source assigns its local parameter, so the member keeps its value
 			}
@@ -678,7 +678,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 		int revision;
 		if (GetInfo(stream, out type, out version, out revision))
 		{
-			if (version == sVersion && revision == sRevision)
+			if (version == Version && revision == Revision)
 			{
 				// Create an input stream of the correct type
 				switch (type)
@@ -690,7 +690,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 			}
 			else
 			{
-				Trace($"ObjectStreamIn: Different version stream ({version}.{revision:00}, expected {sVersion}.{sRevision:00}).");
+				Trace($"ObjectStreamIn: Different version stream ({version}.{revision:00}, expected {Version}.{Revision:00}).");
 			}
 		}
 
@@ -766,9 +766,9 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 	// types of the registered classes, which is the set the source's Factory::Register reaches.
 	private System.Type? FindRTTI(string name)
 	{
-		if (Factory.sInstance == null)
+		if (Factory.Instance == null)
 			return null;
-		Factory factory = Factory.sInstance;
+		Factory factory = Factory.Instance;
 
 		System.Type? rtti = factory.Find(name);
 		if (rtti != null && OSType.sGetClassName(rtti) == name)

@@ -34,7 +34,7 @@ public static class Program
 			return 1;
 		}
 
-		Factory.sInstance = new Factory();
+		Factory.Instance = new Factory();
 		RegisterTypes();
 
 		PerformanceTestScene testScene = new PyramidScene();
@@ -89,7 +89,7 @@ public static class Program
 		if (scene == "raycasts")
 			Console.WriteLine("rays=" + (long)steps * rays + " hits=" + rayHits.mTotalHits + " fraction_sum=" + F(rayHits.mFractionSum, "F4") + " checksum=" + rayHits.mChecksum);
 
-		Factory.sInstance = null;
+		Factory.Instance = null;
 		return 0;
 	}
 

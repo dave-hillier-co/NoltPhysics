@@ -216,11 +216,11 @@ public sealed class PulleyConstraint : TwoBodyConstraint
 	{
 		// Color according to length vs min/max length
 		float currentLength = GetCurrentLength();
-		Color color = Color.sGreen;
+		Color color = Color.Green;
 		if (currentLength < _minLength)
-			color = Color.sYellow;
+			color = Color.Yellow;
 		else if (currentLength > _maxLength)
-			color = Color.sRed;
+			color = Color.Red;
 
 		// Draw constraint
 		renderer.DrawLine(_worldSpacePosition1, _fixedPosition1, color);

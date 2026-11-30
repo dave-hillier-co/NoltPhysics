@@ -240,9 +240,9 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 	{
 		ref ShapeFunctions f = ref ShapeFunctions.sGet(EShapeSubType.OffsetCenterOfMass);
 		f.mConstruct = () => new OffsetCenterOfMassShape();
-		f.mColor = Color.sCyan;
+		f.mColor = Color.Cyan;
 
-		foreach (EShapeSubType s in sAllSubShapeTypes)
+		foreach (EShapeSubType s in AllSubShapeTypes)
 		{
 			CollisionDispatch.sRegisterCollideShape(EShapeSubType.OffsetCenterOfMass, s, &sCollideOffsetCenterOfMassVsShape);
 			CollisionDispatch.sRegisterCollideShape(s, EShapeSubType.OffsetCenterOfMass, &sCollideShapeVsOffsetCenterOfMass);

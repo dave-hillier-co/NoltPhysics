@@ -16,7 +16,7 @@ public class TransformedShapeTests
 		RVec3 translation = new(13, 9, 7);
 		Quat rotation = Quat.sRotation(Vec3.sAxisY(), 0.5f * JPH_PI); // A rotation of 90 degrees in order to not shear the shape
 
-		PhysicsMaterialSimple material = new("Test Material", Color.sRed);
+		PhysicsMaterialSimple material = new("Test Material", Color.Red);
 
 		// Create a scaled, rotated and translated box
 		BoxShapeSettings boxSettings = new(halfExtents, 0.0f, material);

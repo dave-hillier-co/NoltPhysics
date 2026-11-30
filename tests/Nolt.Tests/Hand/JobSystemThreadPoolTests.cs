@@ -33,7 +33,7 @@ public class JobSystemThreadPoolTests
 			for (int i = 0; i < MaxJobs; ++i)
 			{
 				int index = i;
-				JobSystem.JobHandle handle = system.CreateJob("JobTest", Color.sRed, () =>
+				JobSystem.JobHandle handle = system.CreateJob("JobTest", Color.Red, () =>
 				{
 					Interlocked.Increment(ref values[index]);
 					threads[Environment.CurrentManagedThreadId] = true;
@@ -60,7 +60,7 @@ public class JobSystemThreadPoolTests
 
 			int counter = 0;
 			JobSystem.JobHandle[] handles = new JobSystem.JobHandle[NumJobs];
-			system.CreateJobs("Jobs", Color.sGreen, () => Interlocked.Increment(ref counter), handles);
+			system.CreateJobs("Jobs", Color.Green, () => Interlocked.Increment(ref counter), handles);
 
 			JobSystem.Barrier barrier = system.CreateBarrier();
 			barrier.AddJobs(handles);
@@ -88,7 +88,7 @@ public class JobSystemThreadPoolTests
 			for (int i = 0; i < MaxJobs; ++i)
 			{
 				int index = i;
-				handles[i] = system.CreateJob("JobTestChain", Color.sRed, () =>
+				handles[i] = system.CreateJob("JobTestChain", Color.Red, () =>
 				{
 					// Set sequence number
 					values[index] = Interlocked.Increment(ref counter) - 1;
@@ -120,7 +120,7 @@ public class JobSystemThreadPoolTests
 			using JobSystemThreadPool system = new(16, 4, 3);
 
 			int ran = 0;
-			JobSystem.JobHandle job = system.CreateJob("Dependent", Color.sRed, () => Interlocked.Increment(ref ran), NumDependencies);
+			JobSystem.JobHandle job = system.CreateJob("Dependent", Color.Red, () => Interlocked.Increment(ref ran), NumDependencies);
 			for (int i = 0; i < NumDependencies - 1; ++i)
 			{
 				job.RemoveDependency();
@@ -140,7 +140,7 @@ public class JobSystemThreadPoolTests
 			int batchRan = 0;
 			for (int i = 0; i < batch.Length; ++i)
 			{
-				batch[i] = system.CreateJob("Batch", Color.sGreen, () => Interlocked.Increment(ref batchRan), 1);
+				batch[i] = system.CreateJob("Batch", Color.Green, () => Interlocked.Increment(ref batchRan), 1);
 				batch[i].AddDependency(2);
 			}
 			JobSystem.JobHandle.sRemoveDependencies(batch, 2);
@@ -172,11 +172,11 @@ public class JobSystemThreadPoolTests
 				int adderDone = 0;
 				int addedJobsDone = 0;
 
-				JobSystem.JobHandle adder = system.CreateJob("Adder", Color.sRed, () =>
+				JobSystem.JobHandle adder = system.CreateJob("Adder", Color.Red, () =>
 				{
 					JobSystem.JobHandle[] handles = new JobSystem.JobHandle[NumAddedJobs];
 					for (int i = 0; i < NumAddedJobs; ++i)
-						handles[i] = system.CreateJob("Added", Color.sGreen, () => Interlocked.Increment(ref addedJobsDone));
+						handles[i] = system.CreateJob("Added", Color.Green, () => Interlocked.Increment(ref addedJobsDone));
 					barrier.AddJobs(handles);
 					Volatile.Write(ref adderDone, 1);
 				}, 1);
@@ -227,7 +227,7 @@ public class JobSystemThreadPoolTests
 				// Fill the job system with jobs, this will run out of jobs if the jobs of the previous iteration have not been freed
 				JobSystem.JobHandle[] handles = new JobSystem.JobHandle[NumJobs];
 				for (int i = 0; i < NumJobs; ++i)
-					handles[i] = system.CreateJob("Job", Color.sRed, () => Interlocked.Increment(ref counter));
+					handles[i] = system.CreateJob("Job", Color.Red, () => Interlocked.Increment(ref counter));
 				barrier.AddJobs(handles);
 
 				// The worker thread is stalled, so the main thread executes all jobs
@@ -264,7 +264,7 @@ public class JobSystemThreadPoolTests
 				int finalSawChildren = 0;
 
 				// The final job depends on all children, each child removes one dependency from a worker thread
-				JobSystem.JobHandle finalJob = system.CreateJob("Final", Color.sBlue, () =>
+				JobSystem.JobHandle finalJob = system.CreateJob("Final", Color.Blue, () =>
 				{
 					int sum = 0;
 					for (int i = 0; i < NumChildren; ++i)
@@ -278,7 +278,7 @@ public class JobSystemThreadPoolTests
 				for (int i = 0; i < NumChildren; ++i)
 				{
 					int index = i;
-					children[i] = system.CreateJob("Child", Color.sGreen, () =>
+					children[i] = system.CreateJob("Child", Color.Green, () =>
 					{
 						Interlocked.Increment(ref childRuns[index]);
 						finalJob.RemoveDependency();
@@ -312,7 +312,7 @@ public class JobSystemThreadPoolTests
 
 			int counter = 0;
 			for (int i = 0; i < NumJobs; ++i)
-				system.CreateJob("Fire", Color.sRed, () => Interlocked.Increment(ref counter));
+				system.CreateJob("Fire", Color.Red, () => Interlocked.Increment(ref counter));
 
 			while (Volatile.Read(ref counter) != NumJobs)
 				Thread.Sleep(1);
@@ -334,10 +334,10 @@ public class JobSystemThreadPoolTests
 			int counter = 0;
 			for (int iteration = 0; iteration < NumIterations; ++iteration)
 			{
-				JobSystem.JobHandle second = system.CreateJob("Second", Color.sRed, () => Interlocked.Increment(ref counter), 1);
-				JobSystem.JobHandle first = system.CreateJob("First", Color.sRed, () => { Interlocked.Increment(ref counter); second.RemoveDependency(); });
+				JobSystem.JobHandle second = system.CreateJob("Second", Color.Red, () => Interlocked.Increment(ref counter), 1);
+				JobSystem.JobHandle first = system.CreateJob("First", Color.Red, () => { Interlocked.Increment(ref counter); second.RemoveDependency(); });
 				JobSystem.JobHandle[] more = new JobSystem.JobHandle[(int)MaxJobs - 2];
-				system.CreateJobs("More", Color.sGreen, () => Interlocked.Increment(ref counter), more);
+				system.CreateJobs("More", Color.Green, () => Interlocked.Increment(ref counter), more);
 				barrier.AddJob(first);
 				barrier.AddJob(second);
 				barrier.AddJobs(more);
@@ -405,7 +405,7 @@ public class JobSystemThreadPoolTests
 			int counter = 0;
 			JobSystem.Barrier barrier = system.CreateBarrier();
 			for (int i = 0; i < 50; ++i)
-				barrier.AddJob(system.CreateJob("Job", Color.sRed, () => Interlocked.Increment(ref counter)));
+				barrier.AddJob(system.CreateJob("Job", Color.Red, () => Interlocked.Increment(ref counter)));
 			system.WaitForJobs(barrier);
 			system.DestroyBarrier(barrier);
 			Xunit.Assert.Equal(50, Volatile.Read(ref counter));

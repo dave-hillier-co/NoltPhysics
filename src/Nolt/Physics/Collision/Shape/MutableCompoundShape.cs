@@ -643,9 +643,9 @@ public sealed class MutableCompoundShape : CompoundShape
 	{
 		ref ShapeFunctions f = ref ShapeFunctions.sGet(EShapeSubType.MutableCompound);
 		f.mConstruct = () => new MutableCompoundShape();
-		f.mColor = Color.sDarkOrange;
+		f.mColor = Color.DarkOrange;
 
-		foreach (EShapeSubType s in sAllSubShapeTypes)
+		foreach (EShapeSubType s in AllSubShapeTypes)
 		{
 			CollisionDispatch.sRegisterCollideShape(EShapeSubType.MutableCompound, s, &sCollideCompoundVsShape);
 			CollisionDispatch.sRegisterCollideShape(s, EShapeSubType.MutableCompound, &sCollideShapeVsCompound);

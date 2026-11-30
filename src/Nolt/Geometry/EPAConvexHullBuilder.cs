@@ -368,19 +368,19 @@ public class EPAConvexHullBuilder
 		// Perf: the C++ Points is a member of a stack object (EPAPenetrationDepth::SupportPoints); here it is a class, so one instance
 		// per thread is reused instead of a new 2 KB object per EPA run. sAcquire takes it out of the slot while in use (a nested
 		// run allocates a fresh one) and empties it, which is the state the constructor gives (only elements below the size are read).
-		[ThreadStatic] private static Points? sThreadInstance;
+		[ThreadStatic] private static Points? t_threadInstance;
 
 		public static Points sAcquire()
 		{
-			Points? points = sThreadInstance;
+			Points? points = t_threadInstance;
 			if (points == null)
 				return new Points();
-			sThreadInstance = null;
+			t_threadInstance = null;
 			points.mBase.clear();
 			return points;
 		}
 
-		public void Release() => sThreadInstance = this;
+		public void Release() => t_threadInstance = this;
 	}
 
 	/// <summary>Specialized triangles list that keeps them sorted on closest distance to origin</summary>
@@ -476,14 +476,14 @@ public class EPAConvexHullBuilder
 	// triangle factory (256 blocks) and a triangle queue, so one instance per thread is reused instead of new ones per EPA run.
 	// sAcquire takes it out of the slot while in use (a nested run allocates a fresh one) and puts it in the state the constructor
 	// gives: the factory has no triangles (Clear: blocks above the high water mark are never read), the queue is empty, mPositions set.
-	[ThreadStatic] private static EPAConvexHullBuilder? sThreadInstance;
+	[ThreadStatic] private static EPAConvexHullBuilder? t_threadInstance;
 
 	public static EPAConvexHullBuilder sAcquire(Points positions)
 	{
-		EPAConvexHullBuilder? builder = sThreadInstance;
+		EPAConvexHullBuilder? builder = t_threadInstance;
 		if (builder == null)
 			return new EPAConvexHullBuilder(positions);
-		sThreadInstance = null;
+		t_threadInstance = null;
 		builder._factory.Clear();
 		builder._triangleQueue.mBase.clear();
 		builder._positions = positions;
@@ -494,7 +494,7 @@ public class EPAConvexHullBuilder
 	{
 		_triangleQueue.mBase.clear();
 		_positions = null!;
-		sThreadInstance = this;
+		t_threadInstance = this;
 	}
 
 	/// <summary>Perf: returns the thread instances of the builder and its points when the C++ stack objects go out of scope</summary>

@@ -138,18 +138,18 @@ public struct PhysicsLock
 		}
 	}
 
-	[ThreadStatic] private static LockData[] sGetLockedMutexes_sLocks_Value;
-	[ThreadStatic] private static bool sGetLockedMutexes_sLocks_Initialized;
+	[ThreadStatic] private static LockData[] t_getLockedMutexes_sLocks_Value;
+	[ThreadStatic] private static bool t_getLockedMutexes_sLocks_Initialized;
 	private static LockData[] sGetLockedMutexes_sLocks
 	{
 		get
 		{
-			if (!sGetLockedMutexes_sLocks_Initialized)
+			if (!t_getLockedMutexes_sLocks_Initialized)
 			{
-				sGetLockedMutexes_sLocks_Value = new LockData[4];
-				sGetLockedMutexes_sLocks_Initialized = true;
+				t_getLockedMutexes_sLocks_Value = new LockData[4];
+				t_getLockedMutexes_sLocks_Initialized = true;
 			}
-			return sGetLockedMutexes_sLocks_Value;
+			return t_getLockedMutexes_sLocks_Value;
 		}
 	}
 

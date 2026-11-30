@@ -505,11 +505,11 @@ public class Body : IDisposable
 		{
 #if JPH_DEBUG_RENDERER
 			// Draw submerged volume properties
-			if (Shape.sDrawSubmergedVolumes)
+			if (Shape.DrawSubmergedVolumes)
 			{
 				RVec3 centerOfBuoyancy = _position + relativeCenterOfBuoyancy;
-				DebugRenderer.sInstance.DrawMarker(centerOfBuoyancy, Color.sWhite, 2.0f);
-				DebugRenderer.sInstance.DrawText3D(centerOfBuoyancy, string.Create(CultureInfo.InvariantCulture, $"{(double)submergedVolume:F3} / {(double)totalVolume:F3}"));
+				DebugRenderer.Instance.DrawMarker(centerOfBuoyancy, Color.White, 2.0f);
+				DebugRenderer.Instance.DrawText3D(centerOfBuoyancy, string.Create(CultureInfo.InvariantCulture, $"{(double)submergedVolume:F3} / {(double)totalVolume:F3}"));
 			}
 #endif // JPH_DEBUG_RENDERER
 
@@ -896,10 +896,10 @@ public class Body : IDisposable
 	}
 
 	// static const EmptyShape sFixedToWorldShape; (from the .cpp; declared before sFixedToWorld so it is initialised first)
-	private static readonly EmptyShape sFixedToWorldShape = new();
+	private static readonly EmptyShape s_fixedToWorldShape = new();
 
 	/// <summary>A dummy body that can be used by constraints to attach a constraint to the world instead of another body</summary>
-	public static Body sFixedToWorld = new(false);
+	public static Body FixedToWorld = new(false);
 
 	// @name THESE FUNCTIONS ARE FOR INTERNAL USE ONLY AND SHOULD NOT BE CALLED BY THE APPLICATION
 	// @{
@@ -1262,7 +1262,7 @@ public class Body : IDisposable
 	{
 		_position = Vec3.sZero();
 		_rotation = Quat.sIdentity();
-		_shape = sFixedToWorldShape; // Dummy shape
+		_shape = s_fixedToWorldShape; // Dummy shape
 		_friction = 0.0f;
 		_restitution = 0.0f;
 		_objectLayer = ObjectLayerInvalid;

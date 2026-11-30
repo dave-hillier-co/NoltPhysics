@@ -105,8 +105,8 @@ public class ShapeTests
 		ConvexShape.SupportBuffer buffer = new();
 		ConvexShape.Support support = capsule.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer, Vec3.sOne());
 		List<Vec3> capsulePoints = new();
-		capsulePoints.EnsureCapacity(Vec3.sUnitSphere.Count);
-		foreach (Vec3 v in Vec3.sUnitSphere)
+		capsulePoints.EnsureCapacity(Vec3.UnitSphere.Count);
+		foreach (Vec3 v in Vec3.UnitSphere)
 			capsulePoints.Add(support.GetSupport(v));
 
 		// Create a convex hull using the support points

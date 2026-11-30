@@ -933,7 +933,7 @@ public class PhysicsSystem : IDisposable
 	/// <summary>
 	/// Draw debug info for objects that perform continuous collision detection through the linear cast motion quality
 	/// </summary>
-	public static bool sDrawMotionQualityLinearCast = false;
+	public static bool DrawMotionQualityLinearCast = false;
 
 	/// <summary>
 	/// Draw the state of the bodies (debugging purposes)
@@ -2072,12 +2072,12 @@ public class PhysicsSystem : IDisposable
 
 		#if JPH_DEBUG_RENDERER
 			// Draw start and end shape of cast
-			if (sDrawMotionQualityLinearCast)
+			if (DrawMotionQualityLinearCast)
 			{
 				RMat44 com = body.GetCenterOfMassTransform();
-				body.GetShape().Draw(DebugRenderer.sInstance, com, Vec3.sOne(), Color.sGreen, false, true);
-				DebugRenderer.sInstance.DrawArrow(com.GetTranslation(), com.GetTranslation() + ccdBody->mDeltaPosition, Color.sGreen, 0.1f);
-				body.GetShape().Draw(DebugRenderer.sInstance, com.PostTranslated(ccdBody->mDeltaPosition), Vec3.sOne(), Color.sRed, false, true);
+				body.GetShape().Draw(DebugRenderer.Instance, com, Vec3.sOne(), Color.Green, false, true);
+				DebugRenderer.Instance.DrawArrow(com.GetTranslation(), com.GetTranslation() + ccdBody->mDeltaPosition, Color.Green, 0.1f);
+				body.GetShape().Draw(DebugRenderer.Instance, com.PostTranslated(ccdBody->mDeltaPosition), Vec3.sOne(), Color.Red, false, true);
 			}
 		#endif // JPH_DEBUG_RENDERER
 
@@ -2356,22 +2356,22 @@ public class PhysicsSystem : IDisposable
 							}
 
 						#if JPH_DEBUG_RENDERER
-							if (sDrawMotionQualityLinearCast)
+							if (DrawMotionQualityLinearCast)
 							{
 								// Draw the collision location
 								RMat44 collisionTransform = body1.GetCenterOfMassTransform().PostTranslated(ccdBody->mFraction * ccdBody->mDeltaPosition);
-								body1.GetShape().Draw(DebugRenderer.sInstance, collisionTransform, Vec3.sOne(), Color.sYellow, false, true);
+								body1.GetShape().Draw(DebugRenderer.Instance, collisionTransform, Vec3.sOne(), Color.Yellow, false, true);
 
 								// Draw the collision location + slop
 								RMat44 collisionTransformPlusSlop = body1.GetCenterOfMassTransform().PostTranslated(ccdBody->mFractionPlusSlop * ccdBody->mDeltaPosition);
-								body1.GetShape().Draw(DebugRenderer.sInstance, collisionTransformPlusSlop, Vec3.sOne(), Color.sOrange, false, true);
+								body1.GetShape().Draw(DebugRenderer.Instance, collisionTransformPlusSlop, Vec3.sOne(), Color.Orange, false, true);
 
 								// Draw contact normal
-								DebugRenderer.sInstance.DrawArrow(ccdBody->mContactPointOn2, ccdBody->mContactPointOn2 - ccdBody->mContactNormal, Color.sYellow, 0.1f);
+								DebugRenderer.Instance.DrawArrow(ccdBody->mContactPointOn2, ccdBody->mContactPointOn2 - ccdBody->mContactNormal, Color.Yellow, 0.1f);
 
 								// Draw post contact velocity
-								DebugRenderer.sInstance.DrawArrow(collisionTransform.GetTranslation(), collisionTransform.GetTranslation() + body1.GetLinearVelocity(), Color.sOrange, 0.1f);
-								DebugRenderer.sInstance.DrawArrow(collisionTransform.GetTranslation(), collisionTransform.GetTranslation() + body1.GetAngularVelocity(), Color.sPurple, 0.1f);
+								DebugRenderer.Instance.DrawArrow(collisionTransform.GetTranslation(), collisionTransform.GetTranslation() + body1.GetLinearVelocity(), Color.Orange, 0.1f);
+								DebugRenderer.Instance.DrawArrow(collisionTransform.GetTranslation(), collisionTransform.GetTranslation() + body1.GetAngularVelocity(), Color.Purple, 0.1f);
 							}
 						#endif // JPH_DEBUG_RENDERER
 						}

@@ -260,7 +260,7 @@ public class ConvexHullShapeTests
 
 					for (int t = 0; t < count; ++t)
 					{
-						CHECK(materials[t] == PhysicsMaterial.sDefault);
+						CHECK(materials[t] == PhysicsMaterial.Default);
 
 						// Check that the triangle is facing outwards
 						Vec3 v1 = new(vertices[3 * t]), v2 = new(vertices[3 * t + 1]), v3 = new(vertices[3 * t + 2]);

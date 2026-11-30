@@ -542,7 +542,7 @@ public struct Vec3 : IHashable
 	/// <summary>
 	/// A set of vectors uniformly spanning the surface of a unit sphere, usable for debug purposes
 	/// </summary>
-	public static readonly StaticArray<Vec3, Storage_1026<Vec3>> sUnitSphere = ((Func<StaticArray<Vec3, Storage_1026<Vec3>>>)(() =>
+	public static readonly StaticArray<Vec3, Storage_1026<Vec3>> UnitSphere = ((Func<StaticArray<Vec3, Storage_1026<Vec3>>>)(() =>
 	{
 
 		const int level = 3;

@@ -59,7 +59,7 @@ public class SixDOFConstraintTests
 						constraint.mLimitMin[axis] = constraint.mLimitMax[axis] = 0.0f;
 					}
 				}
-				context.CreateConstraint<SixDOFConstraint>(Body.sFixedToWorld, body, constraint);
+				context.CreateConstraint<SixDOFConstraint>(Body.FixedToWorld, body, constraint);
 
 				// Simulate spring
 				RVec3 x = initialPosition;
@@ -109,7 +109,7 @@ public class SixDOFConstraintTests
 				SixDOFConstraintSettings settings = new();
 				settings.mPosition1 = settings.mPosition2 = RVec3.sZero();
 				settings.mMotorSettings[axis].mSpringSettings = new SpringSettings(ESpringMode.MassNormalizedStiffnessAndDamping, 0.0f, Damping);
-				SixDOFConstraint constraint = context.CreateConstraint<SixDOFConstraint>(Body.sFixedToWorld, body, settings);
+				SixDOFConstraint constraint = context.CreateConstraint<SixDOFConstraint>(Body.FixedToWorld, body, settings);
 				constraint.SetMotorState((SixDOFConstraintSettings.EAxis)axis, EMotorState.PositionAndVelocity);
 				Vec3 target = Vec3.sZero();
 				target.SetComponent((uint)(axis % 3), TargetVelocity);

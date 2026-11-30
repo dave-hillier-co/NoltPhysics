@@ -63,7 +63,7 @@ public struct CollideSoftBodyVerticesVsTriangles
 				// Closest is interior to the triangle, use plane as collision plane but don't allow more than sTriangleThickness penetration
 				// because otherwise a triangle half a level a way will have a huge penetration if it is back facing
 				float penetration = triangleNormal.Dot(v0 - vertex.GetPosition());
-				if (penetration < sTriangleThickness && vertex.UpdatePenetration(penetration))
+				if (penetration < TriangleThickness && vertex.UpdatePenetration(penetration))
 					vertex.SetCollision(Plane.sFromPointAndNormal(v0, triangleNormal), collidingShapeIndex);
 			}
 			else
@@ -87,7 +87,7 @@ public struct CollideSoftBodyVerticesVsTriangles
 	/// Make this value smaller than the smallest 'wall thickness' so that the back side of the triangle doesn't protrude through the other side.
 	/// Make this value too small and tunneling is more likely to occur.
 	/// </summary>
-	public static float sTriangleThickness = 0.1f;
+	public static float TriangleThickness = 0.1f;
 
 	public Mat44 mTransform;
 	public Mat44 mInvTransform;

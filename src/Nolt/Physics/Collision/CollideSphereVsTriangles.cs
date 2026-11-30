@@ -10,7 +10,7 @@ namespace Nolt;
 public struct CollideSphereVsTriangles
 {
 	// Members from CollideSphereVsTriangles.cpp
-	private static readonly uint8[] sClosestFeatureToActiveEdgesMask = {
+	private static readonly uint8[] s_closestFeatureToActiveEdgesMask = {
 		0b000,		// 0b000: Invalid, guarded by an assert
 		0b101,		// 0b001: Vertex 1 -> edge 1 or 3
 		0b011,		// 0b010: Vertex 2 -> edge 1 or 2
@@ -100,7 +100,7 @@ public struct CollideSphereVsTriangles
 		JPH.Assert(closestFeature != 0);
 		if (_collideShapeSettings.mActiveEdgeMode == EActiveEdgeMode.CollideOnlyWithActive
 			&& closestFeature != 0b111 // For an interior hit we should already have the right normal
-			&& (activeEdges & sClosestFeatureToActiveEdgesMask[closestFeature]) == 0 // If we didn't hit an active edge we should take the triangle normal
+			&& (activeEdges & s_closestFeatureToActiveEdgesMask[closestFeature]) == 0 // If we didn't hit an active edge we should take the triangle normal
 			&& !triangleNormal.IsNearZero()) // Shouldn't take triangle normal if it's degenerate
 		{
 			// Convert the active edge velocity hint to local space

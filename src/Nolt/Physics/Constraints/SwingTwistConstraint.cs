@@ -468,21 +468,21 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 		Quat q = GetRotationInConstraintSpace();
 		Quat qSwing, qTwist;
 		q.GetSwingTwist(out qSwing, out qTwist);
-		renderer.DrawLine(position1, position1 + _drawConstraintSize * (rotation1 * qTwist).RotateAxisY(), Color.sWhite);
-		renderer.DrawLine(position1, position1 + _drawConstraintSize * (rotation1 * qSwing).RotateAxisX(), Color.sWhite);
+		renderer.DrawLine(position1, position1 + _drawConstraintSize * (rotation1 * qTwist).RotateAxisY(), Color.White);
+		renderer.DrawLine(position1, position1 + _drawConstraintSize * (rotation1 * qSwing).RotateAxisX(), Color.White);
 
 		if (IsVelocityMotor(_swingMotorState) || IsVelocityMotor(_twistMotorState))
 		{
 			// Draw target angular velocity
-			renderer.DrawArrow(position1, position1 + rotation2 * _targetAngularVelocity, Color.sRed, 0.1f);
+			renderer.DrawArrow(position1, position1 + rotation2 * _targetAngularVelocity, Color.Red, 0.1f);
 		}
 		if (IsPositionMotor(_swingMotorState) || IsPositionMotor(_twistMotorState))
 		{
 			// Draw motor swing and twist
 			Quat swing, twist;
 			_targetOrientation.GetSwingTwist(out swing, out twist);
-			renderer.DrawLine(position1, position1 + _drawConstraintSize * (rotation1 * twist).RotateAxisY(), Color.sYellow);
-			renderer.DrawLine(position1, position1 + _drawConstraintSize * (rotation1 * swing).RotateAxisX(), Color.sCyan);
+			renderer.DrawLine(position1, position1 + _drawConstraintSize * (rotation1 * twist).RotateAxisY(), Color.Yellow);
+			renderer.DrawLine(position1, position1 + _drawConstraintSize * (rotation1 * swing).RotateAxisX(), Color.Cyan);
 		}
 	}
 
@@ -493,10 +493,10 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 
 		// Draw limits
 		if (_swingTwistConstraintPart.GetSwingType() == ESwingType.Pyramid)
-			renderer.DrawSwingPyramidLimits(constraintToWorld, -_planeHalfConeAngle, _planeHalfConeAngle, -_normalHalfConeAngle, _normalHalfConeAngle, _drawConstraintSize, Color.sGreen, DebugRenderer.ECastShadow.Off);
+			renderer.DrawSwingPyramidLimits(constraintToWorld, -_planeHalfConeAngle, _planeHalfConeAngle, -_normalHalfConeAngle, _normalHalfConeAngle, _drawConstraintSize, Color.Green, DebugRenderer.ECastShadow.Off);
 		else
-			renderer.DrawSwingConeLimits(constraintToWorld, _planeHalfConeAngle, _normalHalfConeAngle, _drawConstraintSize, Color.sGreen, DebugRenderer.ECastShadow.Off);
-		renderer.DrawPie(constraintToWorld.GetTranslation(), _drawConstraintSize, constraintToWorld.GetAxisX(), constraintToWorld.GetAxisY(), _twistMinAngle, _twistMaxAngle, Color.sPurple, DebugRenderer.ECastShadow.Off);
+			renderer.DrawSwingConeLimits(constraintToWorld, _planeHalfConeAngle, _normalHalfConeAngle, _drawConstraintSize, Color.Green, DebugRenderer.ECastShadow.Off);
+		renderer.DrawPie(constraintToWorld.GetTranslation(), _drawConstraintSize, constraintToWorld.GetAxisX(), constraintToWorld.GetAxisY(), _twistMinAngle, _twistMaxAngle, Color.Purple, DebugRenderer.ECastShadow.Off);
 	}
 #endif // JPH_DEBUG_RENDERER
 

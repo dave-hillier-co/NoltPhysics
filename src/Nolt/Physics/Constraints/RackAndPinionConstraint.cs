@@ -162,8 +162,8 @@ public sealed class RackAndPinionConstraint : TwoBodyConstraint
 		RMat44 transform2 = mBody2.GetCenterOfMassTransform();
 
 		// Draw constraint axis
-		renderer.DrawArrow(transform1.GetTranslation(), transform1 * _localSpaceHingeAxis, Color.sGreen, 0.01f);
-		renderer.DrawArrow(transform2.GetTranslation(), transform2 * _localSpaceSliderAxis, Color.sBlue, 0.01f);
+		renderer.DrawArrow(transform1.GetTranslation(), transform1 * _localSpaceHingeAxis, Color.Green, 0.01f);
+		renderer.DrawArrow(transform2.GetTranslation(), transform2 * _localSpaceSliderAxis, Color.Blue, 0.01f);
 	}
 
 #endif // JPH_DEBUG_RENDERER

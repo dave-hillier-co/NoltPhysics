@@ -184,19 +184,19 @@ public sealed class SphereShape : ConvexShape
 
 #if JPH_DEBUG_RENDERER
 			// Draw intersection between sphere and water plane
-			if (sDrawSubmergedVolumes)
+			if (DrawSubmergedVolumes)
 			{
 				Vec3 circleCenter = centerOfMassTransform.GetTranslation() - distanceToSurface * surface.GetNormal();
 				float circleRadius = Sqrt(Square(scaledRadius) - Square(distanceToSurface));
-				DebugRenderer.sInstance.DrawPie(baseOffset + circleCenter, circleRadius, surface.GetNormal(), surface.GetNormal().GetNormalizedPerpendicular(), -JPH_PI, JPH_PI, Color.sGreen, DebugRenderer.ECastShadow.Off);
+				DebugRenderer.Instance.DrawPie(baseOffset + circleCenter, circleRadius, surface.GetNormal(), surface.GetNormal().GetNormalizedPerpendicular(), -JPH_PI, JPH_PI, Color.Green, DebugRenderer.ECastShadow.Off);
 			}
 #endif // JPH_DEBUG_RENDERER
 		}
 
 #if JPH_DEBUG_RENDERER
 		// Draw center of buoyancy
-		if (sDrawSubmergedVolumes)
-			DebugRenderer.sInstance.DrawWireSphere(baseOffset + centerOfBuoyancy, 0.05f, Color.sRed, 1);
+		if (DrawSubmergedVolumes)
+			DebugRenderer.Instance.DrawWireSphere(baseOffset + centerOfBuoyancy, 0.05f, Color.Red, 1);
 #endif // JPH_DEBUG_RENDERER
 	}
 
@@ -301,7 +301,7 @@ public sealed class SphereShape : ConvexShape
 	public override void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale)
 	{
 		float scaledRadius = GetScaledRadius(scale);
-		context.mData = new GetTrianglesContextVertexList(positionCOM, rotation, Vec3.sOne(), Mat44.sScale(scaledRadius), sUnitSphereTriangles.AsSpan(), GetMaterial());
+		context.mData = new GetTrianglesContextVertexList(positionCOM, rotation, Vec3.sOne(), Mat44.sScale(scaledRadius), UnitSphereTriangles.AsSpan(), GetMaterial());
 	}
 
 	// See Shape::GetTrianglesNext
@@ -337,7 +337,7 @@ public sealed class SphereShape : ConvexShape
 	{
 		ref ShapeFunctions f = ref ShapeFunctions.sGet(EShapeSubType.Sphere);
 		f.mConstruct = () => new SphereShape();
-		f.mColor = Color.sGreen;
+		f.mColor = Color.Green;
 	}
 
 	// See: Shape::RestoreBinaryState

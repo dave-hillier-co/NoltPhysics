@@ -264,12 +264,12 @@ public class UnorderedSetTest
 		CHECK(set.bucket_count() == BucketCount);
 	}
 
-	private static bool sReversedHash = false;
+	private static bool s_reversedHash = false;
 
 	// A hash function for which we can switch the hashing algorithm
 	private readonly struct SwitchableHash : IHashFunction<int>
 	{
-		public uint64 Invoke(in int value) => (uint64)(uint32)((sReversedHash ? 127 - value : value) << 7);
+		public uint64 Invoke(in int value) => (uint64)(uint32)((s_reversedHash ? 127 - value : value) << 7);
 	}
 
 	[Fact]
@@ -281,7 +281,7 @@ public class UnorderedSetTest
 		CHECK(set.bucket_count() == BucketCount);
 
 		// Fill buckets
-		sReversedHash = false;
+		s_reversedHash = false;
 		const int NumElements = 96;
 		for (int i = 0; i < NumElements; ++i)
 			CHECK(set.insert(i).Item2);
@@ -294,7 +294,7 @@ public class UnorderedSetTest
 		// Change the hashing algorithm so that a rehash is forced to move elements.
 		// The test is designed in such a way that it will both need to move elements to empty slots
 		// and to move elements to slots that currently already have another element.
-		sReversedHash = true;
+		s_reversedHash = true;
 		set.rehash(0);
 
 		// Check that all elements are still there
@@ -314,7 +314,7 @@ public class UnorderedSetTest
 
 		// Test that adding and removing didn't resize the set
 		CHECK(set.bucket_count() == BucketCount);
-		sReversedHash = false;
+		s_reversedHash = false;
 	}
 
 	[Fact]

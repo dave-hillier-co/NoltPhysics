@@ -321,7 +321,7 @@ public sealed class MeshShape : Shape
 	{
 		// Return the default material if there are no materials on this shape
 		if (_materials.Count == 0)
-			return PhysicsMaterial.sDefault;
+			return PhysicsMaterial.Default;
 
 		return _materials[(int)GetMaterialIndex(subShapeID)];
 	}
@@ -429,7 +429,7 @@ public sealed class MeshShape : Shape
 			if (mDrawTriangleGroups || !mUseMaterialColors || mMaterials.Count == 0)
 			{
 				// Single color for mesh
-				Color color = mDrawTriangleGroups? Color.sGetDistinctColor(mColorIdx++) : (mUseMaterialColors? PhysicsMaterial.sDefault.GetDebugColor() : Color.sWhite);
+				Color color = mDrawTriangleGroups? Color.sGetDistinctColor(mColorIdx++) : (mUseMaterialColors? PhysicsMaterial.Default.GetDebugColor() : Color.White);
 				for (int v = 0, vEnd = numTriangles * 3; v < vEnd; v += 3)
 					mTriangles.Add(new DebugRenderer.Triangle(vertices[v], vertices[v + 1], vertices[v + 2], color));
 			}
@@ -501,9 +501,9 @@ public sealed class MeshShape : Shape
 
 					// Draw active edge as a green arrow, other edges as grey
 					if ((flags[f] & (1 << (int)(edgeIdx + FLAGS_ACTIVE_EGDE_SHIFT))) != 0)
-						mRenderer.DrawArrow(v1, v2, Color.sGreen, 0.01f);
+						mRenderer.DrawArrow(v1, v2, Color.Green, 0.01f);
 					else
-						mRenderer.DrawLine(v1, v2, Color.sGrey);
+						mRenderer.DrawLine(v1, v2, Color.Grey);
 				}
 			}
 		}
@@ -516,10 +516,10 @@ public sealed class MeshShape : Shape
 	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale, ColorArg color, bool useMaterialColors, bool drawWireframe)
 	{
 		// Reset the batch if we switch coloring mode
-		if (_cachedTrianglesColoredPerGroup != sDrawTriangleGroups || _cachedUseMaterialColors != useMaterialColors)
+		if (_cachedTrianglesColoredPerGroup != DrawTriangleGroups || _cachedUseMaterialColors != useMaterialColors)
 		{
 			_geometry = null;
-			_cachedTrianglesColoredPerGroup = sDrawTriangleGroups;
+			_cachedTrianglesColoredPerGroup = DrawTriangleGroups;
 			_cachedUseMaterialColors = useMaterialColors;
 		}
 
@@ -540,7 +540,7 @@ public sealed class MeshShape : Shape
 		// Draw the geometry
 		renderer.DrawGeometry(centerOfMassTransform * Mat44.sScale(scale), color, _geometry, cullMode, DebugRenderer.ECastShadow.On, drawMode);
 
-		if (sDrawTriangleOutlines)
+		if (DrawTriangleOutlines)
 		{
 			Draw_Visitor_2 visitor = new Draw_Visitor_2(renderer, centerOfMassTransform.PreScaled(scale));
 			WalkTree(ref visitor);
@@ -750,7 +750,7 @@ public sealed class MeshShape : Shape
 					// Closest is interior to the triangle, use plane as collision plane but don't allow more than sTriangleThickness penetration
 					// because otherwise a triangle half a level a way will have a huge penetration if it is back facing
 					float penetration = triangleNormal.Dot(v0 - vertex.GetPosition());
-					if (penetration < sTriangleThickness && vertex.UpdatePenetration(penetration))
+					if (penetration < TriangleThickness && vertex.UpdatePenetration(penetration))
 						vertex.SetCollision(Plane.sFromPointAndNormal(v0, triangleNormal), collidingShapeIndex);
 				}
 				else
@@ -774,7 +774,7 @@ public sealed class MeshShape : Shape
 		/// Make this value smaller than the smallest 'wall thickness' so that the back side of the triangle doesn't protrude through the other side.
 		/// Make this value too small and tunneling is more likely to occur.
 		/// </summary>
-		public static float sTriangleThickness = 0.1f;
+		public static float TriangleThickness = 0.1f;
 
 		public Mat44 mTransform;
 		public Mat44 mInvTransform;
@@ -972,8 +972,8 @@ public sealed class MeshShape : Shape
 
 #if JPH_DEBUG_RENDERER
 	// Settings
-	public static bool sDrawTriangleGroups = false;
-	public static bool sDrawTriangleOutlines = false;
+	public static bool DrawTriangleGroups = false;
+	public static bool DrawTriangleOutlines = false;
 #endif // JPH_DEBUG_RENDERER
 
 	// Register shape functions with the registry
@@ -981,9 +981,9 @@ public sealed class MeshShape : Shape
 	{
 		ref ShapeFunctions f = ref ShapeFunctions.sGet(EShapeSubType.Mesh);
 		f.mConstruct = () => new MeshShape();
-		f.mColor = Color.sRed;
+		f.mColor = Color.Red;
 
-		foreach (EShapeSubType s in sConvexSubShapeTypes)
+		foreach (EShapeSubType s in ConvexSubShapeTypes)
 		{
 			CollisionDispatch.sRegisterCollideShape(s, EShapeSubType.Mesh, &sCollideConvexVsMesh);
 			CollisionDispatch.sRegisterCastShape(s, EShapeSubType.Mesh, &sCastConvexVsMesh);
@@ -1084,7 +1084,7 @@ public sealed class MeshShape : Shape
 				if (mShape._materials.Count == 0)
 				{
 					// No materials, output default
-					PhysicsMaterial defaultMaterial = PhysicsMaterial.sDefault;
+					PhysicsMaterial defaultMaterial = PhysicsMaterial.Default;
 					for (int m = 0; m < numTriangles; ++m)
 					{
 						mMaterials[mMaterialsIndex++] = defaultMaterial;
@@ -1693,7 +1693,7 @@ public sealed class MeshShape : Shape
 	private struct sCollideSphereVsMesh_Visitor : IMeshTriangleVisitor
 	{
 		// Members from CollideSphereVsTriangles.cpp
-		private static readonly uint8[] sClosestFeatureToActiveEdgesMask = {
+		private static readonly uint8[] s_closestFeatureToActiveEdgesMask = {
 			0b000,		// 0b000: Invalid, guarded by an assert
 			0b101,		// 0b001: Vertex 1 -> edge 1 or 3
 			0b011,		// 0b010: Vertex 2 -> edge 1 or 2
@@ -1784,7 +1784,7 @@ public sealed class MeshShape : Shape
 			JPH.Assert(closestFeature != 0);
 			if (_collideShapeSettings.mActiveEdgeMode == EActiveEdgeMode.CollideOnlyWithActive
 				&& closestFeature != 0b111 // For an interior hit we should already have the right normal
-				&& (activeEdges & sClosestFeatureToActiveEdgesMask[closestFeature]) == 0 // If we didn't hit an active edge we should take the triangle normal
+				&& (activeEdges & s_closestFeatureToActiveEdgesMask[closestFeature]) == 0 // If we didn't hit an active edge we should take the triangle normal
 				&& !triangleNormal.IsNearZero()) // Shouldn't take triangle normal if it's degenerate
 			{
 				// Convert the active edge velocity hint to local space

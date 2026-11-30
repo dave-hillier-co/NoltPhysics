@@ -473,7 +473,7 @@ public class BodyManager : IDisposable
 			);
 
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(!_activeBodiesLocked || sOverrideAllowActivation);
+		JPH.Assert(!_activeBodiesLocked || t_overrideAllowActivation);
 #endif
 
 		for (int b = 0, bEnd = bodyIDs.Length; b < bEnd; b++)
@@ -519,7 +519,7 @@ public class BodyManager : IDisposable
 			);
 
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(!_activeBodiesLocked || sOverrideAllowDeactivation);
+		JPH.Assert(!_activeBodiesLocked || t_overrideAllowDeactivation);
 #endif
 
 		for (int b = 0, bEnd = bodyIDs.Length; b < bEnd; b++)
@@ -1015,7 +1015,7 @@ public class BodyManager : IDisposable
 				);
 
 #if JPH_ENABLE_ASSERTS
-			JPH.Assert(!_activeBodiesLocked || sOverrideAllowActivation);
+			JPH.Assert(!_activeBodiesLocked || t_overrideAllowActivation);
 #endif
 
 			if (isActive)
@@ -1126,7 +1126,7 @@ public class BodyManager : IDisposable
 				// Determine drawing mode
 				Color color = new Color();
 				if (isSensor)
-					color = Color.sYellow;
+					color = Color.Yellow;
 				else
 					switch (drawSettings.mDrawShapeColor)
 					{
@@ -1144,11 +1144,11 @@ public class BodyManager : IDisposable
 						switch (body._motionType)
 						{
 						case EMotionType.Static:
-							color = Color.sGrey;
+							color = Color.Grey;
 							break;
 
 						case EMotionType.Kinematic:
-							color = Color.sGreen;
+							color = Color.Green;
 							break;
 
 						case EMotionType.Dynamic:
@@ -1157,7 +1157,7 @@ public class BodyManager : IDisposable
 
 						default:
 							JPH.Assert(false);
-							color = Color.sBlack;
+							color = Color.Black;
 							break;
 						}
 						break;
@@ -1167,20 +1167,20 @@ public class BodyManager : IDisposable
 						switch (body._motionType)
 						{
 						case EMotionType.Static:
-							color = Color.sGrey;
+							color = Color.Grey;
 							break;
 
 						case EMotionType.Kinematic:
-							color = body.IsActive() ? Color.sGreen : Color.sRed;
+							color = body.IsActive() ? Color.Green : Color.Red;
 							break;
 
 						case EMotionType.Dynamic:
-							color = body.IsActive() ? Color.sYellow : Color.sRed;
+							color = body.IsActive() ? Color.Yellow : Color.Red;
 							break;
 
 						default:
 							JPH.Assert(false);
-							color = Color.sBlack;
+							color = Color.Black;
 							break;
 						}
 						break;
@@ -1190,31 +1190,31 @@ public class BodyManager : IDisposable
 						switch (body._motionType)
 						{
 						case EMotionType.Static:
-							color = Color.sGrey;
+							color = Color.Grey;
 							break;
 
 						case EMotionType.Kinematic:
 						case EMotionType.Dynamic:
 							{
 								uint32 idx = body.GetMotionProperties().GetIslandIndexInternal();
-								color = idx != Body.InactiveIndex ? Color.sGetDistinctColor((int)idx) : Color.sLightGrey;
+								color = idx != Body.InactiveIndex ? Color.sGetDistinctColor((int)idx) : Color.LightGrey;
 							}
 							break;
 
 						default:
 							JPH.Assert(false);
-							color = Color.sBlack;
+							color = Color.Black;
 							break;
 						}
 						break;
 
 					case EShapeColor.MaterialColor:
-						color = Color.sWhite;
+						color = Color.White;
 						break;
 
 					default:
 						JPH.Assert(false);
-						color = Color.sBlack;
+						color = Color.Black;
 						break;
 					}
 
@@ -1246,8 +1246,8 @@ public class BodyManager : IDisposable
 				if (drawSettings.mDrawVelocity)
 				{
 					RVec3 pos = body.GetCenterOfMassPosition();
-					renderer.DrawArrow(pos, pos + body.GetLinearVelocity(), Color.sGreen, 0.1f);
-					renderer.DrawArrow(pos, pos + body.GetAngularVelocity(), Color.sRed, 0.1f);
+					renderer.DrawArrow(pos, pos + body.GetLinearVelocity(), Color.Green, 0.1f);
+					renderer.DrawArrow(pos, pos + body.GetAngularVelocity(), Color.Red, 0.1f);
 				}
 
 				if (drawSettings.mDrawMassAndInertia && body.IsDynamic())
@@ -1266,10 +1266,10 @@ public class BodyManager : IDisposable
 						Vec3 boxSize = MassProperties.sGetEquivalentSolidBoxSize(mass, diagonal);
 
 						// Draw box with equivalent inertia
-						renderer.DrawWireBox(body.GetCenterOfMassTransform() * Mat44.sRotation(mp.GetInertiaRotation()), new AABox(-0.5f * boxSize, 0.5f * boxSize), Color.sOrange);
+						renderer.DrawWireBox(body.GetCenterOfMassTransform() * Mat44.sRotation(mp.GetInertiaRotation()), new AABox(-0.5f * boxSize, 0.5f * boxSize), Color.Orange);
 
 						// Draw mass
-						renderer.DrawText3D(body.GetCenterOfMassPosition(), string.Create(CultureInfo.InvariantCulture, $"{(double)mass:F2}"), Color.sOrange, 0.2f);
+						renderer.DrawText3D(body.GetCenterOfMassPosition(), string.Create(CultureInfo.InvariantCulture, $"{(double)mass:F2}"), Color.Orange, 0.2f);
 					}
 				}
 
@@ -1610,16 +1610,16 @@ public class BodyManager : IDisposable
 	private BroadPhaseLayerInterface? _broadPhaseLayerInterface = null;
 
 #if JPH_ENABLE_ASSERTS
-	[ThreadStatic] private static bool sOverrideAllowActivation;
-	[ThreadStatic] private static bool sOverrideAllowDeactivation;
+	[ThreadStatic] private static bool t_overrideAllowActivation;
+	[ThreadStatic] private static bool t_overrideAllowDeactivation;
 
-	private static bool sGetOverrideAllowActivation() => sOverrideAllowActivation;
+	private static bool sGetOverrideAllowActivation() => t_overrideAllowActivation;
 
-	private static void sSetOverrideAllowActivation(bool value) => sOverrideAllowActivation = value;
+	private static void sSetOverrideAllowActivation(bool value) => t_overrideAllowActivation = value;
 
-	private static bool sGetOverrideAllowDeactivation() => sOverrideAllowDeactivation;
+	private static bool sGetOverrideAllowDeactivation() => t_overrideAllowDeactivation;
 
-	private static void sSetOverrideAllowDeactivation(bool value) => sOverrideAllowDeactivation = value;
+	private static void sSetOverrideAllowDeactivation(bool value) => t_overrideAllowDeactivation = value;
 
 	/// <summary>
 	/// Debug system that tries to limit changes to active bodies during the PhysicsSystem::Update()

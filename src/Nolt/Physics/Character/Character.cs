@@ -196,7 +196,7 @@ public class Character : CharacterBase, IDisposable
 			else
 			{
 				mGroundState = EGroundState.InAir;
-				mGroundMaterial = PhysicsMaterial.sDefault;
+				mGroundMaterial = PhysicsMaterial.Default;
 				mGroundVelocity = Vec3.sZero();
 				mGroundUserData = 0;
 			}

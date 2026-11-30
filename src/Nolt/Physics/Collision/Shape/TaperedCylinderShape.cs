@@ -621,7 +621,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 	{
 		ref ShapeFunctions f = ref ShapeFunctions.sGet(EShapeSubType.TaperedCylinder);
 		f.mConstruct = () => new TaperedCylinderShape();
-		f.mColor = Color.sGreen;
+		f.mColor = Color.Green;
 	}
 
 	// See: Shape::RestoreBinaryState

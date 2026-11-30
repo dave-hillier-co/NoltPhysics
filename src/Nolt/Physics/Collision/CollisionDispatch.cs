@@ -30,7 +30,7 @@ public unsafe struct CollisionDispatch
 
 		// Only test shape if it passes the shape filter
 		if (shapeFilter.ShouldCollide(shape1, subShapeIDCreator1.GetID(), shape2, subShapeIDCreator2.GetID()))
-			((delegate*<Shape, Shape, Vec3Arg, Vec3Arg, Mat44Arg, Mat44Arg, in SubShapeIDCreator, in SubShapeIDCreator, in CollideShapeSettings, CollideShapeCollector, ShapeFilter, void>)System.Runtime.CompilerServices.Unsafe.Add(ref sCollideShape[0], (int)shape1.GetSubType() * NumSubShapeTypes + (int)shape2.GetSubType()))(shape1, shape2, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
+			((delegate*<Shape, Shape, Vec3Arg, Vec3Arg, Mat44Arg, Mat44Arg, in SubShapeIDCreator, in SubShapeIDCreator, in CollideShapeSettings, CollideShapeCollector, ShapeFilter, void>)System.Runtime.CompilerServices.Unsafe.Add(ref s_collideShape[0], (int)shape1.GetSubType() * NumSubShapeTypes + (int)shape2.GetSubType()))(shape1, shape2, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
 	}
 
 	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
@@ -53,7 +53,7 @@ public unsafe struct CollisionDispatch
 	{
 		// Only test shape if it passes the shape filter
 		if (shapeFilter.ShouldCollide(shapeCastLocal.mShape, subShapeIDCreator1.GetID(), shape, subShapeIDCreator2.GetID()))
-			((delegate*<in ShapeCast, in ShapeCastSettings, Shape, Vec3Arg, ShapeFilter, Mat44Arg, in SubShapeIDCreator, in SubShapeIDCreator, CastShapeCollector, void>)sCastShape[(int)shapeCastLocal.mShape.GetSubType() * NumSubShapeTypes + (int)shape.GetSubType()])(in shapeCastLocal, in shapeCastSettings, shape, scale, shapeFilter, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collector);
+			((delegate*<in ShapeCast, in ShapeCastSettings, Shape, Vec3Arg, ShapeFilter, Mat44Arg, in SubShapeIDCreator, in SubShapeIDCreator, CastShapeCollector, void>)s_castShape[(int)shapeCastLocal.mShape.GetSubType() * NumSubShapeTypes + (int)shape.GetSubType()])(in shapeCastLocal, in shapeCastSettings, shape, scale, shapeFilter, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collector);
 	}
 
 	/// <summary>
@@ -90,23 +90,23 @@ public unsafe struct CollisionDispatch
 		for (uint i = 0; i < NumSubShapeTypes; ++i)
 			for (uint j = 0; j < NumSubShapeTypes; ++j)
 			{
-				if (sCollideShape[(int)i * NumSubShapeTypes + (int)j] == 0)
-					sCollideShape[(int)i * NumSubShapeTypes + (int)j] = (nint)(delegate*<Shape, Shape, Vec3Arg, Vec3Arg, Mat44Arg, Mat44Arg, in SubShapeIDCreator, in SubShapeIDCreator, in CollideShapeSettings, CollideShapeCollector, ShapeFilter, void>)(&sInit_UnsupportedCollideShape);
+				if (s_collideShape[(int)i * NumSubShapeTypes + (int)j] == 0)
+					s_collideShape[(int)i * NumSubShapeTypes + (int)j] = (nint)(delegate*<Shape, Shape, Vec3Arg, Vec3Arg, Mat44Arg, Mat44Arg, in SubShapeIDCreator, in SubShapeIDCreator, in CollideShapeSettings, CollideShapeCollector, ShapeFilter, void>)(&sInit_UnsupportedCollideShape);
 
-				if (sCastShape[(int)i * NumSubShapeTypes + (int)j] == 0)
-					sCastShape[(int)i * NumSubShapeTypes + (int)j] = (nint)(delegate*<in ShapeCast, in ShapeCastSettings, Shape, Vec3Arg, ShapeFilter, Mat44Arg, in SubShapeIDCreator, in SubShapeIDCreator, CastShapeCollector, void>)(&sInit_UnsupportedCastShape);
+				if (s_castShape[(int)i * NumSubShapeTypes + (int)j] == 0)
+					s_castShape[(int)i * NumSubShapeTypes + (int)j] = (nint)(delegate*<in ShapeCast, in ShapeCastSettings, Shape, Vec3Arg, ShapeFilter, Mat44Arg, in SubShapeIDCreator, in SubShapeIDCreator, CastShapeCollector, void>)(&sInit_UnsupportedCastShape);
 			}
 	}
 
 	/// <summary>
 	/// Register a collide shape function in the collision table
 	/// </summary>
-	public static void sRegisterCollideShape(EShapeSubType type1, EShapeSubType type2, delegate*<Shape, Shape, Vec3Arg, Vec3Arg, Mat44Arg, Mat44Arg, in SubShapeIDCreator, in SubShapeIDCreator, in CollideShapeSettings, CollideShapeCollector, ShapeFilter, void> function) => sCollideShape[(int)type1 * NumSubShapeTypes + (int)type2] = (nint)function;
+	public static void sRegisterCollideShape(EShapeSubType type1, EShapeSubType type2, delegate*<Shape, Shape, Vec3Arg, Vec3Arg, Mat44Arg, Mat44Arg, in SubShapeIDCreator, in SubShapeIDCreator, in CollideShapeSettings, CollideShapeCollector, ShapeFilter, void> function) => s_collideShape[(int)type1 * NumSubShapeTypes + (int)type2] = (nint)function;
 
 	/// <summary>
 	/// Register a cast shape function in the collision table
 	/// </summary>
-	public static void sRegisterCastShape(EShapeSubType type1, EShapeSubType type2, delegate*<in ShapeCast, in ShapeCastSettings, Shape, Vec3Arg, ShapeFilter, Mat44Arg, in SubShapeIDCreator, in SubShapeIDCreator, CastShapeCollector, void> function) => sCastShape[(int)type1 * NumSubShapeTypes + (int)type2] = (nint)function;
+	public static void sRegisterCastShape(EShapeSubType type1, EShapeSubType type2, delegate*<in ShapeCast, in ShapeCastSettings, Shape, Vec3Arg, ShapeFilter, Mat44Arg, in SubShapeIDCreator, in SubShapeIDCreator, CastShapeCollector, void> function) => s_castShape[(int)type1 * NumSubShapeTypes + (int)type2] = (nint)function;
 
 	// A collision collector that flips the collision results
 	private class sReversedCollideShape_ReversedCollector : CollideShapeCollector
@@ -191,7 +191,7 @@ public unsafe struct CollisionDispatch
 		private nint _element0;
 	}
 
-	private static sCollideShape_Array sCollideShape;
+	private static sCollideShape_Array s_collideShape;
 
 	[System.Runtime.CompilerServices.InlineArray((int)(NumSubShapeTypes * NumSubShapeTypes))]
 	public struct sCastShape_Array
@@ -199,5 +199,5 @@ public unsafe struct CollisionDispatch
 		private nint _element0;
 	}
 
-	private static sCastShape_Array sCastShape;
+	private static sCastShape_Array s_castShape;
 }

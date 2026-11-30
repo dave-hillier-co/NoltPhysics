@@ -51,41 +51,41 @@ public struct BodyAccess
 	public static bool sCheckRights(EAccess rights, EAccess desiredRights) => ((uint8)rights & (uint8)desiredRights) == (uint8)desiredRights;
 
 	[ThreadStatic]
-	private static bool sVelocityAccess_sInitialised;
+	private static bool t_velocityAccess_sInitialised;
 
 	[ThreadStatic]
-	private static EAccess sVelocityAccess_sAccess;
+	private static EAccess t_velocityAccess_sAccess;
 
 	/// <summary>
 	/// Access to read/write velocities
 	/// </summary>
 	public static ref EAccess sVelocityAccess()
 	{
-		if (!sVelocityAccess_sInitialised)
+		if (!t_velocityAccess_sInitialised)
 		{
-			sVelocityAccess_sAccess = EAccess.ReadWrite;
-			sVelocityAccess_sInitialised = true;
+			t_velocityAccess_sAccess = EAccess.ReadWrite;
+			t_velocityAccess_sInitialised = true;
 		}
-		return ref sVelocityAccess_sAccess;
+		return ref t_velocityAccess_sAccess;
 	}
 
 	[ThreadStatic]
-	private static bool sPositionAccess_sInitialised;
+	private static bool t_positionAccess_sInitialised;
 
 	[ThreadStatic]
-	private static EAccess sPositionAccess_sAccess;
+	private static EAccess t_positionAccess_sAccess;
 
 	/// <summary>
 	/// Access to read/write positions
 	/// </summary>
 	public static ref EAccess sPositionAccess()
 	{
-		if (!sPositionAccess_sInitialised)
+		if (!t_positionAccess_sInitialised)
 		{
-			sPositionAccess_sAccess = EAccess.ReadWrite;
-			sPositionAccess_sInitialised = true;
+			t_positionAccess_sAccess = EAccess.ReadWrite;
+			t_positionAccess_sInitialised = true;
 		}
-		return ref sPositionAccess_sAccess;
+		return ref t_positionAccess_sAccess;
 	}
 }
 

@@ -20,7 +20,7 @@ public class ObjectStreamBinaryOut : ObjectStreamOut
 		base(stream)
 	{
 		string header;
-		header = string.Format(CultureInfo.InvariantCulture, "BOS{0,2}.{1:D2}", ObjectStream.sVersion, ObjectStream.sRevision);
+		header = string.Format(CultureInfo.InvariantCulture, "BOS{0,2}.{1:D2}", ObjectStream.Version, ObjectStream.Revision);
 		StreamWrite(Encoding.ASCII.GetBytes(header));
 	}
 

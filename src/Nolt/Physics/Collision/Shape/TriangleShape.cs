@@ -340,9 +340,9 @@ public sealed class TriangleShape : ConvexShape
 	{
 		ref ShapeFunctions f = ref ShapeFunctions.sGet(EShapeSubType.Triangle);
 		f.mConstruct = () => new TriangleShape();
-		f.mColor = Color.sGreen;
+		f.mColor = Color.Green;
 
-		foreach (EShapeSubType s in sConvexSubShapeTypes)
+		foreach (EShapeSubType s in ConvexSubShapeTypes)
 		{
 			CollisionDispatch.sRegisterCollideShape(s, EShapeSubType.Triangle, &sCollideConvexVsTriangle);
 			CollisionDispatch.sRegisterCastShape(s, EShapeSubType.Triangle, &sCastConvexVsTriangle);

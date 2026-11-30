@@ -251,9 +251,9 @@ public sealed class ScaledShape : DecoratedShape
 	{
 		ref ShapeFunctions f = ref ShapeFunctions.sGet(EShapeSubType.Scaled);
 		f.mConstruct = () => new ScaledShape();
-		f.mColor = Color.sYellow;
+		f.mColor = Color.Yellow;
 
-		foreach (EShapeSubType s in sAllSubShapeTypes)
+		foreach (EShapeSubType s in AllSubShapeTypes)
 		{
 			CollisionDispatch.sRegisterCollideShape(EShapeSubType.Scaled, s, &sCollideScaledVsShape);
 			CollisionDispatch.sRegisterCollideShape(s, EShapeSubType.Scaled, &sCollideShapeVsScaled);

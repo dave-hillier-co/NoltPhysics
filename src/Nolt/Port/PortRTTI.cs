@@ -141,8 +141,8 @@ public static partial class PortRTTI
 		DynamicallyAccessedMemberTypes.PublicFields | DynamicallyAccessedMemberTypes.NonPublicFields
 		| DynamicallyAccessedMemberTypes.PublicParameterlessConstructor | DynamicallyAccessedMemberTypes.NonPublicConstructors;
 
-	private static readonly ConcurrentDictionary<Type, PortDeclaredType> sDeclared = new();
-	private static readonly ConcurrentDictionary<Type, PortSerializableField[]> sAttributes = new();
+	private static readonly ConcurrentDictionary<Type, PortDeclaredType> s_declared = new();
+	private static readonly ConcurrentDictionary<Type, PortSerializableField[]> s_attributes = new();
 
 	static PortRTTI()
 	{
@@ -152,7 +152,7 @@ public static partial class PortRTTI
 	/// <summary>
 	/// Declare a serializable class or struct (JPH_IMPLEMENT_SERIALIZABLE_*): its [Serialize] fields can be read and written and it can be created
 	/// </summary>
-	public static void Declare<[DynamicallyAccessedMembers(DeclaredMembers)] T>() => sDeclared.TryAdd(typeof(T), new PortDeclaredType(typeof(T), new OSElementAccess<T>(), null));
+	public static void Declare<[DynamicallyAccessedMembers(DeclaredMembers)] T>() => s_declared.TryAdd(typeof(T), new PortDeclaredType(typeof(T), new OSElementAccess<T>(), null));
 
 	/// <summary>
 	/// Declare an [InlineArray] struct (a C array T[N] held by a serializable struct) so its elements can be read and written
@@ -163,15 +163,15 @@ public static partial class PortRTTI
 		FieldInfo[] fields = typeof(T).GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
 		if (inlineArray == null || fields.Length != 1)
 			throw new ArgumentException($"{typeof(T).Name} is not an inline array");
-		sDeclared.TryAdd(typeof(T), new PortDeclaredType(typeof(T), new OSElementAccess<T>(), new OSInlineArrayAccess<T>(fields[0].FieldType, inlineArray.Length)));
+		s_declared.TryAdd(typeof(T), new PortDeclaredType(typeof(T), new OSElementAccess<T>(), new OSInlineArrayAccess<T>(fields[0].FieldType, inlineArray.Length)));
 	}
 
 	/// <summary>
 	/// True if the type was declared with Declare or DeclareInlineArray
 	/// </summary>
-	public static bool IsDeclared(Type type) => sDeclared.ContainsKey(type);
+	public static bool IsDeclared(Type type) => s_declared.ContainsKey(type);
 
-	internal static PortDeclaredType? FindDeclared(Type type) => sDeclared.TryGetValue(type, out PortDeclaredType? declared) ? declared : null;
+	internal static PortDeclaredType? FindDeclared(Type type) => s_declared.TryGetValue(type, out PortDeclaredType? declared) ? declared : null;
 
 	/// <summary>
 	/// RTTI::CreateObject: a new default constructed instance (boxed for a struct), null for an abstract or undeclared type
@@ -207,7 +207,7 @@ public static partial class PortRTTI
 	{
 		if (!IsDeclared(type))
 			return Array.Empty<PortSerializableField>();
-		return sAttributes.GetOrAdd(type, Collect);
+		return s_attributes.GetOrAdd(type, Collect);
 	}
 
 	private static PortSerializableField[] Collect(Type type)

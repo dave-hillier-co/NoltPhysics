@@ -186,7 +186,7 @@ public static class Program
 		}
 
 		// Create a factory
-		Factory.sInstance = new Factory();
+		Factory.Instance = new Factory();
 
 		// Register all Jolt physics types
 		RegisterTypes();
@@ -448,7 +448,7 @@ public static class Program
 		UnregisterTypes();
 
 		// Destroy the factory
-		Factory.sInstance = null;
+		Factory.Instance = null;
 
 		// End the determinism log
 

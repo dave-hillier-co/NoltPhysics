@@ -194,7 +194,7 @@ public abstract class ConvexShape : Shape
 
 		ref CSGetTrianglesContext context = ref Unsafe.Unbox<CSGetTrianglesContext>(ioContext.mData);
 
-		int totalNumVertices = ((int)(sUnitSphereTriangles.size() - context.mCurrentVertex) < maxTrianglesRequested * 3 ? (int)(sUnitSphereTriangles.size() - context.mCurrentVertex) : maxTrianglesRequested * 3);
+		int totalNumVertices = ((int)(UnitSphereTriangles.size() - context.mCurrentVertex) < maxTrianglesRequested * 3 ? (int)(UnitSphereTriangles.size() - context.mCurrentVertex) : maxTrianglesRequested * 3);
 
 		int outVertex = 0;
 		if (context.mIsInsideOut)
@@ -202,9 +202,9 @@ public abstract class ConvexShape : Shape
 			// Store triangles flipped
 			for (int v = (int)context.mCurrentVertex, vEnd = (int)context.mCurrentVertex + totalNumVertices; v < vEnd; v += 3)
 			{
-				(context.mLocalToWorld * context.mSupport.GetSupport(sUnitSphereTriangles[v])).StoreFloat3(out triangleVertices[outVertex++]);
-				(context.mLocalToWorld * context.mSupport.GetSupport(sUnitSphereTriangles[v + 2])).StoreFloat3(out triangleVertices[outVertex++]);
-				(context.mLocalToWorld * context.mSupport.GetSupport(sUnitSphereTriangles[v + 1])).StoreFloat3(out triangleVertices[outVertex++]);
+				(context.mLocalToWorld * context.mSupport.GetSupport(UnitSphereTriangles[v])).StoreFloat3(out triangleVertices[outVertex++]);
+				(context.mLocalToWorld * context.mSupport.GetSupport(UnitSphereTriangles[v + 2])).StoreFloat3(out triangleVertices[outVertex++]);
+				(context.mLocalToWorld * context.mSupport.GetSupport(UnitSphereTriangles[v + 1])).StoreFloat3(out triangleVertices[outVertex++]);
 			}
 		}
 		else
@@ -212,9 +212,9 @@ public abstract class ConvexShape : Shape
 			// Store triangles
 			for (int v = (int)context.mCurrentVertex, vEnd = (int)context.mCurrentVertex + totalNumVertices; v < vEnd; v += 3)
 			{
-				(context.mLocalToWorld * context.mSupport.GetSupport(sUnitSphereTriangles[v])).StoreFloat3(out triangleVertices[outVertex++]);
-				(context.mLocalToWorld * context.mSupport.GetSupport(sUnitSphereTriangles[v + 1])).StoreFloat3(out triangleVertices[outVertex++]);
-				(context.mLocalToWorld * context.mSupport.GetSupport(sUnitSphereTriangles[v + 2])).StoreFloat3(out triangleVertices[outVertex++]);
+				(context.mLocalToWorld * context.mSupport.GetSupport(UnitSphereTriangles[v])).StoreFloat3(out triangleVertices[outVertex++]);
+				(context.mLocalToWorld * context.mSupport.GetSupport(UnitSphereTriangles[v + 1])).StoreFloat3(out triangleVertices[outVertex++]);
+				(context.mLocalToWorld * context.mSupport.GetSupport(UnitSphereTriangles[v + 2])).StoreFloat3(out triangleVertices[outVertex++]);
 			}
 		}
 
@@ -401,35 +401,35 @@ public abstract class ConvexShape : Shape
 	/// </summary>
 	internal sealed class SupportBufferStorage
 	{
-		[ThreadStatic] private static List<SupportBufferStorage> sPool;
-		private static int sNumTypes;
+		[ThreadStatic] private static List<SupportBufferStorage> t_pool;
+		private static int s_numTypes;
 
 		private static class TypeIndex<T>
 		{
 			// Port: slot plus one, zero until assigned. No initializer, so reading it needs no static constructor check (a readonly field
 			// initialised by Interlocked.Increment runs a class constructor and costs a helper call at each use)
-			public static int sValue;
+			public static int Value;
 		}
 
 		[MethodImpl(MethodImplOptions.NoInlining)]
 		private static int sAssignIndex<T>()
 		{
-			lock (sTypeLock)
+			lock (s_typeLock)
 			{
-				if (TypeIndex<T>.sValue == 0)
-					TypeIndex<T>.sValue = ++sNumTypes;
-				return TypeIndex<T>.sValue;
+				if (TypeIndex<T>.Value == 0)
+					TypeIndex<T>.Value = ++s_numTypes;
+				return TypeIndex<T>.Value;
 			}
 		}
 
-		private static readonly object sTypeLock = new();
+		private static readonly object s_typeLock = new();
 
 		private Support[] _objects = new Support[16];
 		private bool _inUse;
 
 		public static SupportBufferStorage sAcquire()
 		{
-			List<SupportBufferStorage> pool = sPool ??= new List<SupportBufferStorage>();
+			List<SupportBufferStorage> pool = t_pool ??= new List<SupportBufferStorage>();
 			foreach (SupportBufferStorage s in pool)
 				if (!s._inUse)
 				{
@@ -445,7 +445,7 @@ public abstract class ConvexShape : Shape
 		// Port: two storages for one thread-static lookup
 		public static void sAcquirePair(out SupportBufferStorage storage1, out SupportBufferStorage storage2)
 		{
-			List<SupportBufferStorage> pool = sPool ??= new List<SupportBufferStorage>();
+			List<SupportBufferStorage> pool = t_pool ??= new List<SupportBufferStorage>();
 			SupportBufferStorage first = null;
 			for (int i = 0; i < pool.Count; ++i)
 			{
@@ -484,7 +484,7 @@ public abstract class ConvexShape : Shape
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public T Get<T>() where T : Support, new()
 		{
-			int index = TypeIndex<T>.sValue;
+			int index = TypeIndex<T>.Value;
 			if (index == 0)
 				index = sAssignIndex<T>();
 			index--;
@@ -541,7 +541,7 @@ public abstract class ConvexShape : Shape
 	/// </summary>
 	public void SetMaterial(PhysicsMaterial material) => _material = material;
 
-	public PhysicsMaterial GetMaterial() => _material ?? PhysicsMaterialRefC.sDefault;
+	public PhysicsMaterial GetMaterial() => _material ?? PhysicsMaterialRefC.Default;
 
 	/// <summary>
 	/// Set density of the shape (kg / m^3)
@@ -571,14 +571,14 @@ public abstract class ConvexShape : Shape
 		if (drawSupportDirection)
 		{
 			// Iterate on all directions and draw the support point and an arrow in the direction that was sampled to test if the support points make sense
-			foreach (Vec3 v in Vec3.sUnitSphere)
+			foreach (Vec3 v in Vec3.UnitSphere)
 			{
 				Vec3 direction = 0.05f * v;
 				Vec3 pos = addConvex.GetSupport(direction);
 				RVec3 from = centerOfMassTransform * pos;
 				RVec3 to = centerOfMassTransform * (pos + direction);
-				renderer.DrawMarker(from, Color.sWhite, 0.001f);
-				renderer.DrawArrow(from, to, Color.sWhite, 0.001f);
+				renderer.DrawMarker(from, Color.White, 0.001f);
+				renderer.DrawArrow(from, to, Color.White, 0.001f);
 			}
 		}
 	}
@@ -589,7 +589,7 @@ public abstract class ConvexShape : Shape
 		// Sample directions and map which faces belong to which directions
 		// using FaceToDirection = UnorderedMap<SupportingFace, Array<Vec3>>;
 		UnorderedMap<StaticArray<Vec3, Storage_32<Vec3>>, List<Vec3>> faces = new UnorderedMap<StaticArray<Vec3, Storage_32<Vec3>>, List<Vec3>>();
-		foreach (Vec3 v in Vec3.sUnitSphere)
+		foreach (Vec3 v in Vec3.UnitSphere)
 		{
 			Vec3 direction = 0.05f * v;
 
@@ -661,8 +661,8 @@ public abstract class ConvexShape : Shape
 	// Register shape functions with the registry
 	public static unsafe void sRegister()
 	{
-		foreach (EShapeSubType s1 in sConvexSubShapeTypes)
-			foreach (EShapeSubType s2 in sConvexSubShapeTypes)
+		foreach (EShapeSubType s1 in ConvexSubShapeTypes)
+			foreach (EShapeSubType s2 in ConvexSubShapeTypes)
 			{
 				CollisionDispatch.sRegisterCollideShape(s1, s2, &sCollideConvexVsConvex);
 				CollisionDispatch.sRegisterCastShape(s1, s2, &sCastConvexVsConvex);
@@ -680,7 +680,7 @@ public abstract class ConvexShape : Shape
 	/// <summary>
 	/// Vertex list that forms a unit sphere
 	/// </summary>
-	protected static readonly StaticArray<Vec3, Storage_384<Vec3>> sUnitSphereTriangles = ((Func<StaticArray<Vec3, Storage_384<Vec3>>>)(() =>
+	protected static readonly StaticArray<Vec3, Storage_384<Vec3>> UnitSphereTriangles = ((Func<StaticArray<Vec3, Storage_384<Vec3>>>)(() =>
 	{
 		const int level = 2;
 

@@ -168,7 +168,7 @@ public static class Program
 
 		// Create a factory, this class is responsible for creating instances of classes based on their name or hash and is mainly used for deserialization of saved data.
 		// It is not directly used in this example but still required.
-		Factory.sInstance = new Factory();
+		Factory.Instance = new Factory();
 
 		// Register all physics types with the factory and install their collision handlers with the CollisionDispatch class.
 		// If you have your own custom shape types you probably need to register their handlers with the CollisionDispatch before calling this function.
@@ -309,7 +309,7 @@ public static class Program
 		UnregisterTypes();
 
 		// Destroy the factory
-		Factory.sInstance = null;
+		Factory.Instance = null;
 
 		return 0;
 	}

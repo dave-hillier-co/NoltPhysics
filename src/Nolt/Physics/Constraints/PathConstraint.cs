@@ -323,11 +323,11 @@ public sealed class PathConstraint : TwoBodyConstraint
 			// Draw anchor point of both bodies in world space
 			RVec3 x1 = mBody1.GetCenterOfMassPosition() + _r1;
 			RVec3 x2 = mBody2.GetCenterOfMassPosition() + _r2;
-			renderer.DrawMarker(x1, Color.sYellow, 0.1f);
-			renderer.DrawMarker(x2, Color.sYellow, 0.1f);
-			renderer.DrawArrow(x1, x1 + _pathTangent, Color.sBlue, 0.1f);
-			renderer.DrawArrow(x1, x1 + _pathNormal, Color.sRed, 0.1f);
-			renderer.DrawArrow(x1, x1 + _pathBinormal, Color.sGreen, 0.1f);
+			renderer.DrawMarker(x1, Color.Yellow, 0.1f);
+			renderer.DrawMarker(x2, Color.Yellow, 0.1f);
+			renderer.DrawArrow(x1, x1 + _pathTangent, Color.Blue, 0.1f);
+			renderer.DrawArrow(x1, x1 + _pathNormal, Color.Red, 0.1f);
+			renderer.DrawArrow(x1, x1 + _pathBinormal, Color.Green, 0.1f);
 			renderer.DrawText3D(x1, string.Create(CultureInfo.InvariantCulture, $"{(double)_pathFraction:F1}"));
 
 			// Draw motor
@@ -336,13 +336,13 @@ public sealed class PathConstraint : TwoBodyConstraint
 				// Draw target marker
 				Vec3 position, tangent, normal, binormal;
 				_path.GetPointOnPath(_targetPathFraction, out position, out tangent, out normal, out binormal);
-				renderer.DrawMarker(pathToWorld * position, Color.sYellow, 1.0f);
+				renderer.DrawMarker(pathToWorld * position, Color.Yellow, 1.0f);
 			}
 
 			if (IsVelocityMotor(_positionMotorState))
 			{
 				RVec3 position = mBody2.GetCenterOfMassPosition() + _r2;
-				renderer.DrawArrow(position, position + _pathTangent * _targetVelocity, Color.sRed, 0.1f);
+				renderer.DrawArrow(position, position + _pathTangent * _targetVelocity, Color.Red, 0.1f);
 			}
 		}
 	}

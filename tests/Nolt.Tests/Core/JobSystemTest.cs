@@ -28,7 +28,7 @@ public class JobSystemTest
 		{
 			int jobIndex = i;
 			void RunJob() => Interlocked.Add(ref values[jobIndex], 1);
-			JobHandle handle = system.CreateJob("JobTest", Color.sRed, RunJob);
+			JobHandle handle = system.CreateJob("JobTest", Color.Red, RunJob);
 			barrier.AddJob(handle);
 		}
 
@@ -76,7 +76,7 @@ public class JobSystemTest
 				if (jobIndex > 0)
 					handles[jobIndex - 1].RemoveDependency();
 			}
-			handles[i] = system.CreateJob("JobTestChain", Color.sRed, RunChainJob, 1);
+			handles[i] = system.CreateJob("JobTestChain", Color.Red, RunChainJob, 1);
 
 			barrier.AddJob(handles[i]);
 		}
@@ -117,13 +117,13 @@ public class JobSystemTest
 
 			// Job that adds jobs to the barrier. It has a dependency so that it is not executable while the main thread starts waiting,
 			// this ensures that it runs on a worker thread rather than on the waiting thread
-			JobHandle adder = system.CreateJob("Adder", Color.sRed, () => {
+			JobHandle adder = system.CreateJob("Adder", Color.Red, () => {
 				// Create jobs without dependencies, these are queued immediately and finish on other worker threads
 				JobHandle[] handles = new JobHandle[TestJobSystemCheckBarrierDoesNotReleaseWaitEarly_cNumAddedJobs];
 				for (int handleIndex = 0; handleIndex < handles.Length; ++handleIndex)
 				{
 					ref JobHandle h = ref handles[handleIndex];
-					h = system.CreateJob("Added", Color.sGreen, () => Interlocked.Add(ref addedJobsDone, 1));
+					h = system.CreateJob("Added", Color.Green, () => Interlocked.Add(ref addedJobsDone, 1));
 				}
 				barrier.AddJobs(handles);
 
@@ -180,7 +180,7 @@ public class JobSystemTest
 			for (int handleIndex = 0; handleIndex < handles.Length; ++handleIndex)
 			{
 				ref JobHandle h = ref handles[handleIndex];
-				h = system.CreateJob("Job", Color.sRed, () => Interlocked.Add(ref counter, 1));
+				h = system.CreateJob("Job", Color.Red, () => Interlocked.Add(ref counter, 1));
 			}
 			barrier.AddJobs(handles);
 

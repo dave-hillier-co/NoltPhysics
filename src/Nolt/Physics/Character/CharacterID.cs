@@ -78,7 +78,7 @@ public struct CharacterID : IHashable
 	{
 		for (;;)
 		{
-			uint32 next = Interlocked.Add(ref sNextID, 1) - 1;
+			uint32 next = Interlocked.Add(ref s_nextID, 1) - 1;
 			if (next != InvalidCharacterID)
 				return new CharacterID(next);
 		}
@@ -87,12 +87,12 @@ public struct CharacterID : IHashable
 	/// <summary>
 	/// Set the next available character ID, can be used after destroying all character to prepare for a second deterministic run
 	/// </summary>
-	public static void sSetNextCharacterID(uint32 nextValue = 1) => Volatile.Write(ref sNextID, nextValue);
+	public static void sSetNextCharacterID(uint32 nextValue = 1) => Volatile.Write(ref s_nextID, nextValue);
 
 	/// <summary>
 	/// Next character ID to be assigned
 	/// </summary>
-	private static uint32 sNextID = 1;
+	private static uint32 s_nextID = 1;
 
 	/// <summary>
 	/// ID value

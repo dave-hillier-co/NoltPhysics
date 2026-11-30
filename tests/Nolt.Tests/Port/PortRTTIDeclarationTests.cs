@@ -50,7 +50,7 @@ public class PortRTTIDeclarationTests
 		foreach (Type t in library.GetTypes())
 			if (t.GetFields(DeclaredFields).Any(IsSerialized))
 				queue.Enqueue(t);
-		foreach (Type t in Factory.sInstance.GetAllClasses())
+		foreach (Type t in Factory.Instance.GetAllClasses())
 			queue.Enqueue(t);
 		foreach (string name in new[] { "Color", "AABox", "Triangle", "IndexedTriangleNoMaterial", "IndexedTriangle", "Plane" }) // TypeDeclarations.cpp
 			queue.Enqueue(library.GetType("Nolt." + name)!);

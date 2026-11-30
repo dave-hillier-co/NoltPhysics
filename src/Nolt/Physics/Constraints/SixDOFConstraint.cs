@@ -705,17 +705,17 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 			Quat q = GetRotationInConstraintSpace();
 			Quat qSwing, qTwist;
 			q.GetSwingTwist(out qSwing, out qTwist);
-			renderer.DrawLine(position1, position1 + _drawConstraintSize * (rotation1 * qTwist).RotateAxisY(), Color.sWhite);
-			renderer.DrawLine(position1, position1 + _drawConstraintSize * (rotation1 * qSwing).RotateAxisX(), Color.sWhite);
+			renderer.DrawLine(position1, position1 + _drawConstraintSize * (rotation1 * qTwist).RotateAxisY(), Color.White);
+			renderer.DrawLine(position1, position1 + _drawConstraintSize * (rotation1 * qSwing).RotateAxisX(), Color.White);
 		}
 
 		// Draw target rotation
 		Quat mSwing, mTwist;
 		_targetOrientation.GetSwingTwist(out mSwing, out mTwist);
 		if (IsPositionMotor(_motorState[(int)SixDOFConstraintSettings.EAxis.RotationX]))
-			renderer.DrawLine(position1, position1 + _drawConstraintSize * (rotation1 * mTwist).RotateAxisY(), Color.sYellow);
+			renderer.DrawLine(position1, position1 + _drawConstraintSize * (rotation1 * mTwist).RotateAxisY(), Color.Yellow);
 		if (IsPositionMotor(_motorState[(int)SixDOFConstraintSettings.EAxis.RotationY]) || IsPositionMotor(_motorState[(int)SixDOFConstraintSettings.EAxis.RotationZ]))
-			renderer.DrawLine(position1, position1 + _drawConstraintSize * (rotation1 * mSwing).RotateAxisX(), Color.sYellow);
+			renderer.DrawLine(position1, position1 + _drawConstraintSize * (rotation1 * mSwing).RotateAxisX(), Color.Yellow);
 
 		// Draw target angular velocity
 		Vec3 targetAngularVelocity = Vec3.sZero();
@@ -723,7 +723,7 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 			if (IsVelocityMotor(_motorState[(int)SixDOFConstraintSettings.EAxis.RotationX + i]))
 				targetAngularVelocity.SetComponent((uint)i, _targetAngularVelocity[(uint)i]);
 		if (targetAngularVelocity != Vec3.sZero())
-			renderer.DrawArrow(position1, position1 + rotation2 * targetAngularVelocity, Color.sRed, 0.1f);
+			renderer.DrawArrow(position1, position1 + rotation2 * targetAngularVelocity, Color.Red, 0.1f);
 	}
 
 	public override void DrawConstraintLimits(DebugRenderer renderer)
@@ -733,10 +733,10 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 
 		// Draw limits
 		if (_swingTwistConstraintPart.GetSwingType() == ESwingType.Pyramid)
-			renderer.DrawSwingPyramidLimits(constraintBody1ToWorld, _limitMin[(int)SixDOFConstraintSettings.EAxis.RotationY], _limitMax[(int)SixDOFConstraintSettings.EAxis.RotationY], _limitMin[(int)SixDOFConstraintSettings.EAxis.RotationZ], _limitMax[(int)SixDOFConstraintSettings.EAxis.RotationZ], _drawConstraintSize, Color.sGreen, DebugRenderer.ECastShadow.Off);
+			renderer.DrawSwingPyramidLimits(constraintBody1ToWorld, _limitMin[(int)SixDOFConstraintSettings.EAxis.RotationY], _limitMax[(int)SixDOFConstraintSettings.EAxis.RotationY], _limitMin[(int)SixDOFConstraintSettings.EAxis.RotationZ], _limitMax[(int)SixDOFConstraintSettings.EAxis.RotationZ], _drawConstraintSize, Color.Green, DebugRenderer.ECastShadow.Off);
 		else
-			renderer.DrawSwingConeLimits(constraintBody1ToWorld, _limitMax[(int)SixDOFConstraintSettings.EAxis.RotationY], _limitMax[(int)SixDOFConstraintSettings.EAxis.RotationZ], _drawConstraintSize, Color.sGreen, DebugRenderer.ECastShadow.Off);
-		renderer.DrawPie(constraintBody1ToWorld.GetTranslation(), _drawConstraintSize, constraintBody1ToWorld.GetAxisX(), constraintBody1ToWorld.GetAxisY(), _limitMin[(int)SixDOFConstraintSettings.EAxis.RotationX], _limitMax[(int)SixDOFConstraintSettings.EAxis.RotationX], Color.sPurple, DebugRenderer.ECastShadow.Off);
+			renderer.DrawSwingConeLimits(constraintBody1ToWorld, _limitMax[(int)SixDOFConstraintSettings.EAxis.RotationY], _limitMax[(int)SixDOFConstraintSettings.EAxis.RotationZ], _drawConstraintSize, Color.Green, DebugRenderer.ECastShadow.Off);
+		renderer.DrawPie(constraintBody1ToWorld.GetTranslation(), _drawConstraintSize, constraintBody1ToWorld.GetAxisX(), constraintBody1ToWorld.GetAxisY(), _limitMin[(int)SixDOFConstraintSettings.EAxis.RotationX], _limitMax[(int)SixDOFConstraintSettings.EAxis.RotationX], Color.Purple, DebugRenderer.ECastShadow.Off);
 	}
 #endif // JPH_DEBUG_RENDERER
 

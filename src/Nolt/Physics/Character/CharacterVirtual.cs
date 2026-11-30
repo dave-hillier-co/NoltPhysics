@@ -306,7 +306,7 @@ public struct CharacterContact : IHashable
 		stream.Read(ref mCanPushCharacter);
 		mCharacterB = null; // Cannot restore character B
 		mUserData = 0; // Cannot restore user data
-		mMaterial = PhysicsMaterial.sDefault; // Cannot restore material
+		mMaterial = PhysicsMaterial.Default; // Cannot restore material
 	}
 
 	/// <summary>Position where the character makes contact</summary>
@@ -923,8 +923,8 @@ public class CharacterVirtual : CharacterBase, IDisposable
 
 #if JPH_DEBUG_RENDERER
 		// Draw supporting volume pre movement
-		if (sDrawSupportingVolume)
-			DebugRenderer.sInstance.DrawPlane(_position - mSupportingVolume.GetConstant() * mSupportingVolume.GetNormal(), mSupportingVolume.GetNormal(), Color.sBlue, 1.0f);
+		if (DrawSupportingVolume)
+			DebugRenderer.Instance.DrawPlane(_position - mSupportingVolume.GetConstant() * mSupportingVolume.GetNormal(), mSupportingVolume.GetNormal(), Color.Blue, 1.0f);
 #endif // JPH_DEBUG_RENDERER
 
 		StartTrackingContactChanges();
@@ -936,7 +936,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			// Slide the shape through the world
 			MoveShape(ref _position, _linearVelocity, deltaTime, _activeContacts, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter, allocator
 #if JPH_DEBUG_RENDERER
-				, sDrawConstraints
+				, DrawConstraints
 #endif // JPH_DEBUG_RENDERER
 				);
 
@@ -1026,8 +1026,8 @@ public class CharacterVirtual : CharacterBase, IDisposable
 
 #if JPH_DEBUG_RENDERER
 			// Draw sweep up
-			if (sDrawWalkStairs)
-				DebugRenderer.sInstance.DrawArrow(_position, upPosition, Color.sWhite, 0.01f);
+			if (DrawWalkStairs)
+				DebugRenderer.Instance.DrawArrow(_position, upPosition, Color.White, 0.01f);
 #endif // JPH_DEBUG_RENDERER
 
 			// Collect normals of steep slopes that we would like to walk stairs on.
@@ -1079,8 +1079,8 @@ public class CharacterVirtual : CharacterBase, IDisposable
 
 #if JPH_DEBUG_RENDERER
 			// Draw horizontal sweep
-			if (sDrawWalkStairs)
-				DebugRenderer.sInstance.DrawArrow(upPosition, newPosition, Color.sWhite, 0.01f);
+			if (DrawWalkStairs)
+				DebugRenderer.Instance.DrawArrow(upPosition, newPosition, Color.White, 0.01f);
 #endif // JPH_DEBUG_RENDERER
 
 			// Move down towards the floor.
@@ -1095,12 +1095,12 @@ public class CharacterVirtual : CharacterBase, IDisposable
 
 #if JPH_DEBUG_RENDERER
 			// Draw sweep down
-			if (sDrawWalkStairs)
+			if (DrawWalkStairs)
 			{
-				Color color = tooSteep? Color.sRed : Color.sWhite;
-				DebugRenderer.sInstance.DrawArrow(newPosition, finalPosition, color, 0.01f);
-				DebugRenderer.sInstance.DrawArrow(contact.mPosition, contact.mPosition + contact.mSurfaceNormal, color, 0.01f);
-				mShape.Draw(DebugRenderer.sInstance, GetCenterOfMassTransform(finalPosition, _rotation, mShape), Vec3.sOne(), color, false, true);
+				Color color = tooSteep? Color.Red : Color.White;
+				DebugRenderer.Instance.DrawArrow(newPosition, finalPosition, color, 0.01f);
+				DebugRenderer.Instance.DrawArrow(contact.mPosition, contact.mPosition + contact.mSurfaceNormal, color, 0.01f);
+				mShape.Draw(DebugRenderer.Instance, GetCenterOfMassTransform(finalPosition, _rotation, mShape), Vec3.sOne(), color, false, true);
 			}
 #endif // JPH_DEBUG_RENDERER
 
@@ -1122,8 +1122,8 @@ public class CharacterVirtual : CharacterBase, IDisposable
 
 			#if JPH_DEBUG_RENDERER
 				// Draw 2nd sweep horizontal
-				if (sDrawWalkStairs)
-					DebugRenderer.sInstance.DrawArrow(upPosition, testPosition, Color.sCyan, 0.01f);
+				if (DrawWalkStairs)
+					DebugRenderer.Instance.DrawArrow(upPosition, testPosition, Color.Cyan, 0.01f);
 			#endif // JPH_DEBUG_RENDERER
 
 				// Then sweep down
@@ -1136,13 +1136,13 @@ public class CharacterVirtual : CharacterBase, IDisposable
 
 			#if JPH_DEBUG_RENDERER
 				// Draw 2nd sweep down
-				if (sDrawWalkStairs)
+				if (DrawWalkStairs)
 				{
 					RVec3 debugPos = testPosition + testContact.mFraction * down;
-					Color color = tooSteep? Color.sRed : Color.sCyan;
-					DebugRenderer.sInstance.DrawArrow(testPosition, debugPos, color, 0.01f);
-					DebugRenderer.sInstance.DrawArrow(testContact.mPosition, testContact.mPosition + testContact.mSurfaceNormal, color, 0.01f);
-					mShape.Draw(DebugRenderer.sInstance, GetCenterOfMassTransform(debugPos, _rotation, mShape), Vec3.sOne(), color, false, true);
+					Color color = tooSteep? Color.Red : Color.Cyan;
+					DebugRenderer.Instance.DrawArrow(testPosition, debugPos, color, 0.01f);
+					DebugRenderer.Instance.DrawArrow(testContact.mPosition, testContact.mPosition + testContact.mSurfaceNormal, color, 0.01f);
+					mShape.Draw(DebugRenderer.Instance, GetCenterOfMassTransform(debugPos, _rotation, mShape), Vec3.sOne(), color, false, true);
 				}
 			#endif // JPH_DEBUG_RENDERER
 
@@ -1196,10 +1196,10 @@ public class CharacterVirtual : CharacterBase, IDisposable
 
 #if JPH_DEBUG_RENDERER
 			// Draw sweep down
-			if (sDrawStickToFloor)
+			if (DrawStickToFloor)
 			{
-				DebugRenderer.sInstance.DrawArrow(_position, newPosition, Color.sOrange, 0.01f);
-				mShape.Draw(DebugRenderer.sInstance, GetCenterOfMassTransform(newPosition, _rotation, mShape), Vec3.sOne(), Color.sOrange, false, true);
+				DebugRenderer.Instance.DrawArrow(_position, newPosition, Color.Orange, 0.01f);
+				mShape.Draw(DebugRenderer.Instance, GetCenterOfMassTransform(newPosition, _rotation, mShape), Vec3.sOne(), Color.Orange, false, true);
 			}
 #endif // JPH_DEBUG_RENDERER
 
@@ -1561,13 +1561,13 @@ public class CharacterVirtual : CharacterBase, IDisposable
 
 #if JPH_DEBUG_RENDERER
 	/// <summary>Draw the current state of the constraints for iteration 0 when creating them</summary>
-	public static bool sDrawConstraints = false;
+	public static bool DrawConstraints = false;
 	/// <summary>Draw the state of the walk stairs algorithm</summary>
-	public static bool sDrawWalkStairs = false;
+	public static bool DrawWalkStairs = false;
 	/// <summary>Draw the state of the stick to floor algorithm</summary>
-	public static bool sDrawStickToFloor = false;
+	public static bool DrawStickToFloor = false;
 	/// <summary>Draw the supporting volume plane</summary>
-	public static bool sDrawSupportingVolume = false;
+	public static bool DrawSupportingVolume = false;
 #endif
 
 	// using TempContactList = Array<CharacterContact, STLTempAllocator<CharacterContact>>;
@@ -1944,7 +1944,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		contact.mMotionTypeB = EMotionType.Kinematic; // Other character is kinematic, we can't directly move it
 		contact.mIsSensorB = false;
 		contact.mUserData = otherCharacter.GetUserData();
-		contact.mMaterial = PhysicsMaterial.sDefault;
+		contact.mMaterial = PhysicsMaterial.Default;
 	}
 
 	// Move the shape from ioPosition and try to displace it by inVelocity * inDeltaTime, this will try to slide the shape along the world geometry
@@ -1989,15 +1989,15 @@ public class CharacterVirtual : CharacterBase, IDisposable
 				foreach (Constraint c in constraints)
 				{
 					// Draw contact point
-					DebugRenderer.sInstance.DrawMarker(c.mContact.mPosition, Color.sYellow, 0.05f);
+					DebugRenderer.Instance.DrawMarker(c.mContact.mPosition, Color.Yellow, 0.05f);
 					Vec3 distToPlane = -c.mPlane.GetConstant() * c.mPlane.GetNormal();
 
 					// Draw arrow towards surface that we're hitting
-					DebugRenderer.sInstance.DrawArrow(c.mContact.mPosition, c.mContact.mPosition - distToPlane, Color.sYellow, 0.05f);
+					DebugRenderer.Instance.DrawArrow(c.mContact.mPosition, c.mContact.mPosition - distToPlane, Color.Yellow, 0.05f);
 
 					// Draw plane around the player position indicating the space that we can move
-					DebugRenderer.sInstance.DrawPlane(_position + distToPlane, c.mPlane.GetNormal(), Color.sCyan, 1.0f);
-					DebugRenderer.sInstance.DrawArrow(_position + distToPlane, _position + distToPlane + c.mContact.mSurfaceNormal, Color.sRed, 0.05f);
+					DebugRenderer.Instance.DrawPlane(_position + distToPlane, c.mPlane.GetNormal(), Color.Cyan, 1.0f);
+					DebugRenderer.Instance.DrawArrow(_position + distToPlane, _position + distToPlane + c.mContact.mSurfaceNormal, Color.Red, 0.05f);
 				}
 			}
 #endif // JPH_DEBUG_RENDERER
@@ -2503,17 +2503,17 @@ public class CharacterVirtual : CharacterBase, IDisposable
 				RVec3 offset = _position + new Vec3(0, 0, 2.5f * (iteration + 1));
 
 				// Draw constraint plane
-				DebugRenderer.sInstance.DrawPlane(offset, constraints[constraint].mPlane.GetNormal(), Color.sCyan, 1.0f);
+				DebugRenderer.Instance.DrawPlane(offset, constraints[constraint].mPlane.GetNormal(), Color.Cyan, 1.0f);
 
 				// Draw 2nd constraint plane
 				if (otherConstraint != -1)
-					DebugRenderer.sInstance.DrawPlane(offset, constraints[otherConstraint].mPlane.GetNormal(), Color.sBlue, 1.0f);
+					DebugRenderer.Instance.DrawPlane(offset, constraints[otherConstraint].mPlane.GetNormal(), Color.Blue, 1.0f);
 
 				// Draw starting velocity
-				DebugRenderer.sInstance.DrawArrow(offset, offset + velocity, Color.sGreen, 0.05f);
+				DebugRenderer.Instance.DrawArrow(offset, offset + velocity, Color.Green, 0.05f);
 
 				// Draw resulting velocity
-				DebugRenderer.sInstance.DrawArrow(offset, offset + newVelocity, Color.sRed, 0.05f);
+				DebugRenderer.Instance.DrawArrow(offset, offset + newVelocity, Color.Red, 0.05f);
 			}
 #endif // JPH_DEBUG_RENDERER
 
@@ -2990,7 +2990,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			mGroundBodyID = new BodyID();
 			mGroundBodySubShapeID = new SubShapeID();
 			mGroundPosition = RVec3.sZero();
-			mGroundMaterial = PhysicsMaterial.sDefault;
+			mGroundMaterial = PhysicsMaterial.Default;
 			mGroundUserData = 0;
 		}
 

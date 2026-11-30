@@ -444,7 +444,7 @@ public class TaperedCapsuleShape : ConvexShape
 	{
 		ref ShapeFunctions f = ref ShapeFunctions.sGet(EShapeSubType.TaperedCapsule);
 		f.mConstruct = () => new TaperedCapsuleShape();
-		f.mColor = Color.sGreen;
+		f.mColor = Color.Green;
 	}
 
 	// See: Shape::RestoreBinaryState

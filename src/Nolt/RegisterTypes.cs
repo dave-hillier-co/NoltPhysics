@@ -49,7 +49,7 @@ public static partial class JPH
 		}
 
 
-		JPH.Assert(Factory.sInstance != null, "Need to create a factory first!");
+		JPH.Assert(Factory.Instance != null, "Need to create a factory first!");
 
 		// Initialize dispatcher
 		CollisionDispatch.sInit();
@@ -136,10 +136,10 @@ public static partial class JPH
 		};
 
 		// Register them all
-		Factory.sInstance.Register(types);
+		Factory.Instance.Register(types);
 
 		// Initialize default physics material
-		PhysicsMaterial.sDefault ??= new PhysicsMaterialSimple("Default", Color.sGrey);
+		PhysicsMaterial.Default ??= new PhysicsMaterialSimple("Default", Color.Grey);
 	}
 
 	/// <summary>
@@ -156,9 +156,9 @@ public static partial class JPH
 	public static void UnregisterTypes()
 	{
 		// Unregister all types
-		Factory.sInstance?.Clear();
+		Factory.Instance?.Clear();
 
 		// Delete default physics material
-		PhysicsMaterial.sDefault = null;
+		PhysicsMaterial.Default = null;
 	}
 }

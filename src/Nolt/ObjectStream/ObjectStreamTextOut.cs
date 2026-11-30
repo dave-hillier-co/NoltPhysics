@@ -18,7 +18,7 @@ public class ObjectStreamTextOut : ObjectStreamOut
 	public ObjectStreamTextOut(Stream stream) :
 		base(stream)
 	{
-		WriteWord(string.Format(CultureInfo.InvariantCulture, "TOS{0,2}.{1:D2}", ObjectStream.sVersion, ObjectStream.sRevision));
+		WriteWord(string.Format(CultureInfo.InvariantCulture, "TOS{0,2}.{1:D2}", ObjectStream.Version, ObjectStream.Revision));
 	}
 
 	///@name Output type specific operations

@@ -267,7 +267,7 @@ public class ObjectStreamTest
 	[Fact]
 	public void TestObjectStreamLoadSaveText()
 	{
-		Factory.sInstance.Register(typeof(TestSerializable));
+		Factory.Instance.Register(typeof(TestSerializable));
 
 		TestSerializable test = CreateTestObject();
 
@@ -291,7 +291,7 @@ public class ObjectStreamTest
 	[Fact]
 	public void TestObjectStreamLoadSaveBinary()
 	{
-		Factory.sInstance.Register(typeof(TestSerializable));
+		Factory.Instance.Register(typeof(TestSerializable));
 
 		TestSerializable test = CreateTestObject();
 

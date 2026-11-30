@@ -90,7 +90,7 @@ public class ObjectStreamTextIn : ObjectStreamIn
 
 	public override bool ReadIdentifier(out uint32 identifier)
 	{
-		identifier = sNullIdentifier;
+		identifier = NullIdentifier;
 		string token;
 		if (!ReadWord(out token))
 			return false;
@@ -98,7 +98,7 @@ public class ObjectStreamTextIn : ObjectStreamIn
 		// std::strtoul(token, nullptr, 16): an overflow (ERANGE) fails
 		if (!sStrToUL(token, 16, out uint64 value))
 		{
-			identifier = sNullIdentifier;
+			identifier = NullIdentifier;
 			return false;
 		}
 		identifier = (uint32)value;

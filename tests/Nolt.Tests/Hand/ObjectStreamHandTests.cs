@@ -223,8 +223,8 @@ public class ObjectStreamHandTests
 
 	private static void Register()
 	{
-		Factory.sInstance ??= new Factory();
-		Factory factory = Factory.sInstance;
+		Factory.Instance ??= new Factory();
+		Factory factory = Factory.Instance;
 		factory.Register(typeof(OSHandDerived));
 		factory.Register(typeof(OSHandSmall));
 		factory.Register(typeof(OSHandHolder));
@@ -915,8 +915,8 @@ public class ObjectStreamHandTests
 	[Fact]
 	public void MemberOfMemberTextRoundTrip()
 	{
-		Factory.sInstance ??= new Factory();
-		Factory.sInstance.Register(typeof(OSHandMotor));
+		Factory.Instance ??= new Factory();
+		Factory.Instance.Register(typeof(OSHandMotor));
 		OSHandMotor a = CreateMotor();
 		byte[] data = Write(a, ObjectStream.EStreamType.Text);
 		string text = Encoding.UTF8.GetString(data);
@@ -938,8 +938,8 @@ public class ObjectStreamHandTests
 	[Fact]
 	public void MemberOfMemberBinaryRoundTrip()
 	{
-		Factory.sInstance ??= new Factory();
-		Factory.sInstance.Register(typeof(OSHandMotor));
+		Factory.Instance ??= new Factory();
+		Factory.Instance.Register(typeof(OSHandMotor));
 		OSHandMotor a = CreateMotor();
 		CompareMotor(a, Read<OSHandMotor>(Write(a, ObjectStream.EStreamType.Binary)));
 	}

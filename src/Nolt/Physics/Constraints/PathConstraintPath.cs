@@ -56,9 +56,9 @@ public abstract class PathConstraintPath : SerializableObject
 	// Helper function to draw a path segment
 	private static void sDrawPathSegment(DebugRenderer renderer, RVec3Arg prevPosition, RVec3Arg position, Vec3Arg normal, Vec3Arg binormal)
 	{
-		renderer.DrawLine(prevPosition, position, Color.sWhite);
-		renderer.DrawArrow(position, position + 0.1f * normal, Color.sRed, 0.02f);
-		renderer.DrawArrow(position, position + 0.1f * binormal, Color.sGreen, 0.02f);
+		renderer.DrawLine(prevPosition, position, Color.White);
+		renderer.DrawArrow(position, position + 0.1f * normal, Color.Red, 0.02f);
+		renderer.DrawArrow(position, position + 0.1f * binormal, Color.Green, 0.02f);
 	}
 
 	/// <summary>

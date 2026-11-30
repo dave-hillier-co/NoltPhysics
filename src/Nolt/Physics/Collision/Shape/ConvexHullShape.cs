@@ -777,8 +777,8 @@ public sealed class ConvexHullShape : ConvexShape
 
 #if JPH_DEBUG_RENDERER
 		// Draw center of buoyancy
-		if (sDrawSubmergedVolumes)
-			DebugRenderer.sInstance.DrawWireSphere(baseOffset + centerOfBuoyancy, 0.05f, Color.sRed, 1);
+		if (DrawSubmergedVolumes)
+			DebugRenderer.Instance.DrawWireSphere(baseOffset + centerOfBuoyancy, 0.05f, Color.Red, 1);
 #endif // JPH_DEBUG_RENDERER
 	}
 
@@ -799,11 +799,11 @@ public sealed class ConvexHullShape : ConvexShape
 				Vec3 v1 = _points[_vertexIdx[firstVtx + 1]].mPosition;
 				Vec3 v2 = _points[_vertexIdx[firstVtx + 2]].mPosition;
 				Vec3 uvDirection = (v1 - v0).Normalized();
-				triangles.Add(new DebugRenderer.Triangle(v0, v1, v2, Color.sWhite, v0, uvDirection));
+				triangles.Add(new DebugRenderer.Triangle(v0, v1, v2, Color.White, v0, uvDirection));
 
 				// Draw any other triangles in this polygon
 				for (int v = firstVtx + 3; v < endVtx; ++v)
-					triangles.Add(new DebugRenderer.Triangle(v0, _points[_vertexIdx[v - 1]].mPosition, _points[_vertexIdx[v]].mPosition, Color.sWhite, v0, uvDirection));
+					triangles.Add(new DebugRenderer.Triangle(v0, _points[_vertexIdx[v - 1]].mPosition, _points[_vertexIdx[v]].mPosition, Color.White, v0, uvDirection));
 			}
 			_geometry = new DebugRenderer.Geometry(renderer.CreateTriangleBatch(triangles), GetLocalBounds());
 		}
@@ -820,16 +820,16 @@ public sealed class ConvexHullShape : ConvexShape
 		renderer.DrawGeometry(transform, color, _geometry, cullMode, DebugRenderer.ECastShadow.On, drawMode);
 
 		// Draw the outline if requested
-		if (sDrawFaceOutlines)
+		if (DrawFaceOutlines)
 			foreach (Face f in _faces)
 			{
 				int firstVtx = f.mFirstVertex;
 				int endVtx = firstVtx + f.mNumVertices;
 
 				// Draw edges of face
-				renderer.DrawLine(transform * _points[_vertexIdx[endVtx - 1]].mPosition, transform * _points[_vertexIdx[firstVtx]].mPosition, Color.sGrey);
+				renderer.DrawLine(transform * _points[_vertexIdx[endVtx - 1]].mPosition, transform * _points[_vertexIdx[firstVtx]].mPosition, Color.Grey);
 				for (int v = firstVtx + 1; v < endVtx; ++v)
-					renderer.DrawLine(transform * _points[_vertexIdx[v - 1]].mPosition, transform * _points[_vertexIdx[v]].mPosition, Color.sGrey);
+					renderer.DrawLine(transform * _points[_vertexIdx[v - 1]].mPosition, transform * _points[_vertexIdx[v]].mPosition, Color.Grey);
 			}
 	}
 
@@ -849,15 +849,15 @@ public sealed class ConvexHullShape : ConvexShape
 			RVec3 shrunkPoint = support != null ? transform * support.GetPoints()[p] : position;
 
 			// Draw difference between shrunk position and position
-			renderer.DrawLine(position, shrunkPoint, Color.sGreen);
+			renderer.DrawLine(position, shrunkPoint, Color.Green);
 
 			// Draw face normals that are contributing
 			ReadOnlySpan<uint16> firstFace = CollectionsMarshal.AsSpan(_faceIdx).Slice(point.mFirstFace);
 			for (int i = 0; i < point.mNumFacesForShrinking; ++i)
-				renderer.DrawLine(position, position + 0.1f * _planes[firstFace[i]].GetNormal(), Color.sYellow);
+				renderer.DrawLine(position, position + 0.1f * _planes[firstFace[i]].GetNormal(), Color.Yellow);
 
 			// Draw point index
-			renderer.DrawText3D(position, ConvertToString(p), Color.sWhite, 0.1f);
+			renderer.DrawText3D(position, ConvertToString(p), Color.White, 0.1f);
 		}
 	}
 #endif // JPH_DEBUG_RENDERER
@@ -1203,12 +1203,12 @@ public sealed class ConvexHullShape : ConvexShape
 	{
 		ref ShapeFunctions f = ref ShapeFunctions.sGet(EShapeSubType.ConvexHull);
 		f.mConstruct = () => new ConvexHullShape();
-		f.mColor = Color.sGreen;
+		f.mColor = Color.Green;
 	}
 
 #if JPH_DEBUG_RENDERER
 	/// <summary>Draw the outlines of the faces of the convex hull when drawing the shape</summary>
-	public static bool sDrawFaceOutlines = false;
+	public static bool DrawFaceOutlines = false;
 #endif // JPH_DEBUG_RENDERER
 
 	// See: Shape::RestoreBinaryState

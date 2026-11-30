@@ -141,7 +141,7 @@ public class HeightFieldShapeTests
 					// Materials are defined on the triangle, not on the sample points
 					if (x < settings.mSampleCount - 1 && y < settings.mSampleCount - 1)
 					{
-						PhysicsMaterial m1 = PhysicsMaterial.sDefault;
+						PhysicsMaterial m1 = PhysicsMaterial.Default;
 						if (!(settings.mMaterialIndices.Count == 0))
 							m1 = settings.mMaterials[settings.mMaterialIndices[(int)(y * (settings.mSampleCount - 1) + x)]];
 						else if (!(settings.mMaterials.Count == 0))

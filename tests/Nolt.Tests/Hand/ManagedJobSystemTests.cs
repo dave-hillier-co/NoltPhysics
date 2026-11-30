@@ -29,18 +29,18 @@ public class ManagedJobSystemTests
 			{
 				int[] writes = new int[24];
 				int observed = 0;
-				JobSystem.JobHandle end = system.CreateJob("End", Color.sBlue, () =>
+				JobSystem.JobHandle end = system.CreateJob("End", Color.Blue, () =>
 				{
 					for (int i = 0; i < writes.Length; ++i)
 						observed += writes[i];
 				}, (uint)writes.Length);
 				barrier.AddJob(end);
-				JobSystem.JobHandle parent = system.CreateJob("Parent", Color.sRed, () =>
+				JobSystem.JobHandle parent = system.CreateJob("Parent", Color.Red, () =>
 				{
 					for (int i = 0; i < writes.Length; ++i)
 					{
 						int index = i;
-						barrier.AddJob(system.CreateJob("Child", Color.sGreen, () =>
+						barrier.AddJob(system.CreateJob("Child", Color.Green, () =>
 						{
 							Interlocked.Increment(ref writes[index]);
 							end.RemoveDependency();
@@ -77,7 +77,7 @@ public class ManagedJobSystemTests
 				int index = i;
 				barriers[i] = system.CreateBarrier();
 				handles[i] = new JobSystem.JobHandle[40];
-				system.CreateJobs("Bound", Color.sRed, () =>
+				system.CreateJobs("Bound", Color.Red, () =>
 				{
 					int count = Interlocked.Increment(ref active);
 					int old;
@@ -110,9 +110,9 @@ public class ManagedJobSystemTests
 		{
 			using JobSystemManaged system = Create(0);
 			int unrelated = 0, related = 0;
-			JobSystem.JobHandle ignored = system.CreateJob("Unrelated", Color.sRed, () => ++unrelated);
+			JobSystem.JobHandle ignored = system.CreateJob("Unrelated", Color.Red, () => ++unrelated);
 			JobSystem.Barrier barrier = system.CreateBarrier();
-			barrier.AddJob(system.CreateJob("Related", Color.sGreen, () => ++related));
+			barrier.AddJob(system.CreateJob("Related", Color.Green, () => ++related));
 			system.WaitForJobs(barrier);
 			system.DestroyBarrier(barrier);
 			Xunit.Assert.Equal(1, related);
@@ -130,7 +130,7 @@ public class ManagedJobSystemTests
 			JobSystem.Barrier barrier = system.CreateBarrier();
 			for (int round = 0; round < 200; ++round)
 			{
-				JobSystem.JobHandle job = system.CreateJob("Quick", Color.sRed, () => { });
+				JobSystem.JobHandle job = system.CreateJob("Quick", Color.Red, () => { });
 				Xunit.Assert.True(SpinWait.SpinUntil(job.IsDone, TimeSpan.FromSeconds(5)));
 				barrier.AddJob(job);
 				system.WaitForJobs(barrier);
@@ -146,18 +146,18 @@ public class ManagedJobSystemTests
 		{
 			JobSystemManaged system = Create(3);
 			int completed = 0;
-			JobSystem.JobHandle pending = system.CreateJob("Unresolved", Color.sRed, () => ++completed, 1);
+			JobSystem.JobHandle pending = system.CreateJob("Unresolved", Color.Red, () => ++completed, 1);
 			for (int i = 0; i < 500; ++i)
-				system.CreateJob("Queued", Color.sGreen, () =>
+				system.CreateJob("Queued", Color.Green, () =>
 				{
 					Interlocked.Increment(ref completed);
-					system.CreateJob("Child", Color.sGreen, () => Interlocked.Increment(ref completed));
+					system.CreateJob("Child", Color.Green, () => Interlocked.Increment(ref completed));
 				});
 			system.Dispose();
 			Xunit.Assert.Equal(1000, completed);
 			Xunit.Assert.False(pending.IsDone());
 			Xunit.Assert.Throws<ObjectDisposedException>(() => pending.RemoveDependency());
-			Xunit.Assert.Throws<ObjectDisposedException>(() => system.CreateJob("Late", Color.sRed, () => { }));
+			Xunit.Assert.Throws<ObjectDisposedException>(() => system.CreateJob("Late", Color.Red, () => { }));
 			system.Dispose();
 		});
 	}
@@ -171,7 +171,7 @@ public class ManagedJobSystemTests
 			context.Value = "caller";
 			using JobSystemManaged system = Create(1);
 			string workerValue = "not-run";
-			JobSystem.JobHandle job = system.CreateJob("Context", Color.sRed, () => workerValue = context.Value);
+			JobSystem.JobHandle job = system.CreateJob("Context", Color.Red, () => workerValue = context.Value);
 			Xunit.Assert.True(SpinWait.SpinUntil(job.IsDone, TimeSpan.FromSeconds(5)));
 			Xunit.Assert.Null(workerValue);
 			Xunit.Assert.Equal("caller", context.Value);
@@ -186,10 +186,10 @@ public class ManagedJobSystemTests
 			using JobSystemManaged system = Create(0);
 			JobSystem.Barrier outer = system.CreateBarrier();
 			int completed = 0;
-			outer.AddJob(system.CreateJob("Outer", Color.sRed, () =>
+			outer.AddJob(system.CreateJob("Outer", Color.Red, () =>
 			{
 				JobSystem.Barrier inner = system.CreateBarrier();
-				inner.AddJob(system.CreateJob("Inner", Color.sGreen, () => ++completed));
+				inner.AddJob(system.CreateJob("Inner", Color.Green, () => ++completed));
 				system.WaitForJobs(inner);
 				system.DestroyBarrier(inner);
 			}));

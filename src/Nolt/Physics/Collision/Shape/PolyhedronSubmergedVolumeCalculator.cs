@@ -53,14 +53,14 @@ public struct PolyhedronSubmergedVolumeCalculator
 
 #if JPH_DEBUG_RENDERER
 		// Draw intersection between tetrahedron and surface
-		if (Shape.sDrawSubmergedVolumes)
+		if (Shape.DrawSubmergedVolumes)
 		{
 			RVec3 v2w = _baseOffset + v2;
 			RVec3 v3w = _baseOffset + v3;
 			RVec3 v4w = _baseOffset + v4;
 
-			DebugRenderer.sInstance.DrawTriangle(v4w, v3w, v2w, Color.sGreen);
-			DebugRenderer.sInstance.DrawWireTriangle(v4w, v3w, v2w, Color.sWhite);
+			DebugRenderer.Instance.DrawTriangle(v4w, v3w, v2w, Color.Green);
+			DebugRenderer.Instance.DrawWireTriangle(v4w, v3w, v2w, Color.White);
 		}
 #endif // JPH_DEBUG_RENDERER
 
@@ -84,17 +84,17 @@ public struct PolyhedronSubmergedVolumeCalculator
 
 #if JPH_DEBUG_RENDERER
 		// Draw intersection between tetrahedron and surface
-		if (Shape.sDrawSubmergedVolumes)
+		if (Shape.DrawSubmergedVolumes)
 		{
 			RVec3 cw = _baseOffset + c;
 			RVec3 dw = _baseOffset + d;
 			RVec3 ew = _baseOffset + e;
 			RVec3 fw = _baseOffset + f;
 
-			DebugRenderer.sInstance.DrawTriangle(cw, ew, dw, Color.sGreen);
-			DebugRenderer.sInstance.DrawTriangle(cw, fw, ew, Color.sGreen);
-			DebugRenderer.sInstance.DrawWireTriangle(cw, ew, dw, Color.sWhite);
-			DebugRenderer.sInstance.DrawWireTriangle(cw, fw, ew, Color.sWhite);
+			DebugRenderer.Instance.DrawTriangle(cw, ew, dw, Color.Green);
+			DebugRenderer.Instance.DrawTriangle(cw, fw, ew, Color.Green);
+			DebugRenderer.Instance.DrawWireTriangle(cw, ew, dw, Color.White);
+			DebugRenderer.Instance.DrawWireTriangle(cw, fw, ew, Color.White);
 		}
 #endif // JPH_DEBUG_RENDERER
 
@@ -127,14 +127,14 @@ public struct PolyhedronSubmergedVolumeCalculator
 
 #if JPH_DEBUG_RENDERER
 		// Draw intersection between tetrahedron and surface
-		if (Shape.sDrawSubmergedVolumes)
+		if (Shape.DrawSubmergedVolumes)
 		{
 			RVec3 v1w = _baseOffset + v1;
 			RVec3 v2w = _baseOffset + v2;
 			RVec3 v3w = _baseOffset + v3;
 
-			DebugRenderer.sInstance.DrawTriangle(v3w, v2w, v1w, Color.sGreen);
-			DebugRenderer.sInstance.DrawWireTriangle(v3w, v2w, v1w, Color.sWhite);
+			DebugRenderer.Instance.DrawTriangle(v3w, v2w, v1w, Color.Green);
+			DebugRenderer.Instance.DrawWireTriangle(v3w, v2w, v1w, Color.White);
 		}
 #endif // JPH_DEBUG_RENDERER
 

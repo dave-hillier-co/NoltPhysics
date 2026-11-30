@@ -69,7 +69,7 @@ public class MultithreadedTests
 		if (chance.Invoke(random) < 0.5f)
 		{
 			// Execute as a job and wait for it
-			JobHandle handle = jobSystem.CreateJob(name, Color.sGreen, function);
+			JobHandle handle = jobSystem.CreateJob(name, Color.Green, function);
 			while (!handle.IsDone())
 				Thread.Sleep(TimeSpan.FromMilliseconds(1));
 		}

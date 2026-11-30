@@ -50,7 +50,7 @@ public sealed class BoxShapeSettings : ConvexShapeSettings
 public sealed class BoxShape : ConvexShape
 {
 	// Unit box triangles used by GetTrianglesStart (static const in the source .cpp)
-	private static readonly Vec3[] sUnitBoxTriangles = {
+	private static readonly Vec3[] s_unitBoxTriangles = {
 		new(-1, 1, -1),	new(-1, 1, 1),		new(1, 1, 1),
 		new(-1, 1, -1),	new(1, 1, 1),		new(1, 1, -1),
 		new(-1, -1, -1),	new(1, -1, -1),	new(1, -1, 1),
@@ -309,7 +309,7 @@ public sealed class BoxShape : ConvexShape
 	}
 
 	// See Shape::GetTrianglesStart
-	public override void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale) => context.mData = new GetTrianglesContextVertexList(positionCOM, rotation, scale, Mat44.sScale(_halfExtent), sUnitBoxTriangles, GetMaterial());
+	public override void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale) => context.mData = new GetTrianglesContextVertexList(positionCOM, rotation, scale, Mat44.sScale(_halfExtent), s_unitBoxTriangles, GetMaterial());
 
 	// See Shape::GetTrianglesNext
 	public override int GetTrianglesNext(ref GetTrianglesContext context, int maxTrianglesRequested, Span<Float3> triangleVertices, Span<PhysicsMaterial> materials = default) => Unsafe.Unbox<GetTrianglesContextVertexList>(context.mData).GetTrianglesNext(maxTrianglesRequested, triangleVertices, materials);
@@ -339,7 +339,7 @@ public sealed class BoxShape : ConvexShape
 	{
 		ref ShapeFunctions f = ref ShapeFunctions.sGet(EShapeSubType.Box);
 		f.mConstruct = () => new BoxShape();
-		f.mColor = Color.sGreen;
+		f.mColor = Color.Green;
 	}
 
 	// See: Shape::RestoreBinaryState

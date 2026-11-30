@@ -100,7 +100,7 @@ public class VehicleConstraintSettings : ConstraintSettings
 
 		uint32 hash = 0;
 		stream.Read(ref hash);
-		System.Type rtti = Factory.sInstance.Find(hash);
+		System.Type rtti = Factory.Instance.Find(hash);
 		mController = (VehicleControllerSettings)PortRTTI.CreateObject(rtti);
 		mController.RestoreBinaryState(stream);
 	}
@@ -543,7 +543,7 @@ public class VehicleConstraint : Constraint, IDisposable
 				w._lateralPart.WarmStart(_body, w._contactBody, -w._contactLateral, warmStartImpulseRatio);
 			}
 
-		_pitchRollPart.WarmStart(_body, Body.sFixedToWorld, warmStartImpulseRatio);
+		_pitchRollPart.WarmStart(_body, Body.FixedToWorld, warmStartImpulseRatio);
 	}
 
 	public override bool SolveVelocityConstraint(float deltaTime)
@@ -570,7 +570,7 @@ public class VehicleConstraint : Constraint, IDisposable
 
 		// Apply the pitch / roll constraint to avoid the vehicle from toppling over
 		if (_pitchRollPart.IsActive())
-			impulse |= _pitchRollPart.SolveVelocityConstraint(_body, Body.sFixedToWorld, _pitchRollRotationAxis, 0, FLT_MAX);
+			impulse |= _pitchRollPart.SolveVelocityConstraint(_body, Body.FixedToWorld, _pitchRollRotationAxis, 0, FLT_MAX);
 
 		return impulse;
 	}
@@ -610,7 +610,7 @@ public class VehicleConstraint : Constraint, IDisposable
 		// Apply the pitch / roll constraint to avoid the vehicle from toppling over
 		CalculatePitchRollConstraintProperties(bodyTransform);
 		if (_pitchRollPart.IsActive())
-			impulse |= _pitchRollPart.SolvePositionConstraint(_body, Body.sFixedToWorld, _cosPitchRollAngle - _cosMaxPitchRollAngle, baumgarte);
+			impulse |= _pitchRollPart.SolvePositionConstraint(_body, Body.FixedToWorld, _cosPitchRollAngle - _cosMaxPitchRollAngle, baumgarte);
 
 		return impulse;
 	}
@@ -958,7 +958,7 @@ public class VehicleConstraint : Constraint, IDisposable
 				if (len > 0.0f)
 					_pitchRollRotationAxis = rotationAxis / len;
 
-				_pitchRollPart.CalculateConstraintProperties(_body, Body.sFixedToWorld, _pitchRollRotationAxis);
+				_pitchRollPart.CalculateConstraintProperties(_body, Body.FixedToWorld, _pitchRollRotationAxis);
 			}
 			else
 				_pitchRollPart.Deactivate();

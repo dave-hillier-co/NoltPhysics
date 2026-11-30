@@ -210,13 +210,13 @@ public class SoftBodyMotionProperties : MotionProperties
 	public void DrawVertices(DebugRenderer renderer, RMat44Arg centerOfMassTransform)
 	{
 		foreach (ref readonly SoftBodyVertex v in CollectionsMarshal.AsSpan(_vertices))
-			renderer.DrawMarker(centerOfMassTransform * v.mPosition, v.mInvMass > 0.0f ? Color.sGreen : Color.sRed, 0.05f);
+			renderer.DrawMarker(centerOfMassTransform * v.mPosition, v.mInvMass > 0.0f ? Color.Green : Color.Red, 0.05f);
 	}
 
 	public void DrawVertexVelocities(DebugRenderer renderer, RMat44Arg centerOfMassTransform)
 	{
 		foreach (ref readonly SoftBodyVertex v in CollectionsMarshal.AsSpan(_vertices))
-			renderer.DrawArrow(centerOfMassTransform * v.mPosition, centerOfMassTransform * (v.mPosition + v.mVelocity), Color.sYellow, 0.01f);
+			renderer.DrawArrow(centerOfMassTransform * v.mPosition, centerOfMassTransform * (v.mPosition + v.mVelocity), Color.Yellow, 0.01f);
 	}
 
 	public void DrawEdgeConstraints(DebugRenderer renderer, RMat44Arg centerOfMassTransform, ESoftBodyConstraintColor constraintColor)
@@ -229,7 +229,7 @@ public class SoftBodyMotionProperties : MotionProperties
 				ref readonly SoftBodySharedSettings.Edge e = ref CollectionsMarshal.AsSpan(_settings.mEdgeConstraints)[(int)index];
 				renderer.DrawLine(centerOfMassTransform * _vertices[(int)e.mVertex[0]].mPosition, centerOfMassTransform * _vertices[(int)e.mVertex[1]].mPosition, color);
 			},
-			Color.sWhite);
+			Color.White);
 	}
 
 	public void DrawRods(DebugRenderer renderer, RMat44Arg centerOfMassTransform, ESoftBodyConstraintColor constraintColor)
@@ -242,7 +242,7 @@ public class SoftBodyMotionProperties : MotionProperties
 				ref readonly SoftBodySharedSettings.RodStretchShear r = ref CollectionsMarshal.AsSpan(_settings.mRodStretchShearConstraints)[(int)index];
 				renderer.DrawLine(centerOfMassTransform * _vertices[(int)r.mVertex[0]].mPosition, centerOfMassTransform * _vertices[(int)r.mVertex[1]].mPosition, color);
 			},
-			Color.sWhite);
+			Color.White);
 	}
 
 	public void DrawRodStates(DebugRenderer renderer, RMat44Arg centerOfMassTransform, ESoftBodyConstraintColor constraintColor)
@@ -265,7 +265,7 @@ public class SoftBodyMotionProperties : MotionProperties
 				RMat44 rodFrame = rodCenter * RMat44.sRotation(state.mRotation);
 				renderer.DrawCoordinateSystem(rodFrame, 0.3f * rod.mLength);
 			},
-			Color.sOrange);
+			Color.Orange);
 	}
 
 	public void DrawRodBendTwistConstraints(DebugRenderer renderer, RMat44Arg centerOfMassTransform, ESoftBodyConstraintColor constraintColor)
@@ -285,7 +285,7 @@ public class SoftBodyMotionProperties : MotionProperties
 
 				renderer.DrawLine(x0, x1, color);
 			},
-			Color.sGreen);
+			Color.Green);
 	}
 
 	public void DrawBendConstraints(DebugRenderer renderer, RMat44Arg centerOfMassTransform, ESoftBodyConstraintColor constraintColor)
@@ -309,7 +309,7 @@ public class SoftBodyMotionProperties : MotionProperties
 				renderer.DrawLine(cEdge, 0.1f /* 0.1_r */ * cEdge + 0.9f /* 0.9_r */ * c0, color);
 				renderer.DrawLine(cEdge, 0.1f /* 0.1_r */ * cEdge + 0.9f /* 0.9_r */ * c1, color);
 			},
-			Color.sGreen);
+			Color.Green);
 	}
 
 	public void DrawVolumeConstraints(DebugRenderer renderer, RMat44Arg centerOfMassTransform, ESoftBodyConstraintColor constraintColor)
@@ -331,7 +331,7 @@ public class SoftBodyMotionProperties : MotionProperties
 				renderer.DrawTriangle(x1, x4, x3, color, DebugRenderer.ECastShadow.On);
 				renderer.DrawTriangle(x1, x2, x4, color, DebugRenderer.ECastShadow.On);
 			},
-			Color.sYellow);
+			Color.Yellow);
 	}
 
 	public void DrawSkinConstraints(DebugRenderer renderer, RMat44Arg centerOfMassTransform, ESoftBodyConstraintColor constraintColor)
@@ -344,9 +344,9 @@ public class SoftBodyMotionProperties : MotionProperties
 				ref readonly SoftBodySharedSettings.Skinned s = ref CollectionsMarshal.AsSpan(_settings.mSkinnedConstraints)[(int)index];
 				ref readonly SkinState skinState = ref CollectionsMarshal.AsSpan(_skinState)[(int)s.mVertex];
 				renderer.DrawArrow(_skinStateTransform * skinState.mPosition, _skinStateTransform * (skinState.mPosition + 0.1f * skinState.mNormal), color, 0.01f);
-				renderer.DrawLine(_skinStateTransform * skinState.mPosition, centerOfMassTransform * _vertices[(int)s.mVertex].mPosition, Color.sBlue);
+				renderer.DrawLine(_skinStateTransform * skinState.mPosition, centerOfMassTransform * _vertices[(int)s.mVertex].mPosition, Color.Blue);
 			},
-			Color.sOrange);
+			Color.Orange);
 	}
 
 	public void DrawLRAConstraints(DebugRenderer renderer, RMat44Arg centerOfMassTransform, ESoftBodyConstraintColor constraintColor)
@@ -359,12 +359,12 @@ public class SoftBodyMotionProperties : MotionProperties
 				ref readonly SoftBodySharedSettings.LRA l = ref CollectionsMarshal.AsSpan(_settings.mLRAConstraints)[(int)index];
 				renderer.DrawLine(centerOfMassTransform * _vertices[(int)l.mVertex[0]].mPosition, centerOfMassTransform * _vertices[(int)l.mVertex[1]].mPosition, color);
 			},
-			Color.sGrey);
+			Color.Grey);
 	}
 
 	public void DrawPredictedBounds(DebugRenderer renderer, RMat44Arg centerOfMassTransform)
 	{
-		renderer.DrawWireBox(centerOfMassTransform, _localPredictedBounds, Color.sRed);
+		renderer.DrawWireBox(centerOfMassTransform, _localPredictedBounds, Color.Red);
 	}
 #endif // JPH_DEBUG_RENDERER
 

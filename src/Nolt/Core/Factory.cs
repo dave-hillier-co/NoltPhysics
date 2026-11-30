@@ -120,7 +120,7 @@ public class Factory
 	/// <summary>
 	/// Singleton factory instance
 	/// </summary>
-	public static Factory sInstance = null;
+	public static Factory Instance = null;
 
 	// using ClassNameMap = UnorderedMap<string_view, const RTTI *>;
 

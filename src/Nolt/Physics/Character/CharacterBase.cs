@@ -221,7 +221,7 @@ public class CharacterBase
 		stream.Read(ref mGroundNormal);
 		stream.Read(ref mGroundVelocity);
 		mGroundUserData = 0; // Cannot restore user data
-		mGroundMaterial = PhysicsMaterial.sDefault; // Cannot restore material
+		mGroundMaterial = PhysicsMaterial.Default; // Cannot restore material
 	}
 
 	// Cached physics system
@@ -249,6 +249,6 @@ public class CharacterBase
 	protected RVec3 mGroundPosition = RVec3.sZero();
 	protected Vec3 mGroundNormal = Vec3.sZero();
 	protected Vec3 mGroundVelocity = Vec3.sZero();
-	protected PhysicsMaterial mGroundMaterial = PhysicsMaterial.sDefault;
+	protected PhysicsMaterial mGroundMaterial = PhysicsMaterial.Default;
 	protected uint64 mGroundUserData = 0;
 }

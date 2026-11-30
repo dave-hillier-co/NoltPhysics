@@ -126,17 +126,17 @@ public static partial class JPH
 		}
 
 #if JPH_DEBUG_RENDERER
-		if (ContactConstraintManager.sDrawContactPointReduction)
+		if (ContactConstraintManager.DrawContactPointReduction)
 		{
 			// Draw input polygon
-			DebugRenderer.sInstance.DrawWirePolygon(RMat44.sTranslation(centerOfMass), ref contactPointsOn1, Color.sOrange, 0.05f);
+			DebugRenderer.Instance.DrawWirePolygon(RMat44.sTranslation(centerOfMass), ref contactPointsOn1, Color.Orange, 0.05f);
 
 			// Draw primary axis
-			DebugRenderer.sInstance.DrawArrow(centerOfMass + contactPointsOn1[(int)point1], centerOfMass + contactPointsOn1[(int)point2], Color.sRed, 0.05f);
+			DebugRenderer.Instance.DrawArrow(centerOfMass + contactPointsOn1[(int)point1], centerOfMass + contactPointsOn1[(int)point2], Color.Red, 0.05f);
 
 			// Draw contact points we kept
 			foreach (Vec3 p in pointsToKeepOn1)
-				DebugRenderer.sInstance.DrawMarker(centerOfMass + p, Color.sGreen, 0.1f);
+				DebugRenderer.Instance.DrawMarker(centerOfMass + p, Color.Green, 0.1f);
 		}
 #endif // JPH_DEBUG_RENDERER
 
@@ -170,17 +170,17 @@ public static partial class JPH
 		JPH.Assert(maxContactDistance > 0.0f);
 
 #if JPH_DEBUG_RENDERER
-		if (ContactConstraintManager.sDrawContactPoint)
+		if (ContactConstraintManager.DrawContactPoint)
 		{
 			RVec3 cp1 = centerOfMass + contactPoint1;
 			RVec3 cp2 = centerOfMass + contactPoint2;
 
 			// Draw contact points
-			DebugRenderer.sInstance.DrawMarker(cp1, Color.sRed, 0.1f);
-			DebugRenderer.sInstance.DrawMarker(cp2, Color.sGreen, 0.1f);
+			DebugRenderer.Instance.DrawMarker(cp1, Color.Red, 0.1f);
+			DebugRenderer.Instance.DrawMarker(cp2, Color.Green, 0.1f);
 
 			// Draw contact normal
-			DebugRenderer.sInstance.DrawArrow(cp1, cp1 + penetrationAxis.Normalized(), Color.sRed, 0.05f);
+			DebugRenderer.Instance.DrawArrow(cp1, cp1 + penetrationAxis.Normalized(), Color.Red, 0.05f);
 		}
 #endif // JPH_DEBUG_RENDERER
 
@@ -266,32 +266,32 @@ public static partial class JPH
 			}
 
 #if JPH_DEBUG_RENDERER
-			if (ContactConstraintManager.sDrawSupportingFaces)
+			if (ContactConstraintManager.DrawSupportingFaces)
 			{
 				RMat44 com = RMat44.sTranslation(centerOfMass);
 
 				// Draw clipped poly
-				DebugRenderer.sInstance.DrawWirePolygon(com, ref clippedFace, Color.sOrange);
+				DebugRenderer.Instance.DrawWirePolygon(com, ref clippedFace, Color.Orange);
 
 				// Draw supporting faces
 				StaticArray<Vec3, Storage_32<Vec3>> shape1FaceCopy = shape1Face;
 				StaticArray<Vec3, Storage_32<Vec3>> shape2FaceCopy = shape2Face;
-				DebugRenderer.sInstance.DrawWirePolygon(com, ref shape1FaceCopy, Color.sRed, 0.05f);
-				DebugRenderer.sInstance.DrawWirePolygon(com, ref shape2FaceCopy, Color.sGreen, 0.05f);
+				DebugRenderer.Instance.DrawWirePolygon(com, ref shape1FaceCopy, Color.Red, 0.05f);
+				DebugRenderer.Instance.DrawWirePolygon(com, ref shape2FaceCopy, Color.Green, 0.05f);
 
 				// Draw normal
 				float planeNormalLen = planeNormal.Length();
 				if (planeNormalLen > 0.0f)
 				{
 					RVec3 planeOriginWs = centerOfMass + planeOrigin;
-					DebugRenderer.sInstance.DrawArrow(planeOriginWs, planeOriginWs + planeNormal / planeNormalLen, Color.sYellow, 0.05f);
+					DebugRenderer.Instance.DrawArrow(planeOriginWs, planeOriginWs + planeNormal / planeNormalLen, Color.Yellow, 0.05f);
 				}
 
 				// Draw contact points that remain after distance check
 				for (uint p = oldSize; p < contactPoints1.size(); ++p)
 				{
-					DebugRenderer.sInstance.DrawMarker(centerOfMass + contactPoints1[(int)p], Color.sYellow, 0.1f);
-					DebugRenderer.sInstance.DrawMarker(centerOfMass + contactPoints2[(int)p], Color.sOrange, 0.1f);
+					DebugRenderer.Instance.DrawMarker(centerOfMass + contactPoints1[(int)p], Color.Yellow, 0.1f);
+					DebugRenderer.Instance.DrawMarker(centerOfMass + contactPoints2[(int)p], Color.Orange, 0.1f);
 				}
 			}
 #endif // JPH_DEBUG_RENDERER

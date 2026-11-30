@@ -1190,14 +1190,14 @@ public class QuadTree : IDisposable
 	}
 
 #if JPH_ENABLE_ASSERTS
-	private static bool sQuadTreePerformanceWarning_triggered_report = false; // atomic<bool>
+	private static bool s_quadTreePerformanceWarning_triggered_report = false; // atomic<bool>
 #endif
 
 	private static void sQuadTreePerformanceWarning()
 	{
 #if JPH_ENABLE_ASSERTS
 		bool expected = false;
-		if (PortAtomic.CompareExchange(ref sQuadTreePerformanceWarning_triggered_report, ref expected, true))
+		if (PortAtomic.CompareExchange(ref s_quadTreePerformanceWarning_triggered_report, ref expected, true))
 			Trace("QuadTree: Performance warning: Stack full!\n" +
 				"This must be a very deep tree. Are you batch adding bodies through BodyInterface::AddBodiesPrepare/AddBodiesFinalize?\n" +
 				"If you add lots of bodies through BodyInterface::AddBody you may need to call PhysicsSystem::OptimizeBroadPhase to rebuild the tree.");

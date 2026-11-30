@@ -26,11 +26,11 @@ public class PhysicsMaterial : SerializableObject, IBinarySaveable<PhysicsMateri
 	/// <summary>
 	/// Default material that is used when a shape has no materials defined
 	/// </summary>
-	public static PhysicsMaterial sDefault;
+	public static PhysicsMaterial Default;
 
 	// Properties
 	public virtual string GetDebugName() => "Unknown";
-	public virtual Color GetDebugColor() => Color.sGrey;
+	public virtual Color GetDebugColor() => Color.Grey;
 
 	/// <summary>
 	/// Saves the contents of the material in binary form to inStream.

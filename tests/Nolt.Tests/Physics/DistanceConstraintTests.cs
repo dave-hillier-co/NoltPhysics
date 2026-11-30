@@ -47,7 +47,7 @@ public class DistanceConstraintTests
 				constraint.mLimitsSpringSettings.mDamping = Damping;
 			}
 			constraint.mMinDistance = constraint.mMaxDistance = 0.0f;
-			context.CreateConstraint<DistanceConstraint>(Body.sFixedToWorld, body, constraint);
+			context.CreateConstraint<DistanceConstraint>(Body.FixedToWorld, body, constraint);
 
 			// Simulate spring
 			Real x = initialPosition.GetX();

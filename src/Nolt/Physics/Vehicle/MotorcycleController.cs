@@ -379,8 +379,8 @@ public class MotorcycleController : WheeledVehicleController
 		Body body = _constraint.GetVehicleBody();
 		RVec3 centerOfMass = body.GetCenterOfMassPosition();
 		Vec3 up = body.GetRotation() * _constraint.GetLocalUp();
-		renderer.DrawArrow(centerOfMass, centerOfMass + up, Color.sYellow, 0.1f);
-		renderer.DrawArrow(centerOfMass, centerOfMass + mTargetLean, Color.sRed, 0.1f);
+		renderer.DrawArrow(centerOfMass, centerOfMass + up, Color.Yellow, 0.1f);
+		renderer.DrawArrow(centerOfMass, centerOfMass + mTargetLean, Color.Red, 0.1f);
 	}
 #endif // JPH_DEBUG_RENDERER
 

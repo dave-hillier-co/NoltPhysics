@@ -46,7 +46,7 @@ public class HingeConstraintTests
 				constraint.mLimitsSpringSettings.mDamping = damping;
 			}
 			constraint.mLimitsMin = constraint.mLimitsMax = 0.0f;
-			context.CreateConstraint<HingeConstraint>(Body.sFixedToWorld, body, constraint);
+			context.CreateConstraint<HingeConstraint>(Body.FixedToWorld, body, constraint);
 
 			// Rotate the body to the initial angle
 			context.GetBodyInterface().SetRotation(body.GetID(), Quat.sRotation(Vec3.sAxisY(), initialAngle), EActivation.Activate);

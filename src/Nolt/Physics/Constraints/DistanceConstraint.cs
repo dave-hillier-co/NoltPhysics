@@ -190,21 +190,21 @@ public sealed class DistanceConstraint : TwoBodyConstraint
 		if (len < _minDistance)
 		{
 			RVec3 realEndPos = _worldSpacePosition1 + (len > 0.0f ? delta * _minDistance / len : new Vec3(0, len, 0));
-			renderer.DrawLine(_worldSpacePosition1, _worldSpacePosition2, Color.sGreen);
-			renderer.DrawLine(_worldSpacePosition2, realEndPos, Color.sYellow);
+			renderer.DrawLine(_worldSpacePosition1, _worldSpacePosition2, Color.Green);
+			renderer.DrawLine(_worldSpacePosition2, realEndPos, Color.Yellow);
 		}
 		else if (len > _maxDistance)
 		{
 			RVec3 realEndPos = _worldSpacePosition1 + (len > 0.0f ? delta * _maxDistance / len : new Vec3(0, len, 0));
-			renderer.DrawLine(_worldSpacePosition1, realEndPos, Color.sGreen);
-			renderer.DrawLine(realEndPos, _worldSpacePosition2, Color.sRed);
+			renderer.DrawLine(_worldSpacePosition1, realEndPos, Color.Green);
+			renderer.DrawLine(realEndPos, _worldSpacePosition2, Color.Red);
 		}
 		else
-			renderer.DrawLine(_worldSpacePosition1, _worldSpacePosition2, Color.sGreen);
+			renderer.DrawLine(_worldSpacePosition1, _worldSpacePosition2, Color.Green);
 
 		// Draw constraint end points
-		renderer.DrawMarker(_worldSpacePosition1, Color.sWhite, 0.1f);
-		renderer.DrawMarker(_worldSpacePosition2, Color.sWhite, 0.1f);
+		renderer.DrawMarker(_worldSpacePosition1, Color.White, 0.1f);
+		renderer.DrawMarker(_worldSpacePosition2, Color.White, 0.1f);
 
 		// Draw current length
 		renderer.DrawText3D((Real)0.5 * (_worldSpacePosition1 + _worldSpacePosition2), string.Create(CultureInfo.InvariantCulture, $"{(double)len:F2}"));

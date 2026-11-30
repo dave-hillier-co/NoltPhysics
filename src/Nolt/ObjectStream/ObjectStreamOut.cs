@@ -188,7 +188,7 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 		else
 		{
 			// Write nullptr pointer
-			identifier = sNullIdentifier;
+			identifier = NullIdentifier;
 		}
 
 		// Write the identifier
@@ -259,7 +259,7 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 	// using ObjectQueue = Array<const void *>;
 	// using ClassQueue = Array<const RTTI *>;
 
-	private uint32 _nextIdentifier = sNullIdentifier + 1;															///< Next free identifier for this stream
+	private uint32 _nextIdentifier = NullIdentifier + 1;															///< Next free identifier for this stream
 	private readonly Dictionary<object, ObjectInfo> _identifierMap = new(ReferenceEqualityComparer.Instance);	///< Links object pointer to an identifier
 	private readonly List<object> _objectQueue = new();														///< Queue of objects to be written
 	private readonly HashSet<System.Type> _classSet = new();											///< List of classes already written

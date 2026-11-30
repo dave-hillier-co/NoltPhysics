@@ -142,7 +142,7 @@ public sealed class SerializableAttribute
 		// A type that is not declared with PortRTTI has no attributes (and is not cached, it may be declared later)
 		if (!PortRTTI.IsDeclared(rtti))
 			return System.Array.Empty<SerializableAttribute>();
-		return sAttributes.GetOrAdd(rtti, sCollect);
+		return s_attributes.GetOrAdd(rtti, sCollect);
 	}
 
 	private static SerializableAttribute[] sCollect(System.Type rtti)
@@ -150,7 +150,7 @@ public sealed class SerializableAttribute
 		PortSerializableField[] fields = PortRTTI.GetAttributes(rtti);
 
 		// Types registered by TypeDeclarations.cpp, whose attribute list the translated units do not carry
-		if (fields.Length == 0 && rtti.Namespace == "Nolt" && !rtti.IsNested && sTypeDeclarations.TryGetValue(rtti.Name, out string[]? names)
+		if (fields.Length == 0 && rtti.Namespace == "Nolt" && !rtti.IsNested && s_typeDeclarations.TryGetValue(rtti.Name, out string[]? names)
 			&& PortRTTI.FindDeclared(rtti) is PortDeclaredType declaredType)
 		{
 			var declared = new List<PortSerializableField>();
@@ -222,7 +222,7 @@ public sealed class SerializableAttribute
 	}
 
 	// JPH_IMPLEMENT_SERIALIZABLE_OUTSIDE_CLASS blocks of TypeDeclarations.cpp (IndexedTriangle repeats the members of IndexedTriangleNoMaterial first)
-	private static readonly Dictionary<string, string[]> sTypeDeclarations = new()
+	private static readonly Dictionary<string, string[]> s_typeDeclarations = new()
 	{
 		{ "Color", new[] { "r", "g", "b", "a" } },
 		{ "AABox", new[] { "mMin", "mMax" } },
@@ -232,7 +232,7 @@ public sealed class SerializableAttribute
 		{ "Plane", new[] { "mNormalAndConstant" } },
 	};
 
-	private static readonly ConcurrentDictionary<System.Type, SerializableAttribute[]> sAttributes = new();
+	private static readonly ConcurrentDictionary<System.Type, SerializableAttribute[]> s_attributes = new();
 
 	// Name of the attribute
 	private string _name;

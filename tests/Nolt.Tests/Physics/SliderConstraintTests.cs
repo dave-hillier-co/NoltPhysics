@@ -491,7 +491,7 @@ public class SliderConstraintTests
 				constraint.mLimitsSpringSettings.mDamping = Damping;
 			}
 			constraint.mLimitsMin = constraint.mLimitsMax = 0.0f;
-			context.CreateConstraint<SliderConstraint>(Body.sFixedToWorld, body, constraint);
+			context.CreateConstraint<SliderConstraint>(Body.FixedToWorld, body, constraint);
 
 			// Simulate spring
 			Real x = initialPosition.GetX();

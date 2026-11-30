@@ -2160,7 +2160,7 @@ public class SoftBodySharedSettings
 	/// The materials of the faces of the body, referenced by Face::mMaterialIndex
 	/// </summary>
 	[Serialize(10)]
-	public PhysicsMaterialList mMaterials = [PhysicsMaterial.sDefault];
+	public PhysicsMaterialList mMaterials = [PhysicsMaterial.Default];
 
 	// friend class SoftBodyMotionProperties;
 

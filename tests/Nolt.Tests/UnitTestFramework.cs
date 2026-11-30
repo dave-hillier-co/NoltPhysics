@@ -86,7 +86,7 @@ public class UnitTestRandom : Mt19937
 public struct ExpectAssert : IDisposable
 {
 	// Keeps track of number of asserts that are expected
-	private static int sCount = 0;
+	private static int s_count = 0;
 
 	// Previous assert function
 	private readonly AssertFailedFunction _prevAssertFailed;
@@ -94,13 +94,13 @@ public struct ExpectAssert : IDisposable
 	/// <summary>Expect inCount asserts</summary>
 	public ExpectAssert(int count)
 	{
-		CHECK(Volatile.Read(ref sCount) == 0);
-		Volatile.Write(ref sCount, count);
+		CHECK(Volatile.Read(ref s_count) == 0);
+		Volatile.Write(ref s_count, count);
 
 		_prevAssertFailed = AssertFailed;
 		AssertFailed = (string expression, string? message, string file, uint line) =>
 		{
-			Interlocked.Decrement(ref sCount);
+			Interlocked.Decrement(ref s_count);
 			return false;
 		};
 	}
@@ -109,8 +109,8 @@ public struct ExpectAssert : IDisposable
 	public readonly void Dispose()
 	{
 		AssertFailed = _prevAssertFailed;
-		int count = Volatile.Read(ref sCount);
-		Volatile.Write(ref sCount, 0);
+		int count = Volatile.Read(ref s_count);
+		Volatile.Write(ref s_count, 0);
 		CHECK(count == 0);
 	}
 }
@@ -122,12 +122,12 @@ public struct ExpectAssert : IDisposable
 /// </summary>
 public static class UnitTestFixture
 {
-	private static int sInitialised;
+	private static int s_initialised;
 
 	[ModuleInitializer]
 	public static void Initialize()
 	{
-		if (Interlocked.Exchange(ref sInitialised, 1) != 0)
+		if (Interlocked.Exchange(ref s_initialised, 1) != 0)
 			return;
 
 		// Show used instruction sets
@@ -146,7 +146,7 @@ public static class UnitTestFixture
 		_ = enableExceptions;
 
 		// Create a factory
-		Factory.sInstance ??= new Factory();
+		Factory.Instance ??= new Factory();
 
 		// Register physics types
 		RegisterTypes();
@@ -156,9 +156,9 @@ public static class UnitTestFixture
 	/// doctest's CAPTURE(x) records a value to print if a later check in the scope fails. xUnit has no scoped
 	/// message stack, so the value is written to the test output where a failing run shows it.
 	/// </summary>
-	public static void CAPTURE<T>(T value, [System.Runtime.CompilerServices.CallerArgumentExpression(nameof(value))] string expression = "") => sCaptured = expression + " := " + value;
+	public static void CAPTURE<T>(T value, [System.Runtime.CompilerServices.CallerArgumentExpression(nameof(value))] string expression = "") => t_captured = expression + " := " + value;
 
-	[ThreadStatic] private static string? sCaptured;
+	[ThreadStatic] private static string? t_captured;
 
 	// Callback for traces
 	private static void TraceImpl(string message) => Console.WriteLine(message);

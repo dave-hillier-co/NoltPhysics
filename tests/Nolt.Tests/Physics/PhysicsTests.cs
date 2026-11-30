@@ -323,7 +323,7 @@ public class PhysicsTests
 		// Create constraint with user data
 		PointConstraintSettings constraintSettings = new();
 		constraintSettings.mUserData = 0x1234567887654321;
-		Constraint constraint = constraintSettings.Create(body, Body.sFixedToWorld);
+		Constraint constraint = constraintSettings.Create(body, Body.FixedToWorld);
 		CHECK(constraint.GetUserData() == 0x1234567887654321);
 
 		// Change the user data
@@ -1678,14 +1678,14 @@ public class PhysicsTests
 		bi.DestroyBody(b2.GetID());
 	}
 
-	private static int sStackFullMsgs = 0;
-	private static int sOtherMsgs = 0;
+	private static int s_stackFullMsgs = 0;
+	private static int s_otherMsgs = 0;
 	private static void sStackFullTrace(string message)
 	{
 		if (message.Contains("Stack full", StringComparison.Ordinal))
-			++sStackFullMsgs;
+			++s_stackFullMsgs;
 		else
-			++sOtherMsgs;
+			++s_otherMsgs;
 	}
 
 	[Fact]
@@ -1720,8 +1720,8 @@ public class PhysicsTests
 
 		// Override the trace function to count how many times we get a "Stack full" message
 		TraceFunction oldTrace = Trace;
-		sStackFullMsgs = 0;
-		sOtherMsgs = 0;
+		s_stackFullMsgs = 0;
+		s_otherMsgs = 0;
 		Trace = sStackFullTrace;
 
 		// Cast a ray
@@ -1740,11 +1740,11 @@ public class PhysicsTests
 
 		// Assert that we got a "Stack full" message when asserts are enabled
 	#if JPH_ENABLE_ASSERTS
-		CHECK(sStackFullMsgs == 1);
+		CHECK(s_stackFullMsgs == 1);
 	#else
-		CHECK(sStackFullMsgs == 0);
+		CHECK(s_stackFullMsgs == 0);
 	#endif
-		CHECK(sOtherMsgs == 0);
+		CHECK(s_otherMsgs == 0);
 
 		// Assert that we hit all bodies
 		CHECK(rayCollector.mHits.Count == maxBodies);

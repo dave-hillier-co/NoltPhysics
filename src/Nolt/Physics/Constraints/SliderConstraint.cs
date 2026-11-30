@@ -357,19 +357,19 @@ public sealed class SliderConstraint : TwoBodyConstraint
 		RVec3 position2 = transform2 * _localSpacePosition2;
 
 		// Draw constraint
-		renderer.DrawMarker(position1, Color.sRed, 0.1f);
-		renderer.DrawMarker(position2, Color.sGreen, 0.1f);
-		renderer.DrawLine(position1, position2, Color.sGreen);
+		renderer.DrawMarker(position1, Color.Red, 0.1f);
+		renderer.DrawMarker(position2, Color.Green, 0.1f);
+		renderer.DrawLine(position1, position2, Color.Green);
 
 		// Draw motor
 		if (IsPositionMotor(_motorState))
-			renderer.DrawMarker(position1 + _targetPosition * sliderAxis, Color.sYellow, 1.0f);
+			renderer.DrawMarker(position1 + _targetPosition * sliderAxis, Color.Yellow, 1.0f);
 
 		if (IsVelocityMotor(_motorState))
 		{
 			Vec3 curVel = (mBody2.GetLinearVelocity() - mBody1.GetLinearVelocity()).Dot(sliderAxis) * sliderAxis;
-			renderer.DrawLine(position2, position2 + curVel, Color.sBlue);
-			renderer.DrawArrow(position2 + curVel, position2 + _targetVelocity * sliderAxis, Color.sRed, 0.1f);
+			renderer.DrawLine(position2, position2 + curVel, Color.Blue);
+			renderer.DrawArrow(position2 + curVel, position2 + _targetVelocity * sliderAxis, Color.Red, 0.1f);
 		}
 	}
 
@@ -389,11 +389,11 @@ public sealed class SliderConstraint : TwoBodyConstraint
 			RVec3 limitsMin = position1 + _limitsMin * sliderAxis;
 			RVec3 limitsMax = position1 + _limitsMax * sliderAxis;
 
-			renderer.DrawLine(limitsMin, position1, Color.sWhite);
-			renderer.DrawLine(position2, limitsMax, Color.sWhite);
+			renderer.DrawLine(limitsMin, position1, Color.White);
+			renderer.DrawLine(position2, limitsMax, Color.White);
 
-			renderer.DrawMarker(limitsMin, Color.sWhite, 0.1f);
-			renderer.DrawMarker(limitsMax, Color.sWhite, 0.1f);
+			renderer.DrawMarker(limitsMin, Color.White, 0.1f);
+			renderer.DrawMarker(limitsMax, Color.White, 0.1f);
 		}
 	}
 #endif // JPH_DEBUG_RENDERER
