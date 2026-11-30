@@ -123,7 +123,7 @@ public abstract class JobSystem
 		/// <summary>
 		/// Remove a dependency from a batch of jobs at once, this can be more efficient than removing them one by one as it requires less locking
 		/// </summary>
-		public static void sRemoveDependencies(ReadOnlySpan<JobHandle> handles, int count = 1)
+		public static void RemoveDependencies(ReadOnlySpan<JobHandle> handles, int count = 1)
 		{
 			JPH.Assert(handles.Length > 0);
 
@@ -160,7 +160,7 @@ public abstract class JobSystem
 		/// <summary>
 		/// Helper function to remove dependencies on a static array of job handles
 		/// </summary>
-		public static void sRemoveDependencies(ref StaticArray<JobHandle, Storage_32<JobHandle>> handles, int count = 1) => sRemoveDependencies(handles.AsSpan(), count);
+		public static void RemoveDependencies(ref StaticArray<JobHandle, Storage_32<JobHandle>> handles, int count = 1) => RemoveDependencies(handles.AsSpan(), count);
 
 		// Inherit the GetPtr function, only to be used by the JobSystem
 		// using Ref<Job>::GetPtr;

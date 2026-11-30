@@ -86,7 +86,7 @@ public struct Vec4
 
 	/// <summary>Vector with all zeros</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 sZero()
+	public static Vec4 Zero()
 	{
 #if JPH_USE_SSE
 		{
@@ -105,15 +105,15 @@ public struct Vec4
 
 	/// <summary>Vector with all ones</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 sOne() => sReplicate(1.0f);
+	public static Vec4 One() => Replicate(1.0f);
 
 	/// <summary>Vector with all NaN's</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 sNaN() => sReplicate(BitConverter.UInt32BitsToSingle(0x7FC00000u));
+	public static Vec4 NaN() => Replicate(BitConverter.UInt32BitsToSingle(0x7FC00000u));
 
 	/// <summary>Replicate inV across all components</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 sReplicate(float v)
+	public static Vec4 Replicate(float v)
 	{
 #if JPH_USE_SSE
 		{
@@ -132,7 +132,7 @@ public struct Vec4
 
 	/// <summary>Load 4 floats from memory</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 sLoadFloat4(in Float4 v)
+	public static Vec4 LoadFloat4(in Float4 v)
 	{
 #if JPH_USE_SSE
 		{
@@ -151,7 +151,7 @@ public struct Vec4
 
 	/// <summary>Load 4 floats from memory, 16 bytes aligned</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 sLoadFloat4Aligned(in Float4 v)
+	public static Vec4 LoadFloat4Aligned(in Float4 v)
 	{
 #if JPH_USE_SSE
 		{
@@ -170,7 +170,7 @@ public struct Vec4
 
 	/// <summary>Gather 4 floats from memory at inBase + inOffsets[i] * Scale</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 sGatherFloat4(ReadOnlySpan<float> inBase, UVec4Arg offsets, int Scale)
+	public static Vec4 GatherFloat4(ReadOnlySpan<float> inBase, UVec4Arg offsets, int Scale)
 	{
 #if JPH_USE_SSE
 		{
@@ -208,7 +208,7 @@ public struct Vec4
 
 	/// <summary>Return the minimum value of each of the components</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 sMin(Vec4Arg v1, Vec4Arg v2)
+	public static Vec4 Min(Vec4Arg v1, Vec4Arg v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -230,7 +230,7 @@ public struct Vec4
 
 	/// <summary>Return the maximum of each of the components</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 sMax(Vec4Arg v1, Vec4Arg v2)
+	public static Vec4 Max(Vec4Arg v1, Vec4Arg v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -252,7 +252,7 @@ public struct Vec4
 
 	/// <summary>Clamp a vector between min and max (component wise)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 sClamp(Vec4Arg v, Vec4Arg min, Vec4Arg max) => sMax(sMin(v, max), min);
+	public static Vec4 Clamp(Vec4Arg v, Vec4Arg min, Vec4Arg max) => Max(Min(v, max), min);
 
 	/// <summary>Equals (component wise)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -278,7 +278,7 @@ public struct Vec4
 
 	/// <summary>Less than (component wise)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 sLess(Vec4Arg v1, Vec4Arg v2)
+	public static UVec4 Less(Vec4Arg v1, Vec4Arg v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -300,7 +300,7 @@ public struct Vec4
 
 	/// <summary>Less than or equal (component wise)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 sLessOrEqual(Vec4Arg v1, Vec4Arg v2)
+	public static UVec4 LessOrEqual(Vec4Arg v1, Vec4Arg v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -322,7 +322,7 @@ public struct Vec4
 
 	/// <summary>Greater than (component wise)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 sGreater(Vec4Arg v1, Vec4Arg v2)
+	public static UVec4 Greater(Vec4Arg v1, Vec4Arg v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -344,7 +344,7 @@ public struct Vec4
 
 	/// <summary>Greater than or equal (component wise)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 sGreaterOrEqual(Vec4Arg v1, Vec4Arg v2)
+	public static UVec4 GreaterOrEqual(Vec4Arg v1, Vec4Arg v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -366,7 +366,7 @@ public struct Vec4
 
 	/// <summary>Calculates inMul1 * inMul2 + inAdd</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 sFusedMultiplyAdd(Vec4Arg mul1, Vec4Arg mul2, Vec4Arg add)
+	public static Vec4 FusedMultiplyAdd(Vec4Arg mul1, Vec4Arg mul2, Vec4Arg add)
 	{
 #if JPH_USE_FMADD
 #if JPH_USE_AVX2
@@ -393,7 +393,7 @@ public struct Vec4
 
 	/// <summary>Component wise select, returns inNotSet when highest bit of inControl = 0 and inSet when highest bit of inControl = 1</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 sSelect(Vec4Arg notSet, Vec4Arg set, UVec4Arg control)
+	public static Vec4 Select(Vec4Arg notSet, Vec4Arg set, UVec4Arg control)
 	{
 #if JPH_USE_SSE4_1
 		{
@@ -420,7 +420,7 @@ public struct Vec4
 
 	/// <summary>Logical or (component wise)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 sOr(Vec4Arg v1, Vec4Arg v2)
+	public static Vec4 Or(Vec4Arg v1, Vec4Arg v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -432,14 +432,14 @@ public struct Vec4
 		}
 #else
 		{
-			return UVec4.sOr(v1.ReinterpretAsInt(), v2.ReinterpretAsInt()).ReinterpretAsFloat();
+			return UVec4.Or(v1.ReinterpretAsInt(), v2.ReinterpretAsInt()).ReinterpretAsFloat();
 		}
 #endif
 	}
 
 	/// <summary>Logical xor (component wise)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 sXor(Vec4Arg v1, Vec4Arg v2)
+	public static Vec4 Xor(Vec4Arg v1, Vec4Arg v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -451,14 +451,14 @@ public struct Vec4
 		}
 #else
 		{
-			return UVec4.sXor(v1.ReinterpretAsInt(), v2.ReinterpretAsInt()).ReinterpretAsFloat();
+			return UVec4.Xor(v1.ReinterpretAsInt(), v2.ReinterpretAsInt()).ReinterpretAsFloat();
 		}
 #endif
 	}
 
 	/// <summary>Logical and (component wise)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 sAnd(Vec4Arg v1, Vec4Arg v2)
+	public static Vec4 And(Vec4Arg v1, Vec4Arg v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -470,7 +470,7 @@ public struct Vec4
 		}
 #else
 		{
-			return UVec4.sAnd(v1.ReinterpretAsInt(), v2.ReinterpretAsInt()).ReinterpretAsFloat();
+			return UVec4.And(v1.ReinterpretAsInt(), v2.ReinterpretAsInt()).ReinterpretAsFloat();
 		}
 #endif
 	}
@@ -478,55 +478,55 @@ public struct Vec4
 	/// <summary>Sort the four elements of ioValue and sort ioIndex at the same time.
 	/// Based on a sorting network: http://en.wikipedia.org/wiki/Sorting_network</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static void sSort4(ref Vec4 value, ref UVec4 index)
+	public static void Sort4(ref Vec4 value, ref UVec4 index)
 	{
 		// Pass 1, test 1st vs 3rd, 2nd vs 4th
 		Vec4 v1 = value.Swizzle(SWIZZLE_Z, SWIZZLE_W, SWIZZLE_X, SWIZZLE_Y);
 		UVec4 i1 = index.Swizzle(SWIZZLE_Z, SWIZZLE_W, SWIZZLE_X, SWIZZLE_Y);
-		UVec4 c1 = sLess(value, v1).Swizzle(SWIZZLE_Z, SWIZZLE_W, SWIZZLE_Z, SWIZZLE_W);
-		value = sSelect(value, v1, c1);
-		index = UVec4.sSelect(index, i1, c1);
+		UVec4 c1 = Less(value, v1).Swizzle(SWIZZLE_Z, SWIZZLE_W, SWIZZLE_Z, SWIZZLE_W);
+		value = Select(value, v1, c1);
+		index = UVec4.Select(index, i1, c1);
 
 		// Pass 2, test 1st vs 2nd, 3rd vs 4th
 		Vec4 v2 = value.Swizzle(SWIZZLE_Y, SWIZZLE_X, SWIZZLE_W, SWIZZLE_Z);
 		UVec4 i2 = index.Swizzle(SWIZZLE_Y, SWIZZLE_X, SWIZZLE_W, SWIZZLE_Z);
-		UVec4 c2 = sLess(value, v2).Swizzle(SWIZZLE_Y, SWIZZLE_Y, SWIZZLE_W, SWIZZLE_W);
-		value = sSelect(value, v2, c2);
-		index = UVec4.sSelect(index, i2, c2);
+		UVec4 c2 = Less(value, v2).Swizzle(SWIZZLE_Y, SWIZZLE_Y, SWIZZLE_W, SWIZZLE_W);
+		value = Select(value, v2, c2);
+		index = UVec4.Select(index, i2, c2);
 
 		// Pass 3, test 2nd vs 3rd component
 		Vec4 v3 = value.Swizzle(SWIZZLE_X, SWIZZLE_Z, SWIZZLE_Y, SWIZZLE_W);
 		UVec4 i3 = index.Swizzle(SWIZZLE_X, SWIZZLE_Z, SWIZZLE_Y, SWIZZLE_W);
-		UVec4 c3 = sLess(value, v3).Swizzle(SWIZZLE_X, SWIZZLE_Z, SWIZZLE_Z, SWIZZLE_W);
-		value = sSelect(value, v3, c3);
-		index = UVec4.sSelect(index, i3, c3);
+		UVec4 c3 = Less(value, v3).Swizzle(SWIZZLE_X, SWIZZLE_Z, SWIZZLE_Z, SWIZZLE_W);
+		value = Select(value, v3, c3);
+		index = UVec4.Select(index, i3, c3);
 	}
 
 	/// <summary>Reverse sort the four elements of ioValue (highest first) and sort ioIndex at the same time.
 	/// Based on a sorting network: http://en.wikipedia.org/wiki/Sorting_network</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static void sSort4Reverse(ref Vec4 value, ref UVec4 index)
+	public static void Sort4Reverse(ref Vec4 value, ref UVec4 index)
 	{
 		// Pass 1, test 1st vs 3rd, 2nd vs 4th
 		Vec4 v1 = value.Swizzle(SWIZZLE_Z, SWIZZLE_W, SWIZZLE_X, SWIZZLE_Y);
 		UVec4 i1 = index.Swizzle(SWIZZLE_Z, SWIZZLE_W, SWIZZLE_X, SWIZZLE_Y);
-		UVec4 c1 = sGreater(value, v1).Swizzle(SWIZZLE_Z, SWIZZLE_W, SWIZZLE_Z, SWIZZLE_W);
-		value = sSelect(value, v1, c1);
-		index = UVec4.sSelect(index, i1, c1);
+		UVec4 c1 = Greater(value, v1).Swizzle(SWIZZLE_Z, SWIZZLE_W, SWIZZLE_Z, SWIZZLE_W);
+		value = Select(value, v1, c1);
+		index = UVec4.Select(index, i1, c1);
 
 		// Pass 2, test 1st vs 2nd, 3rd vs 4th
 		Vec4 v2 = value.Swizzle(SWIZZLE_Y, SWIZZLE_X, SWIZZLE_W, SWIZZLE_Z);
 		UVec4 i2 = index.Swizzle(SWIZZLE_Y, SWIZZLE_X, SWIZZLE_W, SWIZZLE_Z);
-		UVec4 c2 = sGreater(value, v2).Swizzle(SWIZZLE_Y, SWIZZLE_Y, SWIZZLE_W, SWIZZLE_W);
-		value = sSelect(value, v2, c2);
-		index = UVec4.sSelect(index, i2, c2);
+		UVec4 c2 = Greater(value, v2).Swizzle(SWIZZLE_Y, SWIZZLE_Y, SWIZZLE_W, SWIZZLE_W);
+		value = Select(value, v2, c2);
+		index = UVec4.Select(index, i2, c2);
 
 		// Pass 3, test 2nd vs 3rd component
 		Vec4 v3 = value.Swizzle(SWIZZLE_X, SWIZZLE_Z, SWIZZLE_Y, SWIZZLE_W);
 		UVec4 i3 = index.Swizzle(SWIZZLE_X, SWIZZLE_Z, SWIZZLE_Y, SWIZZLE_W);
-		UVec4 c3 = sGreater(value, v3).Swizzle(SWIZZLE_X, SWIZZLE_Z, SWIZZLE_Z, SWIZZLE_W);
-		value = sSelect(value, v3, c3);
-		index = UVec4.sSelect(index, i3, c3);
+		UVec4 c3 = Greater(value, v3).Swizzle(SWIZZLE_X, SWIZZLE_Z, SWIZZLE_Z, SWIZZLE_W);
+		value = Select(value, v3, c3);
+		index = UVec4.Select(index, i3, c3);
 	}
 
 	/// <summary>Get individual components</summary>
@@ -1054,8 +1054,8 @@ public struct Vec4
 	public readonly int GetLowestComponentIndex()
 	{
 		// Get the minimum value in all 4 components
-		Vec4 value = Vec4.sMin(this, Swizzle(SWIZZLE_Y, SWIZZLE_X, SWIZZLE_W, SWIZZLE_Z));
-		value = Vec4.sMin(value, value.Swizzle(SWIZZLE_Z, SWIZZLE_W, SWIZZLE_X, SWIZZLE_Y));
+		Vec4 value = Vec4.Min(this, Swizzle(SWIZZLE_Y, SWIZZLE_X, SWIZZLE_W, SWIZZLE_Z));
+		value = Vec4.Min(value, value.Swizzle(SWIZZLE_Z, SWIZZLE_W, SWIZZLE_X, SWIZZLE_Y));
 
 		// Compare with the original vector to find which component is equal to the minimum value
 		return (int)CountTrailingZeros((uint)Vec4.sEquals(this, value).GetTrues());
@@ -1066,8 +1066,8 @@ public struct Vec4
 	public readonly int GetHighestComponentIndex()
 	{
 		// Get the maximum value in all 4 components
-		Vec4 value = Vec4.sMax(this, Swizzle(SWIZZLE_Y, SWIZZLE_X, SWIZZLE_W, SWIZZLE_Z));
-		value = Vec4.sMax(value, value.Swizzle(SWIZZLE_Z, SWIZZLE_W, SWIZZLE_X, SWIZZLE_Y));
+		Vec4 value = Vec4.Max(this, Swizzle(SWIZZLE_Y, SWIZZLE_X, SWIZZLE_W, SWIZZLE_Z));
+		value = Vec4.Max(value, value.Swizzle(SWIZZLE_Z, SWIZZLE_W, SWIZZLE_X, SWIZZLE_Y));
 
 		// Compare with the original vector to find which component is equal to the maximum value
 		return (int)CountTrailingZeros((uint)Vec4.sEquals(this, value).GetTrues());
@@ -1098,17 +1098,17 @@ public struct Vec4
 
 	/// <summary>Reciprocal vector (1 / value) for each of the components</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec4 Reciprocal() => sOne() / mValue;
+	public readonly Vec4 Reciprocal() => One() / mValue;
 
 	/// <summary>Calculates inA * inB - inC * inD with more precision when FMA instructions are available. See DifferenceOfProducts.</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 sDifferenceOfProducts(Vec4Arg a, Vec4Arg b, Vec4Arg c, Vec4Arg d)
+	public static Vec4 DifferenceOfProducts(Vec4Arg a, Vec4Arg b, Vec4Arg c, Vec4Arg d)
 	{
 #if JPH_USE_FMADD
 		{
 			Vec4 cd = c * d;
-			Vec4 err = Vec4.sFusedMultiplyAdd(-c, d, cd);
-			Vec4 dop = Vec4.sFusedMultiplyAdd(a, b, -cd);
+			Vec4 err = Vec4.FusedMultiplyAdd(-c, d, cd);
+			Vec4 dop = Vec4.FusedMultiplyAdd(a, b, -cd);
 			return dop + err;
 		}
 #else
@@ -1120,7 +1120,7 @@ public struct Vec4
 
 	/// <summary>Dot product, returns the dot product in X, Y, Z and W components</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec4 DotV(Vec4Arg v2) => Vec4.sReplicate(Dot(v2));
+	public readonly Vec4 DotV(Vec4Arg v2) => Vec4.Replicate(Dot(v2));
 
 	/// <summary>Dot product</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1230,8 +1230,8 @@ public struct Vec4
 		}
 #else
 		{
-			Vec4 v = sMin(mValue, Swizzle(SWIZZLE_Y, SWIZZLE_UNUSED, SWIZZLE_W, SWIZZLE_UNUSED));
-			v = sMin(v, v.Swizzle(SWIZZLE_Z, SWIZZLE_UNUSED, SWIZZLE_UNUSED, SWIZZLE_UNUSED));
+			Vec4 v = Min(mValue, Swizzle(SWIZZLE_Y, SWIZZLE_UNUSED, SWIZZLE_W, SWIZZLE_UNUSED));
+			v = Min(v, v.Swizzle(SWIZZLE_Z, SWIZZLE_UNUSED, SWIZZLE_UNUSED, SWIZZLE_UNUSED));
 			return v.GetX();
 		}
 #endif
@@ -1247,8 +1247,8 @@ public struct Vec4
 		}
 #else
 		{
-			Vec4 v = sMax(mValue, Swizzle(SWIZZLE_Y, SWIZZLE_UNUSED, SWIZZLE_W, SWIZZLE_UNUSED));
-			v = sMax(v, v.Swizzle(SWIZZLE_Z, SWIZZLE_UNUSED, SWIZZLE_UNUSED, SWIZZLE_UNUSED));
+			Vec4 v = Max(mValue, Swizzle(SWIZZLE_Y, SWIZZLE_UNUSED, SWIZZLE_W, SWIZZLE_UNUSED));
+			v = Max(v, v.Swizzle(SWIZZLE_Z, SWIZZLE_UNUSED, SWIZZLE_UNUSED, SWIZZLE_UNUSED));
 			return v.GetX();
 		}
 #endif
@@ -1336,7 +1336,7 @@ public struct Vec4
 		// static_assert(Y == 1 || Y == -1, "Y must be 1 or -1");
 		// static_assert(Z == 1 || Z == -1, "Z must be 1 or -1");
 		// static_assert(W == 1 || W == -1, "W must be 1 or -1");
-		Vec4.sXor(this, new UVec4(X > 0 ? 0 : 0x80000000, Y > 0 ? 0 : 0x80000000, Z > 0 ? 0 : 0x80000000, W > 0 ? 0 : 0x80000000).ReinterpretAsFloat());
+		Vec4.Xor(this, new UVec4(X > 0 ? 0 : 0x80000000, Y > 0 ? 0 : 0x80000000, Z > 0 ? 0 : 0x80000000, W > 0 ? 0 : 0x80000000).ReinterpretAsFloat());
 
 	/// <summary>Calculate the sine and cosine for each element of this vector (input in radians)</summary>
 	// Port: kept out of line for the many callers; callers that are hot and small (the rotation steps of the constraint parts) use SinCosInlined.
@@ -1352,11 +1352,11 @@ public struct Vec4
 		// Original implementation by Stephen L. Moshier (See: http://www.moshier.net/)
 
 		// Make argument positive and remember sign for sin only since cos is symmetric around x (highest bit of a float is the sign bit)
-		UVec4 sinSign = UVec4.sAnd(ReinterpretAsInt(), UVec4.sReplicate(0x80000000U));
-		Vec4 x = Vec4.sXor(this, sinSign.ReinterpretAsFloat());
+		UVec4 sinSign = UVec4.And(ReinterpretAsInt(), UVec4.Replicate(0x80000000U));
+		Vec4 x = Vec4.Xor(this, sinSign.ReinterpretAsFloat());
 
 		// x / (PI / 2) rounded to nearest int gives us the quadrant closest to x
-		UVec4 quadrant = (0.6366197723675814f * x + Vec4.sReplicate(0.5f)).ToInt();
+		UVec4 quadrant = (0.6366197723675814f * x + Vec4.Replicate(0.5f)).ToInt();
 
 		// Make x relative to the closest quadrant.
 		// This does x = x - quadrant * PI / 2 using a two step Cody-Waite argument reduction.
@@ -1376,9 +1376,9 @@ public struct Vec4
 
 		// Taylor expansion:
 		// Cos(x) = 1 - x^2/2! + x^4/4! - x^6/6! + x^8/8! + ... = (((x2/8!- 1/6!) * x2 + 1/4!) * x2 - 1/2!) * x2 + 1
-		Vec4 taylorCos = ((2.443315711809948e-5f * x2 - Vec4.sReplicate(1.388731625493765e-3f)) * x2 + Vec4.sReplicate(4.166664568298827e-2f)) * x2 * x2 - 0.5f * x2 + Vec4.sOne();
+		Vec4 taylorCos = ((2.443315711809948e-5f * x2 - Vec4.Replicate(1.388731625493765e-3f)) * x2 + Vec4.Replicate(4.166664568298827e-2f)) * x2 * x2 - 0.5f * x2 + Vec4.One();
 		// Sin(x) = x - x^3/3! + x^5/5! - x^7/7! + ... = ((-x2/7! + 1/5!) * x2 - 1/3!) * x2 * x + x
-		Vec4 taylorSin = ((-1.9515295891e-4f * x2 + Vec4.sReplicate(8.3321608736e-3f)) * x2 - Vec4.sReplicate(1.6666654611e-1f)) * x2 * x + x;
+		Vec4 taylorSin = ((-1.9515295891e-4f * x2 + Vec4.Replicate(8.3321608736e-3f)) * x2 - Vec4.Replicate(1.6666654611e-1f)) * x2 * x + x;
 
 		// The lowest 2 bits of quadrant indicate the quadrant that we are in.
 		// Let x be the original input value and x' our value that has been mapped to the range [-PI / 4, PI / 4].
@@ -1393,19 +1393,19 @@ public struct Vec4
 		//
 		// So: sin_sign = bit2, cos_sign = bit1 ^ bit2, bit1 determines if we use sin or cos Taylor expansion
 		UVec4 bit1 = quadrant.LogicalShiftLeft(31);
-		UVec4 bit2 = UVec4.sAnd(quadrant.LogicalShiftLeft(30), UVec4.sReplicate(0x80000000U));
+		UVec4 bit2 = UVec4.And(quadrant.LogicalShiftLeft(30), UVec4.Replicate(0x80000000U));
 
 		// Select which one of the results is sin and which one is cos
-		Vec4 s = Vec4.sSelect(taylorSin, taylorCos, bit1);
-		Vec4 c = Vec4.sSelect(taylorCos, taylorSin, bit1);
+		Vec4 s = Vec4.Select(taylorSin, taylorCos, bit1);
+		Vec4 c = Vec4.Select(taylorCos, taylorSin, bit1);
 
 		// Update the signs
-		sinSign = UVec4.sXor(sinSign, bit2);
-		UVec4 cosSign = UVec4.sXor(bit1, bit2);
+		sinSign = UVec4.Xor(sinSign, bit2);
+		UVec4 cosSign = UVec4.Xor(bit1, bit2);
 
 		// Correct the signs
-		sin = Vec4.sXor(s, sinSign.ReinterpretAsFloat());
-		cos = Vec4.sXor(c, cosSign.ReinterpretAsFloat());
+		sin = Vec4.Xor(s, sinSign.ReinterpretAsFloat());
+		cos = Vec4.Xor(c, cosSign.ReinterpretAsFloat());
 	}
 
 	/// <summary>Calculate the tangent for each element of this vector (input in radians)</summary>
@@ -1415,11 +1415,11 @@ public struct Vec4
 		// Original implementation by Stephen L. Moshier (See: http://www.moshier.net/)
 
 		// Make argument positive
-		UVec4 tanSign = UVec4.sAnd(ReinterpretAsInt(), UVec4.sReplicate(0x80000000U));
-		Vec4 x = Vec4.sXor(this, tanSign.ReinterpretAsFloat());
+		UVec4 tanSign = UVec4.And(ReinterpretAsInt(), UVec4.Replicate(0x80000000U));
+		Vec4 x = Vec4.Xor(this, tanSign.ReinterpretAsFloat());
 
 		// x / (PI / 2) rounded to nearest int gives us the quadrant closest to x
-		UVec4 quadrant = (0.6366197723675814f * x + Vec4.sReplicate(0.5f)).ToInt();
+		UVec4 quadrant = (0.6366197723675814f * x + Vec4.Replicate(0.5f)).ToInt();
 
 		// Remap x to range [-PI / 4, PI / 4], see Vec4::SinCos
 		Vec4 floatQuadrant = quadrant.ToFloat();
@@ -1431,15 +1431,15 @@ public struct Vec4
 		// Roughly equivalent to the Taylor expansion:
 		// Tan(x) = x + x^3/3 + 2*x^5/15 + 17*x^7/315 + 62*x^9/2835 + ...
 		Vec4 tan =
-			(((((9.38540185543e-3f * x2 + Vec4.sReplicate(3.11992232697e-3f)) * x2 + Vec4.sReplicate(2.44301354525e-2f)) * x2
-			+ Vec4.sReplicate(5.34112807005e-2f)) * x2 + Vec4.sReplicate(1.33387994085e-1f)) * x2 + Vec4.sReplicate(3.33331568548e-1f)) * x2 * x + x;
+			(((((9.38540185543e-3f * x2 + Vec4.Replicate(3.11992232697e-3f)) * x2 + Vec4.Replicate(2.44301354525e-2f)) * x2
+			+ Vec4.Replicate(5.34112807005e-2f)) * x2 + Vec4.Replicate(1.33387994085e-1f)) * x2 + Vec4.Replicate(3.33331568548e-1f)) * x2 * x + x;
 
 		// For the 2nd and 4th quadrant we need to invert the value
 		UVec4 bit1 = quadrant.LogicalShiftLeft(31);
-		tan = Vec4.sSelect(tan, Vec4.sReplicate(-1.0f) / (tan), bit1); // Add small epsilon to prevent div by zero, works because tan is always positive
+		tan = Vec4.Select(tan, Vec4.Replicate(-1.0f) / (tan), bit1); // Add small epsilon to prevent div by zero, works because tan is always positive
 
 		// Put the sign back
-		return Vec4.sXor(tan, tanSign.ReinterpretAsFloat());
+		return Vec4.Xor(tan, tanSign.ReinterpretAsFloat());
 	}
 
 	/// <summary>Calculate the arc sine for each element of this vector (returns value in the range [-PI / 2, PI / 2])
@@ -1450,40 +1450,40 @@ public struct Vec4
 		// Original implementation by Stephen L. Moshier (See: http://www.moshier.net/)
 
 		// Make argument positive
-		UVec4 asinSign = UVec4.sAnd(ReinterpretAsInt(), UVec4.sReplicate(0x80000000U));
-		Vec4 a = Vec4.sXor(this, asinSign.ReinterpretAsFloat());
+		UVec4 asinSign = UVec4.And(ReinterpretAsInt(), UVec4.Replicate(0x80000000U));
+		Vec4 a = Vec4.Xor(this, asinSign.ReinterpretAsFloat());
 
 		// ASin is not defined outside the range [-1, 1] but it often happens that a value is slightly above 1 so we just clamp here
-		a = Vec4.sMin(a, Vec4.sOne());
+		a = Vec4.Min(a, Vec4.One());
 
 		// When |x| <= 0.5 we use the asin approximation as is
 		Vec4 z1 = a * a;
 		Vec4 x1 = a;
 
 		// When |x| > 0.5 we use the identity asin(x) = PI / 2 - 2 * asin(sqrt((1 - x) / 2))
-		Vec4 z2 = 0.5f * (Vec4.sOne() - a);
+		Vec4 z2 = 0.5f * (Vec4.One() - a);
 		Vec4 x2 = z2.Sqrt();
 
 		// Select which of the two situations we have
-		UVec4 greater = Vec4.sGreater(a, Vec4.sReplicate(0.5f));
-		Vec4 z = Vec4.sSelect(z1, z2, greater);
-		Vec4 x = Vec4.sSelect(x1, x2, greater);
+		UVec4 greater = Vec4.Greater(a, Vec4.Replicate(0.5f));
+		Vec4 z = Vec4.Select(z1, z2, greater);
+		Vec4 x = Vec4.Select(x1, x2, greater);
 
 		// Polynomial approximation of asin
-		z = ((((4.2163199048e-2f * z + Vec4.sReplicate(2.4181311049e-2f)) * z + Vec4.sReplicate(4.5470025998e-2f)) * z + Vec4.sReplicate(7.4953002686e-2f)) * z + Vec4.sReplicate(1.6666752422e-1f)) * z * x + x;
+		z = ((((4.2163199048e-2f * z + Vec4.Replicate(2.4181311049e-2f)) * z + Vec4.Replicate(4.5470025998e-2f)) * z + Vec4.Replicate(7.4953002686e-2f)) * z + Vec4.Replicate(1.6666752422e-1f)) * z * x + x;
 
 		// If |x| > 0.5 we need to apply the remainder of the identity above
-		z = Vec4.sSelect(z, Vec4.sReplicate(0.5f * JPH_PI) - (z + z), greater);
+		z = Vec4.Select(z, Vec4.Replicate(0.5f * JPH_PI) - (z + z), greater);
 
 		// Put the sign back
-		return Vec4.sXor(z, asinSign.ReinterpretAsFloat());
+		return Vec4.Xor(z, asinSign.ReinterpretAsFloat());
 	}
 
 	/// <summary>Calculate the arc cosine for each element of this vector (returns value in the range [0, PI])
 	/// Note that all input values will be clamped to the range [-1, 1] and this function will not return NaNs like std::acos</summary>
 	public readonly Vec4 ACos() =>
 		// Not the most accurate, but simple
-		Vec4.sReplicate(0.5f * JPH_PI) - ASin();
+		Vec4.Replicate(0.5f * JPH_PI) - ASin();
 
 	/// <summary>Calculate the arc tangent for each element of this vector (returns value in the range [-PI / 2, PI / 2])</summary>
 	public readonly Vec4 ATan()
@@ -1492,55 +1492,55 @@ public struct Vec4
 		// Original implementation by Stephen L. Moshier (See: http://www.moshier.net/)
 
 		// Make argument positive
-		UVec4 atanSign = UVec4.sAnd(ReinterpretAsInt(), UVec4.sReplicate(0x80000000U));
-		Vec4 x = Vec4.sXor(this, atanSign.ReinterpretAsFloat());
-		Vec4 y = Vec4.sZero();
+		UVec4 atanSign = UVec4.And(ReinterpretAsInt(), UVec4.Replicate(0x80000000U));
+		Vec4 x = Vec4.Xor(this, atanSign.ReinterpretAsFloat());
+		Vec4 y = Vec4.Zero();
 
 		// If x > Tan(PI / 8)
-		UVec4 greater1 = Vec4.sGreater(x, Vec4.sReplicate(0.4142135623730950f));
-		Vec4 x1 = (x - Vec4.sOne()) / (x + Vec4.sOne());
+		UVec4 greater1 = Vec4.Greater(x, Vec4.Replicate(0.4142135623730950f));
+		Vec4 x1 = (x - Vec4.One()) / (x + Vec4.One());
 
 		// If x > Tan(3 * PI / 8)
-		UVec4 greater2 = Vec4.sGreater(x, Vec4.sReplicate(2.414213562373095f));
-		Vec4 x2 = Vec4.sReplicate(-1.0f) / (x); // Add small epsilon to prevent div by zero, works because x is always positive
+		UVec4 greater2 = Vec4.Greater(x, Vec4.Replicate(2.414213562373095f));
+		Vec4 x2 = Vec4.Replicate(-1.0f) / (x); // Add small epsilon to prevent div by zero, works because x is always positive
 
 		// Apply first if
-		x = Vec4.sSelect(x, x1, greater1);
-		y = Vec4.sSelect(y, Vec4.sReplicate(0.25f * JPH_PI), greater1);
+		x = Vec4.Select(x, x1, greater1);
+		y = Vec4.Select(y, Vec4.Replicate(0.25f * JPH_PI), greater1);
 
 		// Apply second if
-		x = Vec4.sSelect(x, x2, greater2);
-		y = Vec4.sSelect(y, Vec4.sReplicate(0.5f * JPH_PI), greater2);
+		x = Vec4.Select(x, x2, greater2);
+		y = Vec4.Select(y, Vec4.Replicate(0.5f * JPH_PI), greater2);
 
 		// Polynomial approximation
 		Vec4 z = x * x;
-		y += (((8.05374449538e-2f * z - Vec4.sReplicate(1.38776856032e-1f)) * z + Vec4.sReplicate(1.99777106478e-1f)) * z - Vec4.sReplicate(3.33329491539e-1f)) * z * x + x;
+		y += (((8.05374449538e-2f * z - Vec4.Replicate(1.38776856032e-1f)) * z + Vec4.Replicate(1.99777106478e-1f)) * z - Vec4.Replicate(3.33329491539e-1f)) * z * x + x;
 
 		// Put the sign back
-		return Vec4.sXor(y, atanSign.ReinterpretAsFloat());
+		return Vec4.Xor(y, atanSign.ReinterpretAsFloat());
 	}
 
 	/// <summary>Calculate the arc tangent of y / x using the signs of the arguments to determine the correct quadrant (returns value in the range [-PI, PI])</summary>
-	public static Vec4 sATan2(Vec4Arg y, Vec4Arg x)
+	public static Vec4 ATan2(Vec4Arg y, Vec4Arg x)
 	{
-		UVec4 signMask = UVec4.sReplicate(0x80000000U);
+		UVec4 signMask = UVec4.Replicate(0x80000000U);
 
 		// Determine absolute value and sign of y
-		UVec4 ySign = UVec4.sAnd(y.ReinterpretAsInt(), signMask);
-		Vec4 yAbs = Vec4.sXor(y, ySign.ReinterpretAsFloat());
+		UVec4 ySign = UVec4.And(y.ReinterpretAsInt(), signMask);
+		Vec4 yAbs = Vec4.Xor(y, ySign.ReinterpretAsFloat());
 
 		// Determine absolute value and sign of x
-		UVec4 xSign = UVec4.sAnd(x.ReinterpretAsInt(), signMask);
-		Vec4 xAbs = Vec4.sXor(x, xSign.ReinterpretAsFloat());
+		UVec4 xSign = UVec4.And(x.ReinterpretAsInt(), signMask);
+		Vec4 xAbs = Vec4.Xor(x, xSign.ReinterpretAsFloat());
 
 		// Always divide smallest / largest to avoid dividing by zero
-		UVec4 xIsNumerator = Vec4.sLess(xAbs, yAbs);
-		Vec4 numerator = Vec4.sSelect(yAbs, xAbs, xIsNumerator);
-		Vec4 denominator = Vec4.sSelect(xAbs, yAbs, xIsNumerator);
+		UVec4 xIsNumerator = Vec4.Less(xAbs, yAbs);
+		Vec4 numerator = Vec4.Select(yAbs, xAbs, xIsNumerator);
+		Vec4 denominator = Vec4.Select(xAbs, yAbs, xIsNumerator);
 		Vec4 atan = (numerator / denominator).ATan();
 
 		// If we calculated x / y instead of y / x the result is PI / 2 - result (note that this is true because we know the result is positive because the input was positive)
-		atan = Vec4.sSelect(atan, Vec4.sReplicate(0.5f * JPH_PI) - atan, xIsNumerator);
+		atan = Vec4.Select(atan, Vec4.Replicate(0.5f * JPH_PI) - atan, xIsNumerator);
 
 		// Now we need to map to the correct quadrant
 		// x_sign	y_sign	result
@@ -1549,8 +1549,8 @@ public struct Vec4
 		// -1		-1		atan - PI
 		// +1		-1		-atan
 		// This can be written as: x_sign * y_sign * (atan - (x_sign < 0? PI : 0))
-		atan -= Vec4.sAnd(xSign.ArithmeticShiftRight(31).ReinterpretAsFloat(), Vec4.sReplicate(JPH_PI));
-		atan = Vec4.sXor(atan, UVec4.sXor(xSign, ySign).ReinterpretAsFloat());
+		atan -= Vec4.And(xSign.ArithmeticShiftRight(31).ReinterpretAsFloat(), Vec4.Replicate(JPH_PI));
+		atan = Vec4.Xor(atan, UVec4.Xor(xSign, ySign).ReinterpretAsFloat());
 		return atan;
 	}
 
@@ -1578,7 +1578,7 @@ public struct Vec4
 		value |= maxElement << 29;
 
 		// Store the other three components in a compressed format
-		UVec4 compressed = Vec4.sClamp((v + Vec4.sReplicate(OneOverSqrt2)) * Scale + Vec4.sReplicate(0.5f), Vec4.sZero(), Vec4.sReplicate(MaxValue)).ToInt();
+		UVec4 compressed = Vec4.Clamp((v + Vec4.Replicate(OneOverSqrt2)) * Scale + Vec4.Replicate(0.5f), Vec4.Zero(), Vec4.Replicate(MaxValue)).ToInt();
 		switch (maxElement)
 		{
 		case 0:
@@ -1602,7 +1602,7 @@ public struct Vec4
 
 	/// <summary>Decompress a unit vector from a 32 bit value</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 sDecompressUnitVector(uint32 value)
+	public static Vec4 DecompressUnitVector(uint32 value)
 	{
 		const float OneOverSqrt2 = 0.70710678f;
 		const uint NumBits = 9;

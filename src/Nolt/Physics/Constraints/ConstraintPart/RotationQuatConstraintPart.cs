@@ -94,7 +94,7 @@ public struct RotationQuatConstraintPart
 	private readonly bool ApplyVelocityStep(ref Body body1, ref Body body2, Vec3Arg lambda)
 	{
 		// Apply impulse if delta is not zero
-		if (lambda != Vec3.sZero())
+		if (lambda != Vec3.Zero())
 		{
 			// Calculate velocity change due to constraint
 			//
@@ -116,7 +116,7 @@ public struct RotationQuatConstraintPart
 	/// <summary>
 	/// Return inverse of initial rotation from body 1 to body 2 in body 1 space
 	/// </summary>
-	public static Quat sGetInvInitialOrientation(Body body1, Body body2) =>
+	public static Quat GetInvInitialOrientation(Body body1, Body body2) =>
 		// q20 = q10 r0
 		// <=> r0 = q10^-1 q20
 		// <=> r0^-1 = q20^-1 q10
@@ -134,11 +134,11 @@ public struct RotationQuatConstraintPart
 	public void CalculateConstraintProperties(Body body1, Mat44Arg rotation1, Body body2, Mat44Arg rotation2, QuatArg invInitialOrientation)
 	{
 		// Calculate: JP = 1/2 A ML(q1^*) MR(q2 r0^*) A^T
-		Mat44 jp = (Mat44.sQuatLeftMultiply(0.5f * body1.GetRotation().Conjugated()) * Mat44.sQuatRightMultiply(body2.GetRotation() * invInitialOrientation)).GetRotationSafe();
+		Mat44 jp = (Mat44.QuatLeftMultiply(0.5f * body1.GetRotation().Conjugated()) * Mat44.QuatRightMultiply(body2.GetRotation() * invInitialOrientation)).GetRotationSafe();
 
 		// Calculate properties used during constraint solving
-		Mat44 invI1 = body1.IsDynamic() ? body1.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation1) : Mat44.sZero();
-		Mat44 invI2 = body2.IsDynamic() ? body2.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation2) : Mat44.sZero();
+		Mat44 invI1 = body1.IsDynamic() ? body1.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation1) : Mat44.Zero();
+		Mat44 invI2 = body2.IsDynamic() ? body2.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation2) : Mat44.Zero();
 		_invI1_JPT = invI1.Multiply3x3RightTransposed(jp);
 		_invI2_JPT = invI2.Multiply3x3RightTransposed(jp);
 
@@ -156,9 +156,9 @@ public struct RotationQuatConstraintPart
 	/// </summary>
 	public void Deactivate()
 	{
-		_effectiveMass = Mat44.sZero();
-		_effectiveMass_JP = Mat44.sZero();
-		_totalLambda = Vec3.sZero();
+		_effectiveMass = Mat44.Zero();
+		_effectiveMass_JP = Mat44.Zero();
+		_totalLambda = Vec3.Zero();
 	}
 
 	/// <summary>
@@ -195,7 +195,7 @@ public struct RotationQuatConstraintPart
 	{
 		// Calculate constraint equation
 		Vec3 c = (body1.GetRotation().Conjugated() * body2.GetRotation() * invInitialOrientation).GetXYZ();
-		if (c != Vec3.sZero())
+		if (c != Vec3.Zero())
 		{
 			// Calculate lagrange multiplier (lambda) for Baumgarte stabilization:
 			//
@@ -248,5 +248,5 @@ public struct RotationQuatConstraintPart
 	private Mat44 _invI2_JPT;
 	private Mat44 _effectiveMass;
 	private Mat44 _effectiveMass_JP;
-	private Vec3 _totalLambda = Vec3.sZero();
+	private Vec3 _totalLambda = Vec3.Zero();
 }

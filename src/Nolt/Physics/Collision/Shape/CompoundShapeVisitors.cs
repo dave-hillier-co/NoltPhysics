@@ -45,7 +45,7 @@ public partial class CompoundShape
 			SubShapeIDCreator shape2SubShapeId = mSubShapeIDCreator.PushID(subShapeIndex, mSubShapeBits);
 
 			// Transform the ray
-			Mat44 transform = Mat44.sInverseRotationTranslation(subShape.GetRotation(), subShape.GetPositionCOM());
+			Mat44 transform = Mat44.InverseRotationTranslation(subShape.GetRotation(), subShape.GetPositionCOM());
 			RayCast ray = mRay.Transformed(transform);
 			if (subShape.mShape.CastRay(ray, shape2SubShapeId, ref mHit))
 				mReturnValue = true;
@@ -100,7 +100,7 @@ public partial class CompoundShape
 			SubShapeIDCreator shape2SubShapeId = mSubShapeIDCreator.PushID(subShapeIndex, mSubShapeBits);
 
 			// Transform the ray
-			Mat44 transform = Mat44.sInverseRotationTranslation(subShape.GetRotation(), subShape.GetPositionCOM());
+			Mat44 transform = Mat44.InverseRotationTranslation(subShape.GetRotation(), subShape.GetPositionCOM());
 			RayCast ray = mRay.Transformed(transform);
 			subShape.mShape.CastRay(ray, mRayCastSettings, shape2SubShapeId, mCollector, mShapeFilter);
 		}
@@ -151,7 +151,7 @@ public partial class CompoundShape
 			SubShapeIDCreator shape2SubShapeId = mSubShapeIDCreator.PushID(subShapeIndex, mSubShapeBits);
 
 			// Transform the point
-			Mat44 transform = Mat44.sInverseRotationTranslation(subShape.GetRotation(), subShape.GetPositionCOM());
+			Mat44 transform = Mat44.InverseRotationTranslation(subShape.GetRotation(), subShape.GetPositionCOM());
 			subShape.mShape.CollidePoint(transform * mPoint, shape2SubShapeId, mCollector, mShapeFilter);
 		}
 
@@ -171,7 +171,7 @@ public partial class CompoundShape
 		public CastShapeVisitor(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, CompoundShape shape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 		{
 			mBoxCenter = shapeCast.mShapeWorldBounds.GetCenter();
-			mBoxExtent = shapeCast.mShapeWorldBounds.GetExtent() + Vec3.sReplicate(shapeCastSettings.mExtraConvexRadius);
+			mBoxExtent = shapeCast.mShapeWorldBounds.GetExtent() + Vec3.Replicate(shapeCastSettings.mExtraConvexRadius);
 			mScale = scale;
 			mShapeCast = shapeCast;
 			mShapeCastSettings = shapeCastSettings;
@@ -221,7 +221,7 @@ public partial class CompoundShape
 			SubShapeIDCreator shape2SubShapeId = mSubShapeIDCreator2.PushID(subShapeIndex, mSubShapeBits);
 
 			// Calculate the local transform for this sub shape
-			Mat44 localTransform = Mat44.sRotationTranslation(subShape.GetRotation(), mScale * subShape.GetPositionCOM());
+			Mat44 localTransform = Mat44.RotationTranslation(subShape.GetRotation(), mScale * subShape.GetPositionCOM());
 
 			// Transform the center of mass of 2
 			Mat44 centerOfMassTransform2 = mCenterOfMassTransform2 * localTransform;
@@ -229,7 +229,7 @@ public partial class CompoundShape
 			// Transform the shape cast
 			ShapeCast shapeCast = mShapeCast.PostTransformed(localTransform.InversedRotationTranslation());
 
-			CollisionDispatch.sCastShapeVsShapeLocalSpace(shapeCast, mShapeCastSettings, subShape.mShape, subShape.TransformScale(mScale), mShapeFilter, centerOfMassTransform2, mSubShapeIDCreator1, shape2SubShapeId, mCollector);
+			CollisionDispatch.CastShapeVsShapeLocalSpace(shapeCast, mShapeCastSettings, subShape.mShape, subShape.TransformScale(mScale), mShapeFilter, centerOfMassTransform2, mSubShapeIDCreator1, shape2SubShapeId, mCollector);
 		}
 
 		public RayInvDirection				mInvDirection;
@@ -255,7 +255,7 @@ public partial class CompoundShape
 		public CollectTransformedShapesVisitor(in AABox box, CompoundShape shape, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale, in SubShapeIDCreator subShapeIDCreator, TransformedShapeCollector collector, ShapeFilter shapeFilter)
 		{
 			mBox = box;
-			mLocalBox = new OrientedBox(Mat44.sInverseRotationTranslation(rotation, positionCOM), box);
+			mLocalBox = new OrientedBox(Mat44.InverseRotationTranslation(rotation, positionCOM), box);
 			mPositionCOM = positionCOM;
 			mRotation = rotation;
 			mScale = scale;
@@ -340,7 +340,7 @@ public partial class CompoundShape
 
 			// Convert bounding box of 2 into space of 1
 			mBoundsOf2InSpaceOf1 = shape2.GetLocalBounds().Scaled(scale2).Transformed(transform2To1);
-			mBoundsOf2InSpaceOf1.ExpandBy(Vec3.sReplicate(collideShapeSettings.mMaxSeparationDistance));
+			mBoundsOf2InSpaceOf1.ExpandBy(Vec3.Replicate(collideShapeSettings.mMaxSeparationDistance));
 		}
 
 		/// <summary>
@@ -375,7 +375,7 @@ public partial class CompoundShape
 			// Create ID for sub shape
 			SubShapeIDCreator shape1SubShapeId = mSubShapeIDCreator1.PushID(subShapeIndex, mSubShapeBits);
 
-			CollisionDispatch.sCollideShapeVsShape(subShape.mShape, mShape2, subShape.TransformScale(mScale1), mScale2, transform1, mTransform2, shape1SubShapeId, mSubShapeIDCreator2, mCollideShapeSettings, mCollector, mShapeFilter);
+			CollisionDispatch.CollideShapeVsShape(subShape.mShape, mShape2, subShape.TransformScale(mScale1), mScale2, transform1, mTransform2, shape1SubShapeId, mSubShapeIDCreator2, mCollideShapeSettings, mCollector, mShapeFilter);
 		}
 
 		public CollideShapeSettings			mCollideShapeSettings;
@@ -417,7 +417,7 @@ public partial class CompoundShape
 
 			// Convert bounding box of 1 into space of 2
 			mBoundsOf1InSpaceOf2 = shape1.GetLocalBounds().Scaled(scale1).Transformed(transform1To2);
-			mBoundsOf1InSpaceOf2.ExpandBy(Vec3.sReplicate(collideShapeSettings.mMaxSeparationDistance));
+			mBoundsOf1InSpaceOf2.ExpandBy(Vec3.Replicate(collideShapeSettings.mMaxSeparationDistance));
 		}
 
 		/// <summary>
@@ -452,7 +452,7 @@ public partial class CompoundShape
 			// Get world transform of 2
 			Mat44 transform2 = mTransform2 * subShape.GetLocalTransformNoScale(mScale2);
 
-			CollisionDispatch.sCollideShapeVsShape(mShape1, subShape.mShape, mScale1, subShape.TransformScale(mScale2), mTransform1, transform2, mSubShapeIDCreator1, shape2SubShapeId, mCollideShapeSettings, mCollector, mShapeFilter);
+			CollisionDispatch.CollideShapeVsShape(mShape1, subShape.mShape, mScale1, subShape.TransformScale(mScale2), mTransform1, transform2, mSubShapeIDCreator1, shape2SubShapeId, mCollideShapeSettings, mCollector, mShapeFilter);
 		}
 
 		public CollideShapeSettings			mCollideShapeSettings;

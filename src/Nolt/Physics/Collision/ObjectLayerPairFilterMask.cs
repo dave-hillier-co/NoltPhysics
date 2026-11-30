@@ -21,7 +21,7 @@ public class ObjectLayerPairFilterMask : ObjectLayerPairFilter
 	/// <summary>
 	/// Construct an ObjectLayer from a group and mask bits
 	/// </summary>
-	public static ObjectLayer sGetObjectLayer(uint32 group, uint32 mask = Mask)
+	public static ObjectLayer GetObjectLayer(uint32 group, uint32 mask = Mask)
 	{
 		JPH.Assert((group & ~Mask) == 0);
 		JPH.Assert((mask & ~Mask) == 0);
@@ -31,19 +31,19 @@ public class ObjectLayerPairFilterMask : ObjectLayerPairFilter
 	/// <summary>
 	/// Get the group bits from an ObjectLayer
 	/// </summary>
-	public static uint32 sGetGroup(ObjectLayer objectLayer) => (uint32)objectLayer & Mask;
+	public static uint32 GetGroup(ObjectLayer objectLayer) => (uint32)objectLayer & Mask;
 
 	/// <summary>
 	/// Get the mask bits from an ObjectLayer
 	/// </summary>
-	public static uint32 sGetMask(ObjectLayer objectLayer) => (uint32)(objectLayer >> (int)NumBits);
+	public static uint32 GetMask(ObjectLayer objectLayer) => (uint32)(objectLayer >> (int)NumBits);
 
 	/// <summary>
 	/// Returns true if two layers can collide
 	/// </summary>
 	public override bool ShouldCollide(ObjectLayer object1, ObjectLayer object2)
 	{
-		return (sGetGroup(object1) & sGetMask(object2)) != 0
-			&& (sGetGroup(object2) & sGetMask(object1)) != 0;
+		return (GetGroup(object1) & GetMask(object2)) != 0
+			&& (GetGroup(object2) & GetMask(object1)) != 0;
 	}
 }

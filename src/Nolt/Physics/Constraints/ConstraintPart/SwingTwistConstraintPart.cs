@@ -169,7 +169,7 @@ public struct SwingTwistConstraintPart
 	/// Helper function to determine if we're clamped against the min or max limit
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool sDistanceToMinShorter(float deltaMin, float deltaMax)
+	public static bool DistanceToMinShorter(float deltaMin, float deltaMax)
 	{
 		// We're outside of the limits, get actual delta to min/max range
 		// Note that a swing/twist of -1 and 1 represent the same angle, so if the difference is bigger than 1, the shortest angle is the other way around (2 - difference)
@@ -208,7 +208,7 @@ public struct SwingTwistConstraintPart
 		{
 			// Twist axis is locked, clamp whenever twist is not identity
 			clampedAxis |= twist.GetX() != 0.0f ? (ClampedTwistMin | ClampedTwistMax) : 0;
-			twist = Quat.sIdentity();
+			twist = Quat.Identity();
 		}
 		else if ((_rotationFlags & TwistXFree) == 0)
 		{
@@ -218,7 +218,7 @@ public struct SwingTwistConstraintPart
 			if (deltaMin > 0.0f || deltaMax > 0.0f)
 			{
 				// Pick the twist that corresponds to the smallest delta
-				if (sDistanceToMinShorter(deltaMin, deltaMax))
+				if (DistanceToMinShorter(deltaMin, deltaMax))
 				{
 					twist = new Quat(_sinTwistHalfMinAngle, 0, 0, _cosTwistHalfMinAngle);
 					clampedAxis |= ClampedTwistMin;
@@ -239,7 +239,7 @@ public struct SwingTwistConstraintPart
 				// Both swing Y and Z are disabled, no degrees of freedom in swing
 				clampedAxis |= swing.GetY() != 0.0f ? (ClampedSwingYMin | ClampedSwingYMax) : 0;
 				clampedAxis |= swing.GetZ() != 0.0f ? (ClampedSwingZMin | ClampedSwingZMax) : 0;
-				swing = Quat.sIdentity();
+				swing = Quat.Identity();
 			}
 			else
 			{
@@ -250,7 +250,7 @@ public struct SwingTwistConstraintPart
 				if (deltaMin > 0.0f || deltaMax > 0.0f)
 				{
 					// Pick the swing that corresponds to the smallest delta
-					if (sDistanceToMinShorter(deltaMin, deltaMax))
+					if (DistanceToMinShorter(deltaMin, deltaMax))
 					{
 						swing = new Quat(0, 0, _sinSwingZHalfMinAngle, _cosSwingZHalfMinAngle);
 						clampedAxis |= ClampedSwingZMin;
@@ -277,7 +277,7 @@ public struct SwingTwistConstraintPart
 			if (deltaMin > 0.0f || deltaMax > 0.0f)
 			{
 				// Pick the swing that corresponds to the smallest delta
-				if (sDistanceToMinShorter(deltaMin, deltaMax))
+				if (DistanceToMinShorter(deltaMin, deltaMax))
 				{
 					swing = new Quat(0, _sinSwingYHalfMinAngle, 0, _cosSwingYHalfMinAngle);
 					clampedAxis |= ClampedSwingYMin;
@@ -316,10 +316,10 @@ public struct SwingTwistConstraintPart
 				// q = Quat::sRotation(Vec3::sAxisZ(), z) * Quat::sRotation(Vec3::sAxisY(), y)
 				// [q.x, q.y, q.z, q.w] = [-sin(y / 2) * sin(z / 2), sin(y / 2) * cos(z / 2), cos(y / 2) * sin(z / 2), cos(y / 2) * cos(z / 2)]
 				// So we can calculate y / 2 = atan2(q.y, q.w) and z / 2 = atan2(q.z, q.w)
-				Vec4 halfAngle = Vec4.sATan2(swing.GetXYZW().Swizzle(SWIZZLE_Y, SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_Z), swing.GetXYZW().SplatW());
+				Vec4 halfAngle = Vec4.ATan2(swing.GetXYZW().Swizzle(SWIZZLE_Y, SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_Z), swing.GetXYZW().SplatW());
 				Vec4 minHalfAngle = new(_swingYHalfMinAngle, _swingYHalfMinAngle, _swingZHalfMinAngle, _swingZHalfMinAngle);
 				Vec4 maxHalfAngle = new(_swingYHalfMaxAngle, _swingYHalfMaxAngle, _swingZHalfMaxAngle, _swingZHalfMaxAngle);
-				Vec4 clampedHalfAngle = Vec4.sMin(Vec4.sMax(halfAngle, minHalfAngle), maxHalfAngle);
+				Vec4 clampedHalfAngle = Vec4.Min(Vec4.Max(halfAngle, minHalfAngle), maxHalfAngle);
 				UVec4 unclamped = Vec4.sEquals(halfAngle, clampedHalfAngle);
 				if (!unclamped.TestAllTrue())
 				{
@@ -526,7 +526,7 @@ public struct SwingTwistConstraintPart
 		{
 			RotationEulerConstraintPart part = new();
 			Quat invInitialOrientation = constraintToBody2 * (constraintToBody1 * qSwing * qTwist).Conjugated();
-			part.CalculateConstraintProperties(body1, Mat44.sRotation(body1.GetRotation()), body2, Mat44.sRotation(body2.GetRotation()));
+			part.CalculateConstraintProperties(body1, Mat44.Rotation(body1.GetRotation()), body2, Mat44.Rotation(body2.GetRotation()));
 			return part.SolvePositionConstraint(body1, body2, invInitialOrientation, baumgarte);
 		}
 

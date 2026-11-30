@@ -28,17 +28,17 @@ public struct Plane
 	/// Create from point and normal
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Plane sFromPointAndNormal(Vec3Arg point, Vec3Arg normal) => new Plane(new Vec4(normal, -normal.Dot(point)));
+	public static Plane FromPointAndNormal(Vec3Arg point, Vec3Arg normal) => new Plane(new Vec4(normal, -normal.Dot(point)));
 
 	/// <summary>
 	/// Create from point and normal, double precision version that more accurately calculates the plane constant
 	/// </summary>
-	public static Plane sFromPointAndNormal(DVec3Arg point, Vec3Arg normal) => new Plane(new Vec4(normal, -(float)(new DVec3(normal).Dot(point))));
+	public static Plane FromPointAndNormal(DVec3Arg point, Vec3Arg normal) => new Plane(new Vec4(normal, -(float)(new DVec3(normal).Dot(point))));
 
 	/// <summary>
 	/// Create from 3 counter clockwise points
 	/// </summary>
-	public static Plane sFromPointsCCW(Vec3Arg v1, Vec3Arg v2, Vec3Arg v3) => sFromPointAndNormal(v1, (v2 - v1).Cross(v3 - v1).Normalized());
+	public static Plane FromPointsCCW(Vec3Arg v1, Vec3Arg v2, Vec3Arg v3) => FromPointAndNormal(v1, (v2 - v1).Cross(v3 - v1).Normalized());
 
 	// Properties
 	public readonly Vec3 GetNormal() => new Vec3(_normalAndConstant);
@@ -58,7 +58,7 @@ public struct Plane
 	/// Offset the plane (positive value means move it in the direction of the plane normal)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Plane Offset(float distance) => new Plane(_normalAndConstant - new Vec4(Vec3.sZero(), distance));
+	public readonly Plane Offset(float distance) => new Plane(_normalAndConstant - new Vec4(Vec3.Zero(), distance));
 
 	/// <summary>
 	/// Transform the plane by a matrix
@@ -93,7 +93,7 @@ public struct Plane
 	/// Returns intersection point between 3 planes
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool sIntersectPlanes(in Plane p1, in Plane p2, in Plane p3, out Vec3 point)
+	public static bool IntersectPlanes(in Plane p1, in Plane p2, in Plane p3, out Vec3 point)
 	{
 		point = default;
 

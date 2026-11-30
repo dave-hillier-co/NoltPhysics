@@ -30,7 +30,7 @@ public class EPATests
 
 		// Use EPA algorithm. Don't use convex radius to avoid EPA being skipped because the inner hulls are not touching.
 		EPAPenetrationDepth epa = new();
-		Vec3 v1 = Vec3.sAxisX();
+		Vec3 v1 = Vec3.AxisX();
 		Vec3 pa1;
 		Vec3 pb1;
 		bool intersect1 = epa.GetPenetrationDepth(ref transformedBox, ref transformedBox, 0.0f, ref transformedSphere, ref transformedSphere, 0.0f, 1.0e-2f, FLT_EPSILON, ref v1, out pa1, out pb1);
@@ -44,7 +44,7 @@ public class EPATests
 		if (intersect1 && intersect2)
 		{
 			// Analytical solution of contact on B
-			Vec3 pb2 = sphere.GetCenter() - sphere.GetRadius() * v2.NormalizedOr(Vec3.sZero());
+			Vec3 pb2 = sphere.GetCenter() - sphere.GetRadius() * v2.NormalizedOr(Vec3.Zero());
 
 			// Transform analytical solution
 			v2 = matrix.Multiply3x3(v2);
@@ -126,12 +126,12 @@ public class EPATests
 	public void TestEPASphereBox()
 	{
 		// Test identity transform
-		CollideBoxesWithSpheres(Mat44.sIdentity());
+		CollideBoxesWithSpheres(Mat44.Identity());
 
 		// Test some random rotations/translations
 		UnitTestRandom random = new();
 		for (int i = 0; i < 10; ++i)
-			CollideBoxesWithSpheres(Mat44.sRotationTranslation(Quat.sRandom(random), Vec3.sRandom(random)));
+			CollideBoxesWithSpheres(Mat44.RotationTranslation(Quat.Random(random), Vec3.Random(random)));
 	}
 
 	[Fact]
@@ -141,7 +141,7 @@ public class EPATests
 		// In this case the Minkowski sum is a sphere which means the EPA algorithm will be building a convex hull of a full sphere and run out of triangles resulting in a pretty bad approximation
 		Sphere sphere = new(new Vec3(1, 2, 3), 2.0f);
 		EPAPenetrationDepth epa = new();
-		Vec3 v = Vec3.sAxisX();
+		Vec3 v = Vec3.AxisX();
 		Vec3 pa;
 		Vec3 pb;
 		CHECK(epa.GetPenetrationDepth(ref sphere, ref sphere, 0.0f, ref sphere, ref sphere, 0.0f, 1.0e-4f, FLT_EPSILON, ref v, out pa, out pb));
@@ -163,7 +163,7 @@ public class EPATests
 		Sphere sphere1 = new(new Vec3(1, 2, 3), 2.0f);
 		Sphere sphere2 = new(new Vec3(1.1f, 2, 3), 1.8f);
 		EPAPenetrationDepth epa = new();
-		Vec3 v = Vec3.sAxisX();
+		Vec3 v = Vec3.AxisX();
 		Vec3 pa;
 		Vec3 pb;
 		CHECK(epa.GetPenetrationDepth(ref sphere1, ref sphere1, 0.0f, ref sphere2, ref sphere2, 0.0f, 1.0e-4f, FLT_EPSILON, ref v, out pa, out pb));
@@ -187,7 +187,7 @@ public class EPATests
 		Vec3 pa = invalid;
 		Vec3 pb = invalid;
 		Vec3 normal = invalid;
-		CHECK(!epa.CastShape(Mat44.sTranslation(new Vec3(-10, 2.1f, 0)), new Vec3(20, 0, 0), 1.0e-4f, 1.0e-4f, ref sphere, ref sphere, 0.0f, 0.0f, true, ref lambda, ref pa, ref pb, ref normal));
+		CHECK(!epa.CastShape(Mat44.Translation(new Vec3(-10, 2.1f, 0)), new Vec3(20, 0, 0), 1.0e-4f, 1.0e-4f, ref sphere, ref sphere, 0.0f, 0.0f, true, ref lambda, ref pa, ref pb, ref normal));
 		CHECK(lambda == 1.0f + FLT_EPSILON); // Check input values didn't change
 		CHECK(pa == invalid);
 		CHECK(pb == invalid);
@@ -204,11 +204,11 @@ public class EPATests
 		Vec3 pa = invalid;
 		Vec3 pb = invalid;
 		Vec3 normal = invalid;
-		CHECK(epa.CastShape(Mat44.sTranslation(new Vec3(-1, 0, 0)), new Vec3(10, 0, 0), 1.0e-4f, 1.0e-4f, ref sphere, ref sphere, 0.0f, 0.0f, true, ref lambda, ref pa, ref pb, ref normal));
+		CHECK(epa.CastShape(Mat44.Translation(new Vec3(-1, 0, 0)), new Vec3(10, 0, 0), 1.0e-4f, 1.0e-4f, ref sphere, ref sphere, 0.0f, 0.0f, true, ref lambda, ref pa, ref pb, ref normal));
 		CHECK(lambda == 0.0f);
-		CHECK_APPROX_EQUAL(pa, Vec3.sZero(), 5.0e-3f);
+		CHECK_APPROX_EQUAL(pa, Vec3.Zero(), 5.0e-3f);
 		CHECK_APPROX_EQUAL(pb, new Vec3(-1, 0, 0), 5.0e-3f);
-		CHECK_APPROX_EQUAL(normal.NormalizedOr(Vec3.sZero()), new Vec3(1, 0, 0), 1.0e-2f);
+		CHECK_APPROX_EQUAL(normal.NormalizedOr(Vec3.Zero()), new Vec3(1, 0, 0), 1.0e-2f);
 	}
 
 	[Fact]
@@ -221,10 +221,10 @@ public class EPATests
 		Vec3 pa = invalid;
 		Vec3 pb = invalid;
 		Vec3 normal = invalid;
-		CHECK(epa.CastShape(Mat44.sTranslation(new Vec3(-10, 0, 0)), new Vec3(20, 0, 0), 1.0e-4f, 1.0e-4f, ref sphere, ref sphere, 0.0f, 0.0f, true, ref lambda, ref pa, ref pb, ref normal));
+		CHECK(epa.CastShape(Mat44.Translation(new Vec3(-10, 0, 0)), new Vec3(20, 0, 0), 1.0e-4f, 1.0e-4f, ref sphere, ref sphere, 0.0f, 0.0f, true, ref lambda, ref pa, ref pb, ref normal));
 		CHECK_APPROX_EQUAL(lambda, 8.0f / 20.0f);
 		CHECK_APPROX_EQUAL(pa, new Vec3(-1, 0, 0));
 		CHECK_APPROX_EQUAL(pb, new Vec3(-1, 0, 0));
-		CHECK_APPROX_EQUAL(normal.NormalizedOr(Vec3.sZero()), new Vec3(1, 0, 0));
+		CHECK_APPROX_EQUAL(normal.NormalizedOr(Vec3.Zero()), new Vec3(1, 0, 0));
 	}
 }

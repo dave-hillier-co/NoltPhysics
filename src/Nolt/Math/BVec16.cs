@@ -100,7 +100,7 @@ public struct BVec16
 	/// Vector with all zeros
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static BVec16 sZero()
+	public static BVec16 Zero()
 	{
 #if JPH_USE_SSE
 		{
@@ -121,7 +121,7 @@ public struct BVec16
 	/// Replicate int inV across all components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static BVec16 sReplicate(uint8 inV)
+	public static BVec16 Replicate(uint8 inV)
 	{
 #if JPH_USE_SSE
 		{
@@ -146,7 +146,7 @@ public struct BVec16
 	/// Load 16 bytes from memory
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static BVec16 sLoadByte16(ReadOnlySpan<uint8> v)
+	public static BVec16 LoadByte16(ReadOnlySpan<uint8> v)
 	{
 #if JPH_USE_SSE
 		{
@@ -196,7 +196,7 @@ public struct BVec16
 	/// Logical or (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static BVec16 sOr(BVec16Arg v1, BVec16Arg v2)
+	public static BVec16 Or(BVec16Arg v1, BVec16Arg v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -217,7 +217,7 @@ public struct BVec16
 	/// Logical xor (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static BVec16 sXor(BVec16Arg v1, BVec16Arg v2)
+	public static BVec16 Xor(BVec16Arg v1, BVec16Arg v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -238,7 +238,7 @@ public struct BVec16
 	/// Logical and (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static BVec16 sAnd(BVec16Arg v1, BVec16Arg v2)
+	public static BVec16 And(BVec16Arg v1, BVec16Arg v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -259,11 +259,11 @@ public struct BVec16
 	/// Logical not (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static BVec16 sNot(BVec16Arg v1)
+	public static BVec16 Not(BVec16Arg v1)
 	{
 #if JPH_USE_SSE
 		{
-			return sXor(v1, sReplicate(0xff));
+			return Xor(v1, Replicate(0xff));
 		}
 #elif JPH_USE_NEON
 		{

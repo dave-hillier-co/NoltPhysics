@@ -26,7 +26,7 @@ public abstract class GroupFilter : SerializableObject, IBinarySaveable<GroupFil
 	/// <summary>
 	/// Creates a GroupFilter of the correct type and restores its contents from the binary stream inStream.
 	/// </summary>
-	public static Result<GroupFilter> sRestoreFromBinaryState(StreamIn stream) => StreamUtils.RestoreObject<GroupFilter>(stream, (inObject, restoreStream) => inObject.RestoreBinaryState(restoreStream));
+	public static Result<GroupFilter> RestoreFromBinaryState(StreamIn stream) => StreamUtils.RestoreObject<GroupFilter>(stream, (inObject, restoreStream) => inObject.RestoreBinaryState(restoreStream));
 
 	// Don't allow (copy) constructing this base class, but allow derived classes to (copy) construct themselves
 

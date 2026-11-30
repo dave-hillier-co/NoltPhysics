@@ -73,7 +73,7 @@ public struct EPAPenetrationDepth
 		/// List of support points
 		/// </summary>
 		// Perf: the per-thread instance, released by the EPAConvexHullBuilder.ScopedRelease in GetPenetrationDepthStepEPA
-		public EPAConvexHullBuilder.Points mY = EPAConvexHullBuilder.Points.sAcquire();
+		public EPAConvexHullBuilder.Points mY = EPAConvexHullBuilder.Points.Acquire();
 
 		[System.Runtime.CompilerServices.InlineArray(MaxPoints)]
 		public struct mP_Array
@@ -285,7 +285,7 @@ public struct EPAPenetrationDepth
 			{
 				// Two vertices, create 3 extra by taking perpendicular axis and rotating it around in 120 degree increments
 				Vec3 axis = (supportPoints.mY.mBase[1] - supportPoints.mY.mBase[0]).Normalized();
-				Mat44 rotation = Mat44.sRotation(axis, DegreesToRadians(120.0f));
+				Mat44 rotation = Mat44.Rotation(axis, DegreesToRadians(120.0f));
 				Vec3 dir1 = axis.GetNormalizedPerpendicular();
 				Vec3 dir2 = rotation * dir1;
 				Vec3 dir3 = rotation * dir2;
@@ -308,7 +308,7 @@ public struct EPAPenetrationDepth
 		// Create hull out of the initial points
 		JPH.Assert(supportPoints.mY.mBase.size() >= 3);
 		// Perf: per-thread instance returned on every exit, see EPAConvexHullBuilder.sAcquire
-		EPAConvexHullBuilder hull = EPAConvexHullBuilder.sAcquire(supportPoints.mY);
+		EPAConvexHullBuilder hull = EPAConvexHullBuilder.Acquire(supportPoints.mY);
 		using EPAConvexHullBuilder.ScopedRelease hullRelease = new(hull, null);
 		hull.Initialize(0, 1, 2);
 		// The loop index has the unsigned size type of the points list, as the source's size_type is unsigned

@@ -116,7 +116,7 @@ public abstract class StreamIn
 		vec.mValue.CopyTo(lanes); // ReadBytes reads into the existing value, which StateRecorder validation compares against
 		ReadBytes(MemoryMarshal.AsBytes(lanes.Slice(0, 3)));
 		vec.mValue = Vector128.Create<float>(lanes);
-		vec = Vec3.sFixW(vec.mValue);
+		vec = Vec3.FixW(vec.mValue);
 	}
 
 	/// <summary>
@@ -129,7 +129,7 @@ public abstract class StreamIn
 		vec.mValue.CopyTo(lanes); // ReadBytes reads into the existing value, which StateRecorder validation compares against
 		ReadBytes(MemoryMarshal.AsBytes(lanes.Slice(0, 3)));
 		vec.mValue = Vector256.Create<double>(lanes);
-		vec = DVec3.sFixW(vec.mValue);
+		vec = DVec3.FixW(vec.mValue);
 	}
 
 	/// <summary>

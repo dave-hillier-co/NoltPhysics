@@ -163,9 +163,9 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 	public override void UnlockModifications() =>
 		// From this point on we allow modifications to the tree again
 #if JPH_ENABLE_ASSERTS
-		PhysicsLock.sUnlock(_updateMutex, _lockContext, EPhysicsLockTypes.BroadPhaseUpdate);
+		PhysicsLock.Unlock(_updateMutex, _lockContext, EPhysicsLockTypes.BroadPhaseUpdate);
 #else
-		PhysicsLock.sUnlock(_updateMutex);
+		PhysicsLock.Unlock(_updateMutex);
 #endif
 
 
@@ -363,9 +363,9 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		// This cannot run concurrently with UpdatePrepare()/UpdateFinalize()
 		if (takeLock)
 #if JPH_ENABLE_ASSERTS
-			PhysicsLock.sLockShared(_updateMutex, _lockContext, EPhysicsLockTypes.BroadPhaseUpdate);
+			PhysicsLock.LockShared(_updateMutex, _lockContext, EPhysicsLockTypes.BroadPhaseUpdate);
 #else
-			PhysicsLock.sLockShared(_updateMutex);
+			PhysicsLock.LockShared(_updateMutex);
 #endif
 		else
 			JPH.Assert(_updateMutex.IsWriteLockHeld);
@@ -396,9 +396,9 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 
 		if (takeLock)
 #if JPH_ENABLE_ASSERTS
-			PhysicsLock.sUnlockShared(_updateMutex, _lockContext, EPhysicsLockTypes.BroadPhaseUpdate);
+			PhysicsLock.UnlockShared(_updateMutex, _lockContext, EPhysicsLockTypes.BroadPhaseUpdate);
 #else
-			PhysicsLock.sUnlockShared(_updateMutex);
+			PhysicsLock.UnlockShared(_updateMutex);
 #endif
 	}
 

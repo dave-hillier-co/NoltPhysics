@@ -22,12 +22,12 @@ public static partial class JPH
 		Vec4 box1Maxz = box1.mMax.SplatZ();
 
 		// Test separation over each axis
-		UVec4 nooverlapx = UVec4.sOr(Vec4.sGreater(box1Minx, box2MaxX), Vec4.sGreater(box2MinX, box1Maxx));
-		UVec4 nooverlapy = UVec4.sOr(Vec4.sGreater(box1Miny, box2MaxY), Vec4.sGreater(box2MinY, box1Maxy));
-		UVec4 nooverlapz = UVec4.sOr(Vec4.sGreater(box1Minz, box2MaxZ), Vec4.sGreater(box2MinZ, box1Maxz));
+		UVec4 nooverlapx = UVec4.Or(Vec4.Greater(box1Minx, box2MaxX), Vec4.Greater(box2MinX, box1Maxx));
+		UVec4 nooverlapy = UVec4.Or(Vec4.Greater(box1Miny, box2MaxY), Vec4.Greater(box2MinY, box1Maxy));
+		UVec4 nooverlapz = UVec4.Or(Vec4.Greater(box1Minz, box2MaxZ), Vec4.Greater(box2MinZ, box1Maxz));
 
 		// Return overlap
-		return UVec4.sNot(UVec4.sOr(UVec4.sOr(nooverlapx, nooverlapy), nooverlapz));
+		return UVec4.Not(UVec4.Or(UVec4.Or(nooverlapx, nooverlapy), nooverlapz));
 	}
 
 	/// <summary>
@@ -39,20 +39,20 @@ public static partial class JPH
 		Vec4 scaleX = scale.SplatX();
 		Vec4 scaledMinX = scaleX * boxMinX;
 		Vec4 scaledMaxX = scaleX * boxMaxX;
-		boundsMinX = Vec4.sMin(scaledMinX, scaledMaxX); // Negative scale can flip min and max
-		boundsMaxX = Vec4.sMax(scaledMinX, scaledMaxX);
+		boundsMinX = Vec4.Min(scaledMinX, scaledMaxX); // Negative scale can flip min and max
+		boundsMaxX = Vec4.Max(scaledMinX, scaledMaxX);
 
 		Vec4 scaleY = scale.SplatY();
 		Vec4 scaledMinY = scaleY * boxMinY;
 		Vec4 scaledMaxY = scaleY * boxMaxY;
-		boundsMinY = Vec4.sMin(scaledMinY, scaledMaxY);
-		boundsMaxY = Vec4.sMax(scaledMinY, scaledMaxY);
+		boundsMinY = Vec4.Min(scaledMinY, scaledMaxY);
+		boundsMaxY = Vec4.Max(scaledMinY, scaledMaxY);
 
 		Vec4 scaleZ = scale.SplatZ();
 		Vec4 scaledMinZ = scaleZ * boxMinZ;
 		Vec4 scaledMaxZ = scaleZ * boxMaxZ;
-		boundsMinZ = Vec4.sMin(scaledMinZ, scaledMaxZ);
-		boundsMaxZ = Vec4.sMax(scaledMinZ, scaledMaxZ);
+		boundsMinZ = Vec4.Min(scaledMinZ, scaledMaxZ);
+		boundsMaxZ = Vec4.Max(scaledMinZ, scaledMaxZ);
 	}
 
 	/// <summary>
@@ -86,12 +86,12 @@ public static partial class JPH
 		Vec4 pointZ = new Vec4(point).SplatZ();
 
 		// Test if point overlaps with box
-		UVec4 overlapx = UVec4.sAnd(Vec4.sGreaterOrEqual(pointX, boxMinX), Vec4.sLessOrEqual(pointX, boxMaxX));
-		UVec4 overlapy = UVec4.sAnd(Vec4.sGreaterOrEqual(pointY, boxMinY), Vec4.sLessOrEqual(pointY, boxMaxY));
-		UVec4 overlapz = UVec4.sAnd(Vec4.sGreaterOrEqual(pointZ, boxMinZ), Vec4.sLessOrEqual(pointZ, boxMaxZ));
+		UVec4 overlapx = UVec4.And(Vec4.GreaterOrEqual(pointX, boxMinX), Vec4.LessOrEqual(pointX, boxMaxX));
+		UVec4 overlapy = UVec4.And(Vec4.GreaterOrEqual(pointY, boxMinY), Vec4.LessOrEqual(pointY, boxMaxY));
+		UVec4 overlapz = UVec4.And(Vec4.GreaterOrEqual(pointZ, boxMinZ), Vec4.LessOrEqual(pointZ, boxMaxZ));
 
 		// Test if all are overlapping
-		return UVec4.sAnd(UVec4.sAnd(overlapx, overlapy), overlapz);
+		return UVec4.And(UVec4.And(overlapx, overlapy), overlapz);
 	}
 
 	/// <summary>
@@ -114,7 +114,7 @@ public static partial class JPH
 		// Compute common subexpressions. Add in an epsilon term to
 		// counteract arithmetic errors when two edges are parallel and
 		// their cross product is (near) null (see text for details)
-		Vec3 epsilon = Vec3.sReplicate(inEpsilon);
+		Vec3 epsilon = Vec3.Replicate(inEpsilon);
 		Unsafe.SkipInit(out Vec3x3 absR);
 		absR[0] = orientation.GetAxisX().Abs() + epsilon;
 		absR[1] = orientation.GetAxisY().Abs() + epsilon;
@@ -140,61 +140,61 @@ public static partial class JPH
 		{
 			ra = aHalfExtents[i];
 			rb = bHalfExtentsX * absR[0][(uint)i] + bHalfExtentsY * absR[1][(uint)i] + bHalfExtentsZ * absR[2][(uint)i];
-			overlaps = UVec4.sAnd(overlaps, Vec4.sLessOrEqual(t[i].Abs(), ra + rb));
+			overlaps = UVec4.And(overlaps, Vec4.LessOrEqual(t[i].Abs(), ra + rb));
 		}
 
 		// Test axes L = B0, L = B1, L = B2
 		for (int i = 0; i < 3; i++)
 		{
 			ra = aHalfExtents[0] * absR[i][0] + aHalfExtents[1] * absR[i][1] + aHalfExtents[2] * absR[i][2];
-			rb = Vec4.sReplicate(halfExtents[(uint)i]);
-			overlaps = UVec4.sAnd(overlaps, Vec4.sLessOrEqual((t[0] * orientation[0, (uint)i] + t[1] * orientation[1, (uint)i] + t[2] * orientation[2, (uint)i]).Abs(), ra + rb));
+			rb = Vec4.Replicate(halfExtents[(uint)i]);
+			overlaps = UVec4.And(overlaps, Vec4.LessOrEqual((t[0] * orientation[0, (uint)i] + t[1] * orientation[1, (uint)i] + t[2] * orientation[2, (uint)i]).Abs(), ra + rb));
 		}
 
 		// Test axis L = A0 x B0
 		ra = aHalfExtents[1] * absR[0][2] + aHalfExtents[2] * absR[0][1];
 		rb = bHalfExtentsY * absR[2][0] + bHalfExtentsZ * absR[1][0];
-		overlaps = UVec4.sAnd(overlaps, Vec4.sLessOrEqual((t[2] * orientation[1, 0] - t[1] * orientation[2, 0]).Abs(), ra + rb));
+		overlaps = UVec4.And(overlaps, Vec4.LessOrEqual((t[2] * orientation[1, 0] - t[1] * orientation[2, 0]).Abs(), ra + rb));
 
 		// Test axis L = A0 x B1
 		ra = aHalfExtents[1] * absR[1][2] + aHalfExtents[2] * absR[1][1];
 		rb = bHalfExtentsX * absR[2][0] + bHalfExtentsZ * absR[0][0];
-		overlaps = UVec4.sAnd(overlaps, Vec4.sLessOrEqual((t[2] * orientation[1, 1] - t[1] * orientation[2, 1]).Abs(), ra + rb));
+		overlaps = UVec4.And(overlaps, Vec4.LessOrEqual((t[2] * orientation[1, 1] - t[1] * orientation[2, 1]).Abs(), ra + rb));
 
 		// Test axis L = A0 x B2
 		ra = aHalfExtents[1] * absR[2][2] + aHalfExtents[2] * absR[2][1];
 		rb = bHalfExtentsX * absR[1][0] + bHalfExtentsY * absR[0][0];
-		overlaps = UVec4.sAnd(overlaps, Vec4.sLessOrEqual((t[2] * orientation[1, 2] - t[1] * orientation[2, 2]).Abs(), ra + rb));
+		overlaps = UVec4.And(overlaps, Vec4.LessOrEqual((t[2] * orientation[1, 2] - t[1] * orientation[2, 2]).Abs(), ra + rb));
 
 		// Test axis L = A1 x B0
 		ra = aHalfExtents[0] * absR[0][2] + aHalfExtents[2] * absR[0][0];
 		rb = bHalfExtentsY * absR[2][1] + bHalfExtentsZ * absR[1][1];
-		overlaps = UVec4.sAnd(overlaps, Vec4.sLessOrEqual((t[0] * orientation[2, 0] - t[2] * orientation[0, 0]).Abs(), ra + rb));
+		overlaps = UVec4.And(overlaps, Vec4.LessOrEqual((t[0] * orientation[2, 0] - t[2] * orientation[0, 0]).Abs(), ra + rb));
 
 		// Test axis L = A1 x B1
 		ra = aHalfExtents[0] * absR[1][2] + aHalfExtents[2] * absR[1][0];
 		rb = bHalfExtentsX * absR[2][1] + bHalfExtentsZ * absR[0][1];
-		overlaps = UVec4.sAnd(overlaps, Vec4.sLessOrEqual((t[0] * orientation[2, 1] - t[2] * orientation[0, 1]).Abs(), ra + rb));
+		overlaps = UVec4.And(overlaps, Vec4.LessOrEqual((t[0] * orientation[2, 1] - t[2] * orientation[0, 1]).Abs(), ra + rb));
 
 		// Test axis L = A1 x B2
 		ra = aHalfExtents[0] * absR[2][2] + aHalfExtents[2] * absR[2][0];
 		rb = bHalfExtentsX * absR[1][1] + bHalfExtentsY * absR[0][1];
-		overlaps = UVec4.sAnd(overlaps, Vec4.sLessOrEqual((t[0] * orientation[2, 2] - t[2] * orientation[0, 2]).Abs(), ra + rb));
+		overlaps = UVec4.And(overlaps, Vec4.LessOrEqual((t[0] * orientation[2, 2] - t[2] * orientation[0, 2]).Abs(), ra + rb));
 
 		// Test axis L = A2 x B0
 		ra = aHalfExtents[0] * absR[0][1] + aHalfExtents[1] * absR[0][0];
 		rb = bHalfExtentsY * absR[2][2] + bHalfExtentsZ * absR[1][2];
-		overlaps = UVec4.sAnd(overlaps, Vec4.sLessOrEqual((t[1] * orientation[0, 0] - t[0] * orientation[1, 0]).Abs(), ra + rb));
+		overlaps = UVec4.And(overlaps, Vec4.LessOrEqual((t[1] * orientation[0, 0] - t[0] * orientation[1, 0]).Abs(), ra + rb));
 
 		// Test axis L = A2 x B1
 		ra = aHalfExtents[0] * absR[1][1] + aHalfExtents[1] * absR[1][0];
 		rb = bHalfExtentsX * absR[2][2] + bHalfExtentsZ * absR[0][2];
-		overlaps = UVec4.sAnd(overlaps, Vec4.sLessOrEqual((t[1] * orientation[0, 1] - t[0] * orientation[1, 1]).Abs(), ra + rb));
+		overlaps = UVec4.And(overlaps, Vec4.LessOrEqual((t[1] * orientation[0, 1] - t[0] * orientation[1, 1]).Abs(), ra + rb));
 
 		// Test axis L = A2 x B2
 		ra = aHalfExtents[0] * absR[2][1] + aHalfExtents[1] * absR[2][0];
 		rb = bHalfExtentsX * absR[1][2] + bHalfExtentsY * absR[0][2];
-		overlaps = UVec4.sAnd(overlaps, Vec4.sLessOrEqual((t[1] * orientation[0, 2] - t[0] * orientation[1, 2]).Abs(), ra + rb));
+		overlaps = UVec4.And(overlaps, Vec4.LessOrEqual((t[1] * orientation[0, 2] - t[0] * orientation[1, 2]).Abs(), ra + rb));
 
 		// Return if the OBB vs AABBs are intersecting
 		return overlaps;
@@ -213,9 +213,9 @@ public static partial class JPH
 	public static Vec4 AABox4DistanceSqToPoint(Vec4Arg pointX, Vec4Arg pointY, Vec4Arg pointZ, Vec4Arg boxMinX, Vec4Arg boxMinY, Vec4Arg boxMinZ, Vec4Arg boxMaxX, Vec4Arg boxMaxY, Vec4Arg boxMaxZ)
 	{
 		// Get closest point on box
-		Vec4 closestX = Vec4.sMin(Vec4.sMax(pointX, boxMinX), boxMaxX);
-		Vec4 closestY = Vec4.sMin(Vec4.sMax(pointY, boxMinY), boxMaxY);
-		Vec4 closestZ = Vec4.sMin(Vec4.sMax(pointZ, boxMinZ), boxMaxZ);
+		Vec4 closestX = Vec4.Min(Vec4.Max(pointX, boxMinX), boxMaxX);
+		Vec4 closestY = Vec4.Min(Vec4.Max(pointY, boxMinY), boxMaxY);
+		Vec4 closestZ = Vec4.Min(Vec4.Max(pointZ, boxMinZ), boxMaxZ);
 
 		// Return the squared distance between the box and point
 		Vec4 dx = closestX - pointX;
@@ -238,14 +238,14 @@ public static partial class JPH
 	{
 		// Test the distance from the center of the sphere to the box is smaller than the radius
 		Vec4 distanceSq = AABox4DistanceSqToPoint(centerX, centerY, centerZ, boxMinX, boxMinY, boxMinZ, boxMaxX, boxMaxY, boxMaxZ);
-		return Vec4.sLessOrEqual(distanceSq, radiusSq);
+		return Vec4.LessOrEqual(distanceSq, radiusSq);
 	}
 
 	/// <summary>
 	/// Test 4 AABoxes vs a sphere
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 AABox4VsSphere(Vec3Arg center, float radiusSq, Vec4Arg boxMinX, Vec4Arg boxMinY, Vec4Arg boxMinZ, Vec4Arg boxMaxX, Vec4Arg boxMaxY, Vec4Arg boxMaxZ) => AABox4VsSphere(center.SplatX(), center.SplatY(), center.SplatZ(), Vec4.sReplicate(radiusSq), boxMinX, boxMinY, boxMinZ, boxMaxX, boxMaxY, boxMaxZ);
+	public static UVec4 AABox4VsSphere(Vec3Arg center, float radiusSq, Vec4Arg boxMinX, Vec4Arg boxMinY, Vec4Arg boxMinZ, Vec4Arg boxMaxX, Vec4Arg boxMaxY, Vec4Arg boxMaxZ) => AABox4VsSphere(center.SplatX(), center.SplatY(), center.SplatZ(), Vec4.Replicate(radiusSq), boxMinX, boxMinY, boxMinZ, boxMaxX, boxMaxY, boxMaxZ);
 
 	// Port: three-element local arrays of AABox4VsBox
 	[System.Runtime.CompilerServices.InlineArray(3)] private struct Vec4x3 { private Vec4 _element0; }

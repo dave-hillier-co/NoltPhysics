@@ -84,13 +84,13 @@ public sealed class PathConstraintSettings : TwoBodyConstraintSettings
 	/// The position of the path start relative to world transform of body 1
 	/// </summary>
 	[Serialize(1)]
-	public Vec3 mPathPosition = Vec3.sZero();
+	public Vec3 mPathPosition = Vec3.Zero();
 
 	/// <summary>
 	/// The rotation of the path start relative to world transform of body 1
 	/// </summary>
 	[Serialize(2)]
-	public Quat mPathRotation = Quat.sIdentity();
+	public Quat mPathRotation = Quat.Identity();
 
 	/// <summary>
 	/// The fraction along the path that corresponds to the initial position of body 2. Usually this is 0, the beginning of the path. But if you want to start an object halfway the path you can calculate this with mPath-&gt;GetClosestPoint(point on path to attach body to).
@@ -121,7 +121,7 @@ public sealed class PathConstraintSettings : TwoBodyConstraintSettings
 	{
 		base.RestoreBinaryState(stream);
 
-		Result<PathConstraintPath> result = PathConstraintPath.sRestoreFromBinaryState(stream);
+		Result<PathConstraintPath> result = PathConstraintPath.RestoreFromBinaryState(stream);
 		if (!result.HasError())
 			mPath = result.Get();
 		stream.Read(ref mPathPosition);
@@ -149,7 +149,7 @@ public sealed class PathConstraint : TwoBodyConstraint
 		_positionMotorSettings = settings.mPositionMotorSettings;
 
 		// Calculate transform that takes us from the path start to center of mass space of body 1
-		_pathToBody1 = Mat44.sRotationTranslation(settings.mPathRotation, settings.mPathPosition - body1.GetShape().GetCenterOfMass());
+		_pathToBody1 = Mat44.RotationTranslation(settings.mPathRotation, settings.mPathPosition - body1.GetShape().GetCenterOfMass());
 
 		SetPath(settings.mPath, settings.mPathFraction);
 	}
@@ -418,7 +418,7 @@ public sealed class PathConstraint : TwoBodyConstraint
 
 			// Calculate initial orientation
 			if (_rotationConstraintType == EPathRotationConstraintType.FullyConstrained)
-				_invInitialOrientation = RotationEulerConstraintPart.sGetInvInitialOrientation(mBody1, mBody2);
+				_invInitialOrientation = RotationEulerConstraintPart.GetInvInitialOrientation(mBody1, mBody2);
 		}
 	}
 
@@ -551,7 +551,7 @@ public sealed class PathConstraint : TwoBodyConstraint
 			// RotationBody2 = RotationBody1 * InitialOrientation <=> InitialOrientation^-1 = RotationBody2^-1 * RotationBody1
 			// We can express RotationBody2 in terms of RotationBody1: RotationBody2 = RotationBody1 * PathToBody1 * RotationClosestPointOnPath * PathToBody2^-1
 			// Combining these two: InitialOrientation^-1 = PathToBody2 * (PathToBody1 * RotationClosestPointOnPath)^-1
-			_invInitialOrientation = _pathToBody2.Multiply3x3RightTransposed(_pathToBody1.Multiply3x3(new Mat44(new Vec4(pathTangent, 0), new Vec4(pathBinormal, 0), new Vec4(pathNormal, 0), Vec4.sZero()))).GetQuaternion();
+			_invInitialOrientation = _pathToBody2.Multiply3x3RightTransposed(_pathToBody1.Multiply3x3(new Mat44(new Vec4(pathTangent, 0), new Vec4(pathBinormal, 0), new Vec4(pathNormal, 0), Vec4.Zero()))).GetQuaternion();
 			goto case EPathRotationConstraintType.FullyConstrained;
 
 		case EPathRotationConstraintType.FullyConstrained:

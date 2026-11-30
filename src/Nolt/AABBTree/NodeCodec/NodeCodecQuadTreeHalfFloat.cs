@@ -305,12 +305,12 @@ public struct NodeCodecQuadTreeHalfFloat
 		/// <summary>
 		/// Get the amount of bits needed to store an ID to a triangle block
 		/// </summary>
-		public static uint sTriangleBlockIDBits(in Header header) => header.mBlockIDBits;
+		public static uint TriangleBlockIDBits(in Header header) => header.mBlockIDBits;
 
 		/// <summary>
 		/// Convert a triangle block ID to the start of the triangle buffer
 		/// </summary>
-		public static ReadOnlySpan<byte> sGetTriangleBlockStart(ReadOnlySpan<byte> bufferStart, uint triangleBlockID) => bufferStart.Slice((int)(triangleBlockID << OFFSET_NON_SIGNIFICANT_BITS));
+		public static ReadOnlySpan<byte> GetTriangleBlockStart(ReadOnlySpan<byte> bufferStart, uint triangleBlockID) => bufferStart.Slice((int)(triangleBlockID << OFFSET_NON_SIGNIFICANT_BITS));
 
 		public DecodingContext() { }
 
@@ -346,17 +346,17 @@ public struct NodeCodecQuadTreeHalfFloat
 					ReadOnlySpan<byte> node = bufferStart.Slice((int)(nodeProperties << OFFSET_NON_SIGNIFICANT_BITS));
 
 					// Unpack bounds
-					UVec4 boundsMinxy = UVec4.sLoadInt4(MemoryMarshal.Cast<byte, uint>(node));
+					UVec4 boundsMinxy = UVec4.LoadInt4(MemoryMarshal.Cast<byte, uint>(node));
 					HalfFloatConversion.ToFloatLowerUpper(boundsMinxy, out Vec4 boundsMinx, out Vec4 boundsMiny);
 
-					UVec4 boundsMinzmaxx = UVec4.sLoadInt4(MemoryMarshal.Cast<byte, uint>(node.Slice(16)));
+					UVec4 boundsMinzmaxx = UVec4.LoadInt4(MemoryMarshal.Cast<byte, uint>(node.Slice(16)));
 					HalfFloatConversion.ToFloatLowerUpper(boundsMinzmaxx, out Vec4 boundsMinz, out Vec4 boundsMaxx);
 
-					UVec4 boundsMaxyz = UVec4.sLoadInt4(MemoryMarshal.Cast<byte, uint>(node.Slice(32)));
+					UVec4 boundsMaxyz = UVec4.LoadInt4(MemoryMarshal.Cast<byte, uint>(node.Slice(32)));
 					HalfFloatConversion.ToFloatLowerUpper(boundsMaxyz, out Vec4 boundsMaxy, out Vec4 boundsMaxz);
 
 					// Load properties for 4 children
-					UVec4 properties = UVec4.sLoadInt4(MemoryMarshal.Cast<byte, uint>(node.Slice(48)));
+					UVec4 properties = UVec4.LoadInt4(MemoryMarshal.Cast<byte, uint>(node.Slice(48)));
 
 					// Check which sub nodes to visit
 					int numResults = visitor.VisitNodes(boundsMinx, boundsMiny, boundsMinz, boundsMaxx, boundsMaxy, boundsMaxz, ref properties, _top);
@@ -371,7 +371,7 @@ public struct NodeCodecQuadTreeHalfFloat
 				{
 					// Node contains triangles, do individual tests
 					uint32 triangleBlockId = nodeProperties & OFFSET_MASK;
-					ReadOnlySpan<byte> triangles = sGetTriangleBlockStart(bufferStart, triangleBlockId);
+					ReadOnlySpan<byte> triangles = GetTriangleBlockStart(bufferStart, triangleBlockId);
 
 					visitor.VisitTriangles(triangleContext, triangles, (int)triCount, triangleBlockId);
 				}

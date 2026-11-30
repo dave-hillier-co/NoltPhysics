@@ -29,7 +29,7 @@ public interface IKeyEqual<Key>
 /// </summary>
 public interface IHashTableDetail<Key, KeyValue>
 {
-	static abstract ref readonly Key sGetKey(in KeyValue keyValue);
+	static abstract ref readonly Key GetKey(in KeyValue keyValue);
 }
 
 /// <summary>
@@ -75,7 +75,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 	// repeated in both (flattened bases). C# has no operator -> and operator *, they are GetValue().
 
 	// Get the maximum number of elements that we can support given a number of buckets
-	private static uint32 sGetMaxLoad(uint32 bucketCount) => (uint32)((MaxLoadFactorNumerator * bucketCount) / MaxLoadFactorDenominator);
+	private static uint32 GetMaxLoad(uint32 bucketCount) => (uint32)((MaxLoadFactorNumerator * bucketCount) / MaxLoadFactorDenominator);
 
 	// Update the control value for a bucket
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -112,7 +112,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		Assert(_data == null);
 
 		_maxSize = maxSize;
-		_loadLeft = sGetMaxLoad(maxSize);
+		_loadLeft = GetMaxLoad(maxSize);
 		// Port: two arrays, the second with 15 bytes added to mirror the first 15 bytes of the control values.
 		// cNeedsAlignedAllocate has no counterpart: managed arrays are aligned.
 		_data = new KeyValue[_maxSize];
@@ -166,7 +166,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 				{
 					uint32 index;
 					ref KeyValue element = ref oldData[i];
-					bool inserted = InsertKey(HashTableDetail.sGetKey(element), out index, true);
+					bool inserted = InsertKey(HashTableDetail.GetKey(element), out index, true);
 					Assert(inserted);
 					_data![index] = element;
 					element = default!;
@@ -198,7 +198,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 				Assert(false);
 
 			// Decide if we need to clean up all tombstones or if we need to grow the map
-			uint32 numDeleted = sGetMaxLoad(_maxSize) - _size;
+			uint32 numDeleted = GetMaxLoad(_maxSize) - _size;
 			if (numDeleted * MaxDeletedElementsDenominator > _maxSize * MaxDeletedElementsNumerator)
 				rehash(0);
 			else
@@ -226,14 +226,14 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		// Linear probing
 		KeyEqual equal = default;
 		uint32 bucketMask = _maxSize - 1;
-		BVec16 control16 = BVec16.sReplicate(control);
-		BVec16 bucketEmpty = BVec16.sZero();
-		BVec16 bucketDeleted = BVec16.sReplicate(BucketDeleted);
+		BVec16 control16 = BVec16.Replicate(control);
+		BVec16 bucketEmpty = BVec16.Zero();
+		BVec16 bucketDeleted = BVec16.Replicate(BucketDeleted);
 		for (; ; )
 		{
 			// Read 16 control values (note that we added 15 bytes at the end of the control values that mirror the first 15 bytes)
 			// Port: the 16 bytes are a span of the control array
-			BVec16 controlBytes = BVec16.sLoadByte16(new ReadOnlySpan<uint8>(_control, (int)index, 16));
+			BVec16 controlBytes = BVec16.LoadByte16(new ReadOnlySpan<uint8>(_control, (int)index, 16));
 
 			// Check if we must find the element before we can insert
 			if (!InsertAfterGrow)
@@ -260,7 +260,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 					localIndex &= bucketMask;
 
 					// We found a bucket with same control value
-					if (equal.Invoke(HashTableDetail.sGetKey(_data![localIndex]), key))
+					if (equal.Invoke(HashTableDetail.GetKey(_data![localIndex]), key))
 					{
 						// Element already exists
 						outIndex = localIndex;
@@ -569,7 +569,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		_size = 0;
 
 		// If there are elements that are not marked cBucketEmpty, we reset them
-		uint32 maxLoad = sGetMaxLoad(_maxSize);
+		uint32 maxLoad = GetMaxLoad(_maxSize);
 		if (_loadLeft != maxLoad)
 		{
 			// Reset all control bytes
@@ -668,7 +668,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 	public (iterator, bool) insert(in KeyValue value)
 	{
 		uint32 index;
-		bool inserted = InsertKey(HashTableDetail.sGetKey(value), out index);
+		bool inserted = InsertKey(HashTableDetail.GetKey(value), out index);
 		if (inserted)
 			_data![index] = value;
 		return (new iterator(this, index), inserted);
@@ -691,13 +691,13 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		// Linear probing
 		KeyEqual equal = default;
 		uint32 bucketMask = _maxSize - 1;
-		BVec16 control16 = BVec16.sReplicate(control);
-		BVec16 bucketEmpty = BVec16.sZero();
+		BVec16 control16 = BVec16.Replicate(control);
+		BVec16 bucketEmpty = BVec16.Zero();
 		for (; ; )
 		{
 			// Read 16 control values
 			// (note that we added 15 bytes at the end of the control values that mirror the first 15 bytes)
-			BVec16 controlBytes = BVec16.sLoadByte16(new ReadOnlySpan<uint8>(_control, (int)index, 16));
+			BVec16 controlBytes = BVec16.LoadByte16(new ReadOnlySpan<uint8>(_control, (int)index, 16));
 
 			// Check for the control value we're looking for
 			// Note that when deleting we can create empty buckets instead of deleted buckets.
@@ -721,7 +721,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 				localIndex &= bucketMask;
 
 				// We found a bucket with same control value
-				if (equal.Invoke(HashTableDetail.sGetKey(_data![localIndex]), key))
+				if (equal.Invoke(HashTableDetail.GetKey(_data![localIndex]), key))
 				{
 					// Element found
 					return new const_iterator(this, localIndex);
@@ -754,9 +754,9 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 
 		// Read 16 control values before and after the current index
 		// (note that we added 15 bytes at the end of the control values that mirror the first 15 bytes)
-		BVec16 controlBytesBefore = BVec16.sLoadByte16(new ReadOnlySpan<uint8>(_control, (int)((iterator.mIndex - 16) & (_maxSize - 1)), 16));
-		BVec16 controlBytesAfter = BVec16.sLoadByte16(new ReadOnlySpan<uint8>(_control, (int)iterator.mIndex, 16));
-		BVec16 bucketEmpty = BVec16.sZero();
+		BVec16 controlBytesBefore = BVec16.LoadByte16(new ReadOnlySpan<uint8>(_control, (int)((iterator.mIndex - 16) & (_maxSize - 1)), 16));
+		BVec16 controlBytesAfter = BVec16.LoadByte16(new ReadOnlySpan<uint8>(_control, (int)iterator.mIndex, 16));
+		BVec16 bucketEmpty = BVec16.Zero();
 		uint32 controlEmptyBefore = (uint32)BVec16.sEquals(controlBytesBefore, bucketEmpty).GetTrues();
 		uint32 controlEmptyAfter = (uint32)BVec16.sEquals(controlBytesAfter, bucketEmpty).GetTrues();
 
@@ -836,7 +836,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 			_control![_maxSize + i] = _control[i];
 
 		// Loop over all elements that have been 'deleted' and move them to their new spot
-		BVec16 bucketUsed = BVec16.sReplicate(BucketUsed);
+		BVec16 bucketUsed = BVec16.Replicate(BucketUsed);
 		uint32 bucketMask = _maxSize - 1;
 		uint32 probeMask = bucketMask & ~(uint32)0b1111; // Mask out lower 4 bits because we test 16 buckets at a time
 		for (uint32 src = 0; src < _maxSize; ++src)
@@ -846,15 +846,15 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 					// Split hash into index and control value
 					uint32 srcIndex;
 					uint8 srcControl;
-					GetIndexAndControlValue(HashTableDetail.sGetKey(_data![src]), out srcIndex, out srcControl);
+					GetIndexAndControlValue(HashTableDetail.GetKey(_data![src]), out srcIndex, out srcControl);
 
 					// Linear probing
 					uint32 dst = srcIndex;
 					for (; ; )
 					{
 						// Check if any buckets are free
-						BVec16 controlBytes = BVec16.sLoadByte16(new ReadOnlySpan<uint8>(_control, (int)dst, 16));
-						uint32 controlFree = (uint32)BVec16.sAnd(controlBytes, bucketUsed).GetTrues() ^ 0xffff;
+						BVec16 controlBytes = BVec16.LoadByte16(new ReadOnlySpan<uint8>(_control, (int)dst, 16));
+						uint32 controlFree = (uint32)BVec16.And(controlBytes, bucketUsed).GetTrues() ^ 0xffff;
 						if (controlFree != 0)
 						{
 							// Select this bucket as destination
@@ -894,7 +894,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 				}
 
 		// Reinitialize load left
-		_loadLeft = sGetMaxLoad(_maxSize) - _size;
+		_loadLeft = GetMaxLoad(_maxSize) - _size;
 	}
 
 	// If this allocator needs to fall back to aligned allocations because the type requires it

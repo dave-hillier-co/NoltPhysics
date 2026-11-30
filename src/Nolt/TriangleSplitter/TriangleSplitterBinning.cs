@@ -37,13 +37,13 @@ public class TriangleSplitterBinning : TriangleSplitter
 		// Calculate bounds for this range
 		AABox centroidBounds = new();
 		for (int t = begin; t < end; ++t)
-			centroidBounds.Encapsulate(Vec3.sLoadFloat3Unsafe(mCentroids[(int)mSortedTriangleIdx[t]]));
+			centroidBounds.Encapsulate(Vec3.LoadFloat3Unsafe(mCentroids[(int)mSortedTriangleIdx[t]]));
 
 		// Convert bounds to min coordinate and size
 		// Prevent division by zero if one of the dimensions is zero
 		const float MinSize = 1.0e-5f;
 		Vec3 boundsMin = centroidBounds.mMin;
-		Vec3 boundsSize = Vec3.sMax(centroidBounds.mMax - boundsMin, Vec3.sReplicate(MinSize));
+		Vec3 boundsSize = Vec3.Max(centroidBounds.mMax - boundsMin, Vec3.Replicate(MinSize));
 
 		float bestCp = FLT_MAX;
 		uint bestDim = 0xffffffff;
@@ -74,12 +74,12 @@ public class TriangleSplitterBinning : TriangleSplitter
 		// Bin all triangles in all dimensions at once
 		for (int t = begin; t < end; ++t)
 		{
-			Vec3 centroidPos = Vec3.sLoadFloat3Unsafe(mCentroids[(int)mSortedTriangleIdx[t]]);
+			Vec3 centroidPos = Vec3.LoadFloat3Unsafe(mCentroids[(int)mSortedTriangleIdx[t]]);
 
-			AABox triangleBounds = AABox.sFromTriangle(mVertices, mTriangles[(int)mSortedTriangleIdx[t]]);
+			AABox triangleBounds = AABox.FromTriangle(mVertices, mTriangles[(int)mSortedTriangleIdx[t]]);
 
 			Vec3 binNoF = (centroidPos - boundsMin) / boundsSize * (float)numBins;
-			UVec4 binNo = UVec4.sMin(binNoF.ToInt(), UVec4.sReplicate(numBins - 1));
+			UVec4 binNo = UVec4.Min(binNoF.ToInt(), UVec4.Replicate(numBins - 1));
 
 			for (uint dim = 0; dim < 3; ++dim)
 			{

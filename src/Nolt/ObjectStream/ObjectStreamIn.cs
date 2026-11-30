@@ -92,7 +92,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 				// Read type declaration
 				if (!ReadRTTI())
 				{
-					Trace($"ObjectStreamIn: Fatal error while reading class description for class {OSType.sGetClassName(inRTTI)}.");
+					Trace($"ObjectStreamIn: Fatal error while reading class description for class {OSType.GetClassName(inRTTI)}.");
 					continueReading = false;
 					break;
 				}
@@ -111,7 +111,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 					}
 					else
 					{
-						Trace($"ObjectStreamIn: Main object of different type. Expected {OSType.sGetClassName(inRTTI)}, but found {OSType.sGetClassName(rtti)}.");
+						Trace($"ObjectStreamIn: Main object of different type. Expected {OSType.GetClassName(inRTTI)}, but found {OSType.GetClassName(rtti)}.");
 						continueReading = false;
 						break;
 					}
@@ -146,7 +146,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 				else
 				{
 					// Referenced object not found, set pointer to nullptr
-					Trace($"ObjectStreamIn: Setting incorrect pointer to class of type {OSType.sGetClassName(link.mRTTI)} to nullptr.");
+					Trace($"ObjectStreamIn: Setting incorrect pointer to class of type {OSType.GetClassName(link.mRTTI)} to nullptr.");
 					link.mPointer(null);
 				}
 			}
@@ -160,7 +160,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 				{
 					if (!referencedObjects.Contains(objInfo.mInstance))
 					{
-						Trace($"ObjectStreamIn: Releasing unreferenced object of type {OSType.sGetClassName(objInfo.mRTTI)}.");
+						Trace($"ObjectStreamIn: Releasing unreferenced object of type {OSType.GetClassName(objInfo.mRTTI)}.");
 						// obj_info.mRTTI->DestructObject(obj_info.mInstance): the garbage collector releases it
 					}
 				}
@@ -257,7 +257,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 			return false;
 
 		// Read the entries
-		SerializableAttribute[]? attributes = classDesc.mRTTI != null ? SerializableAttribute.sGetAttributes(classDesc.mRTTI) : null;
+		SerializableAttribute[]? attributes = classDesc.mRTTI != null ? SerializableAttribute.GetAttributes(classDesc.mRTTI) : null;
 		for (uint32 i = 0; i < count; ++i)
 		{
 			AttributeDescription attribute = new();
@@ -348,7 +348,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 		// Read data for this class
 		bool continueReading = true;
 
-		SerializableAttribute[]? attributes = classDesc.mRTTI != null ? SerializableAttribute.sGetAttributes(classDesc.mRTTI) : null;
+		SerializableAttribute[]? attributes = classDesc.mRTTI != null ? SerializableAttribute.GetAttributes(classDesc.mRTTI) : null;
 		foreach (AttributeDescription attrDesc in classDesc.mAttributes)
 		{
 			// Read or skip the attribute data
@@ -644,8 +644,8 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 		{
 		}
 		if ((header[0] == 'B' || header[0] == 'T') && header[1] == 'O' && header[2] == 'S'
-			&& (header[3] == ' ' || sIsDigit(header[3])) && sIsDigit(header[4])
-			&& header[5] == '.' && sIsDigit(header[6]) && sIsDigit(header[7]))
+			&& (header[3] == ' ' || IsDigit(header[3])) && IsDigit(header[4])
+			&& header[5] == '.' && IsDigit(header[6]) && IsDigit(header[7]))
 		{
 			// Check if this is a binary or text objectfile
 			switch (header[0])
@@ -657,8 +657,8 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 
 			// Extract version and revision
 			header[5] = 0;
-			version = sAtoi(header, 3);
-			revision = sAtoi(header, 6);
+			version = Atoi(header, 3);
+			revision = Atoi(header, 6);
 
 			return true;
 		}
@@ -747,16 +747,16 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 		return true;
 	}
 
-	private static bool sIsDigit(byte c) => c >= '0' && c <= '9';
+	private static bool IsDigit(byte c) => c >= '0' && c <= '9';
 
 	// atoi on a zero terminated run of the header
-	private static int sAtoi(byte[] buffer, int start)
+	private static int Atoi(byte[] buffer, int start)
 	{
 		int i = start;
 		while (i < buffer.Length && buffer[i] == ' ')
 			++i;
 		int result = 0;
-		while (i < buffer.Length && sIsDigit(buffer[i]))
+		while (i < buffer.Length && IsDigit(buffer[i]))
 			result = result * 10 + (buffer[i++] - '0');
 		return result;
 	}
@@ -771,7 +771,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 		Factory factory = Factory.Instance;
 
 		System.Type? rtti = factory.Find(name);
-		if (rtti != null && OSType.sGetClassName(rtti) == name)
+		if (rtti != null && OSType.GetClassName(rtti) == name)
 			return rtti;
 
 		if (_reachableClasses == null)
@@ -784,10 +784,10 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 				System.Type t = queue.Dequeue();
 				if (!visited.Add(t))
 					continue;
-				_reachableClasses.TryAdd(OSType.sGetClassName(t), t);
+				_reachableClasses.TryAdd(OSType.GetClassName(t), t);
 				if (PortRTTI.GetBaseClassCount(t) > 0)
 					queue.Enqueue(t.BaseType!);
-				foreach (SerializableAttribute a in SerializableAttribute.sGetAttributes(t))
+				foreach (SerializableAttribute a in SerializableAttribute.GetAttributes(t))
 				{
 					System.Type? m = a.GetMemberPrimitiveType();
 					if (m != null)

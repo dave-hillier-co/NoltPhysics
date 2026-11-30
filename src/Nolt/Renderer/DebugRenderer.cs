@@ -204,7 +204,7 @@ public abstract class DebugRenderer : IDisposable
 	public void DrawPlane(RVec3Arg point, Vec3Arg normal, ColorArg color, float size)
 	{
 		// Create orthogonal basis
-		Vec3 perp1 = normal.Cross(Vec3.sAxisY()).NormalizedOr(Vec3.sAxisX());
+		Vec3 perp1 = normal.Cross(Vec3.AxisY()).NormalizedOr(Vec3.AxisX());
 		Vec3 perp2 = perp1.Cross(normal).Normalized();
 		perp1 = normal.Cross(perp2);
 
@@ -252,21 +252,21 @@ public abstract class DebugRenderer : IDisposable
 	/// </summary>
 	public void DrawWireSphere(RVec3Arg center, float radius, ColorArg color, int level = 3)
 	{
-		RMat44 matrix = RMat44.sTranslation(center) * Mat44.sScale(radius);
+		RMat44 matrix = RMat44.Translation(center) * Mat44.Scale(radius);
 
 		DrawWireUnitSphere(matrix, color, level);
 	}
 
 	public void DrawWireUnitSphere(RMat44Arg matrix, ColorArg color, int level = 3)
 	{
-		DrawWireUnitSphereRecursive(matrix, color, Vec3.sAxisX(), Vec3.sAxisY(), Vec3.sAxisZ(), level);
-		DrawWireUnitSphereRecursive(matrix, color, -Vec3.sAxisX(), Vec3.sAxisY(), Vec3.sAxisZ(), level);
-		DrawWireUnitSphereRecursive(matrix, color, Vec3.sAxisX(), -Vec3.sAxisY(), Vec3.sAxisZ(), level);
-		DrawWireUnitSphereRecursive(matrix, color, -Vec3.sAxisX(), -Vec3.sAxisY(), Vec3.sAxisZ(), level);
-		DrawWireUnitSphereRecursive(matrix, color, Vec3.sAxisX(), Vec3.sAxisY(), -Vec3.sAxisZ(), level);
-		DrawWireUnitSphereRecursive(matrix, color, -Vec3.sAxisX(), Vec3.sAxisY(), -Vec3.sAxisZ(), level);
-		DrawWireUnitSphereRecursive(matrix, color, Vec3.sAxisX(), -Vec3.sAxisY(), -Vec3.sAxisZ(), level);
-		DrawWireUnitSphereRecursive(matrix, color, -Vec3.sAxisX(), -Vec3.sAxisY(), -Vec3.sAxisZ(), level);
+		DrawWireUnitSphereRecursive(matrix, color, Vec3.AxisX(), Vec3.AxisY(), Vec3.AxisZ(), level);
+		DrawWireUnitSphereRecursive(matrix, color, -Vec3.AxisX(), Vec3.AxisY(), Vec3.AxisZ(), level);
+		DrawWireUnitSphereRecursive(matrix, color, Vec3.AxisX(), -Vec3.AxisY(), Vec3.AxisZ(), level);
+		DrawWireUnitSphereRecursive(matrix, color, -Vec3.AxisX(), -Vec3.AxisY(), Vec3.AxisZ(), level);
+		DrawWireUnitSphereRecursive(matrix, color, Vec3.AxisX(), Vec3.AxisY(), -Vec3.AxisZ(), level);
+		DrawWireUnitSphereRecursive(matrix, color, -Vec3.AxisX(), Vec3.AxisY(), -Vec3.AxisZ(), level);
+		DrawWireUnitSphereRecursive(matrix, color, Vec3.AxisX(), -Vec3.AxisY(), -Vec3.AxisZ(), level);
+		DrawWireUnitSphereRecursive(matrix, color, -Vec3.AxisX(), -Vec3.AxisY(), -Vec3.AxisZ(), level);
 	}
 
 	/// <summary>
@@ -309,14 +309,14 @@ public abstract class DebugRenderer : IDisposable
 	/// </summary>
 	public void DrawBox(in AABox box, ColorArg color, ECastShadow castShadow = ECastShadow.On, EDrawMode drawMode = EDrawMode.Solid)
 	{
-		RMat44 m = RMat44.sScale(Vec3.sMax(box.GetExtent(), Vec3.sReplicate(1.0e-6f))); // Prevent div by zero when one of the edges has length 0
+		RMat44 m = RMat44.Scale(Vec3.Max(box.GetExtent(), Vec3.Replicate(1.0e-6f))); // Prevent div by zero when one of the edges has length 0
 		m.SetTranslation((RVec3)box.GetCenter());
 		DrawGeometry(m, color, _box, ECullMode.CullBackFace, castShadow, drawMode);
 	}
 
 	public void DrawBox(RMat44Arg matrix, in AABox box, ColorArg color, ECastShadow castShadow = ECastShadow.On, EDrawMode drawMode = EDrawMode.Solid)
 	{
-		Mat44 m = Mat44.sScale(Vec3.sMax(box.GetExtent(), Vec3.sReplicate(1.0e-6f))); // Prevent div by zero when one of the edges has length 0
+		Mat44 m = Mat44.Scale(Vec3.Max(box.GetExtent(), Vec3.Replicate(1.0e-6f))); // Prevent div by zero when one of the edges has length 0
 		m.SetTranslation(box.GetCenter());
 		DrawGeometry(matrix * m, color, _box, ECullMode.CullBackFace, castShadow, drawMode);
 	}
@@ -326,7 +326,7 @@ public abstract class DebugRenderer : IDisposable
 	/// </summary>
 	public void DrawSphere(RVec3Arg center, float radius, ColorArg color, ECastShadow castShadow = ECastShadow.On, EDrawMode drawMode = EDrawMode.Solid)
 	{
-		RMat44 matrix = RMat44.sTranslation(center) * Mat44.sScale(radius);
+		RMat44 matrix = RMat44.Translation(center) * Mat44.Scale(radius);
 
 		DrawUnitSphere(matrix, color, castShadow, drawMode);
 	}
@@ -342,7 +342,7 @@ public abstract class DebugRenderer : IDisposable
 	/// </summary>
 	public void DrawCapsule(RMat44Arg matrix, float halfHeightOfCylinder, float radius, ColorArg color, ECastShadow castShadow = ECastShadow.On, EDrawMode drawMode = EDrawMode.Solid)
 	{
-		Mat44 scaleMatrix = Mat44.sScale(radius);
+		Mat44 scaleMatrix = Mat44.Scale(radius);
 
 		// Calculate world space bounding box
 		AABox localBounds = new AABox(new Vec3(-radius, -halfHeightOfCylinder - radius, -radius), new Vec3(radius, halfHeightOfCylinder + radius, radius));
@@ -351,15 +351,15 @@ public abstract class DebugRenderer : IDisposable
 		float radiusSq = Square(radius);
 
 		// Draw bottom half sphere
-		RMat44 bottomMatrix = matrix * Mat44.sTranslation(new Vec3(0, -halfHeightOfCylinder, 0)) * scaleMatrix;
+		RMat44 bottomMatrix = matrix * Mat44.Translation(new Vec3(0, -halfHeightOfCylinder, 0)) * scaleMatrix;
 		DrawGeometry(bottomMatrix, worldBounds, radiusSq, color, _capsuleBottom, ECullMode.CullBackFace, castShadow, drawMode);
 
 		// Draw top half sphere
-		RMat44 topMatrix = matrix * Mat44.sTranslation(new Vec3(0, halfHeightOfCylinder, 0)) * scaleMatrix;
+		RMat44 topMatrix = matrix * Mat44.Translation(new Vec3(0, halfHeightOfCylinder, 0)) * scaleMatrix;
 		DrawGeometry(topMatrix, worldBounds, radiusSq, color, _capsuleTop, ECullMode.CullBackFace, castShadow, drawMode);
 
 		// Draw middle part
-		DrawGeometry(matrix * Mat44.sScale(new Vec3(radius, halfHeightOfCylinder, radius)), worldBounds, radiusSq, color, _capsuleMid, ECullMode.CullBackFace, castShadow, drawMode);
+		DrawGeometry(matrix * Mat44.Scale(new Vec3(radius, halfHeightOfCylinder, radius)), worldBounds, radiusSq, color, _capsuleMid, ECullMode.CullBackFace, castShadow, drawMode);
 	}
 
 	/// <summary>
@@ -491,7 +491,7 @@ public abstract class DebugRenderer : IDisposable
 			geometry = CreateSwingLimitGeometry(NumSegments, lsVertices);
 		}
 
-		DrawGeometry(matrix * Mat44.sScale(edgeLength), color, geometry, ECullMode.Off, castShadow, drawMode);
+		DrawGeometry(matrix * Mat44.Scale(edgeLength), color, geometry, ECullMode.Off, castShadow, drawMode);
 	}
 
 	/// <summary>
@@ -552,7 +552,7 @@ public abstract class DebugRenderer : IDisposable
 			geometry = CreateSwingLimitGeometry(NumSegments, lsVertices);
 		}
 
-		DrawGeometry(matrix * Mat44.sScale(edgeLength), color, geometry, ECullMode.Off, castShadow, drawMode);
+		DrawGeometry(matrix * Mat44.Scale(edgeLength), color, geometry, ECullMode.Off, castShadow, drawMode);
 	}
 
 	/// <summary>
@@ -627,11 +627,11 @@ public abstract class DebugRenderer : IDisposable
 			}
 
 			// Convert to triangle batch
-			geometry = new Geometry(CreateTriangleBatch(verticesStart, indicesStart), sCalculateBounds(verticesStart));
+			geometry = new Geometry(CreateTriangleBatch(verticesStart, indicesStart), CalculateBounds(verticesStart));
 		}
 
 		// Construct matrix that transforms pie into world space
-		RMat44 matrix = new RMat44(new Vec4(radius * axis, 0), new Vec4(radius * inNormal, 0), new Vec4(radius * inNormal.Cross(axis), 0), inCenter) * Mat44.sRotationY(-minAngle);
+		RMat44 matrix = new RMat44(new Vec4(radius * axis, 0), new Vec4(radius * inNormal, 0), new Vec4(radius * inNormal.Cross(axis), 0), inCenter) * Mat44.RotationY(-minAngle);
 
 		DrawGeometry(matrix, color, geometry, ECullMode.Off, castShadow, drawMode);
 	}
@@ -826,7 +826,7 @@ public abstract class DebugRenderer : IDisposable
 	/// <summary>
 	/// Calculate bounding box for a batch of triangles
 	/// </summary>
-	public static AABox sCalculateBounds(ReadOnlySpan<Vertex> vertices)
+	public static AABox CalculateBounds(ReadOnlySpan<Vertex> vertices)
 	{
 		AABox bounds = new AABox();
 		for (int v = 0, vEnd = vertices.Length; v < vEnd; ++v)
@@ -863,17 +863,17 @@ public abstract class DebugRenderer : IDisposable
 			// Calculate normal of face
 			Span<Vec3> vtx = stackalloc Vec3[3];
 			for (int j = 0; j < 3; ++j)
-				vtx[j] = Vec3.sLoadFloat3Unsafe(vertices[(int)tri.mIdx[j]].mPosition);
+				vtx[j] = Vec3.LoadFloat3Unsafe(vertices[(int)tri.mIdx[j]].mPosition);
 			Vec3 normal = ((vtx[1] - vtx[0]).Cross(vtx[2] - vtx[0])).Normalized();
 
 			// Add normal to all vertices in face
 			for (int j = 0; j < 3; ++j)
-				(Vec3.sLoadFloat3Unsafe(vertices[(int)tri.mIdx[j]].mNormal) + normal).StoreFloat3(out CollectionsMarshal.AsSpan(vertices)[(int)tri.mIdx[j]].mNormal);
+				(Vec3.LoadFloat3Unsafe(vertices[(int)tri.mIdx[j]].mNormal) + normal).StoreFloat3(out CollectionsMarshal.AsSpan(vertices)[(int)tri.mIdx[j]].mNormal);
 		}
 
 		// Renormalize vertex normals
 		for (size_t i = 0; i < (size_t)vertices.Count; ++i)
-			Vec3.sLoadFloat3Unsafe(vertices[(int)i].mNormal).Normalized().StoreFloat3(out CollectionsMarshal.AsSpan(vertices)[(int)i].mNormal);
+			Vec3.LoadFloat3Unsafe(vertices[(int)i].mNormal).Normalized().StoreFloat3(out CollectionsMarshal.AsSpan(vertices)[(int)i].mNormal);
 
 		return CreateTriangleBatch(CollectionsMarshal.AsSpan(vertices), MemoryMarshal.Cast<IndexedTriangleNoMaterial, uint32>(triangles));
 	}
@@ -885,17 +885,17 @@ public abstract class DebugRenderer : IDisposable
 	{
 		List<Vertex> vertices = new List<Vertex>();
 		List<uint32> indices = new List<uint32>();
-		Create8thSphere(ref indices, ref vertices, Vec3.sAxisX(), Vec3.sAxisY(), Vec3.sAxisZ(), new Float2(0.25f, 0.25f), getSupport, level);
-		Create8thSphere(ref indices, ref vertices, Vec3.sAxisY(), -Vec3.sAxisX(), Vec3.sAxisZ(), new Float2(0.25f, 0.75f), getSupport, level);
-		Create8thSphere(ref indices, ref vertices, -Vec3.sAxisY(), Vec3.sAxisX(), Vec3.sAxisZ(), new Float2(0.25f, 0.75f), getSupport, level);
-		Create8thSphere(ref indices, ref vertices, -Vec3.sAxisX(), -Vec3.sAxisY(), Vec3.sAxisZ(), new Float2(0.25f, 0.25f), getSupport, level);
-		Create8thSphere(ref indices, ref vertices, Vec3.sAxisY(), Vec3.sAxisX(), -Vec3.sAxisZ(), new Float2(0.25f, 0.75f), getSupport, level);
-		Create8thSphere(ref indices, ref vertices, -Vec3.sAxisX(), Vec3.sAxisY(), -Vec3.sAxisZ(), new Float2(0.25f, 0.25f), getSupport, level);
-		Create8thSphere(ref indices, ref vertices, Vec3.sAxisX(), -Vec3.sAxisY(), -Vec3.sAxisZ(), new Float2(0.25f, 0.25f), getSupport, level);
-		Create8thSphere(ref indices, ref vertices, -Vec3.sAxisY(), -Vec3.sAxisX(), -Vec3.sAxisZ(), new Float2(0.25f, 0.75f), getSupport, level);
+		Create8thSphere(ref indices, ref vertices, Vec3.AxisX(), Vec3.AxisY(), Vec3.AxisZ(), new Float2(0.25f, 0.25f), getSupport, level);
+		Create8thSphere(ref indices, ref vertices, Vec3.AxisY(), -Vec3.AxisX(), Vec3.AxisZ(), new Float2(0.25f, 0.75f), getSupport, level);
+		Create8thSphere(ref indices, ref vertices, -Vec3.AxisY(), Vec3.AxisX(), Vec3.AxisZ(), new Float2(0.25f, 0.75f), getSupport, level);
+		Create8thSphere(ref indices, ref vertices, -Vec3.AxisX(), -Vec3.AxisY(), Vec3.AxisZ(), new Float2(0.25f, 0.25f), getSupport, level);
+		Create8thSphere(ref indices, ref vertices, Vec3.AxisY(), Vec3.AxisX(), -Vec3.AxisZ(), new Float2(0.25f, 0.75f), getSupport, level);
+		Create8thSphere(ref indices, ref vertices, -Vec3.AxisX(), Vec3.AxisY(), -Vec3.AxisZ(), new Float2(0.25f, 0.25f), getSupport, level);
+		Create8thSphere(ref indices, ref vertices, Vec3.AxisX(), -Vec3.AxisY(), -Vec3.AxisZ(), new Float2(0.25f, 0.25f), getSupport, level);
+		Create8thSphere(ref indices, ref vertices, -Vec3.AxisY(), -Vec3.AxisX(), -Vec3.AxisZ(), new Float2(0.25f, 0.75f), getSupport, level);
 
 		if (!Unsafe.IsNullRef(ref bounds))
-			bounds = sCalculateBounds(CollectionsMarshal.AsSpan(vertices));
+			bounds = CalculateBounds(CollectionsMarshal.AsSpan(vertices));
 
 		return CreateTriangleBatch(vertices, indices);
 	}
@@ -1035,10 +1035,10 @@ public abstract class DebugRenderer : IDisposable
 			{
 				List<Vertex> capsuleBottomVertices = new List<Vertex>();
 				List<uint32> capsuleBottomIndices = new List<uint32>();
-				Create8thSphere(ref capsuleBottomIndices, ref capsuleBottomVertices, -Vec3.sAxisX(), -Vec3.sAxisY(), Vec3.sAxisZ(), new Float2(0.25f, 0.25f), sphereSupport, level);
-				Create8thSphere(ref capsuleBottomIndices, ref capsuleBottomVertices, -Vec3.sAxisY(), Vec3.sAxisX(), Vec3.sAxisZ(), new Float2(0.25f, 0.75f), sphereSupport, level);
-				Create8thSphere(ref capsuleBottomIndices, ref capsuleBottomVertices, Vec3.sAxisX(), -Vec3.sAxisY(), -Vec3.sAxisZ(), new Float2(0.25f, 0.25f), sphereSupport, level);
-				Create8thSphere(ref capsuleBottomIndices, ref capsuleBottomVertices, -Vec3.sAxisY(), -Vec3.sAxisX(), -Vec3.sAxisZ(), new Float2(0.25f, 0.75f), sphereSupport, level);
+				Create8thSphere(ref capsuleBottomIndices, ref capsuleBottomVertices, -Vec3.AxisX(), -Vec3.AxisY(), Vec3.AxisZ(), new Float2(0.25f, 0.25f), sphereSupport, level);
+				Create8thSphere(ref capsuleBottomIndices, ref capsuleBottomVertices, -Vec3.AxisY(), Vec3.AxisX(), Vec3.AxisZ(), new Float2(0.25f, 0.75f), sphereSupport, level);
+				Create8thSphere(ref capsuleBottomIndices, ref capsuleBottomVertices, Vec3.AxisX(), -Vec3.AxisY(), -Vec3.AxisZ(), new Float2(0.25f, 0.25f), sphereSupport, level);
+				Create8thSphere(ref capsuleBottomIndices, ref capsuleBottomVertices, -Vec3.AxisY(), -Vec3.AxisX(), -Vec3.AxisZ(), new Float2(0.25f, 0.75f), sphereSupport, level);
 				_capsuleBottom.mLODs.Add(new LOD { mTriangleBatch = CreateTriangleBatch(capsuleBottomVertices, capsuleBottomIndices), mDistance = distance });
 			}
 
@@ -1046,10 +1046,10 @@ public abstract class DebugRenderer : IDisposable
 			{
 				List<Vertex> capsuleTopVertices = new List<Vertex>();
 				List<uint32> capsuleTopIndices = new List<uint32>();
-				Create8thSphere(ref capsuleTopIndices, ref capsuleTopVertices, Vec3.sAxisX(), Vec3.sAxisY(), Vec3.sAxisZ(), new Float2(0.25f, 0.75f), sphereSupport, level);
-				Create8thSphere(ref capsuleTopIndices, ref capsuleTopVertices, Vec3.sAxisY(), -Vec3.sAxisX(), Vec3.sAxisZ(), new Float2(0.25f, 0.25f), sphereSupport, level);
-				Create8thSphere(ref capsuleTopIndices, ref capsuleTopVertices, Vec3.sAxisY(), Vec3.sAxisX(), -Vec3.sAxisZ(), new Float2(0.25f, 0.25f), sphereSupport, level);
-				Create8thSphere(ref capsuleTopIndices, ref capsuleTopVertices, -Vec3.sAxisX(), Vec3.sAxisY(), -Vec3.sAxisZ(), new Float2(0.25f, 0.75f), sphereSupport, level);
+				Create8thSphere(ref capsuleTopIndices, ref capsuleTopVertices, Vec3.AxisX(), Vec3.AxisY(), Vec3.AxisZ(), new Float2(0.25f, 0.75f), sphereSupport, level);
+				Create8thSphere(ref capsuleTopIndices, ref capsuleTopVertices, Vec3.AxisY(), -Vec3.AxisX(), Vec3.AxisZ(), new Float2(0.25f, 0.25f), sphereSupport, level);
+				Create8thSphere(ref capsuleTopIndices, ref capsuleTopVertices, Vec3.AxisY(), Vec3.AxisX(), -Vec3.AxisZ(), new Float2(0.25f, 0.25f), sphereSupport, level);
+				Create8thSphere(ref capsuleTopIndices, ref capsuleTopVertices, -Vec3.AxisX(), Vec3.AxisY(), -Vec3.AxisZ(), new Float2(0.25f, 0.75f), sphereSupport, level);
 				_capsuleTop.mLODs.Add(new LOD { mTriangleBatch = CreateTriangleBatch(capsuleTopVertices, capsuleTopIndices), mDistance = distance });
 			}
 
@@ -1367,7 +1367,7 @@ public abstract class DebugRenderer : IDisposable
 			// Get local normal
 			ref readonly Vec3 prevPos = ref inVertices[(i + numSegments - 1) % numSegments];
 			ref readonly Vec3 nextPos = ref inVertices[(i + 1) % numSegments];
-			Vec3 normal = 0.5f * (nextPos.Cross(pos).NormalizedOr(Vec3.sZero()) + pos.Cross(prevPos).NormalizedOr(Vec3.sZero()));
+			Vec3 normal = 0.5f * (nextPos.Cross(pos).NormalizedOr(Vec3.Zero()) + pos.Cross(prevPos).NormalizedOr(Vec3.Zero()));
 
 			// Store top vertex
 			top.mPosition = new Float3(0, 0, 0);
@@ -1404,7 +1404,7 @@ public abstract class DebugRenderer : IDisposable
 		}
 
 		// Convert to triangle batch
-		return new Geometry(CreateTriangleBatch(verticesStart, indicesStart), sCalculateBounds(verticesStart));
+		return new Geometry(CreateTriangleBatch(verticesStart, indicesStart), CalculateBounds(verticesStart));
 	}
 
 	// Predefined shapes

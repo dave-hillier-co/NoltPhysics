@@ -37,7 +37,7 @@ public struct HingeRotationConstraintPart
 {
 	public HingeRotationConstraintPart()
 	{
-		_totalLambda = Vector_2.sZero();
+		_totalLambda = Vector_2.Zero();
 	}
 
 	// using Vec2 = Vector<2>;
@@ -99,8 +99,8 @@ public struct HingeRotationConstraintPart
 		_c2 = a2.Cross(_b2);
 
 		// Calculate properties used during constraint solving
-		_invI1 = body1.IsDynamic() ? body1.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation1) : Mat44.sZero();
-		_invI2 = body2.IsDynamic() ? body2.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation2) : Mat44.sZero();
+		_invI1 = body1.IsDynamic() ? body1.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation1) : Mat44.Zero();
+		_invI2 = body2.IsDynamic() ? body2.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation2) : Mat44.Zero();
 		_b2xA1 = _b2.Cross(_a1);
 		_c2xA1 = _c2.Cross(_a1);
 

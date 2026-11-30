@@ -236,18 +236,18 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 	public override float GetVolume() => mInnerShape.GetVolume();
 
 	// Register shape functions with the registry
-	public static unsafe void sRegister()
+	public static unsafe void Register()
 	{
-		ref ShapeFunctions f = ref ShapeFunctions.sGet(EShapeSubType.OffsetCenterOfMass);
+		ref ShapeFunctions f = ref ShapeFunctions.Get(EShapeSubType.OffsetCenterOfMass);
 		f.mConstruct = () => new OffsetCenterOfMassShape();
 		f.mColor = Color.Cyan;
 
 		foreach (EShapeSubType s in AllSubShapeTypes)
 		{
-			CollisionDispatch.sRegisterCollideShape(EShapeSubType.OffsetCenterOfMass, s, &sCollideOffsetCenterOfMassVsShape);
-			CollisionDispatch.sRegisterCollideShape(s, EShapeSubType.OffsetCenterOfMass, &sCollideShapeVsOffsetCenterOfMass);
-			CollisionDispatch.sRegisterCastShape(EShapeSubType.OffsetCenterOfMass, s, &sCastOffsetCenterOfMassVsShape);
-			CollisionDispatch.sRegisterCastShape(s, EShapeSubType.OffsetCenterOfMass, &sCastShapeVsOffsetCenterOfMass);
+			CollisionDispatch.RegisterCollideShape(EShapeSubType.OffsetCenterOfMass, s, &CollideOffsetCenterOfMassVsShape);
+			CollisionDispatch.RegisterCollideShape(s, EShapeSubType.OffsetCenterOfMass, &CollideShapeVsOffsetCenterOfMass);
+			CollisionDispatch.RegisterCastShape(EShapeSubType.OffsetCenterOfMass, s, &CastOffsetCenterOfMassVsShape);
+			CollisionDispatch.RegisterCastShape(s, EShapeSubType.OffsetCenterOfMass, &CastShapeVsOffsetCenterOfMass);
 		}
 	}
 
@@ -260,43 +260,43 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 	}
 
 	// Helper functions called by CollisionDispatch
-	private static void sCollideOffsetCenterOfMassVsShape(Shape inShape1, Shape shape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
+	private static void CollideOffsetCenterOfMassVsShape(Shape inShape1, Shape shape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		JPH.Assert(inShape1.GetSubType() == EShapeSubType.OffsetCenterOfMass);
-		OffsetCenterOfMassShape shape1 = JPH.sStaticCast<OffsetCenterOfMassShape>(inShape1);
+		OffsetCenterOfMassShape shape1 = JPH.StaticCast<OffsetCenterOfMassShape>(inShape1);
 
-		CollisionDispatch.sCollideShapeVsShape(shape1.mInnerShape, shape2, scale1, scale2, centerOfMassTransform1.PreTranslated(-scale1 * shape1._offset), centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
+		CollisionDispatch.CollideShapeVsShape(shape1.mInnerShape, shape2, scale1, scale2, centerOfMassTransform1.PreTranslated(-scale1 * shape1._offset), centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
 	}
 
-	private static void sCollideShapeVsOffsetCenterOfMass(Shape shape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
+	private static void CollideShapeVsOffsetCenterOfMass(Shape shape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		JPH.Assert(inShape2.GetSubType() == EShapeSubType.OffsetCenterOfMass);
-		OffsetCenterOfMassShape shape2 = JPH.sStaticCast<OffsetCenterOfMassShape>(inShape2);
+		OffsetCenterOfMassShape shape2 = JPH.StaticCast<OffsetCenterOfMassShape>(inShape2);
 
-		CollisionDispatch.sCollideShapeVsShape(shape1, shape2.mInnerShape, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2.PreTranslated(-scale2 * shape2._offset), subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
+		CollisionDispatch.CollideShapeVsShape(shape1, shape2.mInnerShape, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2.PreTranslated(-scale2 * shape2._offset), subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
 	}
 
-	private static void sCastOffsetCenterOfMassVsShape(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape shape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
+	private static void CastOffsetCenterOfMassVsShape(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape shape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
 		// Fetch offset center of mass shape from cast shape
 		JPH.Assert(shapeCast.mShape.GetSubType() == EShapeSubType.OffsetCenterOfMass);
-		OffsetCenterOfMassShape shape1 = JPH.sStaticCast<OffsetCenterOfMassShape>(shapeCast.mShape);
+		OffsetCenterOfMassShape shape1 = JPH.StaticCast<OffsetCenterOfMassShape>(shapeCast.mShape);
 
 		// Transform the shape cast and update the shape
 		ShapeCast shape_cast = new(shape1.mInnerShape, shapeCast.mScale, shapeCast.mCenterOfMassStart.PreTranslated(-shapeCast.mScale * shape1._offset), shapeCast.mDirection);
 
-		CollisionDispatch.sCastShapeVsShapeLocalSpace(shape_cast, shapeCastSettings, shape, scale, shapeFilter, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collector);
+		CollisionDispatch.CastShapeVsShapeLocalSpace(shape_cast, shapeCastSettings, shape, scale, shapeFilter, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collector);
 	}
 
-	private static void sCastShapeVsOffsetCenterOfMass(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
+	private static void CastShapeVsOffsetCenterOfMass(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
 		JPH.Assert(inShape.GetSubType() == EShapeSubType.OffsetCenterOfMass);
-		OffsetCenterOfMassShape shape = JPH.sStaticCast<OffsetCenterOfMassShape>(inShape);
+		OffsetCenterOfMassShape shape = JPH.StaticCast<OffsetCenterOfMassShape>(inShape);
 
 		// Transform the shape cast
-		ShapeCast shape_cast = shapeCast.PostTransformed(Mat44.sTranslation(scale * shape._offset));
+		ShapeCast shape_cast = shapeCast.PostTransformed(Mat44.Translation(scale * shape._offset));
 
-		CollisionDispatch.sCastShapeVsShapeLocalSpace(shape_cast, shapeCastSettings, shape.mInnerShape, scale, shapeFilter, centerOfMassTransform2.PreTranslated(-scale * shape._offset), subShapeIDCreator1, subShapeIDCreator2, collector);
+		CollisionDispatch.CastShapeVsShapeLocalSpace(shape_cast, shapeCastSettings, shape.mInnerShape, scale, shapeFilter, centerOfMassTransform2.PreTranslated(-scale * shape._offset), subShapeIDCreator1, subShapeIDCreator2, collector);
 	}
 
 	/// <summary>

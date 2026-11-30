@@ -84,7 +84,7 @@ public class ConstraintSettings : SerializableObject
 	/// <summary>
 	/// Creates a constraint of the correct type and restores its contents from the binary stream inStream.
 	/// </summary>
-	public static Result<ConstraintSettings> sRestoreFromBinaryState(StreamIn stream) => StreamUtils.RestoreObject<ConstraintSettings>(stream, (ConstraintSettings inObject, StreamIn restoreStream) => inObject.RestoreBinaryState(restoreStream));
+	public static Result<ConstraintSettings> RestoreFromBinaryState(StreamIn stream) => StreamUtils.RestoreObject<ConstraintSettings>(stream, (ConstraintSettings inObject, StreamIn restoreStream) => inObject.RestoreBinaryState(restoreStream));
 
 	/// <summary>
 	/// If this constraint is enabled initially. Use Constraint::SetEnabled to toggle after creation.

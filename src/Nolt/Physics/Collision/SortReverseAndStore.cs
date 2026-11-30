@@ -19,10 +19,10 @@ public static partial class JPH
 	{
 		// Sort so that highest values are first (we want to first process closer hits and we process stack top to bottom)
 		Vec4 values = inValues;
-		Vec4.sSort4Reverse(ref values, ref identifiers);
+		Vec4.Sort4Reverse(ref values, ref identifiers);
 
 		// Count how many results are less than the max value
-		UVec4 closer = Vec4.sLess(values, Vec4.sReplicate(maxValue));
+		UVec4 closer = Vec4.Less(values, Vec4.Replicate(maxValue));
 		int numResults = closer.CountTrues();
 
 		// Shift the values so that only the ones that are less than max are kept
@@ -45,7 +45,7 @@ public static partial class JPH
 	public static int CountAndSortTrues(UVec4Arg value, ref UVec4 identifiers)
 	{
 		// Sort the hits
-		identifiers = UVec4.sSort4True(value, identifiers);
+		identifiers = UVec4.Sort4True(value, identifiers);
 
 		// Return the amount of hits
 		return value.CountTrues();

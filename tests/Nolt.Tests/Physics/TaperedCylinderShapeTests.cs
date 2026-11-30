@@ -109,7 +109,7 @@ public class TaperedCylinderShapeTests
 
 		float epsilon = 1.0e-3f;
 
-		testInside(Vec3.sZero());
+		testInside(Vec3.Zero());
 
 		// Top plane
 		testInside(new Vec3(0, HalfHeight - epsilon, 0));

@@ -261,8 +261,8 @@ public struct GJKClosestPoint
 
 		case 4:
 #if DEBUG
-			pointA = Vec3.sReplicate(BitConverter.UInt32BitsToSingle(0xcdcdcdcd));
-			pointB = Vec3.sReplicate(BitConverter.UInt32BitsToSingle(0xcdcdcdcd));
+			pointA = Vec3.Replicate(BitConverter.UInt32BitsToSingle(0xcdcdcdcd));
+			pointB = Vec3.Replicate(BitConverter.UInt32BitsToSingle(0xcdcdcdcd));
 			// memset(&outPointA, 0xcd, sizeof(outPointA));
 			// memset(&outPointB, 0xcd, sizeof(outPointB));
 #endif
@@ -325,21 +325,21 @@ public struct GJKClosestPoint
 			// If there are 4 points, the origin is inside the tetrahedron and we're done
 			if (set == 0xf)
 			{
-				v = Vec3.sZero();
+				v = Vec3.Zero();
 				return true;
 			}
 
 			// If v is very close to zero, we consider this a collision
 			if (vLenSq <= toleranceSq)
 			{
-				v = Vec3.sZero();
+				v = Vec3.Zero();
 				return true;
 			}
 
 			// If v is very small compared to the length of y, we also consider this a collision
 			if (vLenSq <= FLT_EPSILON * GetMaxYLengthSq())
 			{
-				v = Vec3.sZero();
+				v = Vec3.Zero();
 				return true;
 			}
 
@@ -415,8 +415,8 @@ public struct GJKClosestPoint
 			if (dot < 0.0f && dot * dot > vLenSq * maxDistSq)
 			{
 #if DEBUG
-				pointA = Vec3.sReplicate(BitConverter.UInt32BitsToSingle(0xcdcdcdcd));
-				pointB = Vec3.sReplicate(BitConverter.UInt32BitsToSingle(0xcdcdcdcd));
+				pointA = Vec3.Replicate(BitConverter.UInt32BitsToSingle(0xcdcdcdcd));
+				pointB = Vec3.Replicate(BitConverter.UInt32BitsToSingle(0xcdcdcdcd));
 				// memset(&outPointA, 0xcd, sizeof(outPointA));
 				// memset(&outPointB, 0xcd, sizeof(outPointB));
 #endif
@@ -440,7 +440,7 @@ public struct GJKClosestPoint
 			// If there are 4 points, the origin is inside the tetrahedron and we're done
 			if (set == 0xf)
 			{
-				v = Vec3.sZero();
+				v = Vec3.Zero();
 				vLenSq = 0.0f;
 				break;
 			}
@@ -451,7 +451,7 @@ public struct GJKClosestPoint
 			// If v is very close to zero, we consider this a collision
 			if (vLenSq <= toleranceSq)
 			{
-				v = Vec3.sZero();
+				v = Vec3.Zero();
 				vLenSq = 0.0f;
 				break;
 			}
@@ -459,7 +459,7 @@ public struct GJKClosestPoint
 			// If v is very small compared to the length of y, we also consider this a collision
 			if (vLenSq <= FLT_EPSILON * GetMaxYLengthSq())
 			{
-				v = Vec3.sZero();
+				v = Vec3.Zero();
 				vLenSq = 0.0f;
 				break;
 			}
@@ -534,8 +534,8 @@ public struct GJKClosestPoint
 			if (dot < 0.0f && dot * dot > vLenSq * maxDistSq)
 			{
 #if DEBUG
-				pointA = Vec3.sReplicate(BitConverter.UInt32BitsToSingle(0xcdcdcdcd));
-				pointB = Vec3.sReplicate(BitConverter.UInt32BitsToSingle(0xcdcdcdcd));
+				pointA = Vec3.Replicate(BitConverter.UInt32BitsToSingle(0xcdcdcdcd));
+				pointB = Vec3.Replicate(BitConverter.UInt32BitsToSingle(0xcdcdcdcd));
 				// memset(&outPointA, 0xcd, sizeof(outPointA));
 				// memset(&outPointB, 0xcd, sizeof(outPointB));
 #endif
@@ -559,7 +559,7 @@ public struct GJKClosestPoint
 			// If there are 4 points, the origin is inside the tetrahedron and we're done
 			if (set == 0xf)
 			{
-				v = Vec3.sZero();
+				v = Vec3.Zero();
 				vLenSq = 0.0f;
 				break;
 			}
@@ -570,7 +570,7 @@ public struct GJKClosestPoint
 			// If v is very close to zero, we consider this a collision
 			if (vLenSq <= toleranceSq)
 			{
-				v = Vec3.sZero();
+				v = Vec3.Zero();
 				vLenSq = 0.0f;
 				break;
 			}
@@ -578,7 +578,7 @@ public struct GJKClosestPoint
 			// If v is very small compared to the length of y, we also consider this a collision
 			if (vLenSq <= FLT_EPSILON * GetMaxYLengthSq())
 			{
-				v = Vec3.sZero();
+				v = Vec3.Zero();
 				vLenSq = 0.0f;
 				break;
 			}
@@ -641,7 +641,7 @@ public struct GJKClosestPoint
 
 		float lambda = 0.0f;
 		Vec3 x = rayOrigin;
-		Vec3 v = x - a.GetSupport(Vec3.sZero());
+		Vec3 v = x - a.GetSupport(Vec3.Zero());
 		float vLenSq = FLT_MAX;
 		bool allowRestart = false;
 
@@ -760,7 +760,7 @@ public struct GJKClosestPoint
 		MinkowskiDifference<B, TransformedConvexObject<A>> difference = new(b, transformedA);
 
 		// Do a raycast against the Minkowski difference
-		return CastRay(Vec3.sZero(), direction, tolerance, ref difference, ref lambda);
+		return CastRay(Vec3.Zero(), direction, tolerance, ref difference, ref lambda);
 	}
 
 	/// <summary>
@@ -802,14 +802,14 @@ public struct GJKClosestPoint
 		_numPoints = 0;
 
 		float lambda = 0.0f;
-		Vec3 x = Vec3.sZero(); // Since A is already transformed we can start the cast from zero
-		Vec3 v = -b.GetSupport(Vec3.sZero()) + transformedA.GetSupport(Vec3.sZero()); // See CastRay: v = x - inA.GetSupport(Vec3::sZero()) where inA is the Minkowski difference inB - transformed_a (see CastShape above) and x is zero
+		Vec3 x = Vec3.Zero(); // Since A is already transformed we can start the cast from zero
+		Vec3 v = -b.GetSupport(Vec3.Zero()) + transformedA.GetSupport(Vec3.Zero()); // See CastRay: v = x - inA.GetSupport(Vec3::sZero()) where inA is the Minkowski difference inB - transformed_a (see CastShape above) and x is zero
 		float vLenSq = FLT_MAX;
 		bool allowRestart = false;
 
 		// Keeps track of separating axis of the previous iteration.
 		// Initialized at zero as we don't know if our first v is actually a separating axis.
-		Vec3 prevV = Vec3.sZero();
+		Vec3 prevV = Vec3.Zero();
 
 		for (;;)
 		{
@@ -926,7 +926,7 @@ public struct GJKClosestPoint
 			At(ref _y, i) = x - (At(ref _q, i) - At(ref _p, i));
 
 		// Calculate the offset we need to apply to A and B to correct for the convex radius
-		Vec3 normalizedV = v.NormalizedOr(Vec3.sZero());
+		Vec3 normalizedV = v.NormalizedOr(Vec3.Zero());
 		Vec3 convex_radius_a = convexRadiusA * normalizedV;
 		Vec3 convex_radius_b = convexRadiusB * normalizedV;
 
@@ -981,7 +981,7 @@ public struct GJKClosestPoint
 			At(ref _y, i) = x - (At(ref _q, i) - At(ref _p, i));
 
 		// Calculate the offset we need to apply to A and B to correct for the convex radius
-		Vec3 normalizedV = v.NormalizedOr(Vec3.sZero());
+		Vec3 normalizedV = v.NormalizedOr(Vec3.Zero());
 		Vec3 convex_radius_a = convexRadiusA * normalizedV;
 		Vec3 convex_radius_b = convexRadiusB * normalizedV;
 
@@ -1049,14 +1049,14 @@ public struct GJKClosestPoint
 		_numPoints = 0;
 
 		float lambda = 0.0f;
-		Vec3 x = Vec3.sZero(); // Since A is already transformed we can start the cast from zero
-		Vec3 v = -b.GetSupport(Vec3.sZero()) + transformA.Multiply(a.GetSupport(transformATransposed.Multiply3x3(Vec3.sZero()))); // See CastRay: v = x - inA.GetSupport(Vec3::sZero()) where inA is the Minkowski difference inB - transformed A (see CastShape above) and x is zero
+		Vec3 x = Vec3.Zero(); // Since A is already transformed we can start the cast from zero
+		Vec3 v = -b.GetSupport(Vec3.Zero()) + transformA.Multiply(a.GetSupport(transformATransposed.Multiply3x3(Vec3.Zero()))); // See CastRay: v = x - inA.GetSupport(Vec3::sZero()) where inA is the Minkowski difference inB - transformed A (see CastShape above) and x is zero
 		float vLenSq = FLT_MAX;
 		bool allowRestart = false;
 
 		// Keeps track of separating axis of the previous iteration.
 		// Initialized at zero as we don't know if our first v is actually a separating axis.
-		Vec3 prevV = Vec3.sZero();
+		Vec3 prevV = Vec3.Zero();
 
 		for (;;)
 		{

@@ -129,7 +129,7 @@ public static partial class JPH
 		if (ContactConstraintManager.DrawContactPointReduction)
 		{
 			// Draw input polygon
-			DebugRenderer.Instance.DrawWirePolygon(RMat44.sTranslation(centerOfMass), ref contactPointsOn1, Color.Orange, 0.05f);
+			DebugRenderer.Instance.DrawWirePolygon(RMat44.Translation(centerOfMass), ref contactPointsOn1, Color.Orange, 0.05f);
 
 			// Draw primary axis
 			DebugRenderer.Instance.DrawArrow(centerOfMass + contactPointsOn1[(int)point1], centerOfMass + contactPointsOn1[(int)point2], Color.Red, 0.05f);
@@ -268,7 +268,7 @@ public static partial class JPH
 #if JPH_DEBUG_RENDERER
 			if (ContactConstraintManager.DrawSupportingFaces)
 			{
-				RMat44 com = RMat44.sTranslation(centerOfMass);
+				RMat44 com = RMat44.Translation(centerOfMass);
 
 				// Draw clipped poly
 				DebugRenderer.Instance.DrawWirePolygon(com, ref clippedFace, Color.Orange);

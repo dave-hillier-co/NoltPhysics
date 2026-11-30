@@ -87,7 +87,7 @@ public sealed class TriangleShape : ConvexShape
 		AABox bounds = new(_v1, _v1);
 		bounds.Encapsulate(_v2);
 		bounds.Encapsulate(_v3);
-		bounds.ExpandBy(Vec3.sReplicate(_convexRadius));
+		bounds.ExpandBy(Vec3.Replicate(_convexRadius));
 		return bounds;
 	}
 
@@ -132,7 +132,7 @@ public sealed class TriangleShape : ConvexShape
 
 		Vec3 cross = (_v2 - _v1).Cross(_v3 - _v1);
 		float len = cross.Length();
-		return len != 0.0f ? cross / len : Vec3.sAxisY();
+		return len != 0.0f ? cross / len : Vec3.AxisY();
 	}
 
 	// See Shape::GetSupportingFace
@@ -189,7 +189,7 @@ public sealed class TriangleShape : ConvexShape
 	{
 		// A triangle has no volume
 		totalVolume = submergedVolume = 0.0f;
-		centerOfBuoyancy = Vec3.sZero();
+		centerOfBuoyancy = Vec3.Zero();
 	}
 
 #if JPH_DEBUG_RENDERER
@@ -240,7 +240,7 @@ public sealed class TriangleShape : ConvexShape
 		{
 			// Better hit than the current hit
 			RayCastResult hit = new();
-			hit.mBodyID = TransformedShape.sGetBodyID(collector.GetContext());
+			hit.mBodyID = TransformedShape.GetBodyID(collector.GetContext());
 			hit.mFraction = fraction;
 			hit.mSubShapeID2 = subShapeIDCreator.GetID();
 			collector.AddHit(hit);
@@ -273,7 +273,7 @@ public sealed class TriangleShape : ConvexShape
 		// static_assert(sizeof(TSGetTrianglesContext) <= sizeof(GetTrianglesContext), "GetTrianglesContext too small");
 		// JPH.Assert(IsAligned(&ioContext, alignof(TSGetTrianglesContext)));
 
-		Mat44 m = Mat44.sRotationTranslation(rotation, positionCOM) * Mat44.sScale(scale);
+		Mat44 m = Mat44.RotationTranslation(rotation, positionCOM) * Mat44.Scale(scale);
 
 		// new (&ioContext) TSGetTrianglesContext(m * mV1, m * mV2, m * mV3);
 		context.mData = new TSGetTrianglesContext(m * _v1, m * _v2, m * _v3);
@@ -336,28 +336,28 @@ public sealed class TriangleShape : ConvexShape
 	}
 
 	// Register shape functions with the registry
-	public static unsafe void sRegister()
+	public static unsafe void Register()
 	{
-		ref ShapeFunctions f = ref ShapeFunctions.sGet(EShapeSubType.Triangle);
+		ref ShapeFunctions f = ref ShapeFunctions.Get(EShapeSubType.Triangle);
 		f.mConstruct = () => new TriangleShape();
 		f.mColor = Color.Green;
 
 		foreach (EShapeSubType s in ConvexSubShapeTypes)
 		{
-			CollisionDispatch.sRegisterCollideShape(s, EShapeSubType.Triangle, &sCollideConvexVsTriangle);
-			CollisionDispatch.sRegisterCastShape(s, EShapeSubType.Triangle, &sCastConvexVsTriangle);
+			CollisionDispatch.RegisterCollideShape(s, EShapeSubType.Triangle, &CollideConvexVsTriangle);
+			CollisionDispatch.RegisterCastShape(s, EShapeSubType.Triangle, &CastConvexVsTriangle);
 
 			// Avoid registering triangle vs triangle as a reversed test to prevent infinite recursion
 			if (s != EShapeSubType.Triangle)
 			{
-				CollisionDispatch.sRegisterCollideShape(EShapeSubType.Triangle, s, &CollisionDispatch.sReversedCollideShape);
-				CollisionDispatch.sRegisterCastShape(EShapeSubType.Triangle, s, &CollisionDispatch.sReversedCastShape);
+				CollisionDispatch.RegisterCollideShape(EShapeSubType.Triangle, s, &CollisionDispatch.ReversedCollideShape);
+				CollisionDispatch.RegisterCastShape(EShapeSubType.Triangle, s, &CollisionDispatch.ReversedCastShape);
 			}
 		}
 
 		// Specialized collision functions
-		CollisionDispatch.sRegisterCollideShape(EShapeSubType.Sphere, EShapeSubType.Triangle, &sCollideSphereVsTriangle);
-		CollisionDispatch.sRegisterCastShape(EShapeSubType.Sphere, EShapeSubType.Triangle, &sCastSphereVsTriangle);
+		CollisionDispatch.RegisterCollideShape(EShapeSubType.Sphere, EShapeSubType.Triangle, &CollideSphereVsTriangle);
+		CollisionDispatch.RegisterCastShape(EShapeSubType.Sphere, EShapeSubType.Triangle, &CastSphereVsTriangle);
 	}
 
 	// See: Shape::RestoreBinaryState
@@ -372,12 +372,12 @@ public sealed class TriangleShape : ConvexShape
 	}
 
 	// Helper functions called by CollisionDispatch
-	private static void sCollideConvexVsTriangle(Shape inShape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
+	private static void CollideConvexVsTriangle(Shape inShape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		JPH.Assert(inShape1.GetType() == EShapeType.Convex);
-		ConvexShape shape1 = JPH.sStaticCast<ConvexShape>(inShape1);
+		ConvexShape shape1 = JPH.StaticCast<ConvexShape>(inShape1);
 		JPH.Assert(inShape2.GetSubType() == EShapeSubType.Triangle);
-		TriangleShape shape2 = JPH.sStaticCast<TriangleShape>(inShape2);
+		TriangleShape shape2 = JPH.StaticCast<TriangleShape>(inShape2);
 
 		CollideConvexVsTriangles collider = new(shape1, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1.GetID(), collideShapeSettings, collector);
 		try
@@ -390,21 +390,21 @@ public sealed class TriangleShape : ConvexShape
 		}
 	}
 
-	private static void sCollideSphereVsTriangle(Shape inShape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
+	private static void CollideSphereVsTriangle(Shape inShape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		JPH.Assert(inShape1.GetSubType() == EShapeSubType.Sphere);
-		SphereShape shape1 = JPH.sStaticCast<SphereShape>(inShape1);
+		SphereShape shape1 = JPH.StaticCast<SphereShape>(inShape1);
 		JPH.Assert(inShape2.GetSubType() == EShapeSubType.Triangle);
-		TriangleShape shape2 = JPH.sStaticCast<TriangleShape>(inShape2);
+		TriangleShape shape2 = JPH.StaticCast<TriangleShape>(inShape2);
 
 		CollideSphereVsTriangles collider = new(shape1, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1.GetID(), collideShapeSettings, collector);
 		collider.Collide(shape2._v1, shape2._v2, shape2._v3, 0b111, subShapeIDCreator2.GetID());
 	}
 
-	private static void sCastConvexVsTriangle(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
+	private static void CastConvexVsTriangle(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
 		JPH.Assert(inShape.GetSubType() == EShapeSubType.Triangle);
-		TriangleShape shape = JPH.sStaticCast<TriangleShape>(inShape);
+		TriangleShape shape = JPH.StaticCast<TriangleShape>(inShape);
 
 		CastConvexVsTriangles caster = new(shapeCast, shapeCastSettings, scale, centerOfMassTransform2, subShapeIDCreator1, collector);
 		try
@@ -417,10 +417,10 @@ public sealed class TriangleShape : ConvexShape
 		}
 	}
 
-	private static void sCastSphereVsTriangle(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
+	private static void CastSphereVsTriangle(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
 		JPH.Assert(inShape.GetSubType() == EShapeSubType.Triangle);
-		TriangleShape shape = JPH.sStaticCast<TriangleShape>(inShape);
+		TriangleShape shape = JPH.StaticCast<TriangleShape>(inShape);
 
 		CastSphereVsTriangles caster = new(shapeCast, shapeCastSettings, scale, centerOfMassTransform2, subShapeIDCreator1, collector);
 		caster.Cast(shape._v1, shape._v2, shape._v3, 0b111, subShapeIDCreator2.GetID());

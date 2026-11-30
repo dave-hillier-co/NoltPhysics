@@ -94,7 +94,7 @@ public struct Color
 	/// <summary>
 	/// Get a visually distinct color
 	/// </summary>
-	public static Color sGetDistinctColor(int index)
+	public static Color GetDistinctColor(int index)
 	{
 		JPH.Assert(index >= 0);
 
@@ -105,7 +105,7 @@ public struct Color
 	/// Get a color value on the gradient from green through yellow to red
 	/// @param inValue Value in the range [0, 1], 0 = green, 0.5 = yellow, 1 = red
 	/// </summary>
-	public static Color sGreenRedGradient(float value)
+	public static Color GreenRedGradient(float value)
 	{
 		if (value < 0.0f)
 			return Color.Green;

@@ -34,14 +34,14 @@ public sealed class PointConstraintSettings : TwoBodyConstraintSettings
 	/// Body 1 constraint position (space determined by mSpace).
 	/// </summary>
 	[Serialize(1)]
-	public RVec3 mPoint1 = RVec3.sZero();
+	public RVec3 mPoint1 = RVec3.Zero();
 
 	/// <summary>
 	/// Body 2 constraint position (space determined by mSpace).
 	/// Note: Normally you would set mPoint1 = mPoint2 if the bodies are already placed how you want to constrain them (if mSpace = world space).
 	/// </summary>
 	[Serialize(2)]
-	public RVec3 mPoint2 = RVec3.sZero();
+	public RVec3 mPoint2 = RVec3.Zero();
 
 	// See: ConstraintSettings::RestoreBinaryState
 	protected override void RestoreBinaryState(StreamIn stream)
@@ -173,8 +173,8 @@ public sealed class PointConstraint : TwoBodyConstraint
 	public Vec3 GetLocalSpacePoint2() => _localSpacePosition2;
 
 	// See: TwoBodyConstraint
-	public override Mat44 GetConstraintToBody1Matrix() => Mat44.sTranslation(_localSpacePosition1);
-	public override Mat44 GetConstraintToBody2Matrix() => Mat44.sTranslation(_localSpacePosition2);  // Note: Incorrect rotation as we don't track the original rotation difference, should not matter though as the constraint is not limiting rotation.
+	public override Mat44 GetConstraintToBody1Matrix() => Mat44.Translation(_localSpacePosition1);
+	public override Mat44 GetConstraintToBody2Matrix() => Mat44.Translation(_localSpacePosition2);  // Note: Incorrect rotation as we don't track the original rotation difference, should not matter though as the constraint is not limiting rotation.
 
 	/// <summary>
 	/// @name Get Lagrange multiplier from last physics update (the linear impulse applied to satisfy the constraint)
@@ -182,7 +182,7 @@ public sealed class PointConstraint : TwoBodyConstraint
 	public Vec3 GetTotalLambdaPosition() => _pointConstraintPart.GetTotalLambda();
 
 	// Internal helper function to calculate the values below
-	private void CalculateConstraintProperties() => _pointConstraintPart.CalculateConstraintProperties(mBody1, Mat44.sRotation(mBody1.GetRotation()), _localSpacePosition1, mBody2, Mat44.sRotation(mBody2.GetRotation()), _localSpacePosition2);
+	private void CalculateConstraintProperties() => _pointConstraintPart.CalculateConstraintProperties(mBody1, Mat44.Rotation(mBody1.GetRotation()), _localSpacePosition1, mBody2, Mat44.Rotation(mBody2.GetRotation()), _localSpacePosition2);
 
 	// Local space constraint positions
 	private Vec3 _localSpacePosition1;

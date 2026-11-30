@@ -39,13 +39,13 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 
 			// First find an interval for the closest point so that we can start doing Newton Raphson steps
 			float tMin, tMax;
-			sCalculateClosestPointThroughBisection(p1Pos, p1.mTangent, p2Pos, p2.mTangent, out tMin, out tMax);
+			CalculateClosestPointThroughBisection(p1Pos, p1.mTangent, p2Pos, p2.mTangent, out tMin, out tMax);
 
 			if (tMin == tMax)
 			{
 				// If the function above returned no interval then it found the root already and we can just calculate the distance
 				Vec3 position, tangent;
-				sCalculatePositionAndTangent(p1Pos, p1.mTangent, p2Pos, p2.mTangent, tMin, out position, out tangent);
+				CalculatePositionAndTangent(p1Pos, p1.mTangent, p2Pos, p2.mTangent, tMin, out position, out tangent);
 				distSq = position.LengthSq();
 				if (distSq < bestDistSq)
 				{
@@ -56,7 +56,7 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 			else
 			{
 				// Get closest distance along curve segment
-				float t = sCalculateClosestPointThroughNewtonRaphson(p1Pos, p1.mTangent, p2Pos, p2.mTangent, tMin, tMax, out distSq);
+				float t = CalculateClosestPointThroughNewtonRaphson(p1Pos, p1.mTangent, p2Pos, p2.mTangent, tMin, tMax, out distSq);
 				if (t >= 0.0f && t <= 1.0f && distSq < bestDistSq)
 				{
 					bestT = (float)i + t;
@@ -82,7 +82,7 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 
 		// Calculate the position and tangent on the path
 		Vec3 tangent;
-		sCalculatePositionAndTangent(p1.mPosition, p1.mTangent, p2.mPosition, p2.mTangent, t, out pathPosition, out tangent);
+		CalculatePositionAndTangent(p1.mPosition, p1.mTangent, p2.mPosition, p2.mTangent, t, out pathPosition, out tangent);
 		pathTangent = tangent.Normalized();
 
 		// Just linearly interpolate the normal
@@ -176,7 +176,7 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 	private List<Point> _points = new();
 
 	// Calculate position and tangent for a Cubic Hermite Spline segment
-	private static void sCalculatePositionAndTangent(Vec3Arg p1, Vec3Arg m1, Vec3Arg p2, Vec3Arg m2, float t, out Vec3 position, out Vec3 tangent)
+	private static void CalculatePositionAndTangent(Vec3Arg p1, Vec3Arg m1, Vec3Arg p2, Vec3Arg m2, float t, out Vec3 position, out Vec3 tangent)
 	{
 		// Calculate factors for Cubic Hermite Spline
 		// See: https://en.wikipedia.org/wiki/Cubic_Hermite_spline
@@ -202,7 +202,7 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 	// the interval [0, 1] is too big for Newton Raphson to work on because it is solving a 5th degree polynomial which may
 	// have multiple local minima that are not the root. This happens especially when the path is straight (tangents aligned with inP2 - inP1).
 	// Based on the bisection method: https://en.wikipedia.org/wiki/Bisection_method
-	private static void sCalculateClosestPointThroughBisection(Vec3Arg p1, Vec3Arg m1, Vec3Arg p2, Vec3Arg m2, out float tMin, out float tMax)
+	private static void CalculateClosestPointThroughBisection(Vec3Arg p1, Vec3Arg m1, Vec3Arg p2, Vec3Arg m2, out float tMin, out float tMax)
 	{
 		tMin = 0.0f;
 		tMax = 1.0f;
@@ -242,7 +242,7 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 		{
 			float tMid = 0.5f * (tMin + tMax);
 			Vec3 position, tangent;
-			sCalculatePositionAndTangent(p1, m1, p2, m2, tMid, out position, out tangent);
+			CalculatePositionAndTangent(p1, m1, p2, m2, tMid, out position, out tangent);
 			float ddtMid = position.Dot(tangent);
 			if (MathF.Abs(ddtMid) < 1.0e-6f)
 			{
@@ -262,7 +262,7 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 
 	// Calculate the closest point to the origin for a Cubic Hermite Spline segment
 	// Only considers the range t e [inTMin, inTMax] and will stop as soon as the closest point falls outside of that range
-	private static float sCalculateClosestPointThroughNewtonRaphson(Vec3Arg p1, Vec3Arg m1, Vec3Arg p2, Vec3Arg m2, float tMin, float tMax, out float distanceSq)
+	private static float CalculateClosestPointThroughNewtonRaphson(Vec3Arg p1, Vec3Arg m1, Vec3Arg p2, Vec3Arg m2, float tMin, float tMax, out float distanceSq)
 	{
 		// This is the closest position on the curve to the origin that we found
 		Vec3 position = default;
@@ -278,7 +278,7 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 		{
 			// Calculate derivative at t, see comment at sCalculateClosestPointThroughBisection for derivation of the equations
 			Vec3 tangent;
-			sCalculatePositionAndTangent(p1, m1, p2, m2, t, out position, out tangent);
+			CalculatePositionAndTangent(p1, m1, p2, m2, t, out position, out tangent);
 			float ddt = position.Dot(tangent); // Leaving out factor 2, we're only interested in the root
 
 			// Calculate derivative of ddt: d^2/dt P(t) . P(t) = d/dt (2 P(t) . Tangent(t))

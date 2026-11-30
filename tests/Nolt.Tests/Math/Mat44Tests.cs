@@ -12,7 +12,7 @@ public class Mat44Tests
 	[Fact]
 	public void TestMat44Zero()
 	{
-		Mat44 zero = Mat44.sZero();
+		Mat44 zero = Mat44.Zero();
 
 		for (int row = 0; row < 4; ++row)
 			for (int col = 0; col < 4; ++col)
@@ -22,7 +22,7 @@ public class Mat44Tests
 	[Fact]
 	public void TestMat44Column()
 	{
-		Mat44 mat = Mat44.sZero();
+		Mat44 mat = Mat44.Zero();
 		mat.SetColumn4(0, new Vec4(1, 2, 3, 4));
 		CHECK(mat.GetColumn4(0) == new Vec4(1, 2, 3, 4));
 		mat.SetColumn3(0, new Vec3(5, 6, 7));
@@ -55,7 +55,7 @@ public class Mat44Tests
 	[Fact]
 	public void TestMat44NaN()
 	{
-		Mat44 nan = Mat44.sNaN();
+		Mat44 nan = Mat44.NaN();
 
 		for (int row = 0; row < 4; ++row)
 			for (int col = 0; col < 4; ++col)
@@ -65,7 +65,7 @@ public class Mat44Tests
 	[Fact]
 	public void TestMat44Identity()
 	{
-		Mat44 identity = Mat44.sIdentity();
+		Mat44 identity = Mat44.Identity();
 
 		for (int row = 0; row < 4; ++row)
 			for (int col = 0; col < 4; ++col)
@@ -137,7 +137,7 @@ public class Mat44Tests
 	[Fact]
 	public void TestMat44IsClose()
 	{
-		Mat44 mat = Mat44.sIdentity();
+		Mat44 mat = Mat44.Identity();
 		Mat44 mat2 = mat;
 
 		CHECK(mat.IsClose(mat2, Square(0.1f)));
@@ -150,13 +150,13 @@ public class Mat44Tests
 	}
 
 	[Fact]
-	public void TestMat44Translation() => CHECK(Mat44.sTranslation(new Vec3(2, 3, 4)) == new Mat44(new Vec4(1, 0, 0, 0), new Vec4(0, 1, 0, 0), new Vec4(0, 0, 1, 0), new Vec4(2, 3, 4, 1)));
+	public void TestMat44Translation() => CHECK(Mat44.Translation(new Vec3(2, 3, 4)) == new Mat44(new Vec4(1, 0, 0, 0), new Vec4(0, 1, 0, 0), new Vec4(0, 0, 1, 0), new Vec4(2, 3, 4, 1)));
 
 	[Fact]
 	public void TestMat44Scale()
 	{
-		CHECK(Mat44.sScale(2) == new Mat44(new Vec4(2, 0, 0, 0), new Vec4(0, 2, 0, 0), new Vec4(0, 0, 2, 0), new Vec4(0, 0, 0, 1)));
-		CHECK(Mat44.sScale(new Vec3(2, 3, 4)) == new Mat44(new Vec4(2, 0, 0, 0), new Vec4(0, 3, 0, 0), new Vec4(0, 0, 4, 0), new Vec4(0, 0, 0, 1)));
+		CHECK(Mat44.Scale(2) == new Mat44(new Vec4(2, 0, 0, 0), new Vec4(0, 2, 0, 0), new Vec4(0, 0, 2, 0), new Vec4(0, 0, 0, 1)));
+		CHECK(Mat44.Scale(new Vec3(2, 3, 4)) == new Mat44(new Vec4(2, 0, 0, 0), new Vec4(0, 3, 0, 0), new Vec4(0, 0, 4, 0), new Vec4(0, 0, 0, 1)));
 	}
 
 	[Fact]
@@ -211,7 +211,7 @@ public class Mat44Tests
 		CHECK(storage[3].z == 15.0f);
 		CHECK(storage[3].w == 16.0f);
 
-		Mat44 mat2 = Mat44.sLoadFloat4x4(storage);
+		Mat44 mat2 = Mat44.LoadFloat4x4(storage);
 		CHECK(mat2 == mat);
 	}
 
@@ -220,7 +220,7 @@ public class Mat44Tests
 	{
 		// alignas(16) has no C# form and is dropped
 		Span<float> values = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
-		Mat44 mat = Mat44.sLoadFloat4x4Aligned(MemoryMarshal.Cast<float, Float4>(values));
+		Mat44 mat = Mat44.LoadFloat4x4Aligned(MemoryMarshal.Cast<float, Float4>(values));
 		CHECK(mat == new Mat44(new Vec4(1, 2, 3, 4), new Vec4(5, 6, 7, 8), new Vec4(9, 10, 11, 12), new Vec4(13, 14, 15, 16)));
 	}
 
@@ -358,7 +358,7 @@ public class Mat44Tests
 		Mat44 mat = new(new Vec4(2, 3, 5, 7), new Vec4(11, 13, 17, 19), new Vec4(23, 29, 31, 37), new Vec4(41, 43, 47, 53));
 		Mat44 inverse = mat.Inversed();
 		Mat44 identity = mat * inverse;
-		CHECK(identity.IsClose(Mat44.sIdentity(), 2.0e-12f));
+		CHECK(identity.IsClose(Mat44.Identity(), 2.0e-12f));
 	}
 
 	[Fact]
@@ -368,7 +368,7 @@ public class Mat44Tests
 		Mat44 inverse = mat.Inversed3x3();
 		CHECK(inverse.GetColumn4(3) == new Vec4(0, 0, 0, 1));
 		Mat44 identity = mat.Multiply3x3(inverse);
-		CHECK(identity.IsClose(Mat44.sIdentity(), 4.0e-12f));
+		CHECK(identity.IsClose(Mat44.Identity(), 4.0e-12f));
 	}
 
 	[Fact]
@@ -381,10 +381,10 @@ public class Mat44Tests
 		CHECK(inverse.SetInversed3x3(mat));
 		CHECK(inverse.GetColumn4(3) == new Vec4(0, 0, 0, 1));
 		Mat44 identity = mat.Multiply3x3(inverse);
-		CHECK(identity.IsClose(Mat44.sIdentity(), 4.0e-12f));
+		CHECK(identity.IsClose(Mat44.Identity(), 4.0e-12f));
 
 		// Now make singular
-		mat.SetColumn4(0, Vec4.sZero());
+		mat.SetColumn4(0, Vec4.Zero());
 		CHECK(!inverse.SetInversed3x3(mat));
 	}
 
@@ -406,7 +406,7 @@ public class Mat44Tests
 	[Fact]
 	public void TestMat44RotationXYZ()
 	{
-		Mat44 rot = Mat44.sRotationX(0.5f * JPH_PI);
+		Mat44 rot = Mat44.RotationX(0.5f * JPH_PI);
 		Vec3 v = rot * new Vec3(1, 0, 0);
 		CHECK(v == new Vec3(1, 0, 0));
 		v = rot * new Vec3(0, 1, 0);
@@ -414,7 +414,7 @@ public class Mat44Tests
 		v = rot * new Vec3(0, 0, 1);
 		CHECK_APPROX_EQUAL(v, new Vec3(0, -1, 0));
 
-		rot = Mat44.sRotationY(0.5f * JPH_PI);
+		rot = Mat44.RotationY(0.5f * JPH_PI);
 		v = rot * new Vec3(1, 0, 0);
 		CHECK_APPROX_EQUAL(v, new Vec3(0, 0, -1));
 		v = rot * new Vec3(0, 1, 0);
@@ -422,7 +422,7 @@ public class Mat44Tests
 		v = rot * new Vec3(0, 0, 1);
 		CHECK_APPROX_EQUAL(v, new Vec3(1, 0, 0));
 
-		rot = Mat44.sRotationZ(0.5f * JPH_PI);
+		rot = Mat44.RotationZ(0.5f * JPH_PI);
 		v = rot * new Vec3(1, 0, 0);
 		CHECK_APPROX_EQUAL(v, new Vec3(0, 1, 0));
 		v = rot * new Vec3(0, 1, 0);
@@ -434,16 +434,16 @@ public class Mat44Tests
 	[Fact]
 	public void TestMat44RotationAxisAngle()
 	{
-		Mat44 r1 = Mat44.sRotationX(0.1f * JPH_PI);
-		Mat44 r2 = Mat44.sRotation(new Vec3(1, 0, 0), 0.1f * JPH_PI);
+		Mat44 r1 = Mat44.RotationX(0.1f * JPH_PI);
+		Mat44 r2 = Mat44.Rotation(new Vec3(1, 0, 0), 0.1f * JPH_PI);
 		CHECK_APPROX_EQUAL(r1, r2);
 
-		r1 = Mat44.sRotationY(0.2f * JPH_PI);
-		r2 = Mat44.sRotation(new Vec3(0, 1, 0), 0.2f * JPH_PI);
+		r1 = Mat44.RotationY(0.2f * JPH_PI);
+		r2 = Mat44.Rotation(new Vec3(0, 1, 0), 0.2f * JPH_PI);
 		CHECK_APPROX_EQUAL(r1, r2);
 
-		r1 = Mat44.sRotationZ(0.3f * JPH_PI);
-		r2 = Mat44.sRotation(new Vec3(0, 0, 1), 0.3f * JPH_PI);
+		r1 = Mat44.RotationZ(0.3f * JPH_PI);
+		r2 = Mat44.Rotation(new Vec3(0, 0, 1), 0.3f * JPH_PI);
 		CHECK_APPROX_EQUAL(r1, r2);
 	}
 
@@ -453,7 +453,7 @@ public class Mat44Tests
 		Vec3 v1 = new(1, 2, 3);
 		Vec3 v2 = new(4, 5, 6);
 		Vec3 v3 = v1.Cross(v2);
-		Vec3 v4 = Mat44.sCrossProduct(v1) * v2;
+		Vec3 v4 = Mat44.CrossProduct(v1) * v2;
 		CHECK(v3 == v4);
 	}
 
@@ -462,7 +462,7 @@ public class Mat44Tests
 	{
 		Vec3 v1 = new(1, 2, 3);
 		Vec3 v2 = new(4, 5, 6);
-		CHECK(Mat44.sOuterProduct(v1, v2) == new Mat44(new Vec4(1 * 4, 2 * 4, 3 * 4, 0), new Vec4(1 * 5, 2 * 5, 3 * 5, 0), new Vec4(1 * 6, 2 * 6, 3 * 6, 0), new Vec4(0, 0, 0, 1)));
+		CHECK(Mat44.OuterProduct(v1, v2) == new Mat44(new Vec4(1 * 4, 2 * 4, 3 * 4, 0), new Vec4(1 * 5, 2 * 5, 3 * 5, 0), new Vec4(1 * 6, 2 * 6, 3 * 6, 0), new Vec4(0, 0, 0, 1)));
 	}
 
 	[Fact]
@@ -472,7 +472,7 @@ public class Mat44Tests
 		Quat q = new(6, 7, 8, 5);
 
 		Quat r1 = p * q;
-		Quat r2 = new(Mat44.sQuatLeftMultiply(p) * q.GetXYZW());
+		Quat r2 = new(Mat44.QuatLeftMultiply(p) * q.GetXYZW());
 		CHECK(r1 == r2);
 	}
 
@@ -483,18 +483,18 @@ public class Mat44Tests
 		Quat q = new(6, 7, 8, 5);
 
 		Quat r1 = q * p;
-		Quat r2 = new(Mat44.sQuatRightMultiply(p) * q.GetXYZW());
+		Quat r2 = new(Mat44.QuatRightMultiply(p) * q.GetXYZW());
 		CHECK(r1 == r2);
 	}
 
 	[Fact]
 	public void TestMat44InverseRotateTranslate()
 	{
-		Quat rot = Quat.sRotation(new Vec3(0, 1, 0), 0.2f * JPH_PI);
+		Quat rot = Quat.Rotation(new Vec3(0, 1, 0), 0.2f * JPH_PI);
 		Vec3 pos = new(2, 3, 4);
 
-		Mat44 m1 = Mat44.sRotationTranslation(rot, pos).Inversed();
-		Mat44 m2 = Mat44.sInverseRotationTranslation(rot, pos);
+		Mat44 m1 = Mat44.RotationTranslation(rot, pos).Inversed();
+		Mat44 m2 = Mat44.InverseRotationTranslation(rot, pos);
 
 		CHECK_APPROX_EQUAL(m1, m2);
 	}
@@ -502,11 +502,11 @@ public class Mat44Tests
 	[Fact]
 	public void TestMat44InversedRotationTranslation()
 	{
-		Quat rot = Quat.sRotation(new Vec3(0, 1, 0), 0.2f * JPH_PI);
+		Quat rot = Quat.Rotation(new Vec3(0, 1, 0), 0.2f * JPH_PI);
 		Vec3 pos = new(2, 3, 4);
 
-		Mat44 m1 = Mat44.sRotationTranslation(rot, pos).InversedRotationTranslation();
-		Mat44 m2 = Mat44.sInverseRotationTranslation(rot, pos);
+		Mat44 m1 = Mat44.RotationTranslation(rot, pos).InversedRotationTranslation();
+		Mat44 m2 = Mat44.InverseRotationTranslation(rot, pos);
 
 		CHECK_APPROX_EQUAL(m1, m2);
 	}
@@ -514,16 +514,16 @@ public class Mat44Tests
 	[Fact]
 	public void TestMat44Decompose()
 	{
-		Mat44 rotation = Mat44.sRotationX(0.1f * JPH_PI) * Mat44.sRotationZ(0.2f * JPH_PI);
+		Mat44 rotation = Mat44.RotationX(0.1f * JPH_PI) * Mat44.RotationZ(0.2f * JPH_PI);
 		Vec3 scale = new(-1, 2, 3);
-		Mat44 mat = rotation * Mat44.sScale(scale);
+		Mat44 mat = rotation * Mat44.Scale(scale);
 		CHECK(mat.GetDeterminant3x3() < 0); // Left handed
 
 		Vec3 newScale;
 		Mat44 newRotation = mat.Decompose(out newScale);
 		CHECK(newRotation.GetDeterminant3x3() > 0); // Right handed
 
-		Mat44 mat2 = newRotation * Mat44.sScale(newScale);
+		Mat44 mat2 = newRotation * Mat44.Scale(newScale);
 		CHECK(mat.IsClose(mat2));
 	}
 
@@ -533,8 +533,8 @@ public class Mat44Tests
 		Mat44 m = new(new Vec4(2, 3, 4, 0), new Vec4(5, 6, 7, 0), new Vec4(8, 9, 10, 0), new Vec4(11, 12, 13, 1));
 		Vec3 v = new(14, 15, 16);
 
-		CHECK(m.PreScaled(v) == m * Mat44.sScale(v));
-		CHECK(m.PostScaled(v) == Mat44.sScale(v) * m);
+		CHECK(m.PreScaled(v) == m * Mat44.Scale(v));
+		CHECK(m.PostScaled(v) == Mat44.Scale(v) * m);
 	}
 
 	[Fact]
@@ -543,21 +543,21 @@ public class Mat44Tests
 		Mat44 m = new(new Vec4(2, 3, 4, 0), new Vec4(5, 6, 7, 0), new Vec4(8, 9, 10, 0), new Vec4(11, 12, 13, 1));
 		Vec3 v = new(14, 15, 16);
 
-		CHECK(m.PreTranslated(v) == m * Mat44.sTranslation(v));
-		CHECK(m.PostTranslated(v) == Mat44.sTranslation(v) * m);
+		CHECK(m.PreTranslated(v) == m * Mat44.Translation(v));
+		CHECK(m.PostTranslated(v) == Mat44.Translation(v) * m);
 	}
 
 	[Fact]
 	public void TestMat44Decompose_2()
 	{
 		// Create a rotation/translation matrix
-		Quat rot = Quat.sRotation(new Vec3(1, 1, 1).Normalized(), 0.2f * JPH_PI);
+		Quat rot = Quat.Rotation(new Vec3(1, 1, 1).Normalized(), 0.2f * JPH_PI);
 		Vec3 pos = new(2, 3, 4);
-		Mat44 rotationTranslation = Mat44.sRotationTranslation(rot, pos);
+		Mat44 rotationTranslation = Mat44.RotationTranslation(rot, pos);
 
 		// Scale the matrix
 		Vec3 scale = new(2, 1, 3);
-		Mat44 m1 = rotationTranslation * Mat44.sScale(scale);
+		Mat44 m1 = rotationTranslation * Mat44.Scale(scale);
 
 		// Decompose scale
 		Vec3 scaleOut;
@@ -572,18 +572,18 @@ public class Mat44Tests
 	public void TestMat44DecomposeSkewed()
 	{
 		// Create a rotation/translation matrix
-		Quat rot = Quat.sRotation(new Vec3(1, 1, 1).Normalized(), 0.2f * JPH_PI);
+		Quat rot = Quat.Rotation(new Vec3(1, 1, 1).Normalized(), 0.2f * JPH_PI);
 		Vec3 pos = new(2, 3, 4);
-		Mat44 rotationTranslation = Mat44.sRotationTranslation(rot, pos);
+		Mat44 rotationTranslation = Mat44.RotationTranslation(rot, pos);
 
 		// Skew the matrix by applying a non-uniform scale
-		Mat44 skewedRotationTranslation = Mat44.sScale(new Vec3(1.0f, 0.99f, 0.98f)) * rotationTranslation;
+		Mat44 skewedRotationTranslation = Mat44.Scale(new Vec3(1.0f, 0.99f, 0.98f)) * rotationTranslation;
 		float val = skewedRotationTranslation.GetAxisX().Cross(skewedRotationTranslation.GetAxisY()).Dot(skewedRotationTranslation.GetAxisZ());
 		CHECK(Math.Abs(val - 1.0f) > 0.01f); // Check not matrix is no longer perpendicular
 
 		// Scale the matrix
 		Vec3 scale = new(2, 1, 3);
-		Mat44 m1 = skewedRotationTranslation * Mat44.sScale(scale);
+		Mat44 m1 = skewedRotationTranslation * Mat44.Scale(scale);
 
 		// Decompose scale
 		Vec3 scaleOut;
@@ -600,8 +600,8 @@ public class Mat44Tests
 	[Fact]
 	public void TestDMat44GetQuaternion()
 	{
-		Quat rot = Quat.sRotation(new Vec3(1, 1, 1).Normalized(), 0.2f * JPH_PI);
-		Mat44 mat = Mat44.sRotation(rot);
+		Quat rot = Quat.Rotation(new Vec3(1, 1, 1).Normalized(), 0.2f * JPH_PI);
+		Mat44 mat = Mat44.Rotation(rot);
 		CHECK_APPROX_EQUAL(mat.GetQuaternion(), rot);
 	}
 

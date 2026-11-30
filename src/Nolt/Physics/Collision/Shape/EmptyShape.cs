@@ -31,7 +31,7 @@ public sealed class EmptyShapeSettings : ShapeSettings
 	/// Determines the center of mass for this shape
 	/// </summary>
 	[Serialize(0)]
-	public Vec3 mCenterOfMass = Vec3.sZero();
+	public Vec3 mCenterOfMass = Vec3.Zero();
 }
 
 /// <summary>
@@ -65,7 +65,7 @@ public sealed class EmptyShape : Shape
 	// See: Shape
 	public override Vec3 GetCenterOfMass() => _centerOfMass;
 
-	public override AABox GetLocalBounds() => new AABox(Vec3.sZero(), Vec3.sZero());
+	public override AABox GetLocalBounds() => new AABox(Vec3.Zero(), Vec3.Zero());
 
 	public override uint GetSubShapeIDBitsRecursive() => 0;
 
@@ -75,13 +75,13 @@ public sealed class EmptyShape : Shape
 	{
 		MassProperties massProperties = new();
 		massProperties.mMass = 1.0f;
-		massProperties.mInertia = Mat44.sIdentity();
+		massProperties.mInertia = Mat44.Identity();
 		return massProperties;
 	}
 
 	public override PhysicsMaterial GetMaterial(in SubShapeID subShapeID) => PhysicsMaterial.Default;
 
-	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3Arg localSurfacePosition) => Vec3.sZero();
+	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3Arg localSurfacePosition) => Vec3.Zero();
 
 	public override void GetSubmergedVolume(Mat44Arg centerOfMassTransform, Vec3Arg scale, in Plane surface, out float totalVolume, out float submergedVolume, out Vec3 centerOfBuoyancy
 #if JPH_DEBUG_RENDERER // Not using JPH_IF_DEBUG_RENDERER for Doxygen
@@ -91,7 +91,7 @@ public sealed class EmptyShape : Shape
 	{
 		totalVolume = 0.0f;
 		submergedVolume = 0.0f;
-		centerOfBuoyancy = Vec3.sZero();
+		centerOfBuoyancy = Vec3.Zero();
 	}
 
 #if JPH_DEBUG_RENDERER
@@ -132,9 +132,9 @@ public sealed class EmptyShape : Shape
 	public override bool IsValidScale(Vec3Arg scale) => true;
 
 	// Register shape functions with the registry
-	public static unsafe void sRegister()
+	public static unsafe void Register()
 	{
-		ref ShapeFunctions f = ref ShapeFunctions.sGet(EShapeSubType.Empty);
+		ref ShapeFunctions f = ref ShapeFunctions.Get(EShapeSubType.Empty);
 		f.mConstruct = () => new EmptyShape();
 		f.mColor = Color.Black;
 
@@ -143,13 +143,13 @@ public sealed class EmptyShape : Shape
 
 		foreach (EShapeSubType s in AllSubShapeTypes)
 		{
-			CollisionDispatch.sRegisterCollideShape(EShapeSubType.Empty, s, &CollideEmpty);
-			CollisionDispatch.sRegisterCollideShape(s, EShapeSubType.Empty, &CollideEmpty);
+			CollisionDispatch.RegisterCollideShape(EShapeSubType.Empty, s, &CollideEmpty);
+			CollisionDispatch.RegisterCollideShape(s, EShapeSubType.Empty, &CollideEmpty);
 
-			CollisionDispatch.sRegisterCastShape(EShapeSubType.Empty, s, &CastEmpty);
-			CollisionDispatch.sRegisterCastShape(s, EShapeSubType.Empty, &CastEmpty);
+			CollisionDispatch.RegisterCastShape(EShapeSubType.Empty, s, &CastEmpty);
+			CollisionDispatch.RegisterCastShape(s, EShapeSubType.Empty, &CastEmpty);
 		}
 	}
 
-	private Vec3 _centerOfMass = Vec3.sZero();
+	private Vec3 _centerOfMass = Vec3.Zero();
 }

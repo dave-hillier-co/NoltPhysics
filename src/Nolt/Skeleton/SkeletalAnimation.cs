@@ -26,19 +26,19 @@ public class SkeletalAnimation
 		/// <summary>
 		/// Convert to matrix representation
 		/// </summary>
-		public readonly Mat44 ToMatrix() => Mat44.sRotationTranslation(mRotation, mTranslation);
+		public readonly Mat44 ToMatrix() => Mat44.RotationTranslation(mRotation, mTranslation);
 
 		/// <summary>
 		/// Local space rotation of the joint
 		/// </summary>
 		[Serialize(0)]
-		public Quat mRotation = Quat.sIdentity();
+		public Quat mRotation = Quat.Identity();
 
 		/// <summary>
 		/// Local space translation of the joint
 		/// </summary>
 		[Serialize(1)]
-		public Vec3 mTranslation = Vec3.sZero();
+		public Vec3 mTranslation = Vec3.Zero();
 
 		public JointState()
 		{
@@ -64,19 +64,19 @@ public class SkeletalAnimation
 		/// <summary>
 		/// Convert to matrix representation
 		/// </summary>
-		public readonly Mat44 ToMatrix() => Mat44.sRotationTranslation(mRotation, mTranslation);
+		public readonly Mat44 ToMatrix() => Mat44.RotationTranslation(mRotation, mTranslation);
 
 		/// <summary>
 		/// Local space rotation of the joint
 		/// </summary>
 		[Serialize(0)]
-		public Quat mRotation = Quat.sIdentity();
+		public Quat mRotation = Quat.Identity();
 
 		/// <summary>
 		/// Local space translation of the joint
 		/// </summary>
 		[Serialize(1)]
-		public Vec3 mTranslation = Vec3.sZero();
+		public Vec3 mTranslation = Vec3.Zero();
 
 		// Members of Keyframe
 
@@ -235,7 +235,7 @@ public class SkeletalAnimation
 	/// <summary>
 	/// Restore a saved ragdoll from inStream
 	/// </summary>
-	public static Result<SkeletalAnimation> sRestoreFromBinaryState(StreamIn stream)
+	public static Result<SkeletalAnimation> RestoreFromBinaryState(StreamIn stream)
 	{
 		Result<SkeletalAnimation> result = new();
 

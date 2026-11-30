@@ -75,19 +75,19 @@ internal class TestSerializableBase
 	[Serialize(10)]
 	public Double3 mDouble3 = new();
 	[Serialize(11)]
-	public Quat mQuat = Quat.sIdentity();
+	public Quat mQuat = Quat.Identity();
 	[Serialize(12)]
-	public Vec3 mVec3 = Vec3.sZero();
+	public Vec3 mVec3 = Vec3.Zero();
 	[Serialize(13)]
-	public DVec3 mDVec3 = DVec3.sZero();
+	public DVec3 mDVec3 = DVec3.Zero();
 	[Serialize(14)]
-	public Vec4 mVec4 = Vec4.sZero();
+	public Vec4 mVec4 = Vec4.Zero();
 	[Serialize(15)]
-	public UVec4 mUVec4 = UVec4.sZero();
+	public UVec4 mUVec4 = UVec4.Zero();
 	[Serialize(16)]
-	public Mat44 mMat44 = Mat44.sIdentity();
+	public Mat44 mMat44 = Mat44.Identity();
 	[Serialize(17)]
-	public DMat44 mDMat44 = DMat44.sIdentity();
+	public DMat44 mDMat44 = DMat44.Identity();
 	[Serialize(18)]
 	public string mString = "";
 }
@@ -184,9 +184,9 @@ public class ObjectStreamTest
 		test.mDVec3 = new DVec3(7, 8, 9);
 		test.mVec4 = new Vec4(9, 10, 11, 12);
 		test.mUVec4 = new UVec4(12, 11, 9, 10);
-		test.mQuat = Quat.sRotation(Vec3.sAxisX(), 0.1234f);
-		test.mMat44 = Mat44.sRotationTranslation(Quat.sRotation(Vec3.sAxisY(), 0.4567f), new Vec3(13, 14, 15));
-		test.mDMat44 = DMat44.sRotationTranslation(Quat.sRotation(Vec3.sAxisY(), 0.789f), new DVec3(20, 21, 22));
+		test.mQuat = Quat.Rotation(Vec3.AxisX(), 0.1234f);
+		test.mMat44 = Mat44.RotationTranslation(Quat.Rotation(Vec3.AxisY(), 0.4567f), new Vec3(13, 14, 15));
+		test.mDMat44 = DMat44.RotationTranslation(Quat.Rotation(Vec3.AxisY(), 0.789f), new DVec3(20, 21, 22));
 		test.mString = "\"test string\"";
 		test.mEnum = B;
 		test.mIntVector = [1, 2, 3, 4, 5];

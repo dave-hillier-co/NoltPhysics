@@ -65,19 +65,19 @@ public class OSHandBase
 	[Serialize(11)]
 	public Double3 mDouble3 = new();
 	[Serialize(12)]
-	public Vec3 mVec3 = Vec3.sZero();
+	public Vec3 mVec3 = Vec3.Zero();
 	[Serialize(13)]
-	public DVec3 mDVec3 = DVec3.sZero();
+	public DVec3 mDVec3 = DVec3.Zero();
 	[Serialize(14)]
-	public Vec4 mVec4 = Vec4.sZero();
+	public Vec4 mVec4 = Vec4.Zero();
 	[Serialize(15)]
-	public UVec4 mUVec4 = UVec4.sZero();
+	public UVec4 mUVec4 = UVec4.Zero();
 	[Serialize(16)]
-	public Quat mQuat = Quat.sIdentity();
+	public Quat mQuat = Quat.Identity();
 	[Serialize(17)]
-	public Mat44 mMat44 = Mat44.sIdentity();
+	public Mat44 mMat44 = Mat44.Identity();
 	[Serialize(18)]
-	public DMat44 mDMat44 = DMat44.sIdentity();
+	public DMat44 mDMat44 = DMat44.Identity();
 }
 
 public class OSHandDerived : OSHandBase
@@ -172,9 +172,9 @@ public struct OSHandKeyframe
 
 	// Members of OSHandJointState
 	[Serialize(0)]
-	public Quat mRotation = Quat.sIdentity();
+	public Quat mRotation = Quat.Identity();
 	[Serialize(1)]
-	public Vec3 mTranslation = Vec3.sZero();
+	public Vec3 mTranslation = Vec3.Zero();
 
 	// Members of OSHandKeyframe
 	[Serialize(0)]
@@ -608,7 +608,7 @@ public class ObjectStreamHandTests
 	[Fact]
 	public void FlattenedStructKeepsBaseAttributesFirst()
 	{
-		SerializableAttribute[] attributes = SerializableAttribute.sGetAttributes(typeof(OSHandKeyframe));
+		SerializableAttribute[] attributes = SerializableAttribute.GetAttributes(typeof(OSHandKeyframe));
 		Xunit.Assert.Equal(new[] { "mRotation", "mTranslation", "mTime" }, Array.ConvertAll(attributes, a => a.GetName()));
 	}
 

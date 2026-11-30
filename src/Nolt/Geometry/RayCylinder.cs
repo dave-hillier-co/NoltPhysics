@@ -19,14 +19,14 @@ public static partial class JPH
 	{
 		// Remove Y component of ray to see of ray intersects with infinite cylinder
 		UVec4 maskY = new(0, 0xffffffff, 0, 0);
-		Vec3 originXz = Vec3.sSelect(rayOrigin, Vec3.sZero(), maskY);
+		Vec3 originXz = Vec3.Select(rayOrigin, Vec3.Zero(), maskY);
 		float originXzLenSq = originXz.LengthSq();
 		float rSq = Square(cylinderRadius);
 		if (originXzLenSq > rSq)
 		{
 			// Ray starts outside of the infinite cylinder
 			// Solve: |RayOrigin_xz + fraction * RayDirection_xz|^2 = r^2 to find fraction
-			Vec3 directionXz = Vec3.sSelect(rayDirection, Vec3.sZero(), maskY);
+			Vec3 directionXz = Vec3.Select(rayDirection, Vec3.Zero(), maskY);
 			float a = directionXz.LengthSq();
 			float b = 2.0f * originXz.Dot(directionXz);
 			float c = originXzLenSq - rSq;

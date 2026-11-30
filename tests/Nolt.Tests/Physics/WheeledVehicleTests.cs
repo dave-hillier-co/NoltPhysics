@@ -52,7 +52,7 @@ public class WheeledVehicleTests
 	{
 		// Create vehicle body
 		Shape carShape = new OffsetCenterOfMassShapeSettings(new Vec3(0, -settings.mHalfVehicleHeight, 0), new BoxShape(new Vec3(settings.mHalfVehicleWidth, settings.mHalfVehicleHeight, settings.mHalfVehicleLength))).Create().Get();
-		BodyCreationSettings carBodySettings = new(carShape, settings.mPosition, Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
+		BodyCreationSettings carBodySettings = new(carShape, settings.mPosition, Quat.Identity(), EMotionType.Dynamic, Layers.MOVING);
 		carBodySettings.mOverrideMassProperties = EOverrideMassProperties.CalculateInertia;
 		carBodySettings.mMassPropertiesOverride.mMass = 1500.0f;
 		Body carBody = context.GetBodyInterface().CreateBody(carBodySettings);
@@ -214,7 +214,7 @@ public class WheeledVehicleTests
 		CHECK_APPROX_EQUAL(pos3.GetX(), 0, (Real)2.0e-2); // Not moving left/right
 		CHECK(pos3.GetZ() > pos2.GetZ() + 1.0f); // Moving in Z direction while braking
 		vel = body.GetLinearVelocity();
-		CHECK_APPROX_EQUAL(vel, Vec3.sZero(), 1.0e-3f); // Not moving
+		CHECK_APPROX_EQUAL(vel, Vec3.Zero(), 1.0e-3f); // Not moving
 
 		// Start driving backwards
 		controller.SetDriverInput(-1.0f, 0.0f, 0.0f, 0.0f);
@@ -239,7 +239,7 @@ public class WheeledVehicleTests
 		CHECK_APPROX_EQUAL(pos5.GetX(), 0, (Real)7.0e-2); // Not moving left/right
 		CHECK(pos5.GetZ() < pos4.GetZ() - 1.0f); // Moving in -Z direction while braking
 		vel = body.GetLinearVelocity();
-		CHECK_APPROX_EQUAL(vel, Vec3.sZero(), 1.0e-3f); // Not moving
+		CHECK_APPROX_EQUAL(vel, Vec3.Zero(), 1.0e-3f); // Not moving
 
 		// Turn right
 		controller.SetDriverInput(1.0f, 1.0f, 0.0f, 0.0f);
@@ -257,7 +257,7 @@ public class WheeledVehicleTests
 		CheckOnGround(constraint, settings, floorId);
 		CHECK(!body.IsActive()); // Car should have gone to sleep
 		vel = body.GetLinearVelocity();
-		CHECK_APPROX_EQUAL(vel, Vec3.sZero(), 1.0e-3f); // Not moving
+		CHECK_APPROX_EQUAL(vel, Vec3.Zero(), 1.0e-3f); // Not moving
 
 		// Turn left
 		controller.SetDriverInput(1.0f, -1.0f, 0.0f, 0.0f);
@@ -297,7 +297,7 @@ public class WheeledVehicleTests
 			BodyID floorId = c.CreateFloor().GetID();
 
 			// Box under left side of the vehicle, left wheels won't be touching the ground
-			Body box = c.CreateBox(t.mBlockPosition, Quat.sIdentity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, Vec3.sReplicate(0.5f));
+			Body box = c.CreateBox(t.mBlockPosition, Quat.Identity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, Vec3.Replicate(0.5f));
 			box.SetFriction(1.0f);
 
 			// Create vehicle

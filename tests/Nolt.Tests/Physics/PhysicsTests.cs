@@ -19,17 +19,17 @@ public class PhysicsTests
 		// For position: x = x0 + v0 * t + 1/2 * a * t^2
 		RVec3 initialPos = new(0.0f, 10.0f, 0.0f);
 		PhysicsTestContext c = new();
-		RVec3 simulatedPos = c.PredictPosition(initialPos, Vec3.sZero(), Gravity, simulationTime);
+		RVec3 simulatedPos = c.PredictPosition(initialPos, Vec3.Zero(), Gravity, simulationTime);
 		RVec3 integratedPosition = initialPos + 0.5f * Gravity * Square(simulationTime);
 		CHECK_APPROX_EQUAL(integratedPosition, simulatedPos, 0.2f);
 
 		// For rotation
-		Quat initialRot = Quat.sRotation(Vec3.sAxisY(), 0.1f);
+		Quat initialRot = Quat.Rotation(Vec3.AxisY(), 0.1f);
 		Vec3 angularAcceleration = new(0.0f, 2.0f, 0.0f);
-		Quat simulatedRot = c.PredictOrientation(initialRot, Vec3.sZero(), angularAcceleration, simulationTime);
+		Quat simulatedRot = c.PredictOrientation(initialRot, Vec3.Zero(), angularAcceleration, simulationTime);
 		Vec3 integratedAcceleration = 0.5f * angularAcceleration * Square(simulationTime);
 		float integratedAccelerationLen = integratedAcceleration.Length();
-		Quat integratedRot = Quat.sRotation(integratedAcceleration / integratedAccelerationLen, integratedAccelerationLen) * initialRot;
+		Quat integratedRot = Quat.Rotation(integratedAcceleration / integratedAccelerationLen, integratedAccelerationLen) * initialRot;
 		CHECK_APPROX_EQUAL(integratedRot, simulatedRot, 0.02f);
 	}
 
@@ -48,13 +48,13 @@ public class PhysicsTests
 		BodyID body1Id = new();
 		{
 			// Create a box
-			Body body1 = c.CreateBox(RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, EMotionQuality.Discrete, 0, Vec3.sOne());
+			Body body1 = c.CreateBox(RVec3.Zero(), Quat.Identity(), EMotionType.Static, EMotionQuality.Discrete, 0, Vec3.One());
 			body1Id = body1.GetID();
 			CHECK(body1Id.GetIndex() == 0);
 			CHECK(body1Id.GetSequenceNumber() == 1);
 
 			// Create another box
-			Body body2 = c.CreateBox(RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, EMotionQuality.Discrete, 0, Vec3.sOne());
+			Body body2 = c.CreateBox(RVec3.Zero(), Quat.Identity(), EMotionType.Static, EMotionQuality.Discrete, 0, Vec3.One());
 			BodyID body2Id = body2.GetID();
 			CHECK(body2Id.GetIndex() == 1);
 			CHECK(body2Id.GetSequenceNumber() == 1);
@@ -102,7 +102,7 @@ public class PhysicsTests
 		}
 
 		// Create another box
-		Body body3 = c.CreateBox(RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, EMotionQuality.Discrete, 0, Vec3.sOne());
+		Body body3 = c.CreateBox(RVec3.Zero(), Quat.Identity(), EMotionType.Static, EMotionQuality.Discrete, 0, Vec3.One());
 		BodyID body3Id = body3.GetID();
 		CHECK(body3Id.GetIndex() == 0); // Check index reused
 		CHECK(body3Id.GetSequenceNumber() == 2); // Check sequence number changed
@@ -137,8 +137,8 @@ public class PhysicsTests
 
 		{
 			// Create two bodies
-			Body body1 = c.CreateBox(RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, EMotionQuality.Discrete, 0, Vec3.sOne());
-			Body body2 = c.CreateBox(RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, EMotionQuality.Discrete, 0, Vec3.sOne());
+			Body body1 = c.CreateBox(RVec3.Zero(), Quat.Identity(), EMotionType.Static, EMotionQuality.Discrete, 0, Vec3.One());
+			Body body2 = c.CreateBox(RVec3.Zero(), Quat.Identity(), EMotionType.Static, EMotionQuality.Discrete, 0, Vec3.One());
 			BodyID[] bodies = { body1.GetID(), body2.GetID() };
 
 			{
@@ -198,13 +198,13 @@ public class PhysicsTests
 		BodyInterface bi = c.GetBodyInterface();
 
 		// Create a body and check it's id
-		BodyID body0Id = c.CreateBox(RVec3.sZero(), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1)).GetID();
+		BodyID body0Id = c.CreateBox(RVec3.Zero(), Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1)).GetID();
 		CHECK(body0Id == new BodyID(0, 1)); // Body 0, sequence number 1
 
 		// Check that the sequence numbers aren't reused until after 256 iterations
 		for (int seqNo = 1; seqNo < 258; ++seqNo)
 		{
-			BodyID body1Id = c.CreateBox(RVec3.sZero(), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1)).GetID();
+			BodyID body1Id = c.CreateBox(RVec3.Zero(), Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1)).GetID();
 			CHECK(body1Id == new BodyID(1, (uint8)seqNo)); // Body 1
 
 			bi.RemoveBody(body1Id);
@@ -222,7 +222,7 @@ public class PhysicsTests
 		BodyInterface bi = c.GetBodyInterface();
 
 		// Dummy creation settings
-		BodyCreationSettings bc = new(new BoxShape(Vec3.sOne()), RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, Layers.NON_MOVING);
+		BodyCreationSettings bc = new(new BoxShape(Vec3.One()), RVec3.Zero(), Quat.Identity(), EMotionType.Static, Layers.NON_MOVING);
 
 		// Create a body
 		Body b1 = bi.CreateBody(bc);
@@ -298,7 +298,7 @@ public class PhysicsTests
 		BodyInterface bi = c.GetBodyInterface();
 
 		// Create a body and pass user data through the creation settings
-		BodyCreationSettings bodySettings = new(new BoxShape(Vec3.sOne()), RVec3.sZero(), Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
+		BodyCreationSettings bodySettings = new(new BoxShape(Vec3.One()), RVec3.Zero(), Quat.Identity(), EMotionType.Dynamic, Layers.MOVING);
 		bodySettings.mUserData = 0x1234567887654321;
 		Body body = bi.CreateBody(bodySettings);
 		CHECK(body.GetUserData() == 0x1234567887654321);
@@ -318,7 +318,7 @@ public class PhysicsTests
 		PhysicsTestContext c = new();
 
 		// Create a body
-		Body body = c.CreateBox(RVec3.sZero(), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sOne());
+		Body body = c.CreateBox(RVec3.Zero(), Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.One());
 
 		// Create constraint with user data
 		PointConstraintSettings constraintSettings = new();
@@ -343,16 +343,16 @@ public class PhysicsTests
 
 		// Translate / rotate the box
 		Vec3 boxPos = new(1, 2, 3);
-		Quat boxRotation = Quat.sRotation(Vec3.sAxisX(), 0.25f * JPH_PI);
+		Quat boxRotation = Quat.Rotation(Vec3.AxisX(), 0.25f * JPH_PI);
 
 		// Translate / rotate the body
 		RVec3 bodyPos = new(4, 5, 6);
-		Quat bodyRotation = Quat.sRotation(Vec3.sAxisY(), 0.3f * JPH_PI);
-		RMat44 bodyTransform = RMat44.sRotationTranslation(bodyRotation, bodyPos);
-		RMat44 comTransform = bodyTransform * Mat44.sTranslation(boxPos);
+		Quat bodyRotation = Quat.Rotation(Vec3.AxisY(), 0.3f * JPH_PI);
+		RMat44 bodyTransform = RMat44.RotationTranslation(bodyRotation, bodyPos);
+		RMat44 comTransform = bodyTransform * Mat44.Translation(boxPos);
 
 		// Create body
-		BodyCreationSettings bodySettings = new(new RotatedTranslatedShapeSettings(boxPos, boxRotation, new BoxShape(Vec3.sOne())), bodyPos, bodyRotation, EMotionType.Static, Layers.NON_MOVING);
+		BodyCreationSettings bodySettings = new(new RotatedTranslatedShapeSettings(boxPos, boxRotation, new BoxShape(Vec3.One())), bodyPos, bodyRotation, EMotionType.Static, Layers.NON_MOVING);
 		Body body = bi.CreateBody(bodySettings);
 
 		// Check that the correct positions / rotations are reported
@@ -380,12 +380,12 @@ public class PhysicsTests
 		BoxShapeSettings shapeSettings = new(0.5f * boxExtent);
 		shapeSettings.SetDensity(density);
 
-		BodyCreationSettings bodySettings = new(shapeSettings, RVec3.sZero(), Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
+		BodyCreationSettings bodySettings = new(shapeSettings, RVec3.Zero(), Quat.Identity(), EMotionType.Dynamic, Layers.MOVING);
 
 		// Create body as is
 		Body b1 = bi.CreateBody(bodySettings);
 		CHECK_APPROX_EQUAL(b1.GetMotionProperties().GetInverseMass(), 1.0f / expectedMass);
-		CHECK_APPROX_EQUAL(b1.GetMotionProperties().GetInertiaRotation(), Quat.sIdentity());
+		CHECK_APPROX_EQUAL(b1.GetMotionProperties().GetInertiaRotation(), Quat.Identity());
 		CHECK_APPROX_EQUAL(b1.GetMotionProperties().GetInverseInertiaDiagonal(), expectedInertiaDiagonal.Reciprocal());
 
 		// Scale the mass and check that the mass and inertia are correct
@@ -393,7 +393,7 @@ public class PhysicsTests
 		b1.GetMotionProperties().ScaleToMass(newMass);
 		Vec3 newExpectedInertiaDiagonal = newMass / 12.0f * squaredExtents;
 		CHECK_APPROX_EQUAL(b1.GetMotionProperties().GetInverseMass(), 1.0f / newMass);
-		CHECK_APPROX_EQUAL(b1.GetMotionProperties().GetInertiaRotation(), Quat.sIdentity());
+		CHECK_APPROX_EQUAL(b1.GetMotionProperties().GetInertiaRotation(), Quat.Identity());
 		CHECK_APPROX_EQUAL(b1.GetMotionProperties().GetInverseInertiaDiagonal(), newExpectedInertiaDiagonal.Reciprocal());
 
 		// Override only the mass
@@ -404,15 +404,15 @@ public class PhysicsTests
 		bodySettings.mMassPropertiesOverride.mMass = overriddenMass;
 		Body b2 = bi.CreateBody(bodySettings);
 		CHECK_APPROX_EQUAL(b2.GetMotionProperties().GetInverseMass(), 1.0f / overriddenMass);
-		CHECK_APPROX_EQUAL(b2.GetMotionProperties().GetInertiaRotation(), Quat.sIdentity());
+		CHECK_APPROX_EQUAL(b2.GetMotionProperties().GetInertiaRotation(), Quat.Identity());
 		CHECK_APPROX_EQUAL(b2.GetMotionProperties().GetInverseInertiaDiagonal(), overriddenMassInertiaDiagonal.Reciprocal());
 
 		// Override both the mass and inertia
 		Vec3 overriddenInertiaDiagonal = new(3.0f, 2.0f, 1.0f); // From big to small so that MassProperties::DecomposePrincipalMomentsOfInertia returns the same rotation as we put in
-		Quat overriddenInertiaRotation = Quat.sRotation(new Vec3(1, 1, 1).Normalized(), 0.1f * JPH_PI);
+		Quat overriddenInertiaRotation = Quat.Rotation(new Vec3(1, 1, 1).Normalized(), 0.1f * JPH_PI);
 
 		bodySettings.mOverrideMassProperties = EOverrideMassProperties.MassAndInertiaProvided;
-		bodySettings.mMassPropertiesOverride.mInertia = Mat44.sRotation(overriddenInertiaRotation) * Mat44.sScale(overriddenInertiaDiagonal) * Mat44.sRotation(overriddenInertiaRotation.Inversed());
+		bodySettings.mMassPropertiesOverride.mInertia = Mat44.Rotation(overriddenInertiaRotation) * Mat44.Scale(overriddenInertiaDiagonal) * Mat44.Rotation(overriddenInertiaRotation.Inversed());
 		Body b3 = bi.CreateBody(bodySettings);
 		CHECK_APPROX_EQUAL(b3.GetMotionProperties().GetInverseMass(), 1.0f / overriddenMass);
 		CHECK_APPROX_EQUAL(b3.GetMotionProperties().GetInertiaRotation(), overriddenInertiaRotation);
@@ -435,28 +435,28 @@ public class PhysicsTests
 		Vec3 expectedInertiaDiagonal = new(inertiaXZ, inertiaY, inertiaXZ);
 
 		// Calculate inertia of the cylinder
-		BodyCreationSettings bodySettings = new(new CylinderShapeSettings(halfHeight, radius, 0.2f * radius), RVec3.sZero(), Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
+		BodyCreationSettings bodySettings = new(new CylinderShapeSettings(halfHeight, radius, 0.2f * radius), RVec3.Zero(), Quat.Identity(), EMotionType.Dynamic, Layers.MOVING);
 		bodySettings.mOverrideMassProperties = EOverrideMassProperties.CalculateInertia;
 		bodySettings.mMassPropertiesOverride.mMass = mass;
 		Body b1 = bi.CreateBody(bodySettings);
 		CHECK_APPROX_EQUAL(b1.GetMotionProperties().GetInverseMass(), 1.0f / mass);
-		CHECK_APPROX_EQUAL(b1.GetMotionProperties().GetLocalSpaceInverseInertia() * Mat44.sScale(expectedInertiaDiagonal), Mat44.sIdentity(), 1.0e-5f);
+		CHECK_APPROX_EQUAL(b1.GetMotionProperties().GetLocalSpaceInverseInertia() * Mat44.Scale(expectedInertiaDiagonal), Mat44.Identity(), 1.0e-5f);
 
 		// Provide the inertia directly (values similar to a finger link of a robot hand)
 		float overriddenMass = 0.01f;
 		Vec3 overriddenInertiaDiagonal = new(3.0e-7f, 2.0e-7f, 1.0e-7f);
 		bodySettings.mOverrideMassProperties = EOverrideMassProperties.MassAndInertiaProvided;
 		bodySettings.mMassPropertiesOverride.mMass = overriddenMass;
-		bodySettings.mMassPropertiesOverride.mInertia = Mat44.sScale(overriddenInertiaDiagonal);
+		bodySettings.mMassPropertiesOverride.mInertia = Mat44.Scale(overriddenInertiaDiagonal);
 		Body b2 = bi.CreateBody(bodySettings);
 		CHECK_APPROX_EQUAL(b2.GetMotionProperties().GetInverseMass(), 1.0f / overriddenMass);
-		CHECK_APPROX_EQUAL(b2.GetMotionProperties().GetLocalSpaceInverseInertia() * Mat44.sScale(overriddenInertiaDiagonal), Mat44.sIdentity(), 1.0e-5f);
+		CHECK_APPROX_EQUAL(b2.GetMotionProperties().GetLocalSpaceInverseInertia() * Mat44.Scale(overriddenInertiaDiagonal), Mat44.Identity(), 1.0e-5f);
 
 		// Degenerate inertia should still fall back to the inertia of a sphere with radius 1
-		bodySettings.mMassPropertiesOverride.mInertia = Mat44.sScale(1.0e-12f * overriddenMass);
+		bodySettings.mMassPropertiesOverride.mInertia = Mat44.Scale(1.0e-12f * overriddenMass);
 		Body b3 = bi.CreateBody(bodySettings);
-		CHECK_APPROX_EQUAL(b3.GetMotionProperties().GetInverseInertiaDiagonal(), Vec3.sReplicate(2.5f / overriddenMass));
-		CHECK_APPROX_EQUAL(b3.GetMotionProperties().GetInertiaRotation(), Quat.sIdentity());
+		CHECK_APPROX_EQUAL(b3.GetMotionProperties().GetInverseInertiaDiagonal(), Vec3.Replicate(2.5f / overriddenMass));
+		CHECK_APPROX_EQUAL(b3.GetMotionProperties().GetInertiaRotation(), Quat.Identity());
 	}
 
 	// Test a box free falling under gravity
@@ -466,9 +466,9 @@ public class PhysicsTests
 		float simulationTime = 2.0f;
 
 		// Create box
-		Body body = context.CreateBox(initialPos, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
+		Body body = context.CreateBox(initialPos, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
 		CHECK_APPROX_EQUAL(initialPos, body.GetPosition());
-		CHECK_APPROX_EQUAL(Vec3.sZero(), body.GetLinearVelocity());
+		CHECK_APPROX_EQUAL(Vec3.Zero(), body.GetLinearVelocity());
 
 		context.Simulate(simulationTime);
 
@@ -476,7 +476,7 @@ public class PhysicsTests
 		CHECK_APPROX_EQUAL(simulationTime * Gravity, body.GetLinearVelocity(), 1.0e-4f);
 
 		// Test resulting position
-		RVec3 expectedPos = context.PredictPosition(initialPos, Vec3.sZero(), Gravity, simulationTime);
+		RVec3 expectedPos = context.PredictPosition(initialPos, Vec3.Zero(), Gravity, simulationTime);
 		CHECK_APPROX_EQUAL(expectedPos, body.GetPosition());
 	}
 
@@ -501,9 +501,9 @@ public class PhysicsTests
 		float simulationTime = 2.0f;
 
 		// Create box
-		Body body = context.CreateBox(initialPos, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
+		Body body = context.CreateBox(initialPos, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
 		CHECK_APPROX_EQUAL(initialPos, body.GetPosition());
-		CHECK_APPROX_EQUAL(Vec3.sZero(), body.GetLinearVelocity());
+		CHECK_APPROX_EQUAL(Vec3.Zero(), body.GetLinearVelocity());
 
 		// Validate mass
 		float mass = Cubed(2.0f) * 1000.0f; // Density * Volume
@@ -516,7 +516,7 @@ public class PhysicsTests
 		CHECK_APPROX_EQUAL(simulationTime * (Gravity + acceleration), body.GetLinearVelocity(), 1.0e-4f);
 
 		// Test resulting position
-		RVec3 expectedPos = context.PredictPosition(initialPos, Vec3.sZero(), Gravity + acceleration, simulationTime);
+		RVec3 expectedPos = context.PredictPosition(initialPos, Vec3.Zero(), Gravity + acceleration, simulationTime);
 		CHECK_APPROX_EQUAL(expectedPos, body.GetPosition());
 	}
 
@@ -541,15 +541,15 @@ public class PhysicsTests
 		float simulationTime = 2.0f;
 
 		// Create box
-		Body body = context.CreateBox(initialPos, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
-		CHECK_APPROX_EQUAL(Quat.sIdentity(), body.GetRotation());
-		CHECK_APPROX_EQUAL(Vec3.sZero(), body.GetAngularVelocity());
+		Body body = context.CreateBox(initialPos, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
+		CHECK_APPROX_EQUAL(Quat.Identity(), body.GetRotation());
+		CHECK_APPROX_EQUAL(Vec3.Zero(), body.GetAngularVelocity());
 
 		// Validate mass and inertia
 		float mass = Cubed(2.0f) * 1000.0f; // Density * Volume
 		CHECK_APPROX_EQUAL(1.0f / mass, body.GetMotionProperties().GetInverseMass());
 		float inertia = mass * 8.0f / 12.0f; // See: https://en.wikipedia.org/wiki/List_of_moments_of_inertia
-		CHECK_APPROX_EQUAL(Mat44.sScale(1.0f / inertia), body.GetMotionProperties().GetLocalSpaceInverseInertia());
+		CHECK_APPROX_EQUAL(Mat44.Scale(1.0f / inertia), body.GetMotionProperties().GetLocalSpaceInverseInertia());
 
 		// Simulate while applying torque
 		context.Simulate(simulationTime, () => body.AddTorque(inertia * angularAcceleration));
@@ -558,7 +558,7 @@ public class PhysicsTests
 		CHECK_APPROX_EQUAL(simulationTime * angularAcceleration, body.GetAngularVelocity(), 1.0e-4f);
 
 		// Test resulting rotation
-		Quat expectedRot = context.PredictOrientation(Quat.sIdentity(), Vec3.sZero(), angularAcceleration, simulationTime);
+		Quat expectedRot = context.PredictOrientation(Quat.Identity(), Vec3.Zero(), angularAcceleration, simulationTime);
 		CHECK_APPROX_EQUAL(expectedRot, body.GetRotation(), 1.0e-4f);
 	}
 
@@ -579,7 +579,7 @@ public class PhysicsTests
 	private static void TestPhysicsCollisionElasticImpl(ref PhysicsTestContext context, bool GravityThroughAddForce)
 	{
 		float simulationTime = 1.0f;
-		RVec3 distanceTraveled = context.PredictPosition(RVec3.sZero(), Vec3.sZero(), Gravity, simulationTime);
+		RVec3 distanceTraveled = context.PredictPosition(RVec3.Zero(), Vec3.Zero(), Gravity, simulationTime);
 		float floorHitEpsilon = 1.0e-4f; // Apply epsilon so that we're sure that the collision algorithm will find a collision
 		RVec3 floorHitPos = new(0.0f, 1.0f - floorHitEpsilon, 0.0f); // Sphere with radius 1 will hit floor when 1 above the floor
 		RVec3 initialPos = floorHitPos - distanceTraveled;
@@ -597,7 +597,7 @@ public class PhysicsTests
 		var applyCustomGravity = () => {
 				if (GravityThroughAddForce)
 				{
-					CHECK(body.GetAccumulatedForce() == Vec3.sZero()); // Should have been reset after the step
+					CHECK(body.GetAccumulatedForce() == Vec3.Zero()); // Should have been reset after the step
 					body.AddForce(Gravity / body.GetMotionProperties().GetInverseMass());
 				}
 				_ = body;
@@ -679,7 +679,7 @@ public class PhysicsTests
 
 		// Simple simulation to compare with the actual simulation
 		RVec3 pos = initialPos;
-		Vec3 vel = Vec3.sZero();
+		Vec3 vel = Vec3.Zero();
 		float dt = c.GetDeltaTime();
 		float penetrationSlop = c.GetSystem().GetPhysicsSettings().mPenetrationSlop;
 		for (int i = 0; i < 1000; ++i)
@@ -739,7 +739,7 @@ public class PhysicsTests
 	private static void TestPhysicsCollisionInelasticImpl(ref PhysicsTestContext context)
 	{
 		float simulationTime = 1.0f;
-		RVec3 distanceTraveled = context.PredictPosition(RVec3.sZero(), Vec3.sZero(), Gravity, simulationTime);
+		RVec3 distanceTraveled = context.PredictPosition(RVec3.Zero(), Vec3.Zero(), Gravity, simulationTime);
 		float floorHitEpsilon = 1.0e-4f; // Apply epsilon so that we're sure that the collision algorithm will find a collision
 		RVec3 floorHitPos = new(0.0f, 1.0f - floorHitEpsilon, 0.0f); // Sphere with radius 1 will hit floor when 1 above the floor
 		RVec3 initialPos = floorHitPos - distanceTraveled;
@@ -760,14 +760,14 @@ public class PhysicsTests
 		context.SimulateSingleStep();
 
 		// Assert that all velocity was lost in the collision
-		CHECK_APPROX_EQUAL(Vec3.sZero(), body.GetLinearVelocity(), 1.0e-4f);
+		CHECK_APPROX_EQUAL(Vec3.Zero(), body.GetLinearVelocity(), 1.0e-4f);
 
 		// Assert that we're on the floor
 		CHECK_APPROX_EQUAL(floorHitPos, body.GetPosition(), 1.0e-4f);
 
 		// Simulate some more to validate that we remain on the floor
 		context.Simulate(simulationTime);
-		CHECK_APPROX_EQUAL(Vec3.sZero(), body.GetLinearVelocity(), 1.0e-4f);
+		CHECK_APPROX_EQUAL(Vec3.Zero(), body.GetLinearVelocity(), 1.0e-4f);
 		CHECK_APPROX_EQUAL(floorHitPos, body.GetPosition(), 1.0e-4f);
 	}
 
@@ -799,7 +799,7 @@ public class PhysicsTests
 
 			Body sphere2 = c.CreateSphere(new RVec3(0, +2, 0), 1.0f, EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING);
 			sphere2.SetRestitution(1.0f);
-			sphere2.SetLinearVelocity(Vec3.sZero());
+			sphere2.SetLinearVelocity(Vec3.Zero());
 
 			Vec3 expected1 = new(), expected2 = new();
 			PhysicsSettings s = c.GetSystem().GetPhysicsSettings();
@@ -817,7 +817,7 @@ public class PhysicsTests
 				s.mMinVelocityForRestitution = 0.99f;
 
 				// Elastic collision will transfer all velocity to sphere 2
-				expected1 = Vec3.sZero();
+				expected1 = Vec3.Zero();
 				expected2 = sphere1.GetLinearVelocity();
 			}
 			c.GetSystem().SetPhysicsSettings(s);
@@ -836,7 +836,7 @@ public class PhysicsTests
 		int numSteps = 60;
 
 		// Create box
-		Body body = context.CreateBox(RVec3.sZero(), Quat.sIdentity(), EMotionType.Kinematic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
+		Body body = context.CreateBox(RVec3.Zero(), Quat.Identity(), EMotionType.Kinematic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
 
 		UnitTestRandom random = new();
 		for (int i = 0; i < 10; ++i)
@@ -846,8 +846,8 @@ public class PhysicsTests
 			RVec3 oldPosition = body.GetPosition();
 
 			// Move to new spot
-			RVec3 position = Vec3.sRandom(random) * 5.0f;
-			Quat rotation = Quat.sRandom(random);
+			RVec3 position = Vec3.Random(random) * 5.0f;
+			Quat rotation = Quat.Random(random);
 			context.GetBodyInterface().MoveKinematic(body.GetID(), position, rotation, context.GetDeltaTime() * numSteps);
 
 			// Simulate cNumSteps
@@ -893,15 +893,15 @@ public class PhysicsTests
 
 		// Create box, penetrating with floor
 		context.CreateFloor();
-		Body body = context.CreateBox(initialPos, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
+		Body body = context.CreateBox(initialPos, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
 
 		// Simulate
 		context.Simulate(simulationTime);
 
 		// Test slop not resolved
 		CHECK_APPROX_EQUAL(initialPos, body.GetPosition(), 1.0e-5f);
-		CHECK_APPROX_EQUAL(Vec3.sZero(), body.GetLinearVelocity());
-		CHECK_APPROX_EQUAL(Vec3.sZero(), body.GetAngularVelocity());
+		CHECK_APPROX_EQUAL(Vec3.Zero(), body.GetLinearVelocity());
+		CHECK_APPROX_EQUAL(Vec3.Zero(), body.GetAngularVelocity());
 	}
 
 	[Fact]
@@ -927,15 +927,15 @@ public class PhysicsTests
 
 		// Create box, penetrating with floor
 		context.CreateFloor();
-		Body body = context.CreateBox(initialPos, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
+		Body body = context.CreateBox(initialPos, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
 
 		// Simulate
 		context.Simulate(simulationTime);
 
 		// Test resolved until slop
 		CHECK_APPROX_EQUAL(finalPos, body.GetPosition(), 1.0e-5f);
-		CHECK_APPROX_EQUAL(Vec3.sZero(), body.GetLinearVelocity());
-		CHECK_APPROX_EQUAL(Vec3.sZero(), body.GetAngularVelocity());
+		CHECK_APPROX_EQUAL(Vec3.Zero(), body.GetLinearVelocity());
+		CHECK_APPROX_EQUAL(Vec3.Zero(), body.GetAngularVelocity());
 	}
 
 	[Fact]
@@ -960,15 +960,15 @@ public class PhysicsTests
 
 		// Create box, penetrating with floor
 		context.CreateFloor();
-		Body body = context.CreateBox(initialPos, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
+		Body body = context.CreateBox(initialPos, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
 
 		// Simulate
 		context.Simulate(simulationTime);
 
 		// Test body remained static
 		CHECK_APPROX_EQUAL(initialPos, body.GetPosition(), 1.0e-5f);
-		CHECK_APPROX_EQUAL(Vec3.sZero(), body.GetLinearVelocity());
-		CHECK_APPROX_EQUAL(Vec3.sZero(), body.GetAngularVelocity());
+		CHECK_APPROX_EQUAL(Vec3.Zero(), body.GetLinearVelocity());
+		CHECK_APPROX_EQUAL(Vec3.Zero(), body.GetAngularVelocity());
 	}
 
 	[Fact]
@@ -1003,7 +1003,7 @@ public class PhysicsTests
 		// Make it move 1 m per step down
 		Vec3 velocity = new(0, -1.0f / c.GetDeltaTime(), 0);
 
-		Body box = c.CreateBox(initialPosBox, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
+		Body box = c.CreateBox(initialPosBox, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
 		box.SetLinearVelocity(velocity);
 
 		Body sphere = c.CreateSphere(initialPosSphere, 1.0f, EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING);
@@ -1047,7 +1047,7 @@ public class PhysicsTests
 		// Make it move 1 m per step down
 		Vec3 velocity = new(0, -1.0f / c.GetDeltaTime(), 0);
 
-		Body box = c.CreateBox(initialPosBox, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
+		Body box = c.CreateBox(initialPosBox, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
 		box.SetLinearVelocity(velocity);
 
 		Body sphere = c.CreateSphere(initialPosSphere, 1.0f, EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING);
@@ -1070,12 +1070,12 @@ public class PhysicsTests
 		// Box collision is less accurate than sphere as it hits with 4 corners so there's some floating point precision loss in the calculation
 		CHECK_APPROX_EQUAL(box.GetPosition(), new RVec3(0, 1, 0), 1.0e-3f);
 		CHECK_APPROX_EQUAL(box.GetLinearVelocity(), expectedVelocity, 0.05f);
-		CHECK_APPROX_EQUAL(box.GetAngularVelocity(), Vec3.sZero(), 1.0e-2f);
+		CHECK_APPROX_EQUAL(box.GetAngularVelocity(), Vec3.Zero(), 1.0e-2f);
 
 		// Sphere has only 1 contact point so is much more accurate
 		CHECK_APPROX_EQUAL(sphere.GetPosition(), new RVec3(5, 1, 0));
 		CHECK_APPROX_EQUAL(sphere.GetLinearVelocity(), expectedVelocity, 1.0e-4f);
-		CHECK_APPROX_EQUAL(sphere.GetAngularVelocity(), Vec3.sZero(), 1.0e-4f);
+		CHECK_APPROX_EQUAL(sphere.GetAngularVelocity(), Vec3.Zero(), 1.0e-4f);
 
 		// Simulate a step
 		c.SimulateSingleStep();
@@ -1087,13 +1087,13 @@ public class PhysicsTests
 
 		// Box should have come to rest
 		CHECK_APPROX_EQUAL(box.GetPosition(), new RVec3(0, 1, 0), 1.0e-3f);
-		CHECK_APPROX_EQUAL(box.GetLinearVelocity(), Vec3.sZero(), 0.05f);
-		CHECK_APPROX_EQUAL(box.GetAngularVelocity(), Vec3.sZero(), 1.0e-2f);
+		CHECK_APPROX_EQUAL(box.GetLinearVelocity(), Vec3.Zero(), 0.05f);
+		CHECK_APPROX_EQUAL(box.GetAngularVelocity(), Vec3.Zero(), 1.0e-2f);
 
 		// Sphere should have come to rest
 		CHECK_APPROX_EQUAL(sphere.GetPosition(), new RVec3(5, 1, 0), 1.0e-4f);
-		CHECK_APPROX_EQUAL(sphere.GetLinearVelocity(), Vec3.sZero(), 1.0e-4f);
-		CHECK_APPROX_EQUAL(sphere.GetAngularVelocity(), Vec3.sZero(), 1.0e-4f);
+		CHECK_APPROX_EQUAL(sphere.GetLinearVelocity(), Vec3.Zero(), 1.0e-4f);
+		CHECK_APPROX_EQUAL(sphere.GetAngularVelocity(), Vec3.Zero(), 1.0e-4f);
 	}
 
 	[Fact]
@@ -1115,7 +1115,7 @@ public class PhysicsTests
 		// Make it move 1 m per step down
 		Vec3 velocity = new(0, -1.0f / c.GetDeltaTime(), 0);
 
-		Body box = c.CreateBox(initialPosBox, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
+		Body box = c.CreateBox(initialPosBox, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
 		box.SetLinearVelocity(velocity);
 		box.SetRestitution(1.0f);
 
@@ -1137,12 +1137,12 @@ public class PhysicsTests
 		// Box collision is less accurate than sphere as it hits with 4 corners so there's some floating point precision loss in the calculation
 		CHECK_APPROX_EQUAL(box.GetPosition(), initialPosBox - velocity * c.GetDeltaTime(), 0.01f);
 		CHECK_APPROX_EQUAL(box.GetLinearVelocity(), -velocity, 0.1f);
-		CHECK_APPROX_EQUAL(box.GetAngularVelocity(), Vec3.sZero(), 0.02f);
+		CHECK_APPROX_EQUAL(box.GetAngularVelocity(), Vec3.Zero(), 0.02f);
 
 		// Sphere has only 1 contact point so is much more accurate
 		CHECK_APPROX_EQUAL(sphere.GetPosition(), initialPosSphere - velocity * c.GetDeltaTime(), 1.0e-5f);
 		CHECK_APPROX_EQUAL(sphere.GetLinearVelocity(), -velocity, 2.0e-4f);
-		CHECK_APPROX_EQUAL(sphere.GetAngularVelocity(), Vec3.sZero(), 2.0e-4f);
+		CHECK_APPROX_EQUAL(sphere.GetAngularVelocity(), Vec3.Zero(), 2.0e-4f);
 
 		// Simulate a step
 		c.SimulateSingleStep();
@@ -1247,7 +1247,7 @@ public class PhysicsTests
 		// Sensor should not be affected by the floor
 		CHECK_APPROX_EQUAL(sphere.GetPosition(), initialPosSphere + 2.0f * c.GetDeltaTime() * velocity);
 		CHECK_APPROX_EQUAL(sphere.GetLinearVelocity(), velocity);
-		CHECK_APPROX_EQUAL(sphere.GetAngularVelocity(), Vec3.sZero());
+		CHECK_APPROX_EQUAL(sphere.GetAngularVelocity(), Vec3.Zero());
 	}
 
 	[Fact]
@@ -1269,7 +1269,7 @@ public class PhysicsTests
 		// Make it move 1 m per step up
 		Vec3 velocity = new(0, 1.0f / c.GetDeltaTime(), 0);
 
-		Body box = c.CreateBox(initialPosBox, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
+		Body box = c.CreateBox(initialPosBox, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
 		box.SetLinearVelocity(velocity);
 		box.SetRestitution(1.0f);
 
@@ -1291,12 +1291,12 @@ public class PhysicsTests
 		// Box should have moved unimpeded
 		CHECK_APPROX_EQUAL(box.GetPosition(), initialPosBox + velocity * c.GetDeltaTime());
 		CHECK_APPROX_EQUAL(box.GetLinearVelocity(), velocity);
-		CHECK_APPROX_EQUAL(box.GetAngularVelocity(), Vec3.sZero());
+		CHECK_APPROX_EQUAL(box.GetAngularVelocity(), Vec3.Zero());
 
 		// Sphere should have moved unimpeded
 		CHECK_APPROX_EQUAL(sphere.GetPosition(), initialPosSphere + velocity * c.GetDeltaTime());
 		CHECK_APPROX_EQUAL(sphere.GetLinearVelocity(), velocity);
-		CHECK_APPROX_EQUAL(sphere.GetAngularVelocity(), Vec3.sZero());
+		CHECK_APPROX_EQUAL(sphere.GetAngularVelocity(), Vec3.Zero());
 
 		// Simulate a step
 		c.SimulateSingleStep();
@@ -1316,11 +1316,11 @@ public class PhysicsTests
 		context.GetSystem().SetBodyActivationListener(activationListener);
 
 		// Create floor
-		Body floor = context.CreateBox(new RVec3(0, -1, 0), Quat.sIdentity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, new Vec3(100, 1, 100));
+		Body floor = context.CreateBox(new RVec3(0, -1, 0), Quat.Identity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, new Vec3(100, 1, 100));
 		CHECK(!floor.IsActive());
 
 		// Create inactive box
-		Body box = context.CreateBox(new RVec3(0, 5, 0), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sReplicate(0.5f), EActivation.DontActivate);
+		Body box = context.CreateBox(new RVec3(0, 5, 0), Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(0.5f), EActivation.DontActivate);
 		CHECK(!box.IsActive());
 		CHECK(activationListener.GetEntryCount() == 0);
 
@@ -1347,8 +1347,8 @@ public class PhysicsTests
 		// Simulate 5 seconds and check it has settled on the floor and is no longer active
 		context.Simulate(5.0f);
 		CHECK_APPROX_EQUAL(box.GetPosition(), new RVec3(0, 0.5f, 0), 1.1f * penetrationSlop);
-		CHECK_APPROX_EQUAL(box.GetLinearVelocity(), Vec3.sZero());
-		CHECK_APPROX_EQUAL(box.GetAngularVelocity(), Vec3.sZero());
+		CHECK_APPROX_EQUAL(box.GetLinearVelocity(), Vec3.Zero());
+		CHECK_APPROX_EQUAL(box.GetAngularVelocity(), Vec3.Zero());
 		CHECK(!box.IsActive());
 		CHECK(activationListener.GetEntryCount() == 1);
 		CHECK(activationListener.Contains(LoggingBodyActivationListener.EType.Deactivated, box.GetID()));
@@ -1387,10 +1387,10 @@ public class PhysicsTests
 		BodyIDVector bodyIds = new();
 		if (reverseCreate)
 			for (int i = numBodies - 1; i >= 0; --i)
-				bodyIds.Insert(0, context.CreateBox(new RVec3(i * (2.0f * boxExtent - penetrationSlop), 0, 0), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sReplicate(boxExtent), EActivation.DontActivate).GetID());
+				bodyIds.Insert(0, context.CreateBox(new RVec3(i * (2.0f * boxExtent - penetrationSlop), 0, 0), Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(boxExtent), EActivation.DontActivate).GetID());
 		else
 			for (int i = 0; i < numBodies; ++i)
-				bodyIds.Add(context.CreateBox(new RVec3(i * (2.0f * boxExtent - penetrationSlop), 0, 0), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sReplicate(0.5f), EActivation.DontActivate).GetID());
+				bodyIds.Add(context.CreateBox(new RVec3(i * (2.0f * boxExtent - penetrationSlop), 0, 0), Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(0.5f), EActivation.DontActivate).GetID());
 
 		// Test that nothing is active yet
 		CHECK(activationListener.GetEntryCount() == 0);
@@ -1473,16 +1473,16 @@ public class PhysicsTests
 		c.CreateFloor();
 
 		// Create MOVING boxes
-		Body moving1 = c.CreateBox(new RVec3(0, 1, 0), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sReplicate(0.5f), EActivation.Activate);
-		Body moving2 = c.CreateBox(new RVec3(0, 2, 0), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sReplicate(0.5f), EActivation.Activate);
+		Body moving1 = c.CreateBox(new RVec3(0, 1, 0), Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(0.5f), EActivation.Activate);
+		Body moving2 = c.CreateBox(new RVec3(0, 2, 0), Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(0.5f), EActivation.Activate);
 
 		// Create HQ_DEBRIS boxes
-		Body hqDebris1 = c.CreateBox(new RVec3(0, 3, 0), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.HQ_DEBRIS, Vec3.sReplicate(0.5f), EActivation.Activate);
-		Body hqDebris2 = c.CreateBox(new RVec3(0, 4, 0), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.HQ_DEBRIS, Vec3.sReplicate(0.5f), EActivation.Activate);
+		Body hqDebris1 = c.CreateBox(new RVec3(0, 3, 0), Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.HQ_DEBRIS, Vec3.Replicate(0.5f), EActivation.Activate);
+		Body hqDebris2 = c.CreateBox(new RVec3(0, 4, 0), Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.HQ_DEBRIS, Vec3.Replicate(0.5f), EActivation.Activate);
 
 		// Create LQ_DEBRIS boxes
-		Body lqDebris1 = c.CreateBox(new RVec3(0, 5, 0), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.LQ_DEBRIS, Vec3.sReplicate(0.5f), EActivation.Activate);
-		Body lqDebris2 = c.CreateBox(new RVec3(0, 6, 0), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.LQ_DEBRIS, Vec3.sReplicate(0.5f), EActivation.Activate);
+		Body lqDebris1 = c.CreateBox(new RVec3(0, 5, 0), Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.LQ_DEBRIS, Vec3.Replicate(0.5f), EActivation.Activate);
+		Body lqDebris2 = c.CreateBox(new RVec3(0, 6, 0), Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.LQ_DEBRIS, Vec3.Replicate(0.5f), EActivation.Activate);
 
 		// Check layers
 		CHECK(moving1.GetObjectLayer() == Layers.MOVING);
@@ -1618,10 +1618,10 @@ public class PhysicsTests
 		c2.ZeroGravity();
 
 		RVec3 box1Position = new(1.0f, 2.0f, 3.0f);
-		Body box1 = c1.CreateBox(box1Position, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sOne(), EActivation.Activate);
+		Body box1 = c1.CreateBox(box1Position, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.One(), EActivation.Activate);
 
 		RVec3 box2Position = new(4.0f, 5.0f, 6.0f);
-		Body box2 = c2.CreateBox(box2Position, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sOne(), EActivation.Activate);
+		Body box2 = c2.CreateBox(box2Position, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.One(), EActivation.Activate);
 
 		Vec3 box1Velocity = new(1.0f, 0, 0);
 		Vec3 box2Velocity = new(2.0f, 0, 0);
@@ -1660,18 +1660,18 @@ public class PhysicsTests
 		BodyInterface bi = c.GetBodyInterface();
 
 		// First body
-		Body b1 = bi.CreateBody(new BodyCreationSettings(new SphereShape(1.0f), RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, Layers.NON_MOVING));
+		Body b1 = bi.CreateBody(new BodyCreationSettings(new SphereShape(1.0f), RVec3.Zero(), Quat.Identity(), EMotionType.Static, Layers.NON_MOVING));
 		CHECK(b1 != null);
 
 		// Second body should fail
-		Body b2 = bi.CreateBody(new BodyCreationSettings(new SphereShape(1.0f), RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, Layers.NON_MOVING));
+		Body b2 = bi.CreateBody(new BodyCreationSettings(new SphereShape(1.0f), RVec3.Zero(), Quat.Identity(), EMotionType.Static, Layers.NON_MOVING));
 		CHECK(b2 == null);
 
 		// Free first body
 		bi.DestroyBody(b1.GetID());
 
 		// Second body creation should succeed
-		b2 = bi.CreateBody(new BodyCreationSettings(new SphereShape(1.0f), RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, Layers.NON_MOVING));
+		b2 = bi.CreateBody(new BodyCreationSettings(new SphereShape(1.0f), RVec3.Zero(), Quat.Identity(), EMotionType.Static, Layers.NON_MOVING));
 		CHECK(b2 != null);
 
 		// Clean up
@@ -1680,7 +1680,7 @@ public class PhysicsTests
 
 	private static int s_stackFullMsgs = 0;
 	private static int s_otherMsgs = 0;
-	private static void sStackFullTrace(string message)
+	private static void StackFullTrace(string message)
 	{
 		if (message.Contains("Stack full", StringComparison.Ordinal))
 			++s_stackFullMsgs;
@@ -1700,13 +1700,13 @@ public class PhysicsTests
 
 		// Add individual bodies in a way that will create an inefficient broad phase and will trigger a warning on query
 		Shape sphere = new SphereShape(1.0f);
-		bi.CreateAndAddBody(new BodyCreationSettings(sphere, RVec3.sZero(), Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING), EActivation.Activate); // Leave this body
+		bi.CreateAndAddBody(new BodyCreationSettings(sphere, RVec3.Zero(), Quat.Identity(), EMotionType.Dynamic, Layers.MOVING), EActivation.Activate); // Leave this body
 		for (int repeat = 0; repeat < 10; ++repeat)
 		{
 			// Create cMaxBodies - 1 bodies
 			BodyIDVector bodyIds = new();
 			for (int i = 0; i < maxBodies - 1; ++i)
-				bodyIds.Add(bi.CreateAndAddBody(new BodyCreationSettings(sphere, RVec3.sZero(), Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING), EActivation.Activate));
+				bodyIds.Add(bi.CreateAndAddBody(new BodyCreationSettings(sphere, RVec3.Zero(), Quat.Identity(), EMotionType.Dynamic, Layers.MOVING), EActivation.Activate));
 
 			// In all but the last iteration, remove the bodies again
 			if (repeat < 9)
@@ -1722,7 +1722,7 @@ public class PhysicsTests
 		TraceFunction oldTrace = Trace;
 		s_stackFullMsgs = 0;
 		s_otherMsgs = 0;
-		Trace = sStackFullTrace;
+		Trace = StackFullTrace;
 
 		// Cast a ray
 		AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay> rayCollector = new();
@@ -1761,14 +1761,14 @@ public class PhysicsTests
 
 		// The first 8 boxes should be fine
 		for (int i = 0; i < 8; ++i)
-			c.CreateBox(new RVec3((Real)3.0 * i, (Real)0.9, 0), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sOne(), EActivation.Activate);
+			c.CreateBox(new RVec3((Real)3.0 * i, (Real)0.9, 0), Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.One(), EActivation.Activate);
 
 		// Step
 		EPhysicsUpdateError errors = c.SimulateSingleStep();
 		CHECK(errors == EPhysicsUpdateError.None);
 
 		// Adding one more box should introduce an error
-		c.CreateBox(new RVec3((Real)24.0, (Real)0.9, 0), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sOne(), EActivation.Activate);
+		c.CreateBox(new RVec3((Real)24.0, (Real)0.9, 0), Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.One(), EActivation.Activate);
 
 		// Step
 		{
@@ -1797,7 +1797,7 @@ public class PhysicsTests
 			floor.SetFriction(frictionFloor);
 
 			// Create box with a velocity that will make it slide over the floor (making sure it intersects a little bit initially)
-			BodyCreationSettings boxSettings = new(new BoxShape(Vec3.sOne()), new RVec3(0, (Real)0.999, 0), Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
+			BodyCreationSettings boxSettings = new(new BoxShape(Vec3.One()), new RVec3(0, (Real)0.999, 0), Quat.Identity(), EMotionType.Dynamic, Layers.MOVING);
 			boxSettings.mFriction = frictionBox;
 			boxSettings.mLinearDamping = 0;
 			boxSettings.mLinearVelocity = new Vec3(Sin(DegreesToRadians(angle)), 0, Cos(DegreesToRadians(angle))) * 20.0f;
@@ -1823,7 +1823,7 @@ public class PhysicsTests
 			CHECK_APPROX_EQUAL(box.GetCenterOfMassPosition(), position, 1.0e-2f);
 			CHECK_APPROX_EQUAL(box.GetRotation(), boxSettings.mRotation, 1.0e-2f);
 			CHECK_APPROX_EQUAL(box.GetLinearVelocity(), velocity, 2.0e-2f);
-			CHECK_APPROX_EQUAL(box.GetAngularVelocity(), Vec3.sZero(), 1.0e-2f);
+			CHECK_APPROX_EQUAL(box.GetAngularVelocity(), Vec3.Zero(), 1.0e-2f);
 		}
 	}
 
@@ -1843,7 +1843,7 @@ public class PhysicsTests
 
 		// Create box with an angular velocity that will make it rotate on the floor (making sure it intersects a little bit initially)
 		RVec3 initialPosition = new(10, (Real)0.999, 10);
-		BodyCreationSettings boxSettings = new(new BoxShape(Vec3.sOne()), initialPosition, Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
+		BodyCreationSettings boxSettings = new(new BoxShape(Vec3.One()), initialPosition, Quat.Identity(), EMotionType.Dynamic, Layers.MOVING);
 		boxSettings.mFriction = frictionBox;
 		boxSettings.mAngularDamping = 0;
 		boxSettings.mAngularVelocity = new Vec3(0, 10, 0);
@@ -1870,7 +1870,7 @@ public class PhysicsTests
 			// Integrate our own simulation
 			angularVelocity -= frictionAngularAcceleration * c.GetDeltaTime();
 			float angularVelocityLen = angularVelocity.Length();
-			rotation = (Quat.sRotation(angularVelocity / angularVelocityLen, angularVelocityLen * c.GetDeltaTime()) * rotation).Normalized();
+			rotation = (Quat.Rotation(angularVelocity / angularVelocityLen, angularVelocityLen * c.GetDeltaTime()) * rotation).Normalized();
 		}
 
 		CHECK(angularVelocity.GetY() >= 0.0f); // Check that we are slowing down but haven't reversed direction yet
@@ -1879,7 +1879,7 @@ public class PhysicsTests
 		// Note that the result is not very accurate so we need quite a high tolerance
 		CHECK_APPROX_EQUAL(box.GetCenterOfMassPosition(), initialPosition, 1.0e-4f);
 		CHECK_APPROX_EQUAL(box.GetRotation(), rotation, 2.0e-3f);
-		CHECK_APPROX_EQUAL(box.GetLinearVelocity(), Vec3.sZero(), 4.0e-4f);
+		CHECK_APPROX_EQUAL(box.GetLinearVelocity(), Vec3.Zero(), 4.0e-4f);
 		CHECK_APPROX_EQUAL(box.GetAngularVelocity(), angularVelocity, 5.0e-3f);
 	}
 
@@ -1899,7 +1899,7 @@ public class PhysicsTests
 		// Create a sphere rolling over the floor
 		float radius = 0.1f;
 		float v0 = 2.0f;
-		BodyCreationSettings bcs = new(new SphereShape(radius), new RVec3(0, radius, 1), Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
+		BodyCreationSettings bcs = new(new SphereShape(radius), new RVec3(0, radius, 1), Quat.Identity(), EMotionType.Dynamic, Layers.MOVING);
 		bcs.mRestitution = 0.8f;
 		bcs.mFriction = 0.5f;
 		bcs.mLinearVelocity = new Vec3(v0, 0, 0);
@@ -1944,7 +1944,7 @@ public class PhysicsTests
 
 			// Create box
 			RVec3 initialPosition = new(1, 2, 3);
-			Quat initialRotation = Quat.sRotation(Vec3.sReplicate(Sqrt(1.0f / 3.0f)), DegreesToRadians(20.0f));
+			Quat initialRotation = Quat.Rotation(Vec3.Replicate(Sqrt(1.0f / 3.0f)), DegreesToRadians(20.0f));
 			ShapeRefC boxShape = new BoxShape(new Vec3(0.3f, 0.5f, 0.7f));
 			BodyCreationSettings boxSettings = new(boxShape, initialPosition, initialRotation, EMotionType.Dynamic, Layers.MOVING);
 			boxSettings.mLinearDamping = 0;
@@ -1963,7 +1963,7 @@ public class PhysicsTests
 			c.SimulateSingleStep();
 
 			// Cancel components that should not be allowed by the allowed DOFs
-			Vec3 linearLock = Vec3.sOne(), angularLock = Vec3.sOne();
+			Vec3 linearLock = Vec3.One(), angularLock = Vec3.One();
 			for (uint axis = 0; axis < 3; ++axis)
 			{
 				if ((allowedDofs & (uint)(1 << (int)axis)) == 0)
@@ -1976,19 +1976,19 @@ public class PhysicsTests
 			// Check resulting linear velocity
 			MassProperties mp = boxShape.GetMassProperties();
 			Vec3 expectedLinearVelocity = linearLock * (force / mp.mMass * c.GetDeltaTime());
-			CHECK((linearLock == Vec3.sZero() || expectedLinearVelocity.Length() > 1.0f)); // Just to check that we applied a high enough force
+			CHECK((linearLock == Vec3.Zero() || expectedLinearVelocity.Length() > 1.0f)); // Just to check that we applied a high enough force
 			CHECK_APPROX_EQUAL(box.GetLinearVelocity(), expectedLinearVelocity);
 			RVec3 expectedPosition = initialPosition + expectedLinearVelocity * c.GetDeltaTime();
 			CHECK_APPROX_EQUAL(box.GetPosition(), expectedPosition);
 
 			// Check resulting angular velocity
-			Mat44 invInertia = Mat44.sRotation(initialRotation) * mp.mInertia.Inversed3x3() * Mat44.sRotation(initialRotation.Conjugated());
-			invInertia = Mat44.sScale(angularLock) * invInertia * Mat44.sScale(angularLock); // Clear row and column for locked axes
+			Mat44 invInertia = Mat44.Rotation(initialRotation) * mp.mInertia.Inversed3x3() * Mat44.Rotation(initialRotation.Conjugated());
+			invInertia = Mat44.Scale(angularLock) * invInertia * Mat44.Scale(angularLock); // Clear row and column for locked axes
 			Vec3 expectedAngularVelocity = invInertia * torque * c.GetDeltaTime();
-			CHECK((angularLock == Vec3.sZero() || expectedAngularVelocity.Length() > 1.0f)); // Just to check that we applied a high enough torque
+			CHECK((angularLock == Vec3.Zero() || expectedAngularVelocity.Length() > 1.0f)); // Just to check that we applied a high enough torque
 			CHECK_APPROX_EQUAL(box.GetAngularVelocity(), expectedAngularVelocity);
 			float expectedAngularVelocityLen = expectedAngularVelocity.Length();
-			Quat expectedRotation = expectedAngularVelocityLen > 0.0f? Quat.sRotation(expectedAngularVelocity / expectedAngularVelocityLen, expectedAngularVelocityLen * c.GetDeltaTime()) * initialRotation : initialRotation;
+			Quat expectedRotation = expectedAngularVelocityLen > 0.0f? Quat.Rotation(expectedAngularVelocity / expectedAngularVelocityLen, expectedAngularVelocityLen * c.GetDeltaTime()) * initialRotation : initialRotation;
 			CHECK_APPROX_EQUAL(box.GetRotation(), expectedRotation);
 		}
 	}
@@ -2005,7 +2005,7 @@ public class PhysicsTests
 
 		// Create box that can only rotate around Y that intersects with the floor
 		RVec3 initialPosition = new(0, 0.99f, 0);
-		BodyCreationSettings boxSettings = new(new BoxShape(Vec3.sOne()), initialPosition, Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
+		BodyCreationSettings boxSettings = new(new BoxShape(Vec3.One()), initialPosition, Quat.Identity(), EMotionType.Dynamic, Layers.MOVING);
 		boxSettings.mAllowedDOFs = EAllowedDOFs.RotationY;
 		boxSettings.mAngularDamping = 0.0f; // No damping to make the calculation for expected angular velocity simple
 		boxSettings.mOverrideMassProperties = EOverrideMassProperties.CalculateInertia;
@@ -2028,7 +2028,7 @@ public class PhysicsTests
 		// Check that we have the correct angular velocity
 		Vec3 expectedAngularVelocity = torque * c.GetDeltaTime() * body.GetInverseInertia()[1, 1];
 		CHECK_APPROX_EQUAL(body.GetAngularVelocity(), expectedAngularVelocity);
-		CHECK(body.GetLinearVelocity() == Vec3.sZero());
+		CHECK(body.GetLinearVelocity() == Vec3.Zero());
 		CHECK(body.GetPosition() == initialPosition);
 	}
 
@@ -2045,7 +2045,7 @@ public class PhysicsTests
 		// Introduce a slight rotation around the X axis (which has been frozen by EAllowedDOFs).
 		// This creates a very tiny (denormalized float) effective mass for the angular friction component.
 		// Inverting this effective mass will make it INF and cause a FP exception if not handled properly.
-		BodyCreationSettings bcs = new(new BoxShape(Vec3.sReplicate(0.5f)), initialPos, new Quat(1.0e-20f, 0, 0, 1.0f), EMotionType.Dynamic, Layers.MOVING);
+		BodyCreationSettings bcs = new(new BoxShape(Vec3.Replicate(0.5f)), initialPos, new Quat(1.0e-20f, 0, 0, 1.0f), EMotionType.Dynamic, Layers.MOVING);
 		bcs.mAllowedDOFs = EAllowedDOFs.Plane2D;
 		bcs.mLinearVelocity = new Vec3(0, -1, 0);
 		bcs.mFriction = 1.0f;
@@ -2055,7 +2055,7 @@ public class PhysicsTests
 
 		// Check not moved
 		CHECK_APPROX_EQUAL(c.GetBodyInterface().GetPosition(id), initialPos, 1.0e-5f);
-		CHECK_APPROX_EQUAL(c.GetBodyInterface().GetLinearVelocity(id), Vec3.sZero(), 1.0e-3f);
+		CHECK_APPROX_EQUAL(c.GetBodyInterface().GetLinearVelocity(id), Vec3.Zero(), 1.0e-3f);
 	}
 
 	private class TestSelectiveStateSaveAndRestore_MyFilter : StateRecorderFilter
@@ -2083,10 +2083,10 @@ public class PhysicsTests
 			Body ground = c.CreateFloor();
 
 			// Create two sets of bodies that each overlap
-			Body box1 = c.CreateBox(new RVec3(0, 1, 0), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sOne(), EActivation.Activate);
+			Body box1 = c.CreateBox(new RVec3(0, 1, 0), Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.One(), EActivation.Activate);
 			Body sphere1 = c.CreateSphere(new RVec3(0, 1, 0.1f), 1.0f, EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, EActivation.Activate);
 
-			Body box2 = c.CreateBox(new RVec3(5, 1, 0), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sOne(), EActivation.Activate);
+			Body box2 = c.CreateBox(new RVec3(5, 1, 0), Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.One(), EActivation.Activate);
 			Body sphere2 = c.CreateSphere(new RVec3(5, 1, 0.1f), 1.0f, EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, EActivation.Activate);
 
 			// Store the absolute initial state, that will be used for the final test.
@@ -2367,12 +2367,12 @@ public class PhysicsTests
 		Body floor = c.CreateFloor();
 
 		// Create a compound with 4 boxes
-		BoxShape boxShape = new(Vec3.sReplicate(2));
+		BoxShape boxShape = new(Vec3.Replicate(2));
 		StaticCompoundShapeSettings shapeSettings = new();
-		shapeSettings.AddShape(new Vec3(5, 0, 0), Quat.sIdentity(), boxShape);
-		shapeSettings.AddShape(new Vec3(-5, 0, 0), Quat.sIdentity(), boxShape);
-		shapeSettings.AddShape(new Vec3(0, 0, 5), Quat.sIdentity(), boxShape);
-		shapeSettings.AddShape(new Vec3(0, 0, -5), Quat.sIdentity(), boxShape);
+		shapeSettings.AddShape(new Vec3(5, 0, 0), Quat.Identity(), boxShape);
+		shapeSettings.AddShape(new Vec3(-5, 0, 0), Quat.Identity(), boxShape);
+		shapeSettings.AddShape(new Vec3(0, 0, 5), Quat.Identity(), boxShape);
+		shapeSettings.AddShape(new Vec3(0, 0, -5), Quat.Identity(), boxShape);
 		StaticCompoundShape compoundShape = (StaticCompoundShape)shapeSettings.Create().Get();
 		SubShapeID[] subShapeIds = {
 			compoundShape.GetSubShapeIDFromIndex(0, new SubShapeIDCreator()).GetID(),
@@ -2382,7 +2382,7 @@ public class PhysicsTests
 		};
 
 		// Embed body a little bit into the floor so we immediately get contact callbacks
-		BodyCreationSettings bodySettings = new(compoundShape, new RVec3(0, (Real)1.99, 0), Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
+		BodyCreationSettings bodySettings = new(compoundShape, new RVec3(0, (Real)1.99, 0), Quat.Identity(), EMotionType.Dynamic, Layers.MOVING);
 		bodySettings.mUseManifoldReduction = true;
 		BodyID bodyId = c.GetBodyInterface().CreateAndAddBody(bodySettings, EActivation.Activate);
 
@@ -2433,7 +2433,7 @@ public class PhysicsTests
 
 		// Create max number of bodies
 		BodyIDVector bodies = new();
-		BodyCreationSettings bcs = new(new SphereShape(1.0f), RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, Layers.MOVING);
+		BodyCreationSettings bcs = new(new SphereShape(1.0f), RVec3.Zero(), Quat.Identity(), EMotionType.Static, Layers.MOVING);
 		for (uint i = 0; i < maxBodies; ++i)
 		{
 			Body b = bi.CreateBody(bcs);
@@ -2471,9 +2471,9 @@ public class PhysicsTests
 				{
 					// Create 3 boxes with different motion types that are all touching each other
 					PhysicsTestContext c = new();
-					Body b1 = c.CreateBox(new RVec3(0, 0, 0), Quat.sIdentity(), m1, EMotionQuality.Discrete, Layers.MOVING, Vec3.sOne(), EActivation.Activate);
-					Body b2 = c.CreateBox(new RVec3(1.99f, 0, 0), Quat.sIdentity(), m2, EMotionQuality.Discrete, Layers.MOVING, Vec3.sOne(), EActivation.Activate);
-					Body b3 = c.CreateBox(new RVec3(3.98f, 0, 0), Quat.sIdentity(), m3, EMotionQuality.Discrete, Layers.MOVING, Vec3.sOne(), EActivation.Activate);
+					Body b1 = c.CreateBox(new RVec3(0, 0, 0), Quat.Identity(), m1, EMotionQuality.Discrete, Layers.MOVING, Vec3.One(), EActivation.Activate);
+					Body b2 = c.CreateBox(new RVec3(1.99f, 0, 0), Quat.Identity(), m2, EMotionQuality.Discrete, Layers.MOVING, Vec3.One(), EActivation.Activate);
+					Body b3 = c.CreateBox(new RVec3(3.98f, 0, 0), Quat.Identity(), m3, EMotionQuality.Discrete, Layers.MOVING, Vec3.One(), EActivation.Activate);
 
 					// Simulate a step to make sure we properly create simulation islands with different motion types in them
 					c.SimulateSingleStep();
@@ -2535,7 +2535,7 @@ public class PhysicsTests
 
 		// Create box intersecting with the floor and take one step
 		BodyID floorId = c.CreateFloor().GetID();
-		Body box = c.CreateBox(new RVec3(0, (Real)0.99, 0), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sOne(), EActivation.Activate);
+		Body box = c.CreateBox(new RVec3(0, (Real)0.99, 0), Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.One(), EActivation.Activate);
 		BodyID boxId = box.GetID();
 		c.SimulateSingleStep();
 
@@ -2552,7 +2552,7 @@ public class PhysicsTests
 		CHECK(contactListener.GetEntryCount() == 0);
 
 		// Now change the body using ApplyBodyCreationSettings, use non default parameters for everything
-		BodyCreationSettings bcs = new(new SphereShape(1.0f), new RVec3((Real)1.0, (Real)0.99, 0), Quat.sRotation(Vec3.sAxisX(), 0.1f), EMotionType.Kinematic, Layers.MOVING);
+		BodyCreationSettings bcs = new(new SphereShape(1.0f), new RVec3((Real)1.0, (Real)0.99, 0), Quat.Rotation(Vec3.AxisX(), 0.1f), EMotionType.Kinematic, Layers.MOVING);
 		bcs.mObjectLayer = Layers.MOVING2;
 		bcs.mCollisionGroup = new CollisionGroup(new GroupFilterTable(10), 1, 2);
 		bcs.mLinearVelocity = new Vec3(-0.1f, -0.2f, -0.3f);
@@ -2577,7 +2577,7 @@ public class PhysicsTests
 		bcs.mNumPositionStepsOverride = 3;
 		bcs.mOverrideMassProperties = EOverrideMassProperties.MassAndInertiaProvided;
 		bcs.mMassPropertiesOverride.mMass = 4.0f;
-		bcs.mMassPropertiesOverride.mInertia = Mat44.sScale(8.0f);
+		bcs.mMassPropertiesOverride.mInertia = Mat44.Scale(8.0f);
 		box.ApplyBodyCreationSettings(bcs, c.GetSystem().GetBroadPhaseLayerInterface());
 
 		// Check that the settings have been applied

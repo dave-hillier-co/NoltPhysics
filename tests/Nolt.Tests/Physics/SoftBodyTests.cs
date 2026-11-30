@@ -14,7 +14,7 @@ public class SoftBodyTests
 	// using ELRAType = SoftBodySharedSettings::ELRAType;
 
 	// Create a cloth in the XZ plane with the face normals pointing up
-	private static SoftBodySharedSettings sCreateCloth(uint numX, uint numZ, float spacing, Func<uint, uint, float> invMass, in SoftBodySharedSettings.VertexAttributes attributes, SoftBodySharedSettings.EBendType bendType = SoftBodySharedSettings.EBendType.Distance)
+	private static SoftBodySharedSettings CreateCloth(uint numX, uint numZ, float spacing, Func<uint, uint, float> invMass, in SoftBodySharedSettings.VertexAttributes attributes, SoftBodySharedSettings.EBendType bendType = SoftBodySharedSettings.EBendType.Distance)
 	{
 		SoftBodySharedSettings settings = new();
 
@@ -45,7 +45,7 @@ public class SoftBodyTests
 	}
 
 	// Create an L shaped chain of Cosserat rods with the first vertex fixed
-	private static SoftBodySharedSettings sCreateRodChain()
+	private static SoftBodySharedSettings CreateRodChain()
 	{
 		SoftBodySharedSettings settings = new();
 		foreach (Vec3 position in new[] { new Vec3(0, 0, 0), new Vec3(0, -1, 0), new Vec3(0, -2, 0), new Vec3(1, -2, 0), new Vec3(2, -2, 0) })
@@ -64,14 +64,14 @@ public class SoftBodyTests
 	}
 
 	// Get the world space position of a vertex
-	private static RVec3 sGetVertexPosition(Body body, uint index)
+	private static RVec3 GetVertexPosition(Body body, uint index)
 	{
 		SoftBodyMotionProperties mp = (SoftBodyMotionProperties)body.GetMotionProperties();
 		return body.GetCenterOfMassTransform() * mp.GetVertex(index).mPosition;
 	}
 
 	// Check that two sets of shared settings contain the same public data
-	private static void sCheckSettingsEqual(SoftBodySharedSettings lhs, SoftBodySharedSettings rhs)
+	private static void CheckSettingsEqual(SoftBodySharedSettings lhs, SoftBodySharedSettings rhs)
 	{
 		CHECK(lhs.mVertices.Count == rhs.mVertices.Count);
 		for (size_t i = 0; i < (size_t)(rhs.mVertices.Count < lhs.mVertices.Count ? rhs.mVertices.Count : lhs.mVertices.Count); ++i)
@@ -157,18 +157,18 @@ public class SoftBodyTests
 	}
 
 	// Create settings that use all constraint types
-	private static SoftBodySharedSettings sCreateSettingsWithAllConstraintTypes()
+	private static SoftBodySharedSettings CreateSettingsWithAllConstraintTypes()
 	{
 		// Create a cloth with the first row kinematic and LRA and dihedral bend constraints
 		uint numX = 6, numZ = 6;
-		SoftBodySharedSettings settings = sCreateCloth(numX, numZ, 0.2f, (_, z) => z == 0 ? 0.0f : 1.0f, new SoftBodySharedSettings.VertexAttributes(1.0e-4f, 1.0e-4f, 1.0e-3f, SoftBodySharedSettings.ELRAType.EuclideanDistance, 1.1f), SoftBodySharedSettings.EBendType.Dihedral);
+		SoftBodySharedSettings settings = CreateCloth(numX, numZ, 0.2f, (_, z) => z == 0 ? 0.0f : 1.0f, new SoftBodySharedSettings.VertexAttributes(1.0e-4f, 1.0e-4f, 1.0e-3f, SoftBodySharedSettings.ELRAType.EuclideanDistance, 1.1f), SoftBodySharedSettings.EBendType.Dihedral);
 
 		// Add a volume constraint
 		settings.mVolumeConstraints.Add(new SoftBodySharedSettings.Volume(1, 2, numX + 1, 2 * numX + 1, 1.0e-4f));
 		settings.CalculateVolumeConstraintVolumes();
 
 		// Add skinned constraints for the last row
-		settings.mInvBindMatrices.Add(new SoftBodySharedSettings.InvBind(0, Mat44.sIdentity()));
+		settings.mInvBindMatrices.Add(new SoftBodySharedSettings.InvBind(0, Mat44.Identity()));
 		for (uint x = 0; x < numX; ++x)
 		{
 			SoftBodySharedSettings.Skinned skinned = new(x + (numZ - 1) * numX, 0.1f, 0.05f, 10.0f);
@@ -247,7 +247,7 @@ public class SoftBodyTests
 			sharedSettings.Optimize();
 
 			// Create the soft body
-			SoftBodyCreationSettings sbSettings = new(sharedSettings, RVec3.sZero(), Quat.sIdentity(), Layers.MOVING);
+			SoftBodyCreationSettings sbSettings = new(sharedSettings, RVec3.Zero(), Quat.Identity(), Layers.MOVING);
 			sbSettings.mGravityFactor = 0.0f;
 			sbSettings.mAllowSleeping = false;
 			sbSettings.mUpdatePosition = false;
@@ -260,7 +260,7 @@ public class SoftBodyTests
 			{
 				// Perturb x3
 				Vec3 perturbedX3 = new(x3);
-				mp.GetVertex(3).mPosition = 0.5f * (Mat44.sRotationX(DegreesToRadians(angle)) * perturbedX3);
+				mp.GetVertex(3).mPosition = 0.5f * (Mat44.RotationX(DegreesToRadians(angle)) * perturbedX3);
 
 				// Simulate
 				c.Simulate(0.25f);
@@ -280,7 +280,7 @@ public class SoftBodyTests
 		BodyInterface bi = s.GetBodyInterface();
 
 		// Soft body cube
-		SoftBodyCreationSettings sbBoxSettings = new(SoftBodySharedSettings.sCreateCube(6, 0.2f), RVec3.sZero(), Quat.sIdentity(), Layers.MOVING);
+		SoftBodyCreationSettings sbBoxSettings = new(SoftBodySharedSettings.CreateCube(6, 0.2f), RVec3.Zero(), Quat.Identity(), Layers.MOVING);
 		sbBoxSettings.mGravityFactor = 0.0f;
 		sbBoxSettings.mLinearDamping = 0.0f;
 		Body sbBox = bi.CreateSoftBody(sbBoxSettings);
@@ -291,7 +291,7 @@ public class SoftBodyTests
 
 		// Rigid body cube of same size and mass
 		RVec3 rbBoxPos = new(0, 2, 0);
-		BodyCreationSettings rbBoxSettings = new(new BoxShape(Vec3.sReplicate(0.5f)), rbBoxPos, Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
+		BodyCreationSettings rbBoxSettings = new(new BoxShape(Vec3.Replicate(0.5f)), rbBoxPos, Quat.Identity(), EMotionType.Dynamic, Layers.MOVING);
 		rbBoxSettings.mGravityFactor = 0.0f;
 		rbBoxSettings.mLinearDamping = 0.0f;
 		rbBoxSettings.mOverrideMassProperties = EOverrideMassProperties.CalculateInertia;
@@ -313,17 +313,17 @@ public class SoftBodyTests
 		// Check that the rigid body moved as expected
 		float totalTime = numSteps * c.GetStepDeltaTime();
 		Vec3 acceleration = force / mass;
-		RVec3 expectedPos = c.PredictPosition(rbBoxPos, Vec3.sZero(), acceleration, totalTime);
+		RVec3 expectedPos = c.PredictPosition(rbBoxPos, Vec3.Zero(), acceleration, totalTime);
 		CHECK_APPROX_EQUAL(rbBox.GetPosition(), expectedPos);
 		Vec3 expectedVel = acceleration * totalTime;
 		CHECK_APPROX_EQUAL(rbBox.GetLinearVelocity(), expectedVel, 1.0e-3f);
-		CHECK_APPROX_EQUAL(rbBox.GetAngularVelocity(), Vec3.sZero());
+		CHECK_APPROX_EQUAL(rbBox.GetAngularVelocity(), Vec3.Zero());
 
 		// Check that the soft body moved within 1% of that
 		RVec3 expectedPosSB = expectedPos - rbBoxPos;
 		CHECK_APPROX_EQUAL(sbBox.GetPosition(), expectedPosSB, 0.01f * expectedPosSB.Length());
 		CHECK_APPROX_EQUAL(sbBox.GetLinearVelocity(), expectedVel, 2.0e-3f);
-		CHECK_APPROX_EQUAL(sbBox.GetAngularVelocity(), Vec3.sZero(), 0.01f);
+		CHECK_APPROX_EQUAL(sbBox.GetAngularVelocity(), Vec3.Zero(), 0.01f);
 	}
 
 	// Test that a rigid body sphere with high speed tunnels through a soft body cube when using discrete motion quality,
@@ -349,7 +349,7 @@ public class SoftBodyTests
 		Vec3 sphereVelocity = new(-5.0f / deltaTime, 0, 0);
 
 		// Expensive to make, create outside of loop
-		SoftBodySharedSettings cube = SoftBodySharedSettings.sCreateCube(6, 0.2f);
+		SoftBodySharedSettings cube = SoftBodySharedSettings.CreateCube(6, 0.2f);
 
 		foreach (Test test in new[] { Test.NoContactListener, Test.WithContactListener, Test.WithRejectingContactListener })
 			foreach (EMotionQuality motionQuality in new[] { EMotionQuality.Discrete, EMotionQuality.LinearCast })
@@ -359,7 +359,7 @@ public class SoftBodyTests
 				BodyInterface bi = c.GetBodyInterface();
 
 				// Create rigid body sphere approaching the cube
-				BodyCreationSettings sphereSettings = new(new SphereShape(1.0f), sphereStartPos, Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
+				BodyCreationSettings sphereSettings = new(new SphereShape(1.0f), sphereStartPos, Quat.Identity(), EMotionType.Dynamic, Layers.MOVING);
 				sphereSettings.mMotionQuality = motionQuality;
 				sphereSettings.mOverrideMassProperties = EOverrideMassProperties.CalculateInertia;
 				sphereSettings.mMassPropertiesOverride.mMass = sphereMass;
@@ -369,7 +369,7 @@ public class SoftBodyTests
 				CHECK_APPROX_EQUAL(sphere.GetMotionProperties().GetInverseMass(), 1.0f / sphereMass);
 
 				// Create soft body cube at origin (size 1 with 5 subdivisions)
-				SoftBodyCreationSettings sbSettings = new(cube, RVec3.sZero(), Quat.sIdentity(), Layers.MOVING);
+				SoftBodyCreationSettings sbSettings = new(cube, RVec3.Zero(), Quat.Identity(), Layers.MOVING);
 				Body softBody = bi.CreateSoftBody(sbSettings);
 				bi.AddBody(softBody.GetID(), EActivation.Activate);
 				CHECK_APPROX_EQUAL(softBody.GetMotionProperties().GetInverseMass(), 1.0f / softBodyMass);
@@ -395,7 +395,7 @@ public class SoftBodyTests
 					// With discrete motion  quality / rejected contacts the sphere should have tunneled through the soft body without any collision
 					CHECK_APPROX_EQUAL(sphere.GetPosition(), sphereStartPos + deltaTime * sphereVelocity);
 					CHECK_APPROX_EQUAL(sphere.GetLinearVelocity(), sphereVelocity);
-					CHECK(softBody.GetLinearVelocity() == Vec3.sZero());
+					CHECK(softBody.GetLinearVelocity() == Vec3.Zero());
 
 					// No contacts should have been detected
 					if (motionQuality == EMotionQuality.Discrete)
@@ -447,7 +447,7 @@ public class SoftBodyTests
 		Func<SoftBodySharedSettings, float> simulate = (inSettings) =>
 		{
 			PhysicsTestContext c = new();
-			SoftBodyCreationSettings sbSettings = new(inSettings, RVec3.sZero(), Quat.sRotation(Vec3.sAxisX(), 0.5f * JPH_PI), Layers.MOVING);
+			SoftBodyCreationSettings sbSettings = new(inSettings, RVec3.Zero(), Quat.Rotation(Vec3.AxisX(), 0.5f * JPH_PI), Layers.MOVING);
 			sbSettings.mAllowSleeping = false;
 			Body body = c.GetBodyInterface().CreateSoftBody(sbSettings);
 			c.GetBodyInterface().AddBody(body.GetID(), EActivation.Activate);
@@ -456,20 +456,20 @@ public class SoftBodyTests
 			// Check that the LRA constraints are satisfied
 			foreach (SoftBodySharedSettings.LRA lra in inSettings.mLRAConstraints)
 			{
-				float distance = (float)(sGetVertexPosition(body, lra.mVertex[1]) - sGetVertexPosition(body, lra.mVertex[0])).Length();
+				float distance = (float)(GetVertexPosition(body, lra.mVertex[1]) - GetVertexPosition(body, lra.mVertex[0])).Length();
 				CHECK(distance <= lra.mMaxDistance * 1.001f);
 			}
 
 			float maxDistance = 0.0f;
 			for (uint x = 0; x < TestLRAConstraints_cNumX; ++x)
-				maxDistance = (maxDistance < (float)(sGetVertexPosition(body, vertexIndex(x, TestLRAConstraints_cNumZ - 1)) - sGetVertexPosition(body, vertexIndex(x, 0))).Length() ? (float)(sGetVertexPosition(body, vertexIndex(x, TestLRAConstraints_cNumZ - 1)) - sGetVertexPosition(body, vertexIndex(x, 0))).Length() : maxDistance);
+				maxDistance = (maxDistance < (float)(GetVertexPosition(body, vertexIndex(x, TestLRAConstraints_cNumZ - 1)) - GetVertexPosition(body, vertexIndex(x, 0))).Length() ? (float)(GetVertexPosition(body, vertexIndex(x, TestLRAConstraints_cNumZ - 1)) - GetVertexPosition(body, vertexIndex(x, 0))).Length() : maxDistance);
 			return maxDistance;
 		};
 
 		// Without LRA constraints, a very stretchy cloth should stretch a lot
 		float restLength = spacing * (TestLRAConstraints_cNumZ - 1);
 		{
-			SoftBodySharedSettings settings = sCreateCloth(TestLRAConstraints_cNumX, TestLRAConstraints_cNumZ, spacing, invMass, new SoftBodySharedSettings.VertexAttributes(1.0e-2f, 1.0e-2f, FLT_MAX, SoftBodySharedSettings.ELRAType.None), SoftBodySharedSettings.EBendType.None);
+			SoftBodySharedSettings settings = CreateCloth(TestLRAConstraints_cNumX, TestLRAConstraints_cNumZ, spacing, invMass, new SoftBodySharedSettings.VertexAttributes(1.0e-2f, 1.0e-2f, FLT_MAX, SoftBodySharedSettings.ELRAType.None), SoftBodySharedSettings.EBendType.None);
 			CHECK(settings.mLRAConstraints.Count == 0);
 			settings.Optimize();
 			CHECK(simulate(settings) > 1.5f * restLength);
@@ -477,7 +477,7 @@ public class SoftBodyTests
 
 		foreach (SoftBodySharedSettings.ELRAType lraType in new[] { SoftBodySharedSettings.ELRAType.EuclideanDistance, SoftBodySharedSettings.ELRAType.GeodesicDistance })
 		{
-			SoftBodySharedSettings settings = sCreateCloth(TestLRAConstraints_cNumX, TestLRAConstraints_cNumZ, spacing, invMass, new SoftBodySharedSettings.VertexAttributes(1.0e-2f, 1.0e-2f, FLT_MAX, lraType), SoftBodySharedSettings.EBendType.None);
+			SoftBodySharedSettings settings = CreateCloth(TestLRAConstraints_cNumX, TestLRAConstraints_cNumZ, spacing, invMass, new SoftBodySharedSettings.VertexAttributes(1.0e-2f, 1.0e-2f, FLT_MAX, lraType), SoftBodySharedSettings.EBendType.None);
 
 			// Each dynamic vertex should be attached to the kinematic vertex above it
 			CHECK(settings.mLRAConstraints.Count == TestLRAConstraints_cNumX * (TestLRAConstraints_cNumZ - 1));
@@ -505,7 +505,7 @@ public class SoftBodyTests
 	[Fact]
 	public void TestCosseratRods()
 	{
-		SoftBodySharedSettings settings = sCreateRodChain();
+		SoftBodySharedSettings settings = CreateRodChain();
 
 		// The last rod should have been flipped so that it points in the same direction as the previous rod
 		List<SoftBodySharedSettings.RodStretchShear> rods = settings.mRodStretchShearConstraints;
@@ -528,7 +528,7 @@ public class SoftBodyTests
 		CHECK_APPROX_EQUAL(rods[0].mBishop, rods[1].mBishop, 1.0e-5f);
 
 		// For the bent rod, the frame should be rotated around the bend axis, so the axis perpendicular to both rods should be the same in both frames
-		Vec3 bendAxis = Vec3.sAxisZ();
+		Vec3 bendAxis = Vec3.AxisZ();
 		CHECK_APPROX_EQUAL(rods[1].mBishop.Conjugated() * bendAxis, rods[2].mBishop.Conjugated() * bendAxis, 1.0e-5f);
 
 		// Check the rest rotation between rods
@@ -539,7 +539,7 @@ public class SoftBodyTests
 
 		// Simulate the chain under gravity, the first rod is static because its first vertex is static
 		PhysicsTestContext c = new();
-		SoftBodyCreationSettings sbSettings = new(settings, RVec3.sZero(), Quat.sIdentity(), Layers.MOVING);
+		SoftBodyCreationSettings sbSettings = new(settings, RVec3.Zero(), Quat.Identity(), Layers.MOVING);
 		sbSettings.mAllowSleeping = false;
 		sbSettings.mNumIterations = 20;
 		Body body = c.GetBodyInterface().CreateSoftBody(sbSettings);
@@ -550,13 +550,13 @@ public class SoftBodyTests
 		for (uint r = 0; r < rods.Count; ++r)
 		{
 			CHECK_APPROX_EQUAL(mp.GetRodRotation(r), rods[(int)r].mBishop);
-			CHECK(mp.GetRodAngularVelocity(r) == Vec3.sZero());
+			CHECK(mp.GetRodAngularVelocity(r) == Vec3.Zero());
 		}
 
 		c.Simulate(2.0f);
 
 		// The bend twist constraints should prevent the chain from drooping
-		CHECK_APPROX_EQUAL(sGetVertexPosition(body, 4), new RVec3(2, -2, 0), 0.1f);
+		CHECK_APPROX_EQUAL(GetVertexPosition(body, 4), new RVec3(2, -2, 0), 0.1f);
 
 		for (uint r = 0; r < rods.Count; ++r)
 		{
@@ -586,10 +586,10 @@ public class SoftBodyTests
 			PhysicsTestContext c = new();
 
 			// Create a cloth with the first row kinematic
-			SoftBodySharedSettings settings = sCreateCloth(numX, numZ, 0.2f, (_, z) => z == 0 ? 0.0f : 1.0f, new SoftBodySharedSettings.VertexAttributes(1.0e-3f, 1.0e-3f, FLT_MAX));
+			SoftBodySharedSettings settings = CreateCloth(numX, numZ, 0.2f, (_, z) => z == 0 ? 0.0f : 1.0f, new SoftBodySharedSettings.VertexAttributes(1.0e-3f, 1.0e-3f, FLT_MAX));
 
 			// Skin all vertices to a single joint
-			settings.mInvBindMatrices.Add(new SoftBodySharedSettings.InvBind(0, Mat44.sIdentity()));
+			settings.mInvBindMatrices.Add(new SoftBodySharedSettings.InvBind(0, Mat44.Identity()));
 			for (uint v = 0; v < settings.mVertices.Count; ++v)
 			{
 				bool kinematic = settings.mVertices[(int)v].mInvMass == 0.0f;
@@ -604,7 +604,7 @@ public class SoftBodyTests
 			foreach (SoftBodySharedSettings.Skinned s in settings.mSkinnedConstraints)
 				CHECK((s.mNormalInfo >> 24) > 0);
 
-			SoftBodyCreationSettings sbSettings = new(settings, RVec3.sZero(), Quat.sIdentity(), Layers.MOVING);
+			SoftBodyCreationSettings sbSettings = new(settings, RVec3.Zero(), Quat.Identity(), Layers.MOVING);
 			sbSettings.mAllowSleeping = false;
 			sbSettings.mUpdatePosition = false;
 			Body body = c.GetBodyInterface().CreateSoftBody(sbSettings);
@@ -613,7 +613,7 @@ public class SoftBodyTests
 
 			Action<Vec3Arg, bool> skin = (translation, hardSkinAll) =>
 			{
-				Mat44 joint = Mat44.sTranslation(translation);
+				Mat44 joint = Mat44.Translation(translation);
 				mp.SkinVertices(body.GetCenterOfMassTransform(), new ReadOnlySpan<Mat44>(in joint), hardSkinAll, c.GetTempAllocator());
 			};
 
@@ -623,17 +623,17 @@ public class SoftBodyTests
 				v.mPosition += new Vec3(0, 1, 0);
 				v.mVelocity = new Vec3(1, 2, 3);
 			}
-			skin(Vec3.sZero(), true);
+			skin(Vec3.Zero(), true);
 			for (uint v = 0; v < settings.mVertices.Count; ++v)
 			{
 				CHECK(mp.GetVertex(v).mPosition == new Vec3(settings.mVertices[(int)v].mPosition));
-				CHECK(mp.GetVertex(v).mVelocity == Vec3.sZero());
+				CHECK(mp.GetVertex(v).mVelocity == Vec3.Zero());
 			}
 
 			// Let the cloth hang under gravity
 			for (int i = 0; i < 60; ++i)
 			{
-				skin(Vec3.sZero(), false);
+				skin(Vec3.Zero(), false);
 				c.SimulateSingleStep();
 			}
 
@@ -668,7 +668,7 @@ public class SoftBodyTests
 			{
 				Vec3 delta = mp.GetVertex(v).mPosition - (new Vec3(settings.mVertices[(int)v].mPosition) + cTranslation);
 				if (settings.mVertices[(int)v].mInvMass == 0.0f)
-					CHECK_APPROX_EQUAL(delta, Vec3.sZero(), 1.0e-5f);
+					CHECK_APPROX_EQUAL(delta, Vec3.Zero(), 1.0e-5f);
 				else
 					CHECK(delta.Length() <= maxDistance + 1.0e-3f);
 			}
@@ -706,7 +706,7 @@ public class SoftBodyTests
 		c.ZeroGravity();
 
 		// Create a cube without volume constraints and with soft edges
-		SoftBodySharedSettings cube = SoftBodySharedSettings.sCreateCube(5, 0.25f);
+		SoftBodySharedSettings cube = SoftBodySharedSettings.CreateCube(5, 0.25f);
 		cube.mVolumeConstraints.Clear();
 		foreach (ref SoftBodySharedSettings.Edge e in CollectionsMarshal.AsSpan(cube.mEdgeConstraints))
 			e.mCompliance = 1.0e-4f;
@@ -715,7 +715,7 @@ public class SoftBodyTests
 		Body[] bodies = new Body[2];
 		for (int i = 0; i < 2; ++i)
 		{
-			SoftBodyCreationSettings sbSettings = new(cube, new RVec3(i * 3.0f, 0, 0), Quat.sIdentity(), Layers.MOVING);
+			SoftBodyCreationSettings sbSettings = new(cube, new RVec3(i * 3.0f, 0, 0), Quat.Identity(), Layers.MOVING);
 			sbSettings.mAllowSleeping = false;
 			sbSettings.mPressure = i == 0 ? 0.0f : 1000.0f;
 			bodies[i] = c.GetBodyInterface().CreateSoftBody(sbSettings);
@@ -737,7 +737,7 @@ public class SoftBodyTests
 	[Fact]
 	public void TestSharedSettingsSaveRestore()
 	{
-		SoftBodySharedSettings settings = sCreateSettingsWithAllConstraintTypes();
+		SoftBodySharedSettings settings = CreateSettingsWithAllConstraintTypes();
 		CHECK(!(settings.mEdgeConstraints.Count == 0));
 		CHECK(!(settings.mDihedralBendConstraints.Count == 0));
 		CHECK(!(settings.mVolumeConstraints.Count == 0));
@@ -748,7 +748,7 @@ public class SoftBodyTests
 
 		// Clone should be identical
 		SoftBodySharedSettings clone = settings.Clone();
-		sCheckSettingsEqual(settings, clone);
+		CheckSettingsEqual(settings, clone);
 
 		// Save / restore should be identical
 		SoftBodySharedSettings restored = new();
@@ -761,7 +761,7 @@ public class SoftBodyTests
 			restored.RestoreBinaryState(streamIn);
 			CHECK(!streamIn.IsFailed());
 		}
-		sCheckSettingsEqual(settings, restored);
+		CheckSettingsEqual(settings, restored);
 
 		// Save / restore with materials, saving the same settings twice should only store it once
 		{
@@ -781,17 +781,17 @@ public class SoftBodyTests
 			StreamInWrapper streamIn = new(data);
 			List<SoftBodySharedSettings> idToSettings = new();
 			List<PhysicsMaterial> idToMaterial = new();
-			Result<SoftBodySharedSettings> result1 = SoftBodySharedSettings.sRestoreWithMaterials(streamIn, idToSettings, idToMaterial);
+			Result<SoftBodySharedSettings> result1 = SoftBodySharedSettings.RestoreWithMaterials(streamIn, idToSettings, idToMaterial);
 			CHECK(result1.IsValid());
-			Result<SoftBodySharedSettings> result2 = SoftBodySharedSettings.sRestoreWithMaterials(streamIn, idToSettings, idToMaterial);
+			Result<SoftBodySharedSettings> result2 = SoftBodySharedSettings.RestoreWithMaterials(streamIn, idToSettings, idToMaterial);
 			CHECK(result2.IsValid());
 			CHECK(result1.Get() == result2.Get());
-			sCheckSettingsEqual(settings, result1.Get());
+			CheckSettingsEqual(settings, result1.Get());
 			CHECK(result1.Get().mMaterials.Count == 1);
 			CHECK(result1.Get().mMaterials[0] != null);
 
 			// Reading past the end should fail
-			Result<SoftBodySharedSettings> result3 = SoftBodySharedSettings.sRestoreWithMaterials(streamIn, idToSettings, idToMaterial);
+			Result<SoftBodySharedSettings> result3 = SoftBodySharedSettings.RestoreWithMaterials(streamIn, idToSettings, idToMaterial);
 			CHECK(result3.HasError());
 		}
 
@@ -801,12 +801,12 @@ public class SoftBodyTests
 		for (int i = 0; i < 2; ++i)
 		{
 			PhysicsTestContext c = new();
-			SoftBodyCreationSettings sbSettings = new(toSimulate[i], RVec3.sZero(), Quat.sIdentity(), Layers.MOVING);
+			SoftBodyCreationSettings sbSettings = new(toSimulate[i], RVec3.Zero(), Quat.Identity(), Layers.MOVING);
 			sbSettings.mAllowSleeping = false;
 			Body body = c.GetBodyInterface().CreateSoftBody(sbSettings);
 			c.GetBodyInterface().AddBody(body.GetID(), EActivation.Activate);
 			SoftBodyMotionProperties mp = (SoftBodyMotionProperties)body.GetMotionProperties();
-			Mat44 joint = Mat44.sIdentity();
+			Mat44 joint = Mat44.Identity();
 			mp.SkinVertices(body.GetCenterOfMassTransform(), new ReadOnlySpan<Mat44>(in joint), true, c.GetTempAllocator());
 			c.Simulate(0.5f);
 			foreach (SoftBodyVertex v in mp.GetVertices())
@@ -826,12 +826,12 @@ public class SoftBodyTests
 		BodyInterface bi = c.GetBodyInterface();
 
 		// Create a soft body with all constraint types and a rod chain
-		SoftBodySharedSettings[] settings = [sCreateSettingsWithAllConstraintTypes(), sCreateRodChain()];
+		SoftBodySharedSettings[] settings = [CreateSettingsWithAllConstraintTypes(), CreateRodChain()];
 		settings[1].Optimize();
 		Body[] bodies = new Body[2];
 		for (int i = 0; i < 2; ++i)
 		{
-			SoftBodyCreationSettings sbSettings = new(settings[i], new RVec3(i * 5.0f, 0, 0), Quat.sIdentity(), Layers.MOVING);
+			SoftBodyCreationSettings sbSettings = new(settings[i], new RVec3(i * 5.0f, 0, 0), Quat.Identity(), Layers.MOVING);
 			sbSettings.mAllowSleeping = false;
 			bodies[i] = bi.CreateSoftBody(sbSettings);
 			bi.AddBody(bodies[i].GetID(), EActivation.Activate);
@@ -840,7 +840,7 @@ public class SoftBodyTests
 		SoftBodyMotionProperties mp = (SoftBodyMotionProperties)bodies[0].GetMotionProperties();
 		Action<int> skin = (step) =>
 		{
-			Mat44 joint = Mat44.sTranslation(new Vec3(0, 0.01f * step, 0));
+			Mat44 joint = Mat44.Translation(new Vec3(0, 0.01f * step, 0));
 			mp.SkinVertices(bodies[0].GetCenterOfMassTransform(), new ReadOnlySpan<Mat44>(in joint), step == 0, c.GetTempAllocator());
 		};
 		skin(0);
@@ -895,7 +895,7 @@ public class SoftBodyTests
 		PhysicsTestContext c = new();
 		BodyInterface bi = c.GetBodyInterface();
 
-		SoftBodyCreationSettings sbSettings = new(SoftBodySharedSettings.sCreateCube(4, 0.25f), RVec3.sZero(), Quat.sIdentity(), Layers.MOVING);
+		SoftBodyCreationSettings sbSettings = new(SoftBodySharedSettings.CreateCube(4, 0.25f), RVec3.Zero(), Quat.Identity(), Layers.MOVING);
 		sbSettings.mLinearDamping = 0.0f;
 		Body body = bi.CreateSoftBody(sbSettings);
 		CHECK(!body.IsInBroadPhase());
@@ -908,7 +908,7 @@ public class SoftBodyTests
 
 		// The body should have fallen
 		float totalTime = NumSteps * c.GetDeltaTime();
-		RVec3 expectedPosition = c.PredictPosition(RVec3.sZero(), Vec3.sZero(), c.GetSystem().GetGravity(), totalTime);
+		RVec3 expectedPosition = c.PredictPosition(RVec3.Zero(), Vec3.Zero(), c.GetSystem().GetGravity(), totalTime);
 		CHECK_APPROX_EQUAL(body.GetPosition(), expectedPosition, 0.05f * (float)expectedPosition.Length());
 		CHECK_APPROX_EQUAL(body.GetLinearVelocity(), c.GetSystem().GetGravity() * totalTime, 0.05f * 9.81f * totalTime);
 
@@ -927,18 +927,18 @@ public class SoftBodyTests
 		c.GetSystem().SetSoftBodyContactListener(listener);
 
 		// Soft body cube at the origin, spans [-0.5, 0.5]
-		SoftBodyCreationSettings sbSettings = new(SoftBodySharedSettings.sCreateCube(5, 0.25f), RVec3.sZero(), Quat.sIdentity(), Layers.MOVING);
+		SoftBodyCreationSettings sbSettings = new(SoftBodySharedSettings.CreateCube(5, 0.25f), RVec3.Zero(), Quat.Identity(), Layers.MOVING);
 		sbSettings.mAllowSleeping = false;
 		Body softBody = bi.CreateSoftBody(sbSettings);
 		bi.AddBody(softBody.GetID(), EActivation.Activate);
 
 		// Sensor that overlaps with the soft body
-		BodyCreationSettings sensorSettings = new(new BoxShape(Vec3.sReplicate(0.3f)), new RVec3(0.5f, 0, 0), Quat.sIdentity(), EMotionType.Static, Layers.SENSOR);
+		BodyCreationSettings sensorSettings = new(new BoxShape(Vec3.Replicate(0.3f)), new RVec3(0.5f, 0, 0), Quat.Identity(), EMotionType.Static, Layers.SENSOR);
 		sensorSettings.mIsSensor = true;
 		BodyID sensorId = bi.CreateAndAddBody(sensorSettings, EActivation.DontActivate);
 
 		// Sensor whose bounding box overlaps with the soft body but that doesn't contain any vertices
-		BodyCreationSettings sensor2Settings = new(new SphereShape(0.05f), new RVec3(0.125f, 0, 0), Quat.sIdentity(), EMotionType.Static, Layers.SENSOR);
+		BodyCreationSettings sensor2Settings = new(new SphereShape(0.05f), new RVec3(0.125f, 0, 0), Quat.Identity(), EMotionType.Static, Layers.SENSOR);
 		sensor2Settings.mIsSensor = true;
 		BodyID sensor2Id = bi.CreateAndAddBody(sensor2Settings, EActivation.DontActivate);
 
@@ -952,7 +952,7 @@ public class SoftBodyTests
 
 		// Sensors should not affect the soft body
 		foreach (SoftBodyVertex v in ((SoftBodyMotionProperties)softBody.GetMotionProperties()).GetVertices())
-			CHECK(v.mVelocity == Vec3.sZero());
+			CHECK(v.mVelocity == Vec3.Zero());
 	}
 
 	// Test a soft body resting on a (scaled) convex hull
@@ -969,7 +969,7 @@ public class SoftBodyTests
 		List<Vec3> bigPoints = new();
 		foreach (Vec3 p in points)
 			bigPoints.Add(2.0f * p);
-		Shape[] shapes = [new ConvexHullShapeSettings(bigPoints).Create().Get(), new ScaledShape(hull, Vec3.sReplicate(2.0f)), new ScaledShape(hull, new Vec3(-2, 2, 2))];
+		Shape[] shapes = [new ConvexHullShapeSettings(bigPoints).Create().Get(), new ScaledShape(hull, Vec3.Replicate(2.0f)), new ScaledShape(hull, new Vec3(-2, 2, 2))];
 
 		foreach (Shape shape in shapes)
 		{
@@ -977,10 +977,10 @@ public class SoftBodyTests
 			BodyInterface bi = c.GetBodyInterface();
 
 			// Floor with top at y = 0
-			bi.CreateAndAddBody(new BodyCreationSettings(shape, new RVec3(0, -0.5f, 0), Quat.sIdentity(), EMotionType.Static, Layers.NON_MOVING), EActivation.DontActivate);
+			bi.CreateAndAddBody(new BodyCreationSettings(shape, new RVec3(0, -0.5f, 0), Quat.Identity(), EMotionType.Static, Layers.NON_MOVING), EActivation.DontActivate);
 
 			// Drop a soft body cube on it
-			SoftBodyCreationSettings sbSettings = new(SoftBodySharedSettings.sCreateCube(5, 0.25f), new RVec3(0, 1, 0), Quat.sIdentity(), Layers.MOVING);
+			SoftBodyCreationSettings sbSettings = new(SoftBodySharedSettings.CreateCube(5, 0.25f), new RVec3(0, 1, 0), Quat.Identity(), Layers.MOVING);
 			Body softBody = bi.CreateSoftBody(sbSettings);
 			bi.AddBody(softBody.GetID(), EActivation.Activate);
 
@@ -990,7 +990,7 @@ public class SoftBodyTests
 			SoftBodyMotionProperties mp = (SoftBodyMotionProperties)softBody.GetMotionProperties();
 			float minY = FLT_MAX;
 			for (uint v = 0; v < mp.GetVertices().Count; ++v)
-				minY = (float)(sGetVertexPosition(softBody, v).GetY()) < minY ? (float)(sGetVertexPosition(softBody, v).GetY()) : minY;
+				minY = (float)(GetVertexPosition(softBody, v).GetY()) < minY ? (float)(GetVertexPosition(softBody, v).GetY()) : minY;
 			CHECK_APPROX_EQUAL(minY, 0.0f, 1.0e-5f);
 		}
 	}

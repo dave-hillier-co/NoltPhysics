@@ -163,12 +163,12 @@ public abstract partial class CompoundShape : Shape
 
 		// Calculate mass and inertia
 		p.mMass = 0.0f;
-		p.mInertia = Mat44.sZero();
+		p.mInertia = Mat44.Zero();
 		foreach (SubShape shape in mSubShapes)
 		{
 			// Rotate and translate inertia of child into place
 			MassProperties child = shape.mShape.GetMassProperties();
-			child.Rotate(Mat44.sRotation(shape.GetRotation()));
+			child.Rotate(Mat44.Rotation(shape.GetRotation()));
 			child.Translate(shape.GetPositionCOM());
 
 			// Accumulate mass and inertia
@@ -249,7 +249,7 @@ public abstract partial class CompoundShape : Shape
 
 		// Transform surface position to local space and pass call on
 		SubShape shape = mSubShapes[(int)index];
-		Mat44 transform = Mat44.sInverseRotationTranslation(shape.GetRotation(), shape.GetPositionCOM());
+		Mat44 transform = Mat44.InverseRotationTranslation(shape.GetRotation(), shape.GetPositionCOM());
 		Vec3 normal = shape.mShape.GetSurfaceNormal(remainder, transform * localSurfacePosition);
 
 		// Transform normal to this shape's space
@@ -278,7 +278,7 @@ public abstract partial class CompoundShape : Shape
 	{
 		totalVolume = 0.0f;
 		submergedVolume = 0.0f;
-		centerOfBuoyancy = Vec3.sZero();
+		centerOfBuoyancy = Vec3.Zero();
 
 		foreach (SubShape shape in mSubShapes)
 		{
@@ -358,7 +358,7 @@ public abstract partial class CompoundShape : Shape
 	public override void TransformShape(Mat44Arg centerOfMassTransform, TransformedShapeCollector collector)
 	{
 		foreach (SubShape shape in mSubShapes)
-			shape.mShape.TransformShape(centerOfMassTransform * Mat44.sRotationTranslation(shape.GetRotation(), shape.GetPositionCOM()), collector);
+			shape.mShape.TransformShape(centerOfMassTransform * Mat44.RotationTranslation(shape.GetRotation(), shape.GetPositionCOM()), collector);
 	}
 
 	// See Shape::GetTrianglesStart
@@ -420,7 +420,7 @@ public abstract partial class CompoundShape : Shape
 			// Copy user data
 			mUserData = settings.mUserData;
 
-			SetTransform(settings.mPosition, settings.mRotation, Vec3.sZero() /* Center of mass not yet calculated */);
+			SetTransform(settings.mPosition, settings.mRotation, Vec3.Zero() /* Center of mass not yet calculated */);
 			return true;
 		}
 
@@ -435,8 +435,8 @@ public abstract partial class CompoundShape : Shape
 		{
 			SetPositionCOM(position - centerOfMass + rotation * mShape.GetCenterOfMass());
 
-			mIsRotationIdentity = rotation.IsClose(Quat.sIdentity()) || rotation.IsClose(-Quat.sIdentity());
-			SetRotation(mIsRotationIdentity ? Quat.sIdentity() : rotation);
+			mIsRotationIdentity = rotation.IsClose(Quat.Identity()) || rotation.IsClose(-Quat.Identity());
+			SetRotation(mIsRotationIdentity ? Quat.Identity() : rotation);
 		}
 
 		/// <summary>
@@ -448,7 +448,7 @@ public abstract partial class CompoundShape : Shape
 		public readonly Mat44 GetLocalTransformNoScale(Vec3Arg scale)
 		{
 			JPH.Assert(IsValidScale(scale));
-			return Mat44.sRotationTranslation(GetRotation(), scale * GetPositionCOM());
+			return Mat44.RotationTranslation(GetRotation(), scale * GetPositionCOM());
 		}
 
 		/// <summary>
@@ -486,7 +486,7 @@ public abstract partial class CompoundShape : Shape
 		/// Uncompress the center of mass position
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly Vec3 GetPositionCOM() => Vec3.sLoadFloat3Unsafe(mPositionCOM);
+		public readonly Vec3 GetPositionCOM() => Vec3.LoadFloat3Unsafe(mPositionCOM);
 
 		/// <summary>
 		/// Compress the rotation
@@ -498,7 +498,7 @@ public abstract partial class CompoundShape : Shape
 		/// Uncompress the rotation
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly Quat GetRotation() => mIsRotationIdentity ? Quat.sIdentity() : Quat.sLoadFloat3Unsafe(mRotation);
+		public readonly Quat GetRotation() => mIsRotationIdentity ? Quat.Identity() : Quat.LoadFloat3Unsafe(mRotation);
 
 		/// <summary>
 		/// Sub shape
@@ -691,11 +691,11 @@ public abstract partial class CompoundShape : Shape
 	}
 
 	// Register shape functions with the registry
-	public static unsafe void sRegister()
+	public static unsafe void Register()
 	{
 		foreach (EShapeSubType s1 in CompoundSubShapeTypes)
 			foreach (EShapeSubType s2 in AllSubShapeTypes)
-				CollisionDispatch.sRegisterCastShape(s1, s2, &sCastCompoundVsShape);
+				CollisionDispatch.RegisterCastShape(s1, s2, &CastCompoundVsShape);
 	}
 
 	// See: Shape::RestoreBinaryState
@@ -755,9 +755,9 @@ public abstract partial class CompoundShape : Shape
 	/// <summary>
 	/// Center of mass of the compound
 	/// </summary>
-	protected Vec3 mCenterOfMass = Vec3.sZero();
+	protected Vec3 mCenterOfMass = Vec3.Zero();
 
-	protected AABox mLocalBounds = new(Vec3.sZero(), Vec3.sZero());
+	protected AABox mLocalBounds = new(Vec3.Zero(), Vec3.Zero());
 
 	protected List<SubShape> mSubShapes = new();
 
@@ -767,11 +767,11 @@ public abstract partial class CompoundShape : Shape
 	protected float mInnerRadius = FLT_MAX;
 
 	// Helper functions called by CollisionDispatch
-	private static void sCastCompoundVsShape(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg inScale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
+	private static void CastCompoundVsShape(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg inScale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
 		// Fetch compound shape from cast shape
 		JPH.Assert(shapeCast.mShape.GetType() == EShapeType.Compound);
-		CompoundShape compound = JPH.sStaticCast<CompoundShape>(shapeCast.mShape);
+		CompoundShape compound = JPH.StaticCast<CompoundShape>(shapeCast.mShape);
 
 		// Number of sub shapes
 		int n = (int)compound.mSubShapes.Count;
@@ -792,7 +792,7 @@ public abstract partial class CompoundShape : Shape
 			Vec3 scale = shape.TransformScale(shapeCast.mScale);
 			ShapeCast shape_cast = new(shape.mShape, scale, transform, shapeCast.mDirection);
 
-			CollisionDispatch.sCastShapeVsShapeLocalSpace(shape_cast, shapeCastSettings, inShape, inScale, shapeFilter, centerOfMassTransform2, shape1SubShapeId, subShapeIDCreator2, collector);
+			CollisionDispatch.CastShapeVsShapeLocalSpace(shape_cast, shapeCastSettings, inShape, inScale, shapeFilter, centerOfMassTransform2, shape1SubShapeId, subShapeIDCreator2, collector);
 
 			if (collector.ShouldEarlyOut())
 				break;

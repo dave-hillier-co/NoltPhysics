@@ -20,10 +20,10 @@ public struct RayInvDirection
 	public void Set(Vec3Arg direction)
 	{
 		// if (abs(inDirection) <= Epsilon) the ray is nearly parallel to the slab.
-		mIsParallel = Vec3.sLessOrEqual(direction.Abs(), Vec3.sReplicate(1.0e-20f));
+		mIsParallel = Vec3.LessOrEqual(direction.Abs(), Vec3.Replicate(1.0e-20f));
 
 		// Calculate 1 / direction while avoiding division by zero
-		mInvDirection = Vec3.sSelect(direction, Vec3.sOne(), mIsParallel).Reciprocal();
+		mInvDirection = Vec3.Select(direction, Vec3.One(), mIsParallel).Reciprocal();
 	}
 
 	/// <summary>
@@ -47,8 +47,8 @@ public static partial class JPH
 	public static float RayAABox(Vec3Arg origin, in RayInvDirection invDirection, Vec3Arg boundsMin, Vec3Arg boundsMax)
 	{
 		// Constants
-		Vec3 fltMin = Vec3.sReplicate(-FLT_MAX);
-		Vec3 fltMax = Vec3.sReplicate(FLT_MAX);
+		Vec3 fltMin = Vec3.Replicate(-FLT_MAX);
+		Vec3 fltMax = Vec3.Replicate(FLT_MAX);
 
 		// Test against all three axes simultaneously.
 		Vec3 t1 = (boundsMin - origin) * invDirection.mInvDirection;
@@ -56,29 +56,29 @@ public static partial class JPH
 
 		// Compute the max of min(t1,t2) and the min of max(t1,t2) ensuring we don't
 		// use the results from any directions parallel to the slab.
-		Vec3 tMin = Vec3.sSelect(Vec3.sMin(t1, t2), fltMin, invDirection.mIsParallel);
-		Vec3 tMax = Vec3.sSelect(Vec3.sMax(t1, t2), fltMax, invDirection.mIsParallel);
+		Vec3 tMin = Vec3.Select(Vec3.Min(t1, t2), fltMin, invDirection.mIsParallel);
+		Vec3 tMax = Vec3.Select(Vec3.Max(t1, t2), fltMax, invDirection.mIsParallel);
 
 		// t_min.xyz = maximum(t_min.x, t_min.y, t_min.z);
-		tMin = Vec3.sMax(tMin, tMin.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X));
-		tMin = Vec3.sMax(tMin, tMin.Swizzle(SWIZZLE_Z, SWIZZLE_X, SWIZZLE_Y));
+		tMin = Vec3.Max(tMin, tMin.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X));
+		tMin = Vec3.Max(tMin, tMin.Swizzle(SWIZZLE_Z, SWIZZLE_X, SWIZZLE_Y));
 
 		// t_max.xyz = minimum(t_max.x, t_max.y, t_max.z);
-		tMax = Vec3.sMin(tMax, tMax.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X));
-		tMax = Vec3.sMin(tMax, tMax.Swizzle(SWIZZLE_Z, SWIZZLE_X, SWIZZLE_Y));
+		tMax = Vec3.Min(tMax, tMax.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X));
+		tMax = Vec3.Min(tMax, tMax.Swizzle(SWIZZLE_Z, SWIZZLE_X, SWIZZLE_Y));
 
 		// if (t_min > t_max) return FLT_MAX;
-		UVec4 noIntersection = Vec3.sGreater(tMin, tMax);
+		UVec4 noIntersection = Vec3.Greater(tMin, tMax);
 
 		// if (t_max < 0.0f) return FLT_MAX;
-		noIntersection = UVec4.sOr(noIntersection, Vec3.sLess(tMax, Vec3.sZero()));
+		noIntersection = UVec4.Or(noIntersection, Vec3.Less(tMax, Vec3.Zero()));
 
 		// if (inInvDirection.mIsParallel && !(Min <= inOrigin && inOrigin <= Max)) return FLT_MAX; else return t_min;
-		UVec4 noParallelOverlap = UVec4.sOr(Vec3.sLess(origin, boundsMin), Vec3.sGreater(origin, boundsMax));
-		noIntersection = UVec4.sOr(noIntersection, UVec4.sAnd(invDirection.mIsParallel, noParallelOverlap));
-		noIntersection = UVec4.sOr(noIntersection, noIntersection.SplatY());
-		noIntersection = UVec4.sOr(noIntersection, noIntersection.SplatZ());
-		return Vec3.sSelect(tMin, fltMax, noIntersection).GetX();
+		UVec4 noParallelOverlap = UVec4.Or(Vec3.Less(origin, boundsMin), Vec3.Greater(origin, boundsMax));
+		noIntersection = UVec4.Or(noIntersection, UVec4.And(invDirection.mIsParallel, noParallelOverlap));
+		noIntersection = UVec4.Or(noIntersection, noIntersection.SplatY());
+		noIntersection = UVec4.Or(noIntersection, noIntersection.SplatZ());
+		return Vec3.Select(tMin, fltMax, noIntersection).GetX();
 	}
 
 	/// <summary>
@@ -89,8 +89,8 @@ public static partial class JPH
 	public static Vec4 RayAABox4(Vec3Arg origin, in RayInvDirection invDirection, Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ)
 	{
 		// Constants
-		Vec4 fltMin = Vec4.sReplicate(-FLT_MAX);
-		Vec4 fltMax = Vec4.sReplicate(FLT_MAX);
+		Vec4 fltMin = Vec4.Replicate(-FLT_MAX);
+		Vec4 fltMax = Vec4.Replicate(FLT_MAX);
 
 		// Origin
 		Vec4 originx = origin.SplatX();
@@ -117,35 +117,35 @@ public static partial class JPH
 
 		// Compute the max of min(t1,t2) and the min of max(t1,t2) ensuring we don't
 		// use the results from any directions parallel to the slab.
-		Vec4 tMinx = Vec4.sSelect(Vec4.sMin(t1x, t2x), fltMin, parallelx);
-		Vec4 tMiny = Vec4.sSelect(Vec4.sMin(t1y, t2y), fltMin, parallely);
-		Vec4 tMinz = Vec4.sSelect(Vec4.sMin(t1z, t2z), fltMin, parallelz);
-		Vec4 tMaxx = Vec4.sSelect(Vec4.sMax(t1x, t2x), fltMax, parallelx);
-		Vec4 tMaxy = Vec4.sSelect(Vec4.sMax(t1y, t2y), fltMax, parallely);
-		Vec4 tMaxz = Vec4.sSelect(Vec4.sMax(t1z, t2z), fltMax, parallelz);
+		Vec4 tMinx = Vec4.Select(Vec4.Min(t1x, t2x), fltMin, parallelx);
+		Vec4 tMiny = Vec4.Select(Vec4.Min(t1y, t2y), fltMin, parallely);
+		Vec4 tMinz = Vec4.Select(Vec4.Min(t1z, t2z), fltMin, parallelz);
+		Vec4 tMaxx = Vec4.Select(Vec4.Max(t1x, t2x), fltMax, parallelx);
+		Vec4 tMaxy = Vec4.Select(Vec4.Max(t1y, t2y), fltMax, parallely);
+		Vec4 tMaxz = Vec4.Select(Vec4.Max(t1z, t2z), fltMax, parallelz);
 
 		// t_min.xyz = maximum(t_min.x, t_min.y, t_min.z);
-		Vec4 tMin = Vec4.sMax(Vec4.sMax(tMinx, tMiny), tMinz);
+		Vec4 tMin = Vec4.Max(Vec4.Max(tMinx, tMiny), tMinz);
 
 		// t_max.xyz = minimum(t_max.x, t_max.y, t_max.z);
-		Vec4 tMax = Vec4.sMin(Vec4.sMin(tMaxx, tMaxy), tMaxz);
+		Vec4 tMax = Vec4.Min(Vec4.Min(tMaxx, tMaxy), tMaxz);
 
 		// if (t_min > t_max) return FLT_MAX;
-		UVec4 noIntersection = Vec4.sGreater(tMin, tMax);
+		UVec4 noIntersection = Vec4.Greater(tMin, tMax);
 
 		// if (t_max < 0.0f) return FLT_MAX;
-		noIntersection = UVec4.sOr(noIntersection, Vec4.sLess(tMax, Vec4.sZero()));
+		noIntersection = UVec4.Or(noIntersection, Vec4.Less(tMax, Vec4.Zero()));
 
 		// if bounds are invalid return FLOAT_MAX;
-		UVec4 boundsInvalid = UVec4.sOr(UVec4.sOr(Vec4.sGreater(boundsMinX, boundsMaxX), Vec4.sGreater(boundsMinY, boundsMaxY)), Vec4.sGreater(boundsMinZ, boundsMaxZ));
-		noIntersection = UVec4.sOr(noIntersection, boundsInvalid);
+		UVec4 boundsInvalid = UVec4.Or(UVec4.Or(Vec4.Greater(boundsMinX, boundsMaxX), Vec4.Greater(boundsMinY, boundsMaxY)), Vec4.Greater(boundsMinZ, boundsMaxZ));
+		noIntersection = UVec4.Or(noIntersection, boundsInvalid);
 
 		// if (inInvDirection.mIsParallel && !(Min <= inOrigin && inOrigin <= Max)) return FLT_MAX; else return t_min;
-		UVec4 noParallelOverlapx = UVec4.sAnd(parallelx, UVec4.sOr(Vec4.sLess(originx, boundsMinX), Vec4.sGreater(originx, boundsMaxX)));
-		UVec4 noParallelOverlapy = UVec4.sAnd(parallely, UVec4.sOr(Vec4.sLess(originy, boundsMinY), Vec4.sGreater(originy, boundsMaxY)));
-		UVec4 noParallelOverlapz = UVec4.sAnd(parallelz, UVec4.sOr(Vec4.sLess(originz, boundsMinZ), Vec4.sGreater(originz, boundsMaxZ)));
-		noIntersection = UVec4.sOr(noIntersection, UVec4.sOr(UVec4.sOr(noParallelOverlapx, noParallelOverlapy), noParallelOverlapz));
-		return Vec4.sSelect(tMin, fltMax, noIntersection);
+		UVec4 noParallelOverlapx = UVec4.And(parallelx, UVec4.Or(Vec4.Less(originx, boundsMinX), Vec4.Greater(originx, boundsMaxX)));
+		UVec4 noParallelOverlapy = UVec4.And(parallely, UVec4.Or(Vec4.Less(originy, boundsMinY), Vec4.Greater(originy, boundsMaxY)));
+		UVec4 noParallelOverlapz = UVec4.And(parallelz, UVec4.Or(Vec4.Less(originz, boundsMinZ), Vec4.Greater(originz, boundsMaxZ)));
+		noIntersection = UVec4.Or(noIntersection, UVec4.Or(UVec4.Or(noParallelOverlapx, noParallelOverlapy), noParallelOverlapz));
+		return Vec4.Select(tMin, fltMax, noIntersection);
 	}
 
 	/// <summary>
@@ -156,8 +156,8 @@ public static partial class JPH
 	public static void RayAABox(Vec3Arg origin, in RayInvDirection invDirection, Vec3Arg boundsMin, Vec3Arg boundsMax, out float min, out float max)
 	{
 		// Constants
-		Vec3 fltMin = Vec3.sReplicate(-FLT_MAX);
-		Vec3 fltMax = Vec3.sReplicate(FLT_MAX);
+		Vec3 fltMin = Vec3.Replicate(-FLT_MAX);
+		Vec3 fltMax = Vec3.Replicate(FLT_MAX);
 
 		// Test against all three axes simultaneously.
 		Vec3 t1 = (boundsMin - origin) * invDirection.mInvDirection;
@@ -165,30 +165,30 @@ public static partial class JPH
 
 		// Compute the max of min(t1,t2) and the min of max(t1,t2) ensuring we don't
 		// use the results from any directions parallel to the slab.
-		Vec3 tMin = Vec3.sSelect(Vec3.sMin(t1, t2), fltMin, invDirection.mIsParallel);
-		Vec3 tMax = Vec3.sSelect(Vec3.sMax(t1, t2), fltMax, invDirection.mIsParallel);
+		Vec3 tMin = Vec3.Select(Vec3.Min(t1, t2), fltMin, invDirection.mIsParallel);
+		Vec3 tMax = Vec3.Select(Vec3.Max(t1, t2), fltMax, invDirection.mIsParallel);
 
 		// t_min.xyz = maximum(t_min.x, t_min.y, t_min.z);
-		tMin = Vec3.sMax(tMin, tMin.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X));
-		tMin = Vec3.sMax(tMin, tMin.Swizzle(SWIZZLE_Z, SWIZZLE_X, SWIZZLE_Y));
+		tMin = Vec3.Max(tMin, tMin.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X));
+		tMin = Vec3.Max(tMin, tMin.Swizzle(SWIZZLE_Z, SWIZZLE_X, SWIZZLE_Y));
 
 		// t_max.xyz = minimum(t_max.x, t_max.y, t_max.z);
-		tMax = Vec3.sMin(tMax, tMax.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X));
-		tMax = Vec3.sMin(tMax, tMax.Swizzle(SWIZZLE_Z, SWIZZLE_X, SWIZZLE_Y));
+		tMax = Vec3.Min(tMax, tMax.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X));
+		tMax = Vec3.Min(tMax, tMax.Swizzle(SWIZZLE_Z, SWIZZLE_X, SWIZZLE_Y));
 
 		// if (t_min > t_max) return FLT_MAX;
-		UVec4 noIntersection = Vec3.sGreater(tMin, tMax);
+		UVec4 noIntersection = Vec3.Greater(tMin, tMax);
 
 		// if (t_max < 0.0f) return FLT_MAX;
-		noIntersection = UVec4.sOr(noIntersection, Vec3.sLess(tMax, Vec3.sZero()));
+		noIntersection = UVec4.Or(noIntersection, Vec3.Less(tMax, Vec3.Zero()));
 
 		// if (inInvDirection.mIsParallel && !(Min <= inOrigin && inOrigin <= Max)) return FLT_MAX; else return t_min;
-		UVec4 noParallelOverlap = UVec4.sOr(Vec3.sLess(origin, boundsMin), Vec3.sGreater(origin, boundsMax));
-		noIntersection = UVec4.sOr(noIntersection, UVec4.sAnd(invDirection.mIsParallel, noParallelOverlap));
-		noIntersection = UVec4.sOr(noIntersection, noIntersection.SplatY());
-		noIntersection = UVec4.sOr(noIntersection, noIntersection.SplatZ());
-		min = Vec3.sSelect(tMin, fltMax, noIntersection).GetX();
-		max = Vec3.sSelect(tMax, fltMin, noIntersection).GetX();
+		UVec4 noParallelOverlap = UVec4.Or(Vec3.Less(origin, boundsMin), Vec3.Greater(origin, boundsMax));
+		noIntersection = UVec4.Or(noIntersection, UVec4.And(invDirection.mIsParallel, noParallelOverlap));
+		noIntersection = UVec4.Or(noIntersection, noIntersection.SplatY());
+		noIntersection = UVec4.Or(noIntersection, noIntersection.SplatZ());
+		min = Vec3.Select(tMin, fltMax, noIntersection).GetX();
+		max = Vec3.Select(tMax, fltMin, noIntersection).GetX();
 	}
 
 	/// <summary>
@@ -198,8 +198,8 @@ public static partial class JPH
 	public static bool RayAABoxHits(Vec3Arg origin, in RayInvDirection invDirection, Vec3Arg boundsMin, Vec3Arg boundsMax, float closest)
 	{
 		// Constants
-		Vec3 fltMin = Vec3.sReplicate(-FLT_MAX);
-		Vec3 fltMax = Vec3.sReplicate(FLT_MAX);
+		Vec3 fltMin = Vec3.Replicate(-FLT_MAX);
+		Vec3 fltMax = Vec3.Replicate(FLT_MAX);
 
 		// Test against all three axes simultaneously.
 		Vec3 t1 = (boundsMin - origin) * invDirection.mInvDirection;
@@ -207,29 +207,29 @@ public static partial class JPH
 
 		// Compute the max of min(t1,t2) and the min of max(t1,t2) ensuring we don't
 		// use the results from any directions parallel to the slab.
-		Vec3 tMin = Vec3.sSelect(Vec3.sMin(t1, t2), fltMin, invDirection.mIsParallel);
-		Vec3 tMax = Vec3.sSelect(Vec3.sMax(t1, t2), fltMax, invDirection.mIsParallel);
+		Vec3 tMin = Vec3.Select(Vec3.Min(t1, t2), fltMin, invDirection.mIsParallel);
+		Vec3 tMax = Vec3.Select(Vec3.Max(t1, t2), fltMax, invDirection.mIsParallel);
 
 		// t_min.xyz = maximum(t_min.x, t_min.y, t_min.z);
-		tMin = Vec3.sMax(tMin, tMin.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X));
-		tMin = Vec3.sMax(tMin, tMin.Swizzle(SWIZZLE_Z, SWIZZLE_X, SWIZZLE_Y));
+		tMin = Vec3.Max(tMin, tMin.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X));
+		tMin = Vec3.Max(tMin, tMin.Swizzle(SWIZZLE_Z, SWIZZLE_X, SWIZZLE_Y));
 
 		// t_max.xyz = minimum(t_max.x, t_max.y, t_max.z);
-		tMax = Vec3.sMin(tMax, tMax.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X));
-		tMax = Vec3.sMin(tMax, tMax.Swizzle(SWIZZLE_Z, SWIZZLE_X, SWIZZLE_Y));
+		tMax = Vec3.Min(tMax, tMax.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X));
+		tMax = Vec3.Min(tMax, tMax.Swizzle(SWIZZLE_Z, SWIZZLE_X, SWIZZLE_Y));
 
 		// if (t_min > t_max) return false;
-		UVec4 noIntersection = Vec3.sGreater(tMin, tMax);
+		UVec4 noIntersection = Vec3.Greater(tMin, tMax);
 
 		// if (t_max < 0.0f) return false;
-		noIntersection = UVec4.sOr(noIntersection, Vec3.sLess(tMax, Vec3.sZero()));
+		noIntersection = UVec4.Or(noIntersection, Vec3.Less(tMax, Vec3.Zero()));
 
 		// if (t_min > inClosest) return false;
-		noIntersection = UVec4.sOr(noIntersection, Vec3.sGreater(tMin, Vec3.sReplicate(closest)));
+		noIntersection = UVec4.Or(noIntersection, Vec3.Greater(tMin, Vec3.Replicate(closest)));
 
 		// if (inInvDirection.mIsParallel && !(Min <= inOrigin && inOrigin <= Max)) return false; else return true;
-		UVec4 noParallelOverlap = UVec4.sOr(Vec3.sLess(origin, boundsMin), Vec3.sGreater(origin, boundsMax));
-		noIntersection = UVec4.sOr(noIntersection, UVec4.sAnd(invDirection.mIsParallel, noParallelOverlap));
+		UVec4 noParallelOverlap = UVec4.Or(Vec3.Less(origin, boundsMin), Vec3.Greater(origin, boundsMax));
+		noIntersection = UVec4.Or(noIntersection, UVec4.And(invDirection.mIsParallel, noParallelOverlap));
 
 		return !noIntersection.TestAnyXYZTrue();
 	}
@@ -246,7 +246,7 @@ public static partial class JPH
 		Vec3 diff = 2.0f * origin - boundsMin - boundsMax;
 		Vec3 absDiff = diff.Abs();
 
-		UVec4 noIntersection = UVec4.sAnd(Vec3.sGreater(absDiff, extents), Vec3.sGreaterOrEqual(diff * direction, Vec3.sZero()));
+		UVec4 noIntersection = UVec4.And(Vec3.Greater(absDiff, extents), Vec3.GreaterOrEqual(diff * direction, Vec3.Zero()));
 
 		Vec3 absDir = direction.Abs();
 		Vec3 absDirYzz = absDir.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_Z);
@@ -259,7 +259,7 @@ public static partial class JPH
 
 		Vec3 dirYzx = direction.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X);
 
-		noIntersection = UVec4.sOr(noIntersection, Vec3.sGreater((direction * diffYzx - dirYzx * diff).Abs(), extentsXyx * absDirYzz + extentsYzz * absDirXyx));
+		noIntersection = UVec4.Or(noIntersection, Vec3.Greater((direction * diffYzx - dirYzx * diff).Abs(), extentsXyx * absDirYzz + extentsYzz * absDirXyx));
 
 		return !noIntersection.TestAnyXYZTrue();
 	}

@@ -27,16 +27,16 @@ public class TriangleSplitterMean : TriangleSplitter
 		int end = (int)triangles.mEnd;
 
 		// Calculate mean value for these triangles
-		Vec3 mean = Vec3.sZero();
+		Vec3 mean = Vec3.Zero();
 		for (int t = begin; t < end; ++t)
-			mean += Vec3.sLoadFloat3Unsafe(mCentroids[(int)mSortedTriangleIdx[t]]);
+			mean += Vec3.LoadFloat3Unsafe(mCentroids[(int)mSortedTriangleIdx[t]]);
 		mean *= 1.0f / triangles.Count();
 
 		// Calculate deviation
-		Vec3 deviation = Vec3.sZero();
+		Vec3 deviation = Vec3.Zero();
 		for (int t = begin; t < end; ++t)
 		{
-			Vec3 delta = Vec3.sLoadFloat3Unsafe(mCentroids[(int)mSortedTriangleIdx[t]]) - mean;
+			Vec3 delta = Vec3.LoadFloat3Unsafe(mCentroids[(int)mSortedTriangleIdx[t]]) - mean;
 			deviation += delta * delta;
 		}
 		deviation *= 1.0f / triangles.Count();

@@ -76,7 +76,7 @@ public sealed class RotatedTranslatedShape : DecoratedShape
 
 		// Store rotation (position is always zero because we center around the center of mass)
 		_rotation = settings.mRotation;
-		_isRotationIdentity = _rotation.IsClose(Quat.sIdentity());
+		_isRotationIdentity = _rotation.IsClose(Quat.Identity());
 
 		result.Set(this);
 	}
@@ -88,7 +88,7 @@ public sealed class RotatedTranslatedShape : DecoratedShape
 
 		// Store rotation (position is always zero because we center around the center of mass)
 		_rotation = rotation;
-		_isRotationIdentity = _rotation.IsClose(Quat.sIdentity());
+		_isRotationIdentity = _rotation.IsClose(Quat.Identity());
 	}
 
 	/// <summary>
@@ -105,14 +105,14 @@ public sealed class RotatedTranslatedShape : DecoratedShape
 	public override Vec3 GetCenterOfMass() => _centerOfMass;
 
 	// See Shape::GetLocalBounds
-	public override AABox GetLocalBounds() => mInnerShape.GetLocalBounds().Transformed(Mat44.sRotation(_rotation));
+	public override AABox GetLocalBounds() => mInnerShape.GetLocalBounds().Transformed(Mat44.Rotation(_rotation));
 
 	// See Shape::GetWorldSpaceBounds
 	// Port: SkipLocalsInit, the source's Mat44 temporaries are uninitialised; a zeroed frame costs 4 stores per call
 	[System.Runtime.CompilerServices.SkipLocalsInit]
 	public override AABox GetWorldSpaceBounds(Mat44Arg centerOfMassTransform, Vec3Arg scale)
 	{
-		Mat44 transform = centerOfMassTransform * Mat44.sRotation(_rotation);
+		Mat44 transform = centerOfMassTransform * Mat44.Rotation(_rotation);
 		return mInnerShape.GetWorldSpaceBounds(transform, TransformScale(scale));
 	}
 	// using Shape::GetWorldSpaceBounds;
@@ -125,7 +125,7 @@ public sealed class RotatedTranslatedShape : DecoratedShape
 	{
 		// Rotate inertia of child into place
 		MassProperties p = mInnerShape.GetMassProperties();
-		p.Rotate(Mat44.sRotation(_rotation));
+		p.Rotate(Mat44.Rotation(_rotation));
 		return p;
 	}
 
@@ -144,7 +144,7 @@ public sealed class RotatedTranslatedShape : DecoratedShape
 	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3Arg localSurfacePosition)
 	{
 		// Transform surface position to local space and pass call on
-		Mat44 transform = Mat44.sRotation(_rotation.Conjugated());
+		Mat44 transform = Mat44.Rotation(_rotation.Conjugated());
 		Vec3 normal = mInnerShape.GetSurfaceNormal(subShapeID, transform * localSurfacePosition);
 
 		// Transform normal to this shape's space
@@ -154,7 +154,7 @@ public sealed class RotatedTranslatedShape : DecoratedShape
 	// See Shape::GetSupportingFace
 	public override void GetSupportingFace(in SubShapeID subShapeID, Vec3Arg direction, Vec3Arg scale, Mat44Arg centerOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> vertices)
 	{
-		Mat44 transform = Mat44.sRotation(_rotation);
+		Mat44 transform = Mat44.Rotation(_rotation);
 		mInnerShape.GetSupportingFace(subShapeID, transform.Multiply3x3Transposed(direction), TransformScale(scale), centerOfMassTransform * transform, ref vertices);
 	}
 
@@ -166,7 +166,7 @@ public sealed class RotatedTranslatedShape : DecoratedShape
 	)
 	{
 		// Get center of mass transform of child
-		Mat44 transform = centerOfMassTransform * Mat44.sRotation(_rotation);
+		Mat44 transform = centerOfMassTransform * Mat44.Rotation(_rotation);
 
 		// Recurse to child
 		mInnerShape.GetSubmergedVolume(transform, TransformScale(scale), surface, out totalVolume, out submergedVolume, out centerOfBuoyancy
@@ -180,19 +180,19 @@ public sealed class RotatedTranslatedShape : DecoratedShape
 	// See Shape::Draw
 	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale, ColorArg color, bool useMaterialColors, bool drawWireframe)
 	{
-		mInnerShape.Draw(renderer, centerOfMassTransform * Mat44.sRotation(_rotation), TransformScale(scale), color, useMaterialColors, drawWireframe);
+		mInnerShape.Draw(renderer, centerOfMassTransform * Mat44.Rotation(_rotation), TransformScale(scale), color, useMaterialColors, drawWireframe);
 	}
 
 	// See Shape::DrawGetSupportFunction
 	public override void DrawGetSupportFunction(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale, ColorArg color, bool drawSupportDirection)
 	{
-		mInnerShape.DrawGetSupportFunction(renderer, centerOfMassTransform * Mat44.sRotation(_rotation), TransformScale(scale), color, drawSupportDirection);
+		mInnerShape.DrawGetSupportFunction(renderer, centerOfMassTransform * Mat44.Rotation(_rotation), TransformScale(scale), color, drawSupportDirection);
 	}
 
 	// See Shape::DrawGetSupportingFace
 	public override void DrawGetSupportingFace(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale)
 	{
-		mInnerShape.DrawGetSupportingFace(renderer, centerOfMassTransform * Mat44.sRotation(_rotation), TransformScale(scale));
+		mInnerShape.DrawGetSupportingFace(renderer, centerOfMassTransform * Mat44.Rotation(_rotation), TransformScale(scale));
 	}
 #endif // JPH_DEBUG_RENDERER
 
@@ -200,7 +200,7 @@ public sealed class RotatedTranslatedShape : DecoratedShape
 	public override bool CastRay(in RayCast inRay, in SubShapeIDCreator subShapeIDCreator, ref RayCastResult hit)
 	{
 		// Transform the ray
-		Mat44 transform = Mat44.sRotation(_rotation.Conjugated());
+		Mat44 transform = Mat44.Rotation(_rotation.Conjugated());
 		RayCast ray = inRay.Transformed(transform);
 
 		return mInnerShape.CastRay(ray, subShapeIDCreator, ref hit);
@@ -214,7 +214,7 @@ public sealed class RotatedTranslatedShape : DecoratedShape
 			return;
 
 		// Transform the ray
-		Mat44 transform = Mat44.sRotation(_rotation.Conjugated());
+		Mat44 transform = Mat44.Rotation(_rotation.Conjugated());
 		RayCast ray = inRay.Transformed(transform);
 
 		mInnerShape.CastRay(ray, rayCastSettings, subShapeIDCreator, collector, shapeFilter);
@@ -229,12 +229,12 @@ public sealed class RotatedTranslatedShape : DecoratedShape
 			return;
 
 		// Transform the point
-		Mat44 transform = Mat44.sRotation(_rotation.Conjugated());
+		Mat44 transform = Mat44.Rotation(_rotation.Conjugated());
 		mInnerShape.CollidePoint(transform * point, subShapeIDCreator, collector, shapeFilter);
 	}
 
 	// See: Shape::CollideSoftBodyVertices
-	public override void CollideSoftBodyVertices(Mat44Arg centerOfMassTransform, Vec3Arg scale, in CollideSoftBodyVertexIterator vertices, uint numVertices, int collidingShapeIndex) => mInnerShape.CollideSoftBodyVertices(centerOfMassTransform * Mat44.sRotation(_rotation), TransformScale(scale), vertices, numVertices, collidingShapeIndex);
+	public override void CollideSoftBodyVertices(Mat44Arg centerOfMassTransform, Vec3Arg scale, in CollideSoftBodyVertexIterator vertices, uint numVertices, int collidingShapeIndex) => mInnerShape.CollideSoftBodyVertices(centerOfMassTransform * Mat44.Rotation(_rotation), TransformScale(scale), vertices, numVertices, collidingShapeIndex);
 
 	// See Shape::CollectTransformedShapes
 	public override void CollectTransformedShapes(in AABox box, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale, in SubShapeIDCreator subShapeIDCreator, TransformedShapeCollector collector, ShapeFilter shapeFilter)
@@ -247,7 +247,7 @@ public sealed class RotatedTranslatedShape : DecoratedShape
 	}
 
 	// See Shape::TransformShape
-	public override void TransformShape(Mat44Arg centerOfMassTransform, TransformedShapeCollector collector) => mInnerShape.TransformShape(centerOfMassTransform * Mat44.sRotation(_rotation), collector);
+	public override void TransformShape(Mat44Arg centerOfMassTransform, TransformedShapeCollector collector) => mInnerShape.TransformShape(centerOfMassTransform * Mat44.Rotation(_rotation), collector);
 
 	// See Shape::GetTrianglesStart
 	public override void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale) => JPH.Assert(false, "Cannot call on non-leaf shapes, use CollectTransformedShapes to collect the leaves first!");
@@ -321,22 +321,22 @@ public sealed class RotatedTranslatedShape : DecoratedShape
 	}
 
 	// Register shape functions with the registry
-	public static unsafe void sRegister()
+	public static unsafe void Register()
 	{
-		ref ShapeFunctions f = ref ShapeFunctions.sGet(EShapeSubType.RotatedTranslated);
+		ref ShapeFunctions f = ref ShapeFunctions.Get(EShapeSubType.RotatedTranslated);
 		f.mConstruct = () => new RotatedTranslatedShape();
 		f.mColor = Color.Blue;
 
 		foreach (EShapeSubType s in AllSubShapeTypes)
 		{
-			CollisionDispatch.sRegisterCollideShape(EShapeSubType.RotatedTranslated, s, &sCollideRotatedTranslatedVsShape);
-			CollisionDispatch.sRegisterCollideShape(s, EShapeSubType.RotatedTranslated, &sCollideShapeVsRotatedTranslated);
-			CollisionDispatch.sRegisterCastShape(EShapeSubType.RotatedTranslated, s, &sCastRotatedTranslatedVsShape);
-			CollisionDispatch.sRegisterCastShape(s, EShapeSubType.RotatedTranslated, &sCastShapeVsRotatedTranslated);
+			CollisionDispatch.RegisterCollideShape(EShapeSubType.RotatedTranslated, s, &CollideRotatedTranslatedVsShape);
+			CollisionDispatch.RegisterCollideShape(s, EShapeSubType.RotatedTranslated, &CollideShapeVsRotatedTranslated);
+			CollisionDispatch.RegisterCastShape(EShapeSubType.RotatedTranslated, s, &CastRotatedTranslatedVsShape);
+			CollisionDispatch.RegisterCastShape(s, EShapeSubType.RotatedTranslated, &CastShapeVsRotatedTranslated);
 		}
 
-		CollisionDispatch.sRegisterCollideShape(EShapeSubType.RotatedTranslated, EShapeSubType.RotatedTranslated, &sCollideRotatedTranslatedVsRotatedTranslated);
-		CollisionDispatch.sRegisterCastShape(EShapeSubType.RotatedTranslated, EShapeSubType.RotatedTranslated, &sCastRotatedTranslatedVsRotatedTranslated);
+		CollisionDispatch.RegisterCollideShape(EShapeSubType.RotatedTranslated, EShapeSubType.RotatedTranslated, &CollideRotatedTranslatedVsRotatedTranslated);
+		CollisionDispatch.RegisterCastShape(EShapeSubType.RotatedTranslated, EShapeSubType.RotatedTranslated, &CastRotatedTranslatedVsRotatedTranslated);
 	}
 
 	// See: Shape::RestoreBinaryState
@@ -346,91 +346,91 @@ public sealed class RotatedTranslatedShape : DecoratedShape
 
 		stream.Read(ref _centerOfMass);
 		stream.Read(ref _rotation);
-		_isRotationIdentity = _rotation.IsClose(Quat.sIdentity());
+		_isRotationIdentity = _rotation.IsClose(Quat.Identity());
 	}
 
 	// Helper functions called by CollisionDispatch
-	private static void sCollideRotatedTranslatedVsShape(Shape inShape1, Shape shape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
+	private static void CollideRotatedTranslatedVsShape(Shape inShape1, Shape shape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		JPH.Assert(inShape1.GetSubType() == EShapeSubType.RotatedTranslated);
-		RotatedTranslatedShape shape1 = JPH.sStaticCast<RotatedTranslatedShape>(inShape1);
+		RotatedTranslatedShape shape1 = JPH.StaticCast<RotatedTranslatedShape>(inShape1);
 
 		// Get world transform of 1
-		Mat44 transform1 = centerOfMassTransform1 * Mat44.sRotation(shape1._rotation);
+		Mat44 transform1 = centerOfMassTransform1 * Mat44.Rotation(shape1._rotation);
 
-		CollisionDispatch.sCollideShapeVsShape(shape1.mInnerShape, shape2, shape1.TransformScale(scale1), scale2, transform1, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
+		CollisionDispatch.CollideShapeVsShape(shape1.mInnerShape, shape2, shape1.TransformScale(scale1), scale2, transform1, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
 	}
 
-	private static void sCollideShapeVsRotatedTranslated(Shape shape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
+	private static void CollideShapeVsRotatedTranslated(Shape shape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		JPH.Assert(inShape2.GetSubType() == EShapeSubType.RotatedTranslated);
-		RotatedTranslatedShape shape2 = JPH.sStaticCast<RotatedTranslatedShape>(inShape2);
+		RotatedTranslatedShape shape2 = JPH.StaticCast<RotatedTranslatedShape>(inShape2);
 
 		// Get world transform of 2
-		Mat44 transform2 = centerOfMassTransform2 * Mat44.sRotation(shape2._rotation);
+		Mat44 transform2 = centerOfMassTransform2 * Mat44.Rotation(shape2._rotation);
 
-		CollisionDispatch.sCollideShapeVsShape(shape1, shape2.mInnerShape, scale1, shape2.TransformScale(scale2), centerOfMassTransform1, transform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
+		CollisionDispatch.CollideShapeVsShape(shape1, shape2.mInnerShape, scale1, shape2.TransformScale(scale2), centerOfMassTransform1, transform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
 	}
 
-	private static void sCollideRotatedTranslatedVsRotatedTranslated(Shape inShape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
+	private static void CollideRotatedTranslatedVsRotatedTranslated(Shape inShape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		JPH.Assert(inShape1.GetSubType() == EShapeSubType.RotatedTranslated);
-		RotatedTranslatedShape shape1 = JPH.sStaticCast<RotatedTranslatedShape>(inShape1);
+		RotatedTranslatedShape shape1 = JPH.StaticCast<RotatedTranslatedShape>(inShape1);
 		JPH.Assert(inShape2.GetSubType() == EShapeSubType.RotatedTranslated);
-		RotatedTranslatedShape shape2 = JPH.sStaticCast<RotatedTranslatedShape>(inShape2);
+		RotatedTranslatedShape shape2 = JPH.StaticCast<RotatedTranslatedShape>(inShape2);
 
 		// Get world transform of 1 and 2
-		Mat44 transform1 = centerOfMassTransform1 * Mat44.sRotation(shape1._rotation);
-		Mat44 transform2 = centerOfMassTransform2 * Mat44.sRotation(shape2._rotation);
+		Mat44 transform1 = centerOfMassTransform1 * Mat44.Rotation(shape1._rotation);
+		Mat44 transform2 = centerOfMassTransform2 * Mat44.Rotation(shape2._rotation);
 
-		CollisionDispatch.sCollideShapeVsShape(shape1.mInnerShape, shape2.mInnerShape, shape1.TransformScale(scale1), shape2.TransformScale(scale2), transform1, transform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
+		CollisionDispatch.CollideShapeVsShape(shape1.mInnerShape, shape2.mInnerShape, shape1.TransformScale(scale1), shape2.TransformScale(scale2), transform1, transform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
 	}
 
-	private static void sCastRotatedTranslatedVsShape(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape shape, Vec3Arg inScale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
+	private static void CastRotatedTranslatedVsShape(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape shape, Vec3Arg inScale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
 		// Fetch rotated translated shape from cast shape
 		JPH.Assert(shapeCast.mShape.GetSubType() == EShapeSubType.RotatedTranslated);
-		RotatedTranslatedShape shape1 = JPH.sStaticCast<RotatedTranslatedShape>(shapeCast.mShape);
+		RotatedTranslatedShape shape1 = JPH.StaticCast<RotatedTranslatedShape>(shapeCast.mShape);
 
 		// Transform the shape cast and update the shape
-		Mat44 transform = shapeCast.mCenterOfMassStart * Mat44.sRotation(shape1._rotation);
+		Mat44 transform = shapeCast.mCenterOfMassStart * Mat44.Rotation(shape1._rotation);
 		Vec3 scale = shape1.TransformScale(shapeCast.mScale);
 		ShapeCast shape_cast = new(shape1.mInnerShape, scale, transform, shapeCast.mDirection);
 
-		CollisionDispatch.sCastShapeVsShapeLocalSpace(shape_cast, shapeCastSettings, shape, inScale, shapeFilter, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collector);
+		CollisionDispatch.CastShapeVsShapeLocalSpace(shape_cast, shapeCastSettings, shape, inScale, shapeFilter, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collector);
 	}
 
-	private static void sCastShapeVsRotatedTranslated(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
+	private static void CastShapeVsRotatedTranslated(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
 		JPH.Assert(inShape.GetSubType() == EShapeSubType.RotatedTranslated);
-		RotatedTranslatedShape shape = JPH.sStaticCast<RotatedTranslatedShape>(inShape);
+		RotatedTranslatedShape shape = JPH.StaticCast<RotatedTranslatedShape>(inShape);
 
 		// Determine the local transform
-		Mat44 localTransform = Mat44.sRotation(shape._rotation);
+		Mat44 localTransform = Mat44.Rotation(shape._rotation);
 
 		// Transform the shape cast
 		ShapeCast shape_cast = shapeCast.PostTransformed(localTransform.Transposed3x3());
 
-		CollisionDispatch.sCastShapeVsShapeLocalSpace(shape_cast, shapeCastSettings, shape.mInnerShape, shape.TransformScale(scale), shapeFilter, centerOfMassTransform2 * localTransform, subShapeIDCreator1, subShapeIDCreator2, collector);
+		CollisionDispatch.CastShapeVsShapeLocalSpace(shape_cast, shapeCastSettings, shape.mInnerShape, shape.TransformScale(scale), shapeFilter, centerOfMassTransform2 * localTransform, subShapeIDCreator1, subShapeIDCreator2, collector);
 	}
 
-	private static void sCastRotatedTranslatedVsRotatedTranslated(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape shape, Vec3Arg inScale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
+	private static void CastRotatedTranslatedVsRotatedTranslated(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape shape, Vec3Arg inScale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
 		JPH.Assert(shapeCast.mShape.GetSubType() == EShapeSubType.RotatedTranslated);
-		RotatedTranslatedShape shape1 = JPH.sStaticCast<RotatedTranslatedShape>(shapeCast.mShape);
+		RotatedTranslatedShape shape1 = JPH.StaticCast<RotatedTranslatedShape>(shapeCast.mShape);
 		JPH.Assert(shape.GetSubType() == EShapeSubType.RotatedTranslated);
-		RotatedTranslatedShape shape2 = JPH.sStaticCast<RotatedTranslatedShape>(shape);
+		RotatedTranslatedShape shape2 = JPH.StaticCast<RotatedTranslatedShape>(shape);
 
 		// Determine the local transform of shape 2
-		Mat44 localTransform2 = Mat44.sRotation(shape2._rotation);
+		Mat44 localTransform2 = Mat44.Rotation(shape2._rotation);
 		Mat44 localTransform2Transposed = localTransform2.Transposed3x3();
 
 		// Transform the shape cast and update the shape
-		Mat44 transform = (localTransform2Transposed * shapeCast.mCenterOfMassStart) * Mat44.sRotation(shape1._rotation);
+		Mat44 transform = (localTransform2Transposed * shapeCast.mCenterOfMassStart) * Mat44.Rotation(shape1._rotation);
 		Vec3 scale = shape1.TransformScale(shapeCast.mScale);
 		ShapeCast shape_cast = new(shape1.mInnerShape, scale, transform, localTransform2Transposed.Multiply3x3(shapeCast.mDirection));
 
-		CollisionDispatch.sCastShapeVsShapeLocalSpace(shape_cast, shapeCastSettings, shape2.mInnerShape, shape2.TransformScale(inScale), shapeFilter, centerOfMassTransform2 * localTransform2, subShapeIDCreator1, subShapeIDCreator2, collector);
+		CollisionDispatch.CastShapeVsShapeLocalSpace(shape_cast, shapeCastSettings, shape2.mInnerShape, shape2.TransformScale(inScale), shapeFilter, centerOfMassTransform2 * localTransform2, subShapeIDCreator1, subShapeIDCreator2, collector);
 	}
 
 	/// <summary>

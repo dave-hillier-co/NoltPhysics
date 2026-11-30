@@ -724,7 +724,7 @@ public class TrackedVehicleController : VehicleController
 
 			// Draw wheel
 			RMat44 wheelTransform = new RMat44(new Vec4(wheelUp, 0.0f), new Vec4(wheelRight, 0.0f), new Vec4(wheelForward, 0.0f), wheelPos);
-			wheelTransform.SetRotation(wheelTransform.GetRotation() * Mat44.sRotationY(-w.GetRotationAngle()));
+			wheelTransform.SetRotation(wheelTransform.GetRotation() * Mat44.RotationY(-w.GetRotationAngle()));
 			renderer.DrawCylinder(wheelTransform, settings.mWidth * 0.5f, settings.mRadius, w.GetSuspensionLength() <= settings.mSuspensionMinLength ? Color.Red : Color.Green, DebugRenderer.ECastShadow.Off, DebugRenderer.EDrawMode.Wireframe);
 
 			if (w.HasContact())

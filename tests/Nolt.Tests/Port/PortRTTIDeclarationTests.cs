@@ -20,7 +20,7 @@ public class PortRTTIDeclarationTests
 		Type type = inType;
 		for (;;)
 		{
-			if (type.IsPrimitive || type.IsEnum || type == typeof(string) || OSType.sGetPrimitiveDataType(type) != EOSDataType.Invalid)
+			if (type.IsPrimitive || type.IsEnum || type == typeof(string) || OSType.GetPrimitiveDataType(type) != EOSDataType.Invalid)
 				return;
 			if (type.IsArray)
 				type = type.GetElementType()!;

@@ -44,17 +44,17 @@ public class ShapeFilterTests
 
 			// Platform
 			BodyInterface bi = c.GetBodyInterface();
-			shapeFilter.mPlatformID = bi.CreateAndAddBody(new BodyCreationSettings(new BoxShape(new Vec3(10, 0.5f, 10)), new RVec3(0, 3.5f, 0), Quat.sIdentity(), EMotionType.Static, Layers.NON_MOVING), EActivation.DontActivate);
+			shapeFilter.mPlatformID = bi.CreateAndAddBody(new BodyCreationSettings(new BoxShape(new Vec3(10, 0.5f, 10)), new RVec3(0, 3.5f, 0), Quat.Identity(), EMotionType.Static, Layers.NON_MOVING), EActivation.DontActivate);
 
 			// Compound shape that starts above platform
 			Shape sphere = new SphereShape(0.5f);
 			sphere.SetUserData(1); // Don't want sphere to collide with the platform
 			Shape sphere2 = new SphereShape(0.5f);
 			StaticCompoundShapeSettings compoundSettings = new();
-			compoundSettings.AddShape(new Vec3(0, -2, 0), Quat.sIdentity(), sphere);
-			compoundSettings.AddShape(new Vec3(0, 2, 0), Quat.sIdentity(), sphere2);
+			compoundSettings.AddShape(new Vec3(0, -2, 0), Quat.Identity(), sphere);
+			compoundSettings.AddShape(new Vec3(0, 2, 0), Quat.Identity(), sphere2);
 			StaticCompoundShape compound = (StaticCompoundShape)compoundSettings.Create().Get();
-			BodyCreationSettings bcs = new(compound, new RVec3(0, 7, 0), Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
+			BodyCreationSettings bcs = new(compound, new RVec3(0, 7, 0), Quat.Identity(), EMotionType.Dynamic, Layers.MOVING);
 			if (q == 1)
 			{
 				// For the 2nd iteration activate CCD
@@ -72,7 +72,7 @@ public class ShapeFilterTests
 
 			// The compound should now be resting with sphere on the platform and the sphere2 on the floor
 			CHECK_APPROX_EQUAL(bi.GetPosition(shapeFilter.mCompoundID), new RVec3(0, 2.5f, 0), 1.01f * c.GetSystem().GetPhysicsSettings().mPenetrationSlop);
-			CHECK_APPROX_EQUAL(bi.GetRotation(shapeFilter.mCompoundID), Quat.sIdentity());
+			CHECK_APPROX_EQUAL(bi.GetRotation(shapeFilter.mCompoundID), Quat.Identity());
 
 			// Check that sphere2 collided with the platform but sphere did not
 			CHECK(contactListener.Contains(LoggingContactListener.EType.Add, shapeFilter.mPlatformID, new SubShapeID(), shapeFilter.mCompoundID, sphere2Id));

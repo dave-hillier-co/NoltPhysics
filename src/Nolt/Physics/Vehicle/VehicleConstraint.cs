@@ -329,7 +329,7 @@ public class VehicleConstraint : Constraint, IDisposable
 	{
 		WheelSettings settings = wheel._settings;
 
-		Quat steerRotation = Quat.sRotation(settings.mSteeringAxis, wheel._steerAngle);
+		Quat steerRotation = Quat.Rotation(settings.mSteeringAxis, wheel._steerAngle);
 		up = steerRotation * settings.mWheelUp;
 		forward = steerRotation * settings.mWheelForward;
 		right = forward.Cross(up).Normalized();
@@ -359,7 +359,7 @@ public class VehicleConstraint : Constraint, IDisposable
 		Mat44 rotationalToLocal = new(new Vec4(localRight, 0), new Vec4(localUp, 0), new Vec4(localForward, 0), new Vec4(localWheelPos, 1));
 
 		// Calculate transform of rotated wheel
-		return rotationalToLocal * Mat44.sRotationX(wheel._angle) * wheelToRotational;
+		return rotationalToLocal * Mat44.RotationX(wheel._angle) * wheelToRotational;
 	}
 
 	/// <summary>
@@ -976,7 +976,7 @@ public class VehicleConstraint : Constraint, IDisposable
 	/// <summary>
 	/// Gravity override value, replaces PhysicsSystem::GetGravity() when mIsGravityOverridden is true
 	/// </summary>
-	private Vec3 _gravityOverride = Vec3.sZero();
+	private Vec3 _gravityOverride = Vec3.Zero();
 
 	// Simulation information
 	/// <summary>

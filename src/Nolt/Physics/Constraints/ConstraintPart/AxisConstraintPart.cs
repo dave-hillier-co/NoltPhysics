@@ -60,13 +60,13 @@ public struct AxisConstraintPart
 			{
 				MotionProperties mp1 = body1.GetMotionPropertiesUnchecked();
 				mp1.SubLinearVelocityStep(mp1.GetInverseMass() * impulse);
-				mp1.SubAngularVelocityStep(lambda * Vec3.sLoadFloat3Unsafe(_invI1_R1PlusUxAxis));
+				mp1.SubAngularVelocityStep(lambda * Vec3.LoadFloat3Unsafe(_invI1_R1PlusUxAxis));
 			}
 			if (body2.IsDynamic())
 			{
 				MotionProperties mp2 = body2.GetMotionPropertiesUnchecked();
 				mp2.AddLinearVelocityStep(mp2.GetInverseMass() * impulse);
-				mp2.AddAngularVelocityStep(lambda * Vec3.sLoadFloat3Unsafe(_invI2_R2xAxis));
+				mp2.AddAngularVelocityStep(lambda * Vec3.LoadFloat3Unsafe(_invI2_R2xAxis));
 			}
 			return true;
 		}
@@ -101,7 +101,7 @@ public struct AxisConstraintPart
 			else
 			{
 				#if DEBUG
-				Vec3.sNaN().StoreFloat3(out _invI1_R1PlusUxAxis);
+				Vec3.NaN().StoreFloat3(out _invI1_R1PlusUxAxis);
 				#endif
 
 				invEffectiveMass = 0.0f;
@@ -110,10 +110,10 @@ public struct AxisConstraintPart
 		else
 		{
 			#if DEBUG
-			Vec3.sNaN().StoreFloat3(out _r1PlusUxAxis);
+			Vec3.NaN().StoreFloat3(out _r1PlusUxAxis);
 			#endif
 			#if DEBUG
-			Vec3.sNaN().StoreFloat3(out _invI1_R1PlusUxAxis);
+			Vec3.NaN().StoreFloat3(out _invI1_R1PlusUxAxis);
 			#endif
 
 			invEffectiveMass = 0.0f;
@@ -135,17 +135,17 @@ public struct AxisConstraintPart
 			else
 			{
 				#if DEBUG
-				Vec3.sNaN().StoreFloat3(out _invI2_R2xAxis);
+				Vec3.NaN().StoreFloat3(out _invI2_R2xAxis);
 				#endif
 			}
 		}
 		else
 		{
 			#if DEBUG
-			Vec3.sNaN().StoreFloat3(out _r2xAxis);
+			Vec3.NaN().StoreFloat3(out _r2xAxis);
 			#endif
 			#if DEBUG
-			Vec3.sNaN().StoreFloat3(out _invI2_R2xAxis);
+			Vec3.NaN().StoreFloat3(out _invI2_R2xAxis);
 			#endif
 		}
 
@@ -313,19 +313,19 @@ public struct AxisConstraintPart
 			{
 				MotionProperties mp2 = body2.GetMotionPropertiesUnchecked();
 				acc = worldSpaceAxis * (mp1.GetLinearVelocity() - mp2.GetLinearVelocity());
-				acc -= Vec3.sLoadFloat3Unsafe(_r2xAxis) * mp2.GetAngularVelocity();
+				acc -= Vec3.LoadFloat3Unsafe(_r2xAxis) * mp2.GetAngularVelocity();
 			}
 			else
 				acc = worldSpaceAxis * mp1.GetLinearVelocity();
 
-			acc += Vec3.sLoadFloat3Unsafe(_r1PlusUxAxis) * mp1.GetAngularVelocity();
+			acc += Vec3.LoadFloat3Unsafe(_r1PlusUxAxis) * mp1.GetAngularVelocity();
 		}
 		else
 		{
 			JPH.Assert(!body2.IsStatic());
 			MotionProperties mp2 = body2.GetMotionPropertiesUnchecked();
 			acc = worldSpaceAxis * (-mp2.GetLinearVelocity());
-			acc -= Vec3.sLoadFloat3Unsafe(_r2xAxis) * mp2.GetAngularVelocity();
+			acc -= Vec3.LoadFloat3Unsafe(_r2xAxis) * mp2.GetAngularVelocity();
 		}
 
 		float jv = acc.ReduceSum();
@@ -385,12 +385,12 @@ public struct AxisConstraintPart
 			if (body1.IsDynamic())
 			{
 				body1.SubPositionStep(body1.GetMotionPropertiesUnchecked().GetInverseMass() * impulse);
-				body1.SubRotationStep(lambda * Vec3.sLoadFloat3Unsafe(_invI1_R1PlusUxAxis));
+				body1.SubRotationStep(lambda * Vec3.LoadFloat3Unsafe(_invI1_R1PlusUxAxis));
 			}
 			if (body2.IsDynamic())
 			{
 				body2.AddPositionStep(body2.GetMotionPropertiesUnchecked().GetInverseMass() * impulse);
-				body2.AddRotationStep(lambda * Vec3.sLoadFloat3Unsafe(_invI2_R2xAxis));
+				body2.AddRotationStep(lambda * Vec3.LoadFloat3Unsafe(_invI2_R2xAxis));
 			}
 			return true;
 		}

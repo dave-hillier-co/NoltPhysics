@@ -48,7 +48,7 @@ public struct Quat
 
 	public Quat(in Float4 v)
 	{
-		mValue = Vec4.sLoadFloat4(v);
+		mValue = Vec4.LoadFloat4(v);
 	}
 
 	public Quat(Vec4Arg v)
@@ -155,13 +155,13 @@ public struct Quat
 	/// @return [0, 0, 0, 0]
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Quat sZero() => new Quat(Vec4.sZero());
+	public static Quat Zero() => new Quat(Vec4.Zero());
 
 	/// <summary>
 	/// @return [1, 0, 0, 0] (or in storage format Quat(0, 0, 0, 1))
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Quat sIdentity() => new Quat(0, 0, 0, 1);
+	public static Quat Identity() => new Quat(0, 0, 0, 1);
 
 	// @}
 
@@ -169,13 +169,13 @@ public struct Quat
 	/// Rotation from axis and angle
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Quat sRotation(Vec3Arg axis, float angle)
+	public static Quat Rotation(Vec3Arg axis, float angle)
 	{
 		// returns [inAxis * sin(0.5f * inAngle), cos(0.5f * inAngle)]
 		Assert(axis.IsNormalized());
 		Vec4 s, c;
-		Vec4.sReplicate(0.5f * angle).SinCos(out s, out c);
-		return new Quat(Vec4.sSelect(new Vec4(axis) * s, c, new UVec4(0, 0, 0, 0xffffffffU)));
+		Vec4.Replicate(0.5f * angle).SinCos(out s, out c);
+		return new Quat(Vec4.Select(new Vec4(axis) * s, c, new UVec4(0, 0, 0, 0xffffffffU)));
 	}
 
 	/// <summary>
@@ -189,13 +189,13 @@ public struct Quat
 		float absW = wPos.GetW();
 		if (absW >= 1.0f)
 		{
-			axis = Vec3.sZero();
+			axis = Vec3.Zero();
 			angle = 0.0f;
 		}
 		else
 		{
 			angle = 2.0f * ACos(absW);
-			axis = wPos.GetXYZ().NormalizedOr(Vec3.sZero());
+			axis = wPos.GetXYZ().NormalizedOr(Vec3.Zero());
 		}
 	}
 
@@ -228,7 +228,7 @@ public struct Quat
 	/// @see https://www.euclideanspace.com/maths/algebra/vectors/angleBetween/index.htm
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Quat sFromTo(Vec3Arg from, Vec3Arg to)
+	public static Quat FromTo(Vec3Arg from, Vec3Arg to)
 	{
 		/*
 			Uses (inFrom = v1, inTo = v2):
@@ -268,7 +268,7 @@ public struct Quat
 			if (lenV1V2 == 0.0f)
 			{
 				// If either of the vectors has zero length, there is no rotation and we return identity
-				return Quat.sIdentity();
+				return Quat.Identity();
 			}
 			else
 			{
@@ -284,7 +284,7 @@ public struct Quat
 	/// <summary>
 	/// Random unit quaternion
 	/// </summary>
-	public static Quat sRandom<Random>(Random random) where Random : class, IRandomEngine
+	public static Quat Random<Random>(Random random) where Random : class, IRandomEngine
 	{
 		// Using Uniform Random Rotations - Graphics Gems III - Ken Shoemake
 		float x0 = (float)(random.Invoke() - random.min()) / (float)(random.max() - random.min());
@@ -299,7 +299,7 @@ public struct Quat
 	/// <summary>
 	/// Conversion from Euler angles. Rotation order is X then Y then Z (RotZ * RotY * RotX). Angles in radians.
 	/// </summary>
-	public static Quat sEulerAngles(Vec3Arg angles)
+	public static Quat EulerAngles(Vec3Arg angles)
 	{
 		Vec4 half = new(0.5f * angles);
 		Vec4 s, c;
@@ -507,7 +507,7 @@ public struct Quat
 	/// Multiply a quaternion with imaginary components and no real component (x, y, z, 0) with a quaternion
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Quat sMultiplyImaginary(Vec3Arg lhs, QuatArg rhs)
+	public static Quat MultiplyImaginary(Vec3Arg lhs, QuatArg rhs)
 	{
 #if JPH_USE_SSE
 		{
@@ -657,7 +657,7 @@ public struct Quat
 	/// Ensures that the W component is positive by negating the entire quaternion if it is not. This is useful when you want to store a quaternion as a 3 vector by discarding W and reconstructing it as sqrt(1 - x^2 - y^2 - z^2).
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Quat EnsureWPositive() => new Quat(Vec4.sXor(mValue, Vec4.sAnd(mValue.SplatW(), UVec4.sReplicate(0x80000000).ReinterpretAsFloat())));
+	public readonly Quat EnsureWPositive() => new Quat(Vec4.Xor(mValue, Vec4.And(mValue.SplatW(), UVec4.Replicate(0x80000000).ReinterpretAsFloat())));
 
 	/// <summary>
 	/// Get a quaternion that is perpendicular to this quaternion
@@ -698,7 +698,7 @@ public struct Quat
 		if (twistLen != 0.0f)
 			return twist / Sqrt(twistLen);
 		else
-			return Quat.sIdentity();
+			return Quat.Identity();
 	}
 
 	/// <summary>
@@ -728,7 +728,7 @@ public struct Quat
 		else
 		{
 			// If both x and w are zero, this must be a 180 degree rotation around either y or z
-			twist = Quat.sIdentity();
+			twist = Quat.Identity();
 			swing = this;
 		}
 	}
@@ -795,9 +795,9 @@ public struct Quat
 	/// Load 3 floats from memory (X, Y and Z component and then calculates W) reads 32 bits extra which it doesn't use
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Quat sLoadFloat3Unsafe(in Float3 inV)
+	public static Quat LoadFloat3Unsafe(in Float3 inV)
 	{
-		Vec3 v = Vec3.sLoadFloat3Unsafe(inV);
+		Vec3 v = Vec3.LoadFloat3Unsafe(inV);
 		float maxA = 1.0f - v.LengthSq(), maxB = 0.0f; // std::max(a, b) is (a < b) ? b : a
 		float w = Sqrt((maxA < maxB) ? maxB : maxA); // It is possible that the length of v is a fraction above 1, and we don't want to introduce NaN's in that case so we clamp to 0
 		return new Quat(new Vec4(v, w));
@@ -829,7 +829,7 @@ public struct Quat
 	/// Decompress a unit quaternion from a 32 bit value
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Quat sDecompressUnitQuat(uint32 value) => new Quat(Vec4.sDecompressUnitVector(value));
+	public static Quat DecompressUnitQuat(uint32 value) => new Quat(Vec4.DecompressUnitVector(value));
 
 	/// <summary>
 	/// To String

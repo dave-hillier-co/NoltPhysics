@@ -17,8 +17,8 @@ public class HighSpeedScene : PerformanceTestScene
 		const float ShapeSize = 0.5f;
 
 		StaticCompoundShapeSettings compound = new();
-		compound.AddShape(new Vec3(0, ShapeSize, 0), Quat.sIdentity(), new CapsuleShapeSettings(ShapeSize, 0.25f * ShapeSize));
-		compound.AddShape(new Vec3(ShapeSize, 0, 0), Quat.sIdentity(), new BoxShapeSettings(new Vec3(ShapeSize, 0.25f * ShapeSize, 0.25f * ShapeSize)));
+		compound.AddShape(new Vec3(0, ShapeSize, 0), Quat.Identity(), new CapsuleShapeSettings(ShapeSize, 0.25f * ShapeSize));
+		compound.AddShape(new Vec3(ShapeSize, 0, 0), Quat.Identity(), new BoxShapeSettings(new Vec3(ShapeSize, 0.25f * ShapeSize, 0.25f * ShapeSize)));
 
 		_shapes = [
 			new SphereShape(ShapeSize),
@@ -39,25 +39,25 @@ public class HighSpeedScene : PerformanceTestScene
 		const float PosRange = 0.9f * HalfBoxSize;
 
 		// Create hollow box to enclose the objects
-		BodyCreationSettings bodySettings = new(new BoxShape(new Vec3(HalfBoxSize, WallThickness, HalfBoxSize)), new RVec3(0, -(Real)HalfBoxSize, 0), Quat.sIdentity(), EMotionType.Static, Layers.NON_MOVING);
+		BodyCreationSettings bodySettings = new(new BoxShape(new Vec3(HalfBoxSize, WallThickness, HalfBoxSize)), new RVec3(0, -(Real)HalfBoxSize, 0), Quat.Identity(), EMotionType.Static, Layers.NON_MOVING);
 		bodySettings.mRestitution = 1.0f;
 		bodySettings.mFriction = 1.0f;
 		bi.CreateAndAddBody(bodySettings, EActivation.DontActivate);
 		bodySettings.mPosition = new RVec3(0, (Real)HalfBoxSize, 0);
 		bi.CreateAndAddBody(bodySettings, EActivation.DontActivate);
 		bodySettings.mPosition = new RVec3(0, 0, -(Real)HalfBoxSize);
-		bodySettings.mRotation = Quat.sRotation(Vec3.sAxisX(), 0.5f * JPH_PI);
+		bodySettings.mRotation = Quat.Rotation(Vec3.AxisX(), 0.5f * JPH_PI);
 		bi.CreateAndAddBody(bodySettings, EActivation.DontActivate);
 		bodySettings.mPosition = new RVec3(0, 0, (Real)HalfBoxSize);
 		bi.CreateAndAddBody(bodySettings, EActivation.DontActivate);
 		bodySettings.mPosition = new RVec3(-(Real)HalfBoxSize, 0, 0);
-		bodySettings.mRotation = Quat.sRotation(Vec3.sAxisZ(), 0.5f * JPH_PI);
+		bodySettings.mRotation = Quat.Rotation(Vec3.AxisZ(), 0.5f * JPH_PI);
 		bi.CreateAndAddBody(bodySettings, EActivation.DontActivate);
 		bodySettings.mPosition = new RVec3((Real)HalfBoxSize, 0, 0);
 		bi.CreateAndAddBody(bodySettings, EActivation.DontActivate);
 
 		// Create dynamic box
-		BodyCreationSettings dynamicBodySettings = new(_shapes[0], RVec3.sZero(), Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
+		BodyCreationSettings dynamicBodySettings = new(_shapes[0], RVec3.Zero(), Quat.Identity(), EMotionType.Dynamic, Layers.MOVING);
 		dynamicBodySettings.mMotionQuality = EMotionQuality.LinearCast;
 
 		// Create many instances with high velocity (don't use std::uniform_real_distribution as that is not cross platform deterministic)
@@ -72,10 +72,10 @@ public class HighSpeedScene : PerformanceTestScene
 
 			dynamicBodySettings.SetShape(_shapes[i % _shapes.Count]);
 			dynamicBodySettings.mPosition = new RVec3(x, y, z);
-			dynamicBodySettings.mRotation = Quat.sRandom(rnd);
+			dynamicBodySettings.mRotation = Quat.Random(rnd);
 			dynamicBodySettings.mFriction = randomFloat(rnd, 0.5f, 1.0f);
 			dynamicBodySettings.mRestitution = randomFloat(rnd, 0.9f, 1.0f);
-			dynamicBodySettings.mLinearVelocity = speed * Vec3.sRandom(rnd);
+			dynamicBodySettings.mLinearVelocity = speed * Vec3.Random(rnd);
 			bi.CreateAndAddBody(dynamicBodySettings, EActivation.Activate);
 		}
 	}

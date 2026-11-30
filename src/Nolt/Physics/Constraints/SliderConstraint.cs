@@ -63,21 +63,21 @@ public sealed class SliderConstraintSettings : TwoBodyConstraintSettings
 	/// Slider axis is the axis along which movement is possible (direction), normal axis is a perpendicular vector to define the frame.
 	/// </summary>
 	[Serialize(2)]
-	public RVec3 mPoint1 = RVec3.sZero();
+	public RVec3 mPoint1 = RVec3.Zero();
 	[Serialize(3)]
-	public Vec3 mSliderAxis1 = Vec3.sAxisX();
+	public Vec3 mSliderAxis1 = Vec3.AxisX();
 	[Serialize(4)]
-	public Vec3 mNormalAxis1 = Vec3.sAxisY();
+	public Vec3 mNormalAxis1 = Vec3.AxisY();
 
 	/// <summary>
 	/// Body 2 constraint reference frame (space determined by mSpace)
 	/// </summary>
 	[Serialize(5)]
-	public RVec3 mPoint2 = RVec3.sZero();
+	public RVec3 mPoint2 = RVec3.Zero();
 	[Serialize(6)]
-	public Vec3 mSliderAxis2 = Vec3.sAxisX();
+	public Vec3 mSliderAxis2 = Vec3.AxisX();
 	[Serialize(7)]
-	public Vec3 mNormalAxis2 = Vec3.sAxisY();
+	public Vec3 mNormalAxis2 = Vec3.AxisY();
 
 	/// <summary>
 	/// When the bodies move so that mPoint1 coincides with mPoint2 the slider position is defined to be 0, movement will be limited between [mLimitsMin, mLimitsMax] where mLimitsMin e [-inf, 0] and mLimitsMax e [0, inf]
@@ -142,7 +142,7 @@ public sealed class SliderConstraint : TwoBodyConstraint
 		_motorSettings = settings.mMotorSettings;
 
 		// Store inverse of initial rotation from body 1 to body 2 in body 1 space
-		_invInitialOrientation = RotationEulerConstraintPart.sGetInvInitialOrientationXY(settings.mSliderAxis1, settings.mNormalAxis1, settings.mSliderAxis2, settings.mNormalAxis2);
+		_invInitialOrientation = RotationEulerConstraintPart.GetInvInitialOrientationXY(settings.mSliderAxis1, settings.mNormalAxis1, settings.mSliderAxis2, settings.mNormalAxis2);
 
 		if (settings.mSpace == EConstraintSpace.WorldSpace)
 		{
@@ -224,8 +224,8 @@ public sealed class SliderConstraint : TwoBodyConstraint
 	public override void SetupVelocityConstraint(float deltaTime)
 	{
 		// Calculate constraint properties that are constant while bodies don't move
-		Mat44 rotation1 = Mat44.sRotation(mBody1.GetRotation());
-		Mat44 rotation2 = Mat44.sRotation(mBody2.GetRotation());
+		Mat44 rotation1 = Mat44.Rotation(mBody1.GetRotation());
+		Mat44 rotation2 = Mat44.Rotation(mBody2.GetRotation());
 		CalculateR1R2U(rotation1, rotation2);
 		CalculatePositionConstraintProperties(rotation1, rotation2);
 		_rotationConstraintPart.CalculateConstraintProperties(mBody1, rotation1, mBody2, rotation2);
@@ -311,22 +311,22 @@ public sealed class SliderConstraint : TwoBodyConstraint
 		// Motor operates on velocities only, don't call SolvePositionConstraint
 
 		// Solve position constraint along 2 axis
-		Mat44 rotation1 = Mat44.sRotation(mBody1.GetRotation());
-		Mat44 rotation2 = Mat44.sRotation(mBody2.GetRotation());
+		Mat44 rotation1 = Mat44.Rotation(mBody1.GetRotation());
+		Mat44 rotation2 = Mat44.Rotation(mBody2.GetRotation());
 		CalculateR1R2U(rotation1, rotation2);
 		CalculatePositionConstraintProperties(rotation1, rotation2);
 		bool pos = _positionConstraintPart.SolvePositionConstraint(mBody1, mBody2, _u, _n1, _n2, baumgarte);
 
 		// Solve rotation constraint
-		_rotationConstraintPart.CalculateConstraintProperties(mBody1, Mat44.sRotation(mBody1.GetRotation()), mBody2, Mat44.sRotation(mBody2.GetRotation()));
+		_rotationConstraintPart.CalculateConstraintProperties(mBody1, Mat44.Rotation(mBody1.GetRotation()), mBody2, Mat44.Rotation(mBody2.GetRotation()));
 		bool rot = _rotationConstraintPart.SolvePositionConstraint(mBody1, mBody2, _invInitialOrientation, baumgarte);
 
 		// Solve limits along slider axis
 		bool limit = false;
 		if (_hasLimits && _limitsSpringSettings.mFrequency <= 0.0f)
 		{
-			rotation1 = Mat44.sRotation(mBody1.GetRotation());
-			rotation2 = Mat44.sRotation(mBody2.GetRotation());
+			rotation1 = Mat44.Rotation(mBody1.GetRotation());
+			rotation2 = Mat44.Rotation(mBody2.GetRotation());
 			CalculateR1R2U(rotation1, rotation2);
 			CalculateSlidingAxisAndPosition(rotation1);
 			CalculatePositionLimitsConstraintProperties(deltaTime);
@@ -435,7 +435,7 @@ public sealed class SliderConstraint : TwoBodyConstraint
 		settings.mSliderAxis1 = _localSpaceSliderAxis1;
 		settings.mNormalAxis1 = _localSpaceNormal1;
 		settings.mPoint2 = (RVec3)_localSpacePosition2;
-		Mat44 invInitialRotation = Mat44.sRotation(_invInitialOrientation);
+		Mat44 invInitialRotation = Mat44.Rotation(_invInitialOrientation);
 		settings.mSliderAxis2 = invInitialRotation.Multiply3x3(_localSpaceSliderAxis1);
 		settings.mNormalAxis2 = invInitialRotation.Multiply3x3(_localSpaceNormal1);
 		settings.mLimitsMin = _limitsMin;
@@ -451,7 +451,7 @@ public sealed class SliderConstraint : TwoBodyConstraint
 
 	public override Mat44 GetConstraintToBody2Matrix()
 	{
-		Mat44 mat = Mat44.sRotation(_invInitialOrientation).Multiply3x3(new Mat44(new Vec4(_localSpaceSliderAxis1, 0), new Vec4(_localSpaceNormal1, 0), new Vec4(_localSpaceNormal2, 0), new Vec4(0, 0, 0, 1)));
+		Mat44 mat = Mat44.Rotation(_invInitialOrientation).Multiply3x3(new Mat44(new Vec4(_localSpaceSliderAxis1, 0), new Vec4(_localSpaceNormal1, 0), new Vec4(_localSpaceNormal2, 0), new Vec4(0, 0, 0, 1)));
 		mat.SetTranslation(_localSpacePosition2);
 		return mat;
 	}

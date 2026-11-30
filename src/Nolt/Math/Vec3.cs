@@ -37,7 +37,7 @@ public struct Vec3 : IHashable
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public Vec3(Vec4Arg rhs)
 	{
-		mValue = sFixW(rhs.mValue);
+		mValue = FixW(rhs.mValue);
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -109,7 +109,7 @@ public struct Vec3 : IHashable
 	/// Vector with all zeros
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 sZero()
+	public static Vec3 Zero()
 	{
 #if JPH_USE_SSE
 		{
@@ -130,29 +130,29 @@ public struct Vec3 : IHashable
 	/// Vector with all ones
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 sOne() => sReplicate(1.0f);
+	public static Vec3 One() => Replicate(1.0f);
 
 	/// <summary>
 	/// Vector with all NaN's
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 sNaN() => sReplicate(float.NaN);
+	public static Vec3 NaN() => Replicate(float.NaN);
 
 	/// <summary>
 	/// Vectors with the principal axis
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 sAxisX() => new Vec3(1, 0, 0);
+	public static Vec3 AxisX() => new Vec3(1, 0, 0);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 sAxisY() => new Vec3(0, 1, 0);
+	public static Vec3 AxisY() => new Vec3(0, 1, 0);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 sAxisZ() => new Vec3(0, 0, 1);
+	public static Vec3 AxisZ() => new Vec3(0, 0, 1);
 
 	/// <summary>
 	/// Replicate inV across all components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 sReplicate(float v)
+	public static Vec3 Replicate(float v)
 	{
 #if JPH_USE_SSE
 		{
@@ -173,7 +173,7 @@ public struct Vec3 : IHashable
 	/// Load 3 floats from memory (reads 32 bits extra which it doesn't use)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 sLoadFloat3Unsafe(in Float3 inV)
+	public static Vec3 LoadFloat3Unsafe(in Float3 inV)
 	{
 		Vector128<float> v;
 #if JPH_USE_SSE
@@ -189,14 +189,14 @@ public struct Vec3 : IHashable
 			v = Vector128.Create(inV.x, inV.y, inV.z, 0.0f);
 		}
 #endif
-		return sFixW(v);
+		return FixW(v);
 	}
 
 	/// <summary>
 	/// Return the minimum value of each of the components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 sMin(Vec3Arg v1, Vec3Arg v2)
+	public static Vec3 Min(Vec3Arg v1, Vec3Arg v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -219,7 +219,7 @@ public struct Vec3 : IHashable
 	/// Return the maximum of each of the components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 sMax(Vec3Arg v1, Vec3Arg v2)
+	public static Vec3 Max(Vec3Arg v1, Vec3Arg v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -242,7 +242,7 @@ public struct Vec3 : IHashable
 	/// Clamp a vector between min and max (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 sClamp(Vec3Arg v, Vec3Arg min, Vec3Arg max) => sMax(sMin(v, max), min);
+	public static Vec3 Clamp(Vec3Arg v, Vec3Arg min, Vec3Arg max) => Max(Min(v, max), min);
 
 	/// <summary>
 	/// Equals (component wise)
@@ -273,7 +273,7 @@ public struct Vec3 : IHashable
 	/// Less than (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 sLess(Vec3Arg v1, Vec3Arg v2)
+	public static UVec4 Less(Vec3Arg v1, Vec3Arg v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -298,7 +298,7 @@ public struct Vec3 : IHashable
 	/// Less than or equal (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 sLessOrEqual(Vec3Arg v1, Vec3Arg v2)
+	public static UVec4 LessOrEqual(Vec3Arg v1, Vec3Arg v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -323,7 +323,7 @@ public struct Vec3 : IHashable
 	/// Greater than (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 sGreater(Vec3Arg v1, Vec3Arg v2)
+	public static UVec4 Greater(Vec3Arg v1, Vec3Arg v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -348,7 +348,7 @@ public struct Vec3 : IHashable
 	/// Greater than or equal (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 sGreaterOrEqual(Vec3Arg v1, Vec3Arg v2)
+	public static UVec4 GreaterOrEqual(Vec3Arg v1, Vec3Arg v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -373,7 +373,7 @@ public struct Vec3 : IHashable
 	/// Calculates inMul1 * inMul2 + inAdd
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 sFusedMultiplyAdd(Vec3Arg mul1, Vec3Arg mul2, Vec3Arg add)
+	public static Vec3 FusedMultiplyAdd(Vec3Arg mul1, Vec3Arg mul2, Vec3Arg add)
 	{
 #if JPH_USE_FMADD
 #if JPH_USE_AVX2
@@ -402,12 +402,12 @@ public struct Vec3 : IHashable
 	/// Component wise select, returns inNotSet when highest bit of inControl = 0 and inSet when highest bit of inControl = 1
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 sSelect(Vec3Arg notSet, Vec3Arg set, UVec4Arg control)
+	public static Vec3 Select(Vec3Arg notSet, Vec3Arg set, UVec4Arg control)
 	{
 #if JPH_USE_SSE4_1
 		{
 			Vector128<float> v = Sse41.BlendVariable(notSet.mValue, set.mValue, control.mValue.AsSingle());
-			return sFixW(v);
+			return FixW(v);
 		}
 #elif JPH_USE_SSE
 		{
@@ -418,7 +418,7 @@ public struct Vec3 : IHashable
 #elif JPH_USE_NEON
 		{
 			Vector128<float> v = AdvSimd.BitwiseSelect(AdvSimd.ShiftRightArithmetic(control.mValue.AsInt32(), 31).AsSingle(), set.mValue, notSet.mValue);
-			return sFixW(v);
+			return FixW(v);
 		}
 #else
 		{
@@ -434,7 +434,7 @@ public struct Vec3 : IHashable
 	/// Logical or (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 sOr(Vec3Arg v1, Vec3Arg v2)
+	public static Vec3 Or(Vec3Arg v1, Vec3Arg v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -446,7 +446,7 @@ public struct Vec3 : IHashable
 		}
 #else
 		{
-			return new Vec3(UVec4.sOr(v1.ReinterpretAsInt(), v2.ReinterpretAsInt()).ReinterpretAsFloat());
+			return new Vec3(UVec4.Or(v1.ReinterpretAsInt(), v2.ReinterpretAsInt()).ReinterpretAsFloat());
 		}
 #endif
 	}
@@ -455,7 +455,7 @@ public struct Vec3 : IHashable
 	/// Logical xor (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 sXor(Vec3Arg v1, Vec3Arg v2)
+	public static Vec3 Xor(Vec3Arg v1, Vec3Arg v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -467,7 +467,7 @@ public struct Vec3 : IHashable
 		}
 #else
 		{
-			return new Vec3(UVec4.sXor(v1.ReinterpretAsInt(), v2.ReinterpretAsInt()).ReinterpretAsFloat());
+			return new Vec3(UVec4.Xor(v1.ReinterpretAsInt(), v2.ReinterpretAsInt()).ReinterpretAsFloat());
 		}
 #endif
 	}
@@ -476,7 +476,7 @@ public struct Vec3 : IHashable
 	/// Logical and (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 sAnd(Vec3Arg v1, Vec3Arg v2)
+	public static Vec3 And(Vec3Arg v1, Vec3Arg v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -488,7 +488,7 @@ public struct Vec3 : IHashable
 		}
 #else
 		{
-			return new Vec3(UVec4.sAnd(v1.ReinterpretAsInt(), v2.ReinterpretAsInt()).ReinterpretAsFloat());
+			return new Vec3(UVec4.And(v1.ReinterpretAsInt(), v2.ReinterpretAsInt()).ReinterpretAsFloat());
 		}
 #endif
 	}
@@ -499,14 +499,14 @@ public struct Vec3 : IHashable
 	/// inPhi \f$\in [0, 2 \pi]\f$ is the angle in the xy-plane starting from the x axis and rotating counter clockwise around the z-axis
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 sUnitSpherical(float theta, float phi)
+	public static Vec3 UnitSpherical(float theta, float phi)
 	{
 		Vec4 s = new(), c = new();
 		new Vec4(theta, phi, 0, 0).SinCos(out s, out c);
 		return new Vec3(s.GetX() * c.GetY(), s.GetX() * s.GetY(), c.GetX());
 	}
 
-	private static void sAddVertex(ref StaticArray<Vec3, Storage_1026<Vec3>> vertices, Vec3Arg vertex)
+	private static void AddVertex(ref StaticArray<Vec3, Storage_1026<Vec3>> vertices, Vec3Arg vertex)
 	{
 		bool found = false;
 		foreach (ref readonly Vec3 v in vertices.AsSpan())
@@ -519,23 +519,23 @@ public struct Vec3 : IHashable
 			vertices.push_back(vertex);
 	}
 
-	private static void sCreateVertices(ref StaticArray<Vec3, Storage_1026<Vec3>> vertices, Vec3Arg dir1, Vec3Arg dir2, Vec3Arg dir3, int level)
+	private static void CreateVertices(ref StaticArray<Vec3, Storage_1026<Vec3>> vertices, Vec3Arg dir1, Vec3Arg dir2, Vec3Arg dir3, int level)
 	{
 		Vec3 center1 = (dir1 + dir2).Normalized();
 		Vec3 center2 = (dir2 + dir3).Normalized();
 		Vec3 center3 = (dir3 + dir1).Normalized();
 
-		sAddVertex(ref vertices, center1);
-		sAddVertex(ref vertices, center2);
-		sAddVertex(ref vertices, center3);
+		AddVertex(ref vertices, center1);
+		AddVertex(ref vertices, center2);
+		AddVertex(ref vertices, center3);
 
 		if (level > 0)
 		{
 			int newLevel = level - 1;
-			sCreateVertices(ref vertices, dir1, center1, center3, newLevel);
-			sCreateVertices(ref vertices, center1, center2, center3, newLevel);
-			sCreateVertices(ref vertices, center1, dir2, center2, newLevel);
-			sCreateVertices(ref vertices, center3, center2, dir3, newLevel);
+			CreateVertices(ref vertices, dir1, center1, center3, newLevel);
+			CreateVertices(ref vertices, center1, center2, center3, newLevel);
+			CreateVertices(ref vertices, center1, dir2, center2, newLevel);
+			CreateVertices(ref vertices, center3, center2, dir3, newLevel);
 		}
 	}
 
@@ -550,22 +550,22 @@ public struct Vec3 : IHashable
 		StaticArray<Vec3, Storage_1026<Vec3>> verts = new();
 
 		// Add unit axis
-		verts.push_back(Vec3.sAxisX());
-		verts.push_back(-Vec3.sAxisX());
-		verts.push_back(Vec3.sAxisY());
-		verts.push_back(-Vec3.sAxisY());
-		verts.push_back(Vec3.sAxisZ());
-		verts.push_back(-Vec3.sAxisZ());
+		verts.push_back(Vec3.AxisX());
+		verts.push_back(-Vec3.AxisX());
+		verts.push_back(Vec3.AxisY());
+		verts.push_back(-Vec3.AxisY());
+		verts.push_back(Vec3.AxisZ());
+		verts.push_back(-Vec3.AxisZ());
 
 		// Subdivide
-		sCreateVertices(ref verts, Vec3.sAxisX(), Vec3.sAxisY(), Vec3.sAxisZ(), level);
-		sCreateVertices(ref verts, -Vec3.sAxisX(), Vec3.sAxisY(), Vec3.sAxisZ(), level);
-		sCreateVertices(ref verts, Vec3.sAxisX(), -Vec3.sAxisY(), Vec3.sAxisZ(), level);
-		sCreateVertices(ref verts, -Vec3.sAxisX(), -Vec3.sAxisY(), Vec3.sAxisZ(), level);
-		sCreateVertices(ref verts, Vec3.sAxisX(), Vec3.sAxisY(), -Vec3.sAxisZ(), level);
-		sCreateVertices(ref verts, -Vec3.sAxisX(), Vec3.sAxisY(), -Vec3.sAxisZ(), level);
-		sCreateVertices(ref verts, Vec3.sAxisX(), -Vec3.sAxisY(), -Vec3.sAxisZ(), level);
-		sCreateVertices(ref verts, -Vec3.sAxisX(), -Vec3.sAxisY(), -Vec3.sAxisZ(), level);
+		CreateVertices(ref verts, Vec3.AxisX(), Vec3.AxisY(), Vec3.AxisZ(), level);
+		CreateVertices(ref verts, -Vec3.AxisX(), Vec3.AxisY(), Vec3.AxisZ(), level);
+		CreateVertices(ref verts, Vec3.AxisX(), -Vec3.AxisY(), Vec3.AxisZ(), level);
+		CreateVertices(ref verts, -Vec3.AxisX(), -Vec3.AxisY(), Vec3.AxisZ(), level);
+		CreateVertices(ref verts, Vec3.AxisX(), Vec3.AxisY(), -Vec3.AxisZ(), level);
+		CreateVertices(ref verts, -Vec3.AxisX(), Vec3.AxisY(), -Vec3.AxisZ(), level);
+		CreateVertices(ref verts, Vec3.AxisX(), -Vec3.AxisY(), -Vec3.AxisZ(), level);
+		CreateVertices(ref verts, -Vec3.AxisX(), -Vec3.AxisY(), -Vec3.AxisZ(), level);
 
 		return verts;
 	}))();
@@ -573,7 +573,7 @@ public struct Vec3 : IHashable
 	/// <summary>
 	/// Get random unit vector
 	/// </summary>
-	public static Vec3 sRandom<Random>(Random random) where Random : class, IRandomEngine
+	public static Vec3 Random<Random>(Random random) where Random : class, IRandomEngine
 	{
 		// Generating uniform unit random vectors in Rn - Andersen Ang
 		// See: https://angms.science/doc/RM/randUnitVec.pdf
@@ -581,7 +581,7 @@ public struct Vec3 : IHashable
 		float r = JPH.Sqrt(1.0f - Square(z));
 		float theta = 2.0f * JPH_PI * (float)(random.Invoke() - random.min()) / (float)(random.max() - random.min());
 		Vec4 s = new(), c = new();
-		Vec4.sReplicate(theta).SinCos(out s, out c);
+		Vec4.Replicate(theta).SinCos(out s, out c);
 		return new Vec3(r * s.GetX(), r * c.GetX(), z);
 	}
 
@@ -671,7 +671,7 @@ public struct Vec3 : IHashable
 	/// Set float component by index
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetComponent(uint coordinate, float value) { JPH.Assert(coordinate < 3); mValue = mValue.WithElement((int)coordinate, value); mValue = sFixW(mValue); } // Assure Z and W are the same
+	public void SetComponent(uint coordinate, float value) { JPH.Assert(coordinate < 3); mValue = mValue.WithElement((int)coordinate, value); mValue = FixW(mValue); } // Assure Z and W are the same
 
 	/// <summary>
 	/// Comparison
@@ -1060,19 +1060,19 @@ public struct Vec3 : IHashable
 	/// Reciprocal vector (1 / value) for each of the components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec3 Reciprocal() => sOne() / mValue;
+	public readonly Vec3 Reciprocal() => One() / mValue;
 
 	/// <summary>
 	/// Calculates inA * inB - inC * inD with more precision when FMA instructions are available. See DifferenceOfProducts.
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 sDifferenceOfProducts(Vec3Arg a, Vec3Arg b, Vec3Arg c, Vec3Arg d)
+	public static Vec3 DifferenceOfProducts(Vec3Arg a, Vec3Arg b, Vec3Arg c, Vec3Arg d)
 	{
 #if JPH_USE_FMADD
 		{
 			Vec3 cd = c * d;
-			Vec3 err = Vec3.sFusedMultiplyAdd(-c, d, cd);
-			Vec3 dop = Vec3.sFusedMultiplyAdd(a, b, -cd);
+			Vec3 err = Vec3.FusedMultiplyAdd(-c, d, cd);
+			Vec3 dop = Vec3.FusedMultiplyAdd(a, b, -cd);
 			return dop + err;
 		}
 #else
@@ -1119,19 +1119,19 @@ public struct Vec3 : IHashable
 	/// Cross product (more precise version when FMA is available)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec3 CrossPrecise(Vec3Arg v2) => sDifferenceOfProducts(this, v2.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X), Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X), v2).Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X);
+	public readonly Vec3 CrossPrecise(Vec3Arg v2) => DifferenceOfProducts(this, v2.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X), Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X), v2).Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X);
 
 	/// <summary>
 	/// Dot product, returns the dot product in X, Y and Z components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec3 DotV(Vec3Arg v2) => Vec3.sReplicate(Dot(v2));
+	public readonly Vec3 DotV(Vec3Arg v2) => Vec3.Replicate(Dot(v2));
 
 	/// <summary>
 	/// Dot product, returns the dot product in X, Y, Z and W components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec4 DotV4(Vec3Arg v2) => Vec4.sReplicate(Dot(v2));
+	public readonly Vec4 DotV4(Vec3Arg v2) => Vec4.Replicate(Dot(v2));
 
 	/// <summary>
 	/// Dot product
@@ -1276,8 +1276,8 @@ public struct Vec3 : IHashable
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly float ReduceMin()
 	{
-		Vec3 v = sMin(mValue, Swizzle(SWIZZLE_Y, SWIZZLE_UNUSED, SWIZZLE_Z));
-		v = sMin(v, v.Swizzle(SWIZZLE_Z, SWIZZLE_UNUSED, SWIZZLE_UNUSED));
+		Vec3 v = Min(mValue, Swizzle(SWIZZLE_Y, SWIZZLE_UNUSED, SWIZZLE_Z));
+		v = Min(v, v.Swizzle(SWIZZLE_Z, SWIZZLE_UNUSED, SWIZZLE_UNUSED));
 		return v.GetX();
 	}
 
@@ -1287,8 +1287,8 @@ public struct Vec3 : IHashable
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly float ReduceMax()
 	{
-		Vec3 v = sMax(mValue, Swizzle(SWIZZLE_Y, SWIZZLE_UNUSED, SWIZZLE_Z));
-		v = sMax(v, v.Swizzle(SWIZZLE_Z, SWIZZLE_UNUSED, SWIZZLE_UNUSED));
+		Vec3 v = Max(mValue, Swizzle(SWIZZLE_Y, SWIZZLE_UNUSED, SWIZZLE_Z));
+		v = Max(v, v.Swizzle(SWIZZLE_Z, SWIZZLE_UNUSED, SWIZZLE_UNUSED));
 		return v.GetX();
 	}
 
@@ -1469,7 +1469,7 @@ public struct Vec3 : IHashable
 		// static_assert(X == 1 || X == -1, "X must be 1 or -1");
 		// static_assert(Y == 1 || Y == -1, "Y must be 1 or -1");
 		// static_assert(Z == 1 || Z == -1, "Z must be 1 or -1");
-		Vec3.sXor(this, new Vec3(new UVec4(X > 0 ? 0 : 0x80000000, Y > 0 ? 0 : 0x80000000, Z > 0 ? 0 : 0x80000000, Z > 0 ? 0 : 0x80000000).ReinterpretAsFloat()));
+		Vec3.Xor(this, new Vec3(new UVec4(X > 0 ? 0 : 0x80000000, Y > 0 ? 0 : 0x80000000, Z > 0 ? 0 : 0x80000000, Z > 0 ? 0 : 0x80000000).ReinterpretAsFloat()));
 
 	/// <summary>
 	/// Compress a unit vector to a 32 bit value, precision is around 10^-4
@@ -1497,7 +1497,7 @@ public struct Vec3 : IHashable
 		value |= maxElement << 29;
 
 		// Store the other two components in a compressed format
-		UVec4 compressed = Vec3.sClamp((v + Vec3.sReplicate(OneOverSqrt2)) * Scale + Vec3.sReplicate(0.5f), Vec3.sZero(), Vec3.sReplicate(MaxValue)).ToInt();
+		UVec4 compressed = Vec3.Clamp((v + Vec3.Replicate(OneOverSqrt2)) * Scale + Vec3.Replicate(0.5f), Vec3.Zero(), Vec3.Replicate(MaxValue)).ToInt();
 		switch (maxElement)
 		{
 		case 0:
@@ -1518,7 +1518,7 @@ public struct Vec3 : IHashable
 	/// Decompress a unit vector from a 32 bit value
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 sDecompressUnitVector(uint32 value)
+	public static Vec3 DecompressUnitVector(uint32 value)
 	{
 		const float OneOverSqrt2 = 0.70710678f;
 		const uint NumBits = 14;
@@ -1586,7 +1586,7 @@ public struct Vec3 : IHashable
 	/// Internal helper function that ensures that the Z component is replicated to the W component to prevent divisions by zero
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vector128<float> sFixW(Vector128<float> value) => value;
+	public static Vector128<float> FixW(Vector128<float> value) => value;
 
 	// union { Type mValue; float mF32[4]; };
 	// mF32[i] is accessed through mValue.GetElement(i) and mValue.WithElement(i, v)

@@ -37,7 +37,7 @@ public class ContactConstraintManagerLayoutTests
 	[Fact]
 	public void RequiredTotalSizeMatchesSource()
 	{
-		MethodInfo totalSize = NestedType("CachedManifold").GetMethod("sGetRequiredTotalSize")!;
+		MethodInfo totalSize = NestedType("CachedManifold").GetMethod("GetRequiredTotalSize")!;
 		for (int numContactPoints = 1; numContactPoints <= 4; ++numContactPoints)
 			Xunit.Assert.Equal(60 + (numContactPoints - 1) * 28, (int)totalSize.Invoke(null, new object[] { numContactPoints })!);
 	}

@@ -119,7 +119,7 @@ public sealed class MutableCompoundShape : CompoundShape
 			SubShapeIDCreator shape2SubShapeId = mSubShapeIDCreator.PushID(subShapeIndex, mSubShapeBits);
 
 			// Transform the ray
-			Mat44 transform = Mat44.sInverseRotationTranslation(subShape.GetRotation(), subShape.GetPositionCOM());
+			Mat44 transform = Mat44.InverseRotationTranslation(subShape.GetRotation(), subShape.GetPositionCOM());
 			RayCast ray = mRay.Transformed(transform);
 			if (subShape.mShape.CastRay(ray, shape2SubShapeId, ref mHit))
 				mReturnValue = true;
@@ -146,7 +146,7 @@ public sealed class MutableCompoundShape : CompoundShape
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly bool ShouldVisitBlock(Vec4Arg result)
 		{
-			UVec4 closer = Vec4.sLess(result, Vec4.sReplicate(mHit.mFraction));
+			UVec4 closer = Vec4.Less(result, Vec4.Replicate(mHit.mFraction));
 			return closer.TestAnyTrue();
 		}
 
@@ -196,7 +196,7 @@ public sealed class MutableCompoundShape : CompoundShape
 			SubShapeIDCreator shape2SubShapeId = mSubShapeIDCreator.PushID(subShapeIndex, mSubShapeBits);
 
 			// Transform the ray
-			Mat44 transform = Mat44.sInverseRotationTranslation(subShape.GetRotation(), subShape.GetPositionCOM());
+			Mat44 transform = Mat44.InverseRotationTranslation(subShape.GetRotation(), subShape.GetPositionCOM());
 			RayCast ray = mRay.Transformed(transform);
 			subShape.mShape.CastRay(ray, mRayCastSettings, shape2SubShapeId, mCollector, mShapeFilter);
 		}
@@ -224,7 +224,7 @@ public sealed class MutableCompoundShape : CompoundShape
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly bool ShouldVisitBlock(Vec4Arg result)
 		{
-			UVec4 closer = Vec4.sLess(result, Vec4.sReplicate(mCollector.GetEarlyOutFraction()));
+			UVec4 closer = Vec4.Less(result, Vec4.Replicate(mCollector.GetEarlyOutFraction()));
 			return closer.TestAnyTrue();
 		}
 
@@ -290,7 +290,7 @@ public sealed class MutableCompoundShape : CompoundShape
 			SubShapeIDCreator shape2SubShapeId = mSubShapeIDCreator.PushID(subShapeIndex, mSubShapeBits);
 
 			// Transform the point
-			Mat44 transform = Mat44.sInverseRotationTranslation(subShape.GetRotation(), subShape.GetPositionCOM());
+			Mat44 transform = Mat44.InverseRotationTranslation(subShape.GetRotation(), subShape.GetPositionCOM());
 			subShape.mShape.CollidePoint(transform * mPoint, shape2SubShapeId, mCollector, mShapeFilter);
 		}
 
@@ -351,7 +351,7 @@ public sealed class MutableCompoundShape : CompoundShape
 		public CollectTransformedShapes_Visitor(in AABox box, MutableCompoundShape shape, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale, in SubShapeIDCreator subShapeIDCreator, TransformedShapeCollector collector, ShapeFilter shapeFilter)
 		{
 			mBox = box;
-			mLocalBox = new OrientedBox(Mat44.sInverseRotationTranslation(rotation, positionCOM), box);
+			mLocalBox = new OrientedBox(Mat44.InverseRotationTranslation(rotation, positionCOM), box);
 			mPositionCOM = positionCOM;
 			mRotation = rotation;
 			mScale = scale;
@@ -604,7 +604,7 @@ public sealed class MutableCompoundShape : CompoundShape
 	{
 		// First calculate the delta of the center of mass
 		float mass = 0.0f;
-		Vec3 centerOfMass = Vec3.sZero();
+		Vec3 centerOfMass = Vec3.Zero();
 		foreach (CompoundShape.SubShape subShape in mSubShapes)
 		{
 			MassProperties child = subShape.mShape.GetMassProperties();
@@ -639,17 +639,17 @@ public sealed class MutableCompoundShape : CompoundShape
 
 	// Register shape functions with the registry
 	/// <summary>Register shape functions with the registry</summary>
-	public static unsafe void sRegister()
+	public static unsafe void Register()
 	{
-		ref ShapeFunctions f = ref ShapeFunctions.sGet(EShapeSubType.MutableCompound);
+		ref ShapeFunctions f = ref ShapeFunctions.Get(EShapeSubType.MutableCompound);
 		f.mConstruct = () => new MutableCompoundShape();
 		f.mColor = Color.DarkOrange;
 
 		foreach (EShapeSubType s in AllSubShapeTypes)
 		{
-			CollisionDispatch.sRegisterCollideShape(EShapeSubType.MutableCompound, s, &sCollideCompoundVsShape);
-			CollisionDispatch.sRegisterCollideShape(s, EShapeSubType.MutableCompound, &sCollideShapeVsCompound);
-			CollisionDispatch.sRegisterCastShape(s, EShapeSubType.MutableCompound, &sCastShapeVsCompound);
+			CollisionDispatch.RegisterCollideShape(EShapeSubType.MutableCompound, s, &CollideCompoundVsShape);
+			CollisionDispatch.RegisterCollideShape(s, EShapeSubType.MutableCompound, &CollideShapeVsCompound);
+			CollisionDispatch.RegisterCastShape(s, EShapeSubType.MutableCompound, &CastShapeVsCompound);
 		}
 	}
 
@@ -761,10 +761,10 @@ public sealed class MutableCompoundShape : CompoundShape
 					ref readonly SubShape subShape = ref CollectionsMarshal.AsSpan(mSubShapes)[(int)subShapeIdx];
 
 					// Transform the shape's bounds into our local space
-					Mat44 transform = Mat44.sRotationTranslation(subShape.GetRotation(), subShape.GetPositionCOM());
+					Mat44 transform = Mat44.RotationTranslation(subShape.GetRotation(), subShape.GetPositionCOM());
 
 					// Get the bounding box
-					subShapeBounds = subShape.mShape.GetWorldSpaceBounds(transform, Vec3.sOne());
+					subShapeBounds = subShape.mShape.GetWorldSpaceBounds(transform, Vec3.One());
 				}
 
 				// Put the bounds as columns in a matrix
@@ -810,12 +810,12 @@ public sealed class MutableCompoundShape : CompoundShape
 			for (uint block = 1; block < numBlocks; ++block)
 			{
 				bounds = ref boundsSpan[(int)block];
-				minX = Vec4.sMin(minX, bounds.mMinX);
-				minY = Vec4.sMin(minY, bounds.mMinY);
-				minZ = Vec4.sMin(minZ, bounds.mMinZ);
-				maxX = Vec4.sMax(maxX, bounds.mMaxX);
-				maxY = Vec4.sMax(maxY, bounds.mMaxY);
-				maxZ = Vec4.sMax(maxZ, bounds.mMaxZ);
+				minX = Vec4.Min(minX, bounds.mMinX);
+				minY = Vec4.Min(minY, bounds.mMinY);
+				minZ = Vec4.Min(minZ, bounds.mMinZ);
+				maxX = Vec4.Max(maxX, bounds.mMaxX);
+				maxY = Vec4.Max(maxY, bounds.mMaxY);
+				maxZ = Vec4.Max(maxZ, bounds.mMaxZ);
 			}
 
 			// Calculate resulting bounding box
@@ -829,7 +829,7 @@ public sealed class MutableCompoundShape : CompoundShape
 		else
 		{
 			// There are no subshapes, make the bounding box empty
-			mLocalBounds.mMin = mLocalBounds.mMax = Vec3.sZero();
+			mLocalBounds.mMin = mLocalBounds.mMax = Vec3.Zero();
 		}
 
 		// Cache the inner radius as it can take a while to recursively iterate over all sub shapes
@@ -906,7 +906,7 @@ public sealed class MutableCompoundShape : CompoundShape
 
 			// Convert bounding box of 2 into space of 1
 			mBoundsOf2InSpaceOf1 = shape2.GetLocalBounds().Scaled(scale2).Transformed(transform2To1);
-			mBoundsOf2InSpaceOf1.ExpandBy(Vec3.sReplicate(collideShapeSettings.mMaxSeparationDistance));
+			mBoundsOf2InSpaceOf1.ExpandBy(Vec3.Replicate(collideShapeSettings.mMaxSeparationDistance));
 		}
 
 		/// <summary>Returns true when collision detection should abort because it's not possible to find a better hit</summary>
@@ -935,7 +935,7 @@ public sealed class MutableCompoundShape : CompoundShape
 			// Create ID for sub shape
 			SubShapeIDCreator shape1SubShapeId = mSubShapeIDCreator1.PushID(subShapeIndex, mSubShapeBits);
 
-			CollisionDispatch.sCollideShapeVsShape(subShape.mShape, mShape2, subShape.TransformScale(mScale1), mScale2, transform1, mTransform2, shape1SubShapeId, mSubShapeIDCreator2, mCollideShapeSettings, mCollector, mShapeFilter);
+			CollisionDispatch.CollideShapeVsShape(subShape.mShape, mShape2, subShape.TransformScale(mScale1), mScale2, transform1, mTransform2, shape1SubShapeId, mSubShapeIDCreator2, mCollideShapeSettings, mCollector, mShapeFilter);
 		}
 
 		public static implicit operator CompoundShape.CollideCompoundVsShapeVisitor(in sCollideCompoundVsShape_Visitor value)
@@ -1005,7 +1005,7 @@ public sealed class MutableCompoundShape : CompoundShape
 
 			// Convert bounding box of 1 into space of 2
 			mBoundsOf1InSpaceOf2 = shape1.GetLocalBounds().Scaled(scale1).Transformed(transform1To2);
-			mBoundsOf1InSpaceOf2.ExpandBy(Vec3.sReplicate(collideShapeSettings.mMaxSeparationDistance));
+			mBoundsOf1InSpaceOf2.ExpandBy(Vec3.Replicate(collideShapeSettings.mMaxSeparationDistance));
 		}
 
 		/// <summary>Returns true when collision detection should abort because it's not possible to find a better hit</summary>
@@ -1034,7 +1034,7 @@ public sealed class MutableCompoundShape : CompoundShape
 			// Get world transform of 2
 			Mat44 transform2 = mTransform2 * subShape.GetLocalTransformNoScale(mScale2);
 
-			CollisionDispatch.sCollideShapeVsShape(mShape1, subShape.mShape, mScale1, subShape.TransformScale(mScale2), mTransform1, transform2, mSubShapeIDCreator1, shape2SubShapeId, mCollideShapeSettings, mCollector, mShapeFilter);
+			CollisionDispatch.CollideShapeVsShape(mShape1, subShape.mShape, mScale1, subShape.TransformScale(mScale2), mTransform1, transform2, mSubShapeIDCreator1, shape2SubShapeId, mCollideShapeSettings, mCollector, mShapeFilter);
 		}
 
 		public static implicit operator CompoundShape.CollideShapeVsCompoundVisitor(in sCollideShapeVsCompound_Visitor value)
@@ -1090,7 +1090,7 @@ public sealed class MutableCompoundShape : CompoundShape
 		public sCastShapeVsCompound_Visitor(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, MutableCompoundShape shape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 		{
 			mBoxCenter = shapeCast.mShapeWorldBounds.GetCenter();
-			mBoxExtent = shapeCast.mShapeWorldBounds.GetExtent() + Vec3.sReplicate(shapeCastSettings.mExtraConvexRadius);
+			mBoxExtent = shapeCast.mShapeWorldBounds.GetExtent() + Vec3.Replicate(shapeCastSettings.mExtraConvexRadius);
 			mScale = scale;
 			mShapeCast = ref shapeCast;
 			mShapeCastSettings = ref shapeCastSettings;
@@ -1134,7 +1134,7 @@ public sealed class MutableCompoundShape : CompoundShape
 			SubShapeIDCreator shape2SubShapeId = mSubShapeIDCreator2.PushID(subShapeIndex, mSubShapeBits);
 
 			// Calculate the local transform for this sub shape
-			Mat44 localTransform = Mat44.sRotationTranslation(subShape.GetRotation(), mScale * subShape.GetPositionCOM());
+			Mat44 localTransform = Mat44.RotationTranslation(subShape.GetRotation(), mScale * subShape.GetPositionCOM());
 
 			// Transform the center of mass of 2
 			Mat44 centerOfMassTransform2 = mCenterOfMassTransform2 * localTransform;
@@ -1142,7 +1142,7 @@ public sealed class MutableCompoundShape : CompoundShape
 			// Transform the shape cast
 			ShapeCast shapeCast = mShapeCast.PostTransformed(localTransform.InversedRotationTranslation());
 
-			CollisionDispatch.sCastShapeVsShapeLocalSpace(shapeCast, mShapeCastSettings, subShape.mShape, subShape.TransformScale(mScale), mShapeFilter, centerOfMassTransform2, mSubShapeIDCreator1, shape2SubShapeId, mCollector);
+			CollisionDispatch.CastShapeVsShapeLocalSpace(shapeCast, mShapeCastSettings, subShape.mShape, subShape.TransformScale(mScale), mShapeFilter, centerOfMassTransform2, mSubShapeIDCreator1, shape2SubShapeId, mCollector);
 		}
 
 		public static implicit operator CompoundShape.CastShapeVisitor(in sCastShapeVsCompound_Visitor value)
@@ -1173,7 +1173,7 @@ public sealed class MutableCompoundShape : CompoundShape
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly bool ShouldVisitBlock(Vec4Arg result)
 		{
-			UVec4 closer = Vec4.sLess(result, Vec4.sReplicate(mCollector.GetPositiveEarlyOutFraction()));
+			UVec4 closer = Vec4.Less(result, Vec4.Replicate(mCollector.GetPositiveEarlyOutFraction()));
 			return closer.TestAnyTrue();
 		}
 
@@ -1182,20 +1182,20 @@ public sealed class MutableCompoundShape : CompoundShape
 	}
 
 	/// <summary>Collide a compound shape (shape 1) with another shape (shape 2).</summary>
-	private static void sCollideCompoundVsShape(Shape inShape1, Shape shape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
+	private static void CollideCompoundVsShape(Shape inShape1, Shape shape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		JPH.Assert(inShape1.GetSubType() == EShapeSubType.MutableCompound);
-		MutableCompoundShape shape1 = JPH.sStaticCast<MutableCompoundShape>(inShape1);
+		MutableCompoundShape shape1 = JPH.StaticCast<MutableCompoundShape>(inShape1);
 
 		sCollideCompoundVsShape_Visitor visitor = new(shape1, shape2, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
 		shape1.WalkSubShapes<sCollideCompoundVsShape_Visitor, UVec4>(ref visitor);
 	}
 
 	/// <summary>Collide a shape (shape 1) with a compound shape (shape 2).</summary>
-	private static void sCollideShapeVsCompound(Shape shape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
+	private static void CollideShapeVsCompound(Shape shape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		JPH.Assert(inShape2.GetSubType() == EShapeSubType.MutableCompound);
-		MutableCompoundShape shape2 = JPH.sStaticCast<MutableCompoundShape>(inShape2);
+		MutableCompoundShape shape2 = JPH.StaticCast<MutableCompoundShape>(inShape2);
 
 		// Port: constructed in place with Init, a constructor call leaves a copy of the visitor in the caller
 		scoped sCollideShapeVsCompound_Visitor visitor = default;
@@ -1207,10 +1207,10 @@ public sealed class MutableCompoundShape : CompoundShape
 	}
 
 	/// <summary>Cast a shape (shape 1) against a compound shape (shape 2).</summary>
-	private static void sCastShapeVsCompound(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
+	private static void CastShapeVsCompound(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
 		JPH.Assert(inShape.GetSubType() == EShapeSubType.MutableCompound);
-		MutableCompoundShape shape = JPH.sStaticCast<MutableCompoundShape>(inShape);
+		MutableCompoundShape shape = JPH.StaticCast<MutableCompoundShape>(inShape);
 
 		sCastShapeVsCompound_Visitor visitor = new(shapeCast, shapeCastSettings, shape, scale, shapeFilter, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collector);
 		shape.WalkSubShapes<sCastShapeVsCompound_Visitor, Vec4>(ref visitor);

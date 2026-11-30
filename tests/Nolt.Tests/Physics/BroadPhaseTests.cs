@@ -20,7 +20,7 @@ public class BroadPhaseTests
 		broadphase.Init(bodyManager, broadPhaseLayerInterface);
 
 		// Create a box
-		BodyCreationSettings settings = new(new BoxShape(Vec3.sOne()), RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, Layers.NON_MOVING);
+		BodyCreationSettings settings = new(new BoxShape(Vec3.One()), RVec3.Zero(), Quat.Identity(), EMotionType.Static, Layers.NON_MOVING);
 		Body body = bodyManager.AllocateBody(settings);
 		bodyManager.AddBody(body);
 
@@ -42,7 +42,7 @@ public class BroadPhaseTests
 		CHECK(collector.mHits.Count == 0);
 
 		// Move the body
-		body.SetPositionAndRotationInternal(new RVec3(2, 0, 0), Quat.sIdentity());
+		body.SetPositionAndRotationInternal(new RVec3(2, 0, 0), Quat.Identity());
 		broadphase.NotifyBodiesAABBChanged(new Span<BodyID>(ref id), true);
 
 		// Test that we hit the box at its previous and current location
@@ -74,7 +74,7 @@ public class BroadPhaseTests
 		CHECK(collector.mHits.Count == 0);
 
 		// Move the body again (so that for the next optimize we'll have to discard a tree)
-		body.SetPositionAndRotationInternal(new RVec3(4, 0, 0), Quat.sIdentity());
+		body.SetPositionAndRotationInternal(new RVec3(4, 0, 0), Quat.Identity());
 		broadphase.NotifyBodiesAABBChanged(new Span<BodyID>(ref id), true);
 
 		// Test that we hit the box at its previous and current location

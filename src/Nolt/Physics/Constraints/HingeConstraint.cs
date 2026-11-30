@@ -48,21 +48,21 @@ public sealed class HingeConstraintSettings : TwoBodyConstraintSettings
 	/// you can simply set mHingeAxis1 = mHingeAxis2 and mNormalAxis1 = mNormalAxis2.
 	/// </summary>
 	[Serialize(1)]
-	public RVec3 mPoint1 = RVec3.sZero();
+	public RVec3 mPoint1 = RVec3.Zero();
 	[Serialize(2)]
-	public Vec3 mHingeAxis1 = Vec3.sAxisY();
+	public Vec3 mHingeAxis1 = Vec3.AxisY();
 	[Serialize(3)]
-	public Vec3 mNormalAxis1 = Vec3.sAxisX();
+	public Vec3 mNormalAxis1 = Vec3.AxisX();
 
 	/// <summary>
 	/// Body 2 constraint reference frame (space determined by mSpace)
 	/// </summary>
 	[Serialize(4)]
-	public RVec3 mPoint2 = RVec3.sZero();
+	public RVec3 mPoint2 = RVec3.Zero();
 	[Serialize(5)]
-	public Vec3 mHingeAxis2 = Vec3.sAxisY();
+	public Vec3 mHingeAxis2 = Vec3.AxisY();
 	[Serialize(6)]
-	public Vec3 mNormalAxis2 = Vec3.sAxisX();
+	public Vec3 mNormalAxis2 = Vec3.AxisX();
 
 	/// <summary>
 	/// Rotation around the hinge axis will be limited between [mLimitsMin, mLimitsMax] where mLimitsMin e [-pi, 0] and mLimitsMax e [0, pi].
@@ -129,7 +129,7 @@ public sealed class HingeConstraint : TwoBodyConstraint
 		SetLimits(settings.mLimitsMin, settings.mLimitsMax);
 
 		// Store inverse of initial rotation from body 1 to body 2 in body 1 space
-		_invInitialOrientation = RotationEulerConstraintPart.sGetInvInitialOrientationXZ(settings.mNormalAxis1, settings.mHingeAxis1, settings.mNormalAxis2, settings.mHingeAxis2);
+		_invInitialOrientation = RotationEulerConstraintPart.GetInvInitialOrientationXZ(settings.mNormalAxis1, settings.mHingeAxis1, settings.mNormalAxis2, settings.mHingeAxis2);
 
 		if (settings.mSpace == EConstraintSpace.WorldSpace)
 		{
@@ -177,8 +177,8 @@ public sealed class HingeConstraint : TwoBodyConstraint
 	public override void SetupVelocityConstraint(float deltaTime)
 	{
 		// Cache constraint values that are valid until the bodies move
-		Mat44 rotation1 = Mat44.sRotation(mBody1.GetRotation());
-		Mat44 rotation2 = Mat44.sRotation(mBody2.GetRotation());
+		Mat44 rotation1 = Mat44.Rotation(mBody1.GetRotation());
+		Mat44 rotation2 = Mat44.Rotation(mBody2.GetRotation());
 		_pointConstraintPart.CalculateConstraintProperties(mBody1, rotation1, _localSpacePosition1, mBody2, rotation2, _localSpacePosition2);
 		_rotationConstraintPart.CalculateConstraintProperties(mBody1, rotation1, rotation1.Multiply3x3(_localSpaceHingeAxis1), mBody2, rotation2, rotation2.Multiply3x3(_localSpaceHingeAxis2));
 		CalculateA1AndTheta();
@@ -263,12 +263,12 @@ public sealed class HingeConstraint : TwoBodyConstraint
 		// Motor operates on velocities only, don't call SolvePositionConstraint
 
 		// Solve point constraint
-		_pointConstraintPart.CalculateConstraintProperties(mBody1, Mat44.sRotation(mBody1.GetRotation()), _localSpacePosition1, mBody2, Mat44.sRotation(mBody2.GetRotation()), _localSpacePosition2);
+		_pointConstraintPart.CalculateConstraintProperties(mBody1, Mat44.Rotation(mBody1.GetRotation()), _localSpacePosition1, mBody2, Mat44.Rotation(mBody2.GetRotation()), _localSpacePosition2);
 		bool pos = _pointConstraintPart.SolvePositionConstraint(mBody1, mBody2, baumgarte);
 
 		// Solve rotation constraint
-		Mat44 rotation1 = Mat44.sRotation(mBody1.GetRotation()); // Note that previous call to GetRotation() is out of date since the rotation has changed
-		Mat44 rotation2 = Mat44.sRotation(mBody2.GetRotation());
+		Mat44 rotation1 = Mat44.Rotation(mBody1.GetRotation()); // Note that previous call to GetRotation() is out of date since the rotation has changed
+		Mat44 rotation2 = Mat44.Rotation(mBody2.GetRotation());
 		_rotationConstraintPart.CalculateConstraintProperties(mBody1, rotation1, rotation1.Multiply3x3(_localSpaceHingeAxis1), mBody2, rotation2, rotation2.Multiply3x3(_localSpaceHingeAxis2));
 		bool rot = _rotationConstraintPart.SolvePositionConstraint(mBody1, mBody2, baumgarte);
 

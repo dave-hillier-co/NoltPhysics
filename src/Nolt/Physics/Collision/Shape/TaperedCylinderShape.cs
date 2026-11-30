@@ -218,7 +218,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 		float inertiaXDelta = (JPH_PI / 30.0f) * density * ((t3 + 2 * b * t2 + 3 * b2 * t - 6 * b3) * br2 + (3 * t3 + b * t2 - b2 * t - 3 * b3) * tr * br + (6 * t3 - 3 * b * t2 - 2 * b2 * t - b3) * tr2);
 		float inertiaX = inertiaXDelta + inertiaY / 2;
 		float inertiaZ = inertiaX;
-		p.mInertia = Mat44.sScale(new Vec3(inertiaX, inertiaY, inertiaZ));
+		p.mInertia = Mat44.Scale(new Vec3(inertiaX, inertiaY, inertiaZ));
 		return p;
 	}
 
@@ -234,7 +234,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 		else if (localSurfacePosition.GetY() < _bottom + epsilon)
 			return new Vec3(0, -1, 0);
 		else
-			return sCalculateSideNormal(sCalculateSideNormalXZ(localSurfacePosition), _top, _bottom, _topRadius, _bottomRadius);
+			return CalculateSideNormal(CalculateSideNormalXZ(localSurfacePosition), _top, _bottom, _topRadius, _bottomRadius);
 	}
 
 	// See Shape::GetSupportingFace
@@ -248,8 +248,8 @@ public sealed class TaperedCylinderShape : ConvexShape
 		GetScaled(scale, out top, out bottom, out topRadius, out bottomRadius, out convexRadius);
 
 		// Get the normal of the side of the cylinder
-		Vec3 normalXz = sCalculateSideNormalXZ(-direction);
-		Vec3 normal = sCalculateSideNormal(normalXz, top, bottom, topRadius, bottomRadius);
+		Vec3 normalXz = CalculateSideNormalXZ(-direction);
+		Vec3 normal = CalculateSideNormal(normalXz, top, bottom, topRadius, bottomRadius);
 
 		float minRadius = 1.0e-3f;
 
@@ -331,7 +331,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 		// Check if the point is in the tapered cylinder
 		if (point.GetY() >= _bottom && point.GetY() <= _top // Within height
 			&& Square(point.GetX()) + Square(point.GetZ()) <= Square(_bottomRadius + (point.GetY() - _bottom) * (_topRadius - _bottomRadius) / (_top - _bottom))) // Within the radius
-			collector.AddHit(new CollidePointResult { mBodyID = TransformedShape.sGetBodyID(collector.GetContext()), mSubShapeID2 = subShapeIDCreator.GetID() });
+			collector.AddHit(new CollidePointResult { mBodyID = TransformedShape.GetBodyID(collector.GetContext()), mSubShapeID2 = subShapeIDCreator.GetID() });
 	}
 
 	// See: Shape::CollideSoftBodyVertices
@@ -353,8 +353,8 @@ public sealed class TaperedCylinderShape : ConvexShape
 				Vec3 localPos = inverseTransform * v.GetPosition();
 
 				// Calculate penetration into side surface
-				Vec3 normalXz = sCalculateSideNormalXZ(localPos);
-				Vec3 sideNormal = sCalculateSideNormal(normalXz, top, bottom, topRadius, bottomRadius);
+				Vec3 normalXz = CalculateSideNormalXZ(localPos);
+				Vec3 sideNormal = CalculateSideNormal(normalXz, top, bottom, topRadius, bottomRadius);
 				Vec3 sideSupportTop = normalXz * topRadius + top3d;
 				float sidePenetration = (sideSupportTop - localPos).Dot(sideNormal);
 
@@ -400,14 +400,14 @@ public sealed class TaperedCylinderShape : ConvexShape
 					{
 						// Top support point is closest
 						point = sideSupportTop;
-						normal = (localPos - point).NormalizedOr(Vec3.sAxisY());
+						normal = (localPos - point).NormalizedOr(Vec3.AxisY());
 					}
 					else if (fraction < 0.0f // Region D: Below the line segment
 						&& !insideBottomRadius) // Outside the bottom radius
 					{
 						// Bottom support point is closest
 						point = sideSupportBottom;
-						normal = (localPos - point).NormalizedOr(Vec3.sAxisY());
+						normal = (localPos - point).NormalizedOr(Vec3.AxisY());
 					}
 					else if (topPenetration < 0.0f // Region A: Above the top plane
 						&& insideTopRadius) // Inside the top radius
@@ -450,7 +450,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 				}
 
 				// Calculate penetration
-				Plane plane = Plane.sFromPointAndNormal(point, normal);
+				Plane plane = Plane.FromPointAndNormal(point, normal);
 				float penetration = -plane.SignedDistance(localPos);
 				if (v.UpdatePenetration(penetration))
 					v.SetCollision(plane.GetTransformed(centerOfMassTransform), collidingShapeIndex);
@@ -467,7 +467,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 		Vec3 scale = ScaleHelpers.IsInsideOut(inScale) ? inScale.FlipSign(-1, 1, 1) : inScale;
 
 		// Mark top and bottom processed if their radius is too small
-		ioContext.mData = new TCSGetTrianglesContext(Mat44.sRotationTranslation(rotation, positionCOM) * Mat44.sScale(scale));
+		ioContext.mData = new TCSGetTrianglesContext(Mat44.RotationTranslation(rotation, positionCOM) * Mat44.Scale(scale));
 		ref TCSGetTrianglesContext context = ref Unsafe.Unbox<TCSGetTrianglesContext>(ioContext.mData);
 		float minRadius = 1.0e-3f;
 		if (_topRadius < minRadius)
@@ -578,7 +578,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 	{
 		// Preserve flip along y axis but make sure we're not inside out
 		Vec3 scale = ScaleHelpers.IsInsideOut(inScale) ? inScale.FlipSign(-1, 1, 1) : inScale;
-		RMat44 worldTransform = centerOfMassTransform * Mat44.sScale(scale);
+		RMat44 worldTransform = centerOfMassTransform * Mat44.Scale(scale);
 
 		DebugRenderer.EDrawMode drawMode = drawWireframe ? DebugRenderer.EDrawMode.Wireframe : DebugRenderer.EDrawMode.Solid;
 		renderer.DrawTaperedCylinder(worldTransform, _top, _bottom, _topRadius, _bottomRadius, useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.ECastShadow.On, drawMode);
@@ -617,9 +617,9 @@ public sealed class TaperedCylinderShape : ConvexShape
 	}
 
 	// Register shape functions with the registry
-	public static void sRegister()
+	public static void Register()
 	{
-		ref ShapeFunctions f = ref ShapeFunctions.sGet(EShapeSubType.TaperedCylinder);
+		ref ShapeFunctions f = ref ShapeFunctions.Get(EShapeSubType.TaperedCylinder);
 		f.mConstruct = () => new TaperedCylinderShape();
 		f.mColor = Color.Green;
 	}
@@ -731,10 +731,10 @@ public sealed class TaperedCylinderShape : ConvexShape
 	};
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private static Vec3 sCalculateSideNormalXZ(Vec3Arg surfacePosition) => (new Vec3(1, 0, 1) * surfacePosition).NormalizedOr(Vec3.sAxisX());
+	private static Vec3 CalculateSideNormalXZ(Vec3Arg surfacePosition) => (new Vec3(1, 0, 1) * surfacePosition).NormalizedOr(Vec3.AxisX());
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private static Vec3 sCalculateSideNormal(Vec3Arg normalXZ, float top, float bottom, float topRadius, float bottomRadius)
+	private static Vec3 CalculateSideNormal(Vec3Arg normalXZ, float top, float bottom, float topRadius, float bottomRadius)
 	{
 		float tanAlpha = (bottomRadius - topRadius) / (top - bottom);
 		return new Vec3(normalXZ.GetX(), tanAlpha, normalXZ.GetZ()).Normalized();

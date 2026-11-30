@@ -44,7 +44,7 @@ public struct PointConstraintPart
 	private readonly bool ApplyVelocityStep(Body body1, Body body2, Vec3Arg lambda)
 	{
 		// Apply impulse if delta is not zero
-		if (lambda != Vec3.sZero())
+		if (lambda != Vec3.Zero())
 		{
 			// Calculate velocity change due to constraint
 			//
@@ -96,18 +96,18 @@ public struct PointConstraintPart
 			Mat44 invI1 = mp1.GetInverseInertiaForRotationInlined(rotation1);
 			summedInvMass = mp1.GetInverseMass();
 
-			Mat44 r1x = Mat44.sCrossProduct(_r1);
+			Mat44 r1x = Mat44.CrossProduct(_r1);
 			_invI1_R1X = invI1.Multiply3x3(r1x);
 			invEffectiveMass = r1x.Multiply3x3(invI1).Multiply3x3RightTransposed(r1x);
 		}
 		else
 		{
 #if DEBUG
-			_invI1_R1X = Mat44.sNaN();
+			_invI1_R1X = Mat44.NaN();
 #endif
 
 			summedInvMass = 0.0f;
-			invEffectiveMass = Mat44.sZero();
+			invEffectiveMass = Mat44.Zero();
 		}
 
 		if (body2.IsDynamic())
@@ -116,18 +116,18 @@ public struct PointConstraintPart
 			Mat44 invI2 = mp2.GetInverseInertiaForRotationInlined(rotation2);
 			summedInvMass += mp2.GetInverseMass();
 
-			Mat44 r2x = Mat44.sCrossProduct(_r2);
+			Mat44 r2x = Mat44.CrossProduct(_r2);
 			_invI2_R2X = invI2.Multiply3x3(r2x);
 			invEffectiveMass += r2x.Multiply3x3(invI2).Multiply3x3RightTransposed(r2x);
 		}
 		else
 		{
 #if DEBUG
-			_invI2_R2X = Mat44.sNaN();
+			_invI2_R2X = Mat44.NaN();
 #endif
 		}
 
-		invEffectiveMass += Mat44.sScale(summedInvMass);
+		invEffectiveMass += Mat44.Scale(summedInvMass);
 		if (!_effectiveMass.SetInversed3x3(invEffectiveMass))
 			Deactivate();
 	}
@@ -138,8 +138,8 @@ public struct PointConstraintPart
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public void Deactivate()
 	{
-		_effectiveMass = Mat44.sZero();
-		_totalLambda = Vec3.sZero();
+		_effectiveMass = Mat44.Zero();
+		_totalLambda = Vec3.Zero();
 	}
 
 	/// <summary>
@@ -186,7 +186,7 @@ public struct PointConstraintPart
 	public readonly bool SolvePositionConstraint(Body body1, Body body2, float baumgarte)
 	{
 		Vec3 separation = ((Vec3)(body2.GetCenterOfMassPosition() - body1.GetCenterOfMassPosition()) + _r2 - _r1);
-		if (separation != Vec3.sZero())
+		if (separation != Vec3.Zero())
 		{
 			// Calculate lagrange multiplier (lambda) for Baumgarte stabilization:
 			//
@@ -247,5 +247,5 @@ public struct PointConstraintPart
 	private Mat44 _invI1_R1X;
 	private Mat44 _invI2_R2X;
 	private Mat44 _effectiveMass;
-	private Vec3 _totalLambda = Vec3.sZero();
+	private Vec3 _totalLambda = Vec3.Zero();
 }

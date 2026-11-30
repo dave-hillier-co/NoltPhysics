@@ -127,7 +127,7 @@ public class ConvexHullBuilderTest
 						float fR = 2.0f * r;
 						float fPhi = 2.0f * JPH_PI * phi / 10; // [0, 2 PI)
 						float fTheta = JPH_PI * theta / 9; // [0, PI] (inclusive!)
-						positions.Add(fR * Vec3.sUnitSpherical(fTheta, fPhi));
+						positions.Add(fR * Vec3.UnitSpherical(fTheta, fPhi));
 					}
 
 			ConvexHullBuilder builder = new(positions);
@@ -170,11 +170,11 @@ public class ConvexHullBuilderTest
 			for (int i = 0; i < 100; ++i)
 			{
 				// Add random point
-				Vec3 p1 = vertexScale.Invoke(random) * Vec3.sRandom(random) * scale;
+				Vec3 p1 = vertexScale.Invoke(random) * Vec3.Random(random) * scale;
 				positions.Add(p1);
 
 				// Point close to p1
-				Vec3 p2 = p1 + Tolerance * zeroTwo.Invoke(random) * Vec3.sRandom(random);
+				Vec3 p2 = p1 + Tolerance * zeroTwo.Invoke(random) * Vec3.Random(random);
 				positions.Add(p2);
 
 				// Point on a line to another point
@@ -183,7 +183,7 @@ public class ConvexHullBuilderTest
 				positions.Add(p3);
 
 				// Point close to p3
-				Vec3 p4 = p3 + Tolerance * zeroTwo.Invoke(random) * Vec3.sRandom(random);
+				Vec3 p4 = p3 + Tolerance * zeroTwo.Invoke(random) * Vec3.Random(random);
 				positions.Add(p4);
 			}
 

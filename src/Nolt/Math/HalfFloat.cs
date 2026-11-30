@@ -165,28 +165,28 @@ public static partial class HalfFloatConversion
 		UVec4 value = inValue.Expand4Uint16Lo();
 
 		// Normal half float path, extract the exponent and mantissa, shift them into place and update the exponent bias
-		UVec4 exponentMantissa = UVec4.sAnd(value, UVec4.sReplicate(HALF_FLT_EXPONENT_AND_MANTISSA_MASK)).LogicalShiftLeft(FLOAT_EXPONENT_POS - HALF_FLT_EXPONENT_POS) + UVec4.sReplicate((FLOAT_EXPONENT_BIAS - HALF_FLT_EXPONENT_BIAS) << FLOAT_EXPONENT_POS);
+		UVec4 exponentMantissa = UVec4.And(value, UVec4.Replicate(HALF_FLT_EXPONENT_AND_MANTISSA_MASK)).LogicalShiftLeft(FLOAT_EXPONENT_POS - HALF_FLT_EXPONENT_POS) + UVec4.Replicate((FLOAT_EXPONENT_BIAS - HALF_FLT_EXPONENT_BIAS) << FLOAT_EXPONENT_POS);
 
 		// Denormalized half float path, renormalize the float
-		UVec4 exponentMantissaDenormalized = ((exponentMantissa + UVec4.sReplicate(1 << FLOAT_EXPONENT_POS)).ReinterpretAsFloat() - UVec4.sReplicate((FLOAT_EXPONENT_BIAS - HALF_FLT_EXPONENT_BIAS + 1) << FLOAT_EXPONENT_POS).ReinterpretAsFloat()).ReinterpretAsInt();
+		UVec4 exponentMantissaDenormalized = ((exponentMantissa + UVec4.Replicate(1 << FLOAT_EXPONENT_POS)).ReinterpretAsFloat() - UVec4.Replicate((FLOAT_EXPONENT_BIAS - HALF_FLT_EXPONENT_BIAS + 1) << FLOAT_EXPONENT_POS).ReinterpretAsFloat()).ReinterpretAsInt();
 
 		// NaN / INF path, set all exponent bits
-		UVec4 exponentMantissaNanInf = UVec4.sOr(exponentMantissa, UVec4.sReplicate(FLOAT_EXPONENT_MASK << FLOAT_EXPONENT_POS));
+		UVec4 exponentMantissaNanInf = UVec4.Or(exponentMantissa, UVec4.Replicate(FLOAT_EXPONENT_MASK << FLOAT_EXPONENT_POS));
 
 		// Get the exponent to determine which of the paths we should take
-		UVec4 exponentMask = UVec4.sReplicate(HALF_FLT_EXPONENT_MASK << HALF_FLT_EXPONENT_POS);
-		UVec4 exponent = UVec4.sAnd(value, exponentMask);
-		UVec4 isDenormalized = UVec4.sEquals(exponent, UVec4.sZero());
+		UVec4 exponentMask = UVec4.Replicate(HALF_FLT_EXPONENT_MASK << HALF_FLT_EXPONENT_POS);
+		UVec4 exponent = UVec4.And(value, exponentMask);
+		UVec4 isDenormalized = UVec4.sEquals(exponent, UVec4.Zero());
 		UVec4 isNanInf = UVec4.sEquals(exponent, exponentMask);
 
 		// Select the correct result
-		UVec4 resultExponentMantissa = UVec4.sSelect(UVec4.sSelect(exponentMantissa, exponentMantissaNanInf, isNanInf), exponentMantissaDenormalized, isDenormalized);
+		UVec4 resultExponentMantissa = UVec4.Select(UVec4.Select(exponentMantissa, exponentMantissaNanInf, isNanInf), exponentMantissaDenormalized, isDenormalized);
 
 		// Extract the sign bit and shift it to the left
-		UVec4 sign = UVec4.sAnd(value, UVec4.sReplicate(1 << HALF_FLT_SIGN_POS)).LogicalShiftLeft(FLOAT_SIGN_POS - HALF_FLT_SIGN_POS);
+		UVec4 sign = UVec4.And(value, UVec4.Replicate(1 << HALF_FLT_SIGN_POS)).LogicalShiftLeft(FLOAT_SIGN_POS - HALF_FLT_SIGN_POS);
 
 		// Construct the float
-		return UVec4.sOr(sign, resultExponentMantissa).ReinterpretAsFloat();
+		return UVec4.Or(sign, resultExponentMantissa).ReinterpretAsFloat();
 	}
 
 	/// <summary>

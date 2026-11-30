@@ -27,7 +27,7 @@ public class ObjectStreamTextIn : ObjectStreamIn
 		string token;
 		if (ReadWord(out token))
 		{
-			token = sToLower(token);
+			token = ToLower(token);
 			if (token == "declare")
 				type = EOSDataType.Declare;
 			else if (token == "object")
@@ -96,7 +96,7 @@ public class ObjectStreamTextIn : ObjectStreamIn
 			return false;
 
 		// std::strtoul(token, nullptr, 16): an overflow (ERANGE) fails
-		if (!sStrToUL(token, 16, out uint64 value))
+		if (!StrToUL(token, 16, out uint64 value))
 		{
 			identifier = NullIdentifier;
 			return false;
@@ -113,7 +113,7 @@ public class ObjectStreamTextIn : ObjectStreamIn
 		string token;
 		if (!ReadWord(out token))
 			return false;
-		if (sParseUnsigned(token, uint32.MaxValue, out uint64 temporary))
+		if (ParseUnsigned(token, uint32.MaxValue, out uint64 temporary))
 		{
 			primitive = (uint8)temporary;
 			return true;
@@ -127,7 +127,7 @@ public class ObjectStreamTextIn : ObjectStreamIn
 		string token;
 		if (!ReadWord(out token))
 			return false;
-		if (sParseUnsigned(token, uint32.MaxValue, out uint64 temporary))
+		if (ParseUnsigned(token, uint32.MaxValue, out uint64 temporary))
 		{
 			primitive = (uint16)temporary;
 			return true;
@@ -141,7 +141,7 @@ public class ObjectStreamTextIn : ObjectStreamIn
 		string token;
 		if (!ReadWord(out token))
 			return false;
-		if (!sParseSigned(token, out int64 value) || value < int.MinValue || value > int.MaxValue)
+		if (!ParseSigned(token, out int64 value) || value < int.MinValue || value > int.MaxValue)
 			return false;
 		primitive = (int)value;
 		return true;
@@ -153,7 +153,7 @@ public class ObjectStreamTextIn : ObjectStreamIn
 		string token;
 		if (!ReadWord(out token))
 			return false;
-		if (!sParseUnsigned(token, uint32.MaxValue, out uint64 value))
+		if (!ParseUnsigned(token, uint32.MaxValue, out uint64 value))
 			return false;
 		primitive = (uint32)value;
 		return true;
@@ -165,7 +165,7 @@ public class ObjectStreamTextIn : ObjectStreamIn
 		string token;
 		if (!ReadWord(out token))
 			return false;
-		return sParseUnsigned(token, uint64.MaxValue, out primitive);
+		return ParseUnsigned(token, uint64.MaxValue, out primitive);
 	}
 
 	public override bool ReadPrimitiveData(out float primitive)
@@ -174,7 +174,7 @@ public class ObjectStreamTextIn : ObjectStreamIn
 		string token;
 		if (!ReadWord(out token))
 			return false;
-		string? number = sFloatPrefix(token);
+		string? number = FloatPrefix(token);
 		if (number == null)
 			return false;
 		float value = float.Parse(number, NumberStyles.Float, CultureInfo.InvariantCulture);
@@ -190,7 +190,7 @@ public class ObjectStreamTextIn : ObjectStreamIn
 		string token;
 		if (!ReadWord(out token))
 			return false;
-		string? number = sFloatPrefix(token);
+		string? number = FloatPrefix(token);
 		if (number == null)
 			return false;
 		double value = double.Parse(number, NumberStyles.Float, CultureInfo.InvariantCulture);
@@ -206,7 +206,7 @@ public class ObjectStreamTextIn : ObjectStreamIn
 		string token;
 		if (!ReadWord(out token))
 			return false;
-		token = sToLower(token);
+		token = ToLower(token);
 		primitive = token == "true";
 		return primitive || token == "false";
 	}
@@ -223,7 +223,7 @@ public class ObjectStreamTextIn : ObjectStreamIn
 			if (!ReadChar(out c))
 				return false;
 
-			if (!sIsSpace(c))
+			if (!IsSpace(c))
 				break;
 		}
 
@@ -417,7 +417,7 @@ public class ObjectStreamTextIn : ObjectStreamIn
 			if (!ReadChar(out c))
 				return false;
 
-			if (!sIsSpace(c))
+			if (!IsSpace(c))
 				break;
 		}
 
@@ -430,7 +430,7 @@ public class ObjectStreamTextIn : ObjectStreamIn
 			if (!ReadChar(out c))
 				break;
 
-			if (sIsSpace(c))
+			if (IsSpace(c))
 				break;
 		}
 
@@ -439,10 +439,10 @@ public class ObjectStreamTextIn : ObjectStreamIn
 	}
 
 	// isspace in the C locale
-	private static bool sIsSpace(byte c) => c == ' ' || c == '\t' || c == '\n' || c == '\v' || c == '\f' || c == '\r';
+	private static bool IsSpace(byte c) => c == ' ' || c == '\t' || c == '\n' || c == '\v' || c == '\f' || c == '\r';
 
 	// tolower in the C locale
-	private static string sToLower(string inString)
+	private static string ToLower(string inString)
 	{
 		StringBuilder result = new(inString.Length);
 		foreach (char c in inString)
@@ -450,7 +450,7 @@ public class ObjectStreamTextIn : ObjectStreamIn
 		return result.ToString();
 	}
 
-	private static int sDigitValue(char c)
+	private static int DigitValue(char c)
 	{
 		if (c >= '0' && c <= '9') return c - '0';
 		if (c >= 'a' && c <= 'z') return c - 'a' + 10;
@@ -459,19 +459,19 @@ public class ObjectStreamTextIn : ObjectStreamIn
 	}
 
 	// strtoul: optional sign, optional 0x for base 16, the longest run of digits; no digits gives 0, an overflow of 64 bits fails
-	private static bool sStrToUL(string token, int inBase, out uint64 outValue)
+	private static bool StrToUL(string token, int inBase, out uint64 outValue)
 	{
 		outValue = 0;
 		int i = 0;
 		bool negative = false;
 		if (i < token.Length && (token[i] == '+' || token[i] == '-'))
 			negative = token[i++] == '-';
-		if (inBase == 16 && i + 2 < token.Length && token[i] == '0' && (token[i + 1] == 'x' || token[i + 1] == 'X') && sDigitValue(token[i + 2]) < 16)
+		if (inBase == 16 && i + 2 < token.Length && token[i] == '0' && (token[i + 1] == 'x' || token[i + 1] == 'X') && DigitValue(token[i + 2]) < 16)
 			i += 2;
 		uint64 value = 0;
-		for (; i < token.Length && sDigitValue(token[i]) < inBase; ++i)
+		for (; i < token.Length && DigitValue(token[i]) < inBase; ++i)
 		{
-			uint64 digit = (uint64)sDigitValue(token[i]);
+			uint64 digit = (uint64)DigitValue(token[i]);
 			if (value > (uint64.MaxValue - digit) / (uint64)inBase)
 				return false;
 			value = value * (uint64)inBase + digit;
@@ -481,7 +481,7 @@ public class ObjectStreamTextIn : ObjectStreamIn
 	}
 
 	// istream >> unsigned: optional sign and at least one decimal digit; a minus negates modulo the type, out of range fails
-	private static bool sParseUnsigned(string token, uint64 max, out uint64 outValue)
+	private static bool ParseUnsigned(string token, uint64 max, out uint64 outValue)
 	{
 		outValue = 0;
 		int i = 0;
@@ -506,7 +506,7 @@ public class ObjectStreamTextIn : ObjectStreamIn
 	}
 
 	// istream >> int: optional sign and at least one decimal digit
-	private static bool sParseSigned(string token, out int64 outValue)
+	private static bool ParseSigned(string token, out int64 outValue)
 	{
 		outValue = 0;
 		int i = 0;
@@ -527,7 +527,7 @@ public class ObjectStreamTextIn : ObjectStreamIn
 	}
 
 	// istream >> float: the longest prefix of the form [+-]digits[.digits][(e|E)[+-]digits] with at least one digit, null if there is none
-	private static string? sFloatPrefix(string token)
+	private static string? FloatPrefix(string token)
 	{
 		int i = 0;
 		if (i < token.Length && (token[i] == '+' || token[i] == '-'))

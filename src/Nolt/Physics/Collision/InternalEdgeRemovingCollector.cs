@@ -25,7 +25,7 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 	{
 		foreach (Voided vf in _voidedFeatures)
 			if (vf.mSubShapeID == subShapeID
-				&& v.IsClose(Vec3.sLoadFloat3Unsafe(vf.mFeature), _vertexToleranceSq))
+				&& v.IsClose(Vec3.LoadFloat3Unsafe(vf.mFeature), _vertexToleranceSq))
 				return true;
 		return false;
 	}
@@ -237,7 +237,7 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 	/// <summary>
 	/// Version of CollisionDispatch::sCollideShapeVsShape that removes internal edges
 	/// </summary>
-	public static void sCollideShapeVsShape(Shape shape1, Shape shape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, ref CollideShapeCollector collector, ShapeFilter shapeFilter = null)
+	public static void CollideShapeVsShape(Shape shape1, Shape shape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, ref CollideShapeCollector collector, ShapeFilter shapeFilter = null)
 	{
 		// The C++ default argument is a default constructed ShapeFilter
 		shapeFilter ??= new ShapeFilter();
@@ -247,7 +247,7 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 
 		InternalEdgeRemovingCollector wrapper = new(collector, collideShapeSettings.mInternalEdgeRemovalVertexToleranceSq);
 		CollideShapeCollector wrapperCollector = wrapper;
-		CollisionDispatch.sCollideShapeVsShape(shape1, shape2, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, wrapperCollector, shapeFilter);
+		CollisionDispatch.CollideShapeVsShape(shape1, shape2, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, wrapperCollector, shapeFilter);
 		wrapper.Flush();
 	}
 

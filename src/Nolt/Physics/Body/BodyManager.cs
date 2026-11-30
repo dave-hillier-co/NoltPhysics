@@ -51,8 +51,8 @@ public class BodyManager : IDisposable
 
 		// Destroy any bodies that are still alive
 		foreach (Body b in _bodies)
-			if (sIsValidBodyPointer(b))
-				sDeleteBody(b);
+			if (IsValidBodyPointer(b))
+				DeleteBody(b);
 
 		foreach (BodyID[] activeBodies in _activeBodies)
 		{
@@ -161,7 +161,7 @@ public class BodyManager : IDisposable
 		stats.mMaxBodies = (uint)_bodiesCapacity;
 
 		foreach (Body body in _bodies)
-			if (sIsValidBodyPointer(body))
+			if (IsValidBodyPointer(body))
 			{
 				if (body.IsSoftBody())
 				{
@@ -244,7 +244,7 @@ public class BodyManager : IDisposable
 	{
 		JPH.Assert(body.GetID().IsInvalid(), "This function should only be called on a body that doesn't have an ID yet, use DestroyBody otherwise");
 
-		sDeleteBody(body);
+		DeleteBody(body);
 	}
 
 	/// <summary>
@@ -270,7 +270,7 @@ public class BodyManager : IDisposable
 				// Pop an item from the freelist
 				JPH.Assert((_bodyIDFreeListStart & IsFreedBody) != 0);
 				idx = (uint32)(_bodyIDFreeListStart >> (int)FreedBodyIndexShift);
-				JPH.Assert(!sIsValidBodyPointer(_bodies[(int)idx]));
+				JPH.Assert(!IsValidBodyPointer(_bodies[(int)idx]));
 				_bodyIDFreeListStart = _bodyFreeListNext[(int)idx];
 				_bodies[(int)idx] = body;
 			}
@@ -324,7 +324,7 @@ public class BodyManager : IDisposable
 			if (idx < _bodies.Count)
 			{
 				// Body array entry has already been allocated, check if there's a free body here
-				if (sIsValidBodyPointer(_bodies[(int)idx]))
+				if (IsValidBodyPointer(_bodies[(int)idx]))
 					return false; // Return error
 
 				// Remove the entry from the freelist
@@ -448,7 +448,7 @@ public class BodyManager : IDisposable
 			Body body = RemoveBodyInternal(bodyIDs[b]);
 
 			// Free the body
-			sDeleteBody(body);
+			DeleteBody(body);
 		}
 
 #if DEBUG && JPH_ENABLE_ASSERTS
@@ -541,8 +541,8 @@ public class BodyManager : IDisposable
 
 
 					// Reset velocity
-					body._motionProperties._linearVelocity = Vec3.sZero();
-					body._motionProperties._angularVelocity = Vec3.sZero();
+					body._motionProperties._linearVelocity = Vec3.Zero();
+					body._motionProperties._angularVelocity = Vec3.Zero();
 
 					// Call activation listener
 					_activationListener?.OnBodyDeactivated(bodyId, body.GetUserData());
@@ -627,7 +627,7 @@ public class BodyManager : IDisposable
 	/// <summary>
 	/// Check if this is a valid body pointer. When a body is freed the memory that the pointer occupies is reused to store a freelist.
 	/// </summary>
-	public static bool sIsValidBodyPointer(Body body) => body != null;
+	public static bool IsValidBodyPointer(Body body) => body != null;
 
 	/// <summary>
 	/// Get all bodies. Note that this can contain invalid body pointers, call sIsValidBodyPointer to check.
@@ -656,7 +656,7 @@ public class BodyManager : IDisposable
 
 		// Iterate the list and find the bodies that are not null
 		foreach (Body b in _bodies)
-			if (sIsValidBodyPointer(b))
+			if (IsValidBodyPointer(b))
 				bodies.Add(b.GetID());
 
 		// Validate that our reservation was correct
@@ -699,7 +699,7 @@ public class BodyManager : IDisposable
 			return null;
 
 		Body body = _bodies[(int)idx];
-		if (sIsValidBodyPointer(body) && body.GetID() == id)
+		if (IsValidBodyPointer(body) && body.GetID() == id)
 			return body;
 
 		return null;
@@ -740,7 +740,7 @@ public class BodyManager : IDisposable
 	public void LockRead(uint64 mutexMask)
 	{
 #if JPH_ENABLE_ASSERTS
-		PhysicsLock.sCheckLock(this, EPhysicsLockTypes.PerBody);
+		PhysicsLock.CheckLock(this, EPhysicsLockTypes.PerBody);
 #endif
 
 		int index = 0;
@@ -751,7 +751,7 @@ public class BodyManager : IDisposable
 	public void UnlockRead(uint64 mutexMask)
 	{
 #if JPH_ENABLE_ASSERTS
-		PhysicsLock.sCheckUnlock(this, EPhysicsLockTypes.PerBody);
+		PhysicsLock.CheckUnlock(this, EPhysicsLockTypes.PerBody);
 #endif
 
 		int index = 0;
@@ -762,7 +762,7 @@ public class BodyManager : IDisposable
 	public void LockWrite(uint64 mutexMask)
 	{
 #if JPH_ENABLE_ASSERTS
-		PhysicsLock.sCheckLock(this, EPhysicsLockTypes.PerBody);
+		PhysicsLock.CheckLock(this, EPhysicsLockTypes.PerBody);
 #endif
 
 		int index = 0;
@@ -773,7 +773,7 @@ public class BodyManager : IDisposable
 	public void UnlockWrite(uint64 mutexMask)
 	{
 #if JPH_ENABLE_ASSERTS
-		PhysicsLock.sCheckUnlock(this, EPhysicsLockTypes.PerBody);
+		PhysicsLock.CheckUnlock(this, EPhysicsLockTypes.PerBody);
 #endif
 
 		int index = 0;
@@ -789,7 +789,7 @@ public class BodyManager : IDisposable
 	public void LockAllBodies()
 	{
 #if JPH_ENABLE_ASSERTS
-		PhysicsLock.sCheckLock(this, EPhysicsLockTypes.PerBody);
+		PhysicsLock.CheckLock(this, EPhysicsLockTypes.PerBody);
 #endif
 		_bodyMutexes.LockAll();
 
@@ -805,14 +805,14 @@ public class BodyManager : IDisposable
 	/// </summary>
 	public void UnlockAllBodies()
 	{
-		PhysicsLock.sUnlock(_bodiesMutex
+		PhysicsLock.Unlock(_bodiesMutex
 #if JPH_ENABLE_ASSERTS
 			, this, EPhysicsLockTypes.BodiesList
 #endif
 			);
 
 #if JPH_ENABLE_ASSERTS
-		PhysicsLock.sCheckUnlock(this, EPhysicsLockTypes.PerBody);
+		PhysicsLock.CheckUnlock(this, EPhysicsLockTypes.PerBody);
 #endif
 		_bodyMutexes.UnlockAll();
 	}
@@ -863,7 +863,7 @@ public class BodyManager : IDisposable
 			List<Body> bodies = new();
 			bodies.EnsureCapacity((int)_numBodies);
 			foreach (Body b in _bodies)
-				if (sIsValidBodyPointer(b) && b.IsInBroadPhase() && (filter == null || filter.ShouldSaveBody(b)))
+				if (IsValidBodyPointer(b) && b.IsInBroadPhase() && (filter == null || filter.ShouldSaveBody(b)))
 					bodies.Add(b);
 
 			// Write state of bodies
@@ -895,7 +895,7 @@ public class BodyManager : IDisposable
 				// Read state of bodies, note this reads it in a way to be consistent with validation
 				uint32 oldNumBodies = 0;
 				foreach (Body b in _bodies)
-					if (sIsValidBodyPointer(b) && b.IsInBroadPhase())
+					if (IsValidBodyPointer(b) && b.IsInBroadPhase())
 						++oldNumBodies;
 				uint32 numBodies = oldNumBodies; // Initialize to current value for validation
 				stream.Read(ref numBodies);
@@ -907,7 +907,7 @@ public class BodyManager : IDisposable
 				}
 
 				foreach (Body b in _bodies)
-					if (sIsValidBodyPointer(b) && b.IsInBroadPhase())
+					if (IsValidBodyPointer(b) && b.IsInBroadPhase())
 					{
 						BodyID bodyId = b.GetID(); // Initialize to current value for validation
 						stream.Read(ref bodyId);
@@ -1117,7 +1117,7 @@ public class BodyManager : IDisposable
 		LockAllBodies();
 
 		foreach (Body body in _bodies)
-			if (sIsValidBodyPointer(body) && body.IsInBroadPhase() && (bodyFilter == null || bodyFilter.ShouldDraw(body)))
+			if (IsValidBodyPointer(body) && body.IsInBroadPhase() && (bodyFilter == null || bodyFilter.ShouldDraw(body)))
 			{
 				JPH.Assert(_bodies[(int)body.GetID().GetIndex()] == body);
 
@@ -1132,11 +1132,11 @@ public class BodyManager : IDisposable
 					{
 					case EShapeColor.InstanceColor:
 						// Each instance has own color
-						color = Color.sGetDistinctColor((int)body._id.GetIndex());
+						color = Color.GetDistinctColor((int)body._id.GetIndex());
 						break;
 
 					case EShapeColor.ShapeTypeColor:
-						color = ShapeFunctions.sGet(body.GetShape().GetSubType()).mColor;
+						color = ShapeFunctions.Get(body.GetShape().GetSubType()).mColor;
 						break;
 
 					case EShapeColor.MotionTypeColor:
@@ -1152,7 +1152,7 @@ public class BodyManager : IDisposable
 							break;
 
 						case EMotionType.Dynamic:
-							color = Color.sGetDistinctColor((int)body._id.GetIndex());
+							color = Color.GetDistinctColor((int)body._id.GetIndex());
 							break;
 
 						default:
@@ -1197,7 +1197,7 @@ public class BodyManager : IDisposable
 						case EMotionType.Dynamic:
 							{
 								uint32 idx = body.GetMotionProperties().GetIslandIndexInternal();
-								color = idx != Body.InactiveIndex ? Color.sGetDistinctColor((int)idx) : Color.LightGrey;
+								color = idx != Body.InactiveIndex ? Color.GetDistinctColor((int)idx) : Color.LightGrey;
 							}
 							break;
 
@@ -1220,15 +1220,15 @@ public class BodyManager : IDisposable
 
 				// Draw the results of GetSupportFunction
 				if (drawSettings.mDrawGetSupportFunction)
-					body._shape.DrawGetSupportFunction(renderer, body.GetCenterOfMassTransform(), Vec3.sOne(), color, drawSettings.mDrawSupportDirection);
+					body._shape.DrawGetSupportFunction(renderer, body.GetCenterOfMassTransform(), Vec3.One(), color, drawSettings.mDrawSupportDirection);
 
 				// Draw the results of GetSupportingFace
 				if (drawSettings.mDrawGetSupportingFace)
-					body._shape.DrawGetSupportingFace(renderer, body.GetCenterOfMassTransform(), Vec3.sOne());
+					body._shape.DrawGetSupportingFace(renderer, body.GetCenterOfMassTransform(), Vec3.One());
 
 				// Draw the shape
 				if (drawSettings.mDrawShape)
-					body._shape.Draw(renderer, body.GetCenterOfMassTransform(), Vec3.sOne(), color, drawSettings.mDrawShapeColor == EShapeColor.MaterialColor, drawSettings.mDrawShapeWireframe || isSensor);
+					body._shape.Draw(renderer, body.GetCenterOfMassTransform(), Vec3.One(), color, drawSettings.mDrawShapeColor == EShapeColor.MaterialColor, drawSettings.mDrawShapeWireframe || isSensor);
 
 				// Draw bounding box
 				if (drawSettings.mDrawBoundingBox)
@@ -1254,7 +1254,7 @@ public class BodyManager : IDisposable
 				{
 					MotionProperties mp = body.GetMotionProperties();
 					if (mp.GetInverseMass() > 0.0f
-						&& !Vec3.sEquals(mp.GetInverseInertiaDiagonal(), Vec3.sZero()).TestAnyXYZTrue())
+						&& !Vec3.sEquals(mp.GetInverseInertiaDiagonal(), Vec3.Zero()).TestAnyXYZTrue())
 					{
 						// Invert mass again
 						float mass = 1.0f / mp.GetInverseMass();
@@ -1263,10 +1263,10 @@ public class BodyManager : IDisposable
 						Vec3 diagonal = mp.GetInverseInertiaDiagonal().Reciprocal();
 
 						// Determine how big of a box has the equivalent inertia
-						Vec3 boxSize = MassProperties.sGetEquivalentSolidBoxSize(mass, diagonal);
+						Vec3 boxSize = MassProperties.GetEquivalentSolidBoxSize(mass, diagonal);
 
 						// Draw box with equivalent inertia
-						renderer.DrawWireBox(body.GetCenterOfMassTransform() * Mat44.sRotation(mp.GetInertiaRotation()), new AABox(-0.5f * boxSize, 0.5f * boxSize), Color.Orange);
+						renderer.DrawWireBox(body.GetCenterOfMassTransform() * Mat44.Rotation(mp.GetInertiaRotation()), new AABox(-0.5f * boxSize, 0.5f * boxSize), Color.Orange);
 
 						// Draw mass
 						renderer.DrawText3D(body.GetCenterOfMassPosition(), string.Create(CultureInfo.InvariantCulture, $"{(double)mass:F2}"), Color.Orange, 0.2f);
@@ -1345,17 +1345,17 @@ public class BodyManager : IDisposable
 	{
 		public GrantActiveBodiesAccess(bool allowActivation, bool allowDeactivation)
 		{
-			JPH.Assert(!sGetOverrideAllowActivation());
-			sSetOverrideAllowActivation(allowActivation);
+			JPH.Assert(!GetOverrideAllowActivation());
+			SetOverrideAllowActivation(allowActivation);
 
-			JPH.Assert(!sGetOverrideAllowDeactivation());
-			sSetOverrideAllowDeactivation(allowDeactivation);
+			JPH.Assert(!GetOverrideAllowDeactivation());
+			SetOverrideAllowDeactivation(allowDeactivation);
 		}
 
 		public readonly void Dispose()
 		{
-			sSetOverrideAllowActivation(false);
-			sSetOverrideAllowDeactivation(false);
+			SetOverrideAllowActivation(false);
+			SetOverrideAllowDeactivation(false);
 		}
 	}
 #endif
@@ -1473,7 +1473,7 @@ public class BodyManager : IDisposable
 	/// <summary>
 	/// Helper function to delete a body (which could actually be a BodyWithMotionProperties)
 	/// </summary>
-	private static void sDeleteBody(Body body)
+	private static void DeleteBody(Body body)
 	{
 		if (body._motionProperties != null)
 		{
@@ -1613,13 +1613,13 @@ public class BodyManager : IDisposable
 	[ThreadStatic] private static bool t_overrideAllowActivation;
 	[ThreadStatic] private static bool t_overrideAllowDeactivation;
 
-	private static bool sGetOverrideAllowActivation() => t_overrideAllowActivation;
+	private static bool GetOverrideAllowActivation() => t_overrideAllowActivation;
 
-	private static void sSetOverrideAllowActivation(bool value) => t_overrideAllowActivation = value;
+	private static void SetOverrideAllowActivation(bool value) => t_overrideAllowActivation = value;
 
-	private static bool sGetOverrideAllowDeactivation() => t_overrideAllowDeactivation;
+	private static bool GetOverrideAllowDeactivation() => t_overrideAllowDeactivation;
 
-	private static void sSetOverrideAllowDeactivation(bool value) => t_overrideAllowDeactivation = value;
+	private static void SetOverrideAllowDeactivation(bool value) => t_overrideAllowDeactivation = value;
 
 	/// <summary>
 	/// Debug system that tries to limit changes to active bodies during the PhysicsSystem::Update()

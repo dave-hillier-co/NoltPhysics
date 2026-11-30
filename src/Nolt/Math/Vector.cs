@@ -52,7 +52,7 @@ public struct Vector_2 : IVector
 			mF32[(int)r] = 0.0f;
 	}
 
-	public static Vector_2 sZero()															{ Vector_2 v = new(); v.SetZero(); return v; }
+	public static Vector_2 Zero()															{ Vector_2 v = new(); v.SetZero(); return v; }
 
 	/// <summary>
 	/// Copy a (part) of another vector into this vector
@@ -272,7 +272,7 @@ public struct Vector_3 : IVector
 			mF32[(int)r] = 0.0f;
 	}
 
-	public static Vector_3 sZero()															{ Vector_3 v = new(); v.SetZero(); return v; }
+	public static Vector_3 Zero()															{ Vector_3 v = new(); v.SetZero(); return v; }
 
 	/// <summary>
 	/// Copy a (part) of another vector into this vector
@@ -492,7 +492,7 @@ public struct Vector_4 : IVector
 			mF32[(int)r] = 0.0f;
 	}
 
-	public static Vector_4 sZero()															{ Vector_4 v = new(); v.SetZero(); return v; }
+	public static Vector_4 Zero()															{ Vector_4 v = new(); v.SetZero(); return v; }
 
 	/// <summary>
 	/// Copy a (part) of another vector into this vector
@@ -712,7 +712,7 @@ public struct Vector_5 : IVector
 			mF32[(int)r] = 0.0f;
 	}
 
-	public static Vector_5 sZero()															{ Vector_5 v = new(); v.SetZero(); return v; }
+	public static Vector_5 Zero()															{ Vector_5 v = new(); v.SetZero(); return v; }
 
 	/// <summary>
 	/// Copy a (part) of another vector into this vector

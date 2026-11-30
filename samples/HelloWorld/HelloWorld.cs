@@ -251,7 +251,7 @@ public static class Program
 		ShapeRefC floorShape = floorShapeResult.Get(); // We don't expect an error here, but you can check floor_shape_result for HasError() / GetError()
 
 		// Create the settings for the body itself. Note that here you can also set other properties like the restitution / friction.
-		BodyCreationSettings floorSettings = new(floorShape, new RVec3((Real)0.0, -(Real)1.0, (Real)0.0), Quat.sIdentity(), EMotionType.Static, Layers.NON_MOVING);
+		BodyCreationSettings floorSettings = new(floorShape, new RVec3((Real)0.0, -(Real)1.0, (Real)0.0), Quat.Identity(), EMotionType.Static, Layers.NON_MOVING);
 
 		// Create the actual rigid body
 		Body floor = bodyInterface.CreateBody(floorSettings); // Note that if we run out of bodies this can return nullptr
@@ -261,7 +261,7 @@ public static class Program
 
 		// Now create a dynamic body to bounce on the floor
 		// Note that this uses the shorthand version of creating and adding a body to the world
-		BodyCreationSettings sphereSettings = new(new SphereShape(0.5f), new RVec3((Real)0.0, (Real)2.0, (Real)0.0), Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
+		BodyCreationSettings sphereSettings = new(new SphereShape(0.5f), new RVec3((Real)0.0, (Real)2.0, (Real)0.0), Quat.Identity(), EMotionType.Dynamic, Layers.MOVING);
 		BodyID sphereId = bodyInterface.CreateAndAddBody(sphereSettings, EActivation.Activate);
 
 		// Now you can interact with the dynamic body, in this case we're going to give it a velocity.

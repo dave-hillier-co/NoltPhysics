@@ -105,7 +105,7 @@ public struct SoftBodyCreationSettings
 	/// <summary>
 	/// Restore a shape, all its children and materials. Pass in an empty map in ioSharedSettingsMap / ioMaterialMap / ioGroupFilterMap or reuse the same map while reading multiple shapes from the same stream in order to restore duplicates.
 	/// </summary>
-	public static Result<SoftBodyCreationSettings> sRestoreWithChildren(StreamIn stream, ref List<SoftBodySharedSettings> sharedSettingsMap, ref List<PhysicsMaterial> materialMap, ref List<GroupFilter> groupFilterMap)
+	public static Result<SoftBodyCreationSettings> RestoreWithChildren(StreamIn stream, ref List<SoftBodySharedSettings> sharedSettingsMap, ref List<PhysicsMaterial> materialMap, ref List<GroupFilter> groupFilterMap)
 	{
 		Result<SoftBodyCreationSettings> result = new();
 
@@ -119,7 +119,7 @@ public struct SoftBodyCreationSettings
 		}
 
 		// Read shared settings
-		Result<SoftBodySharedSettings> settingsResult = SoftBodySharedSettings.sRestoreWithMaterials(stream, sharedSettingsMap, materialMap);
+		Result<SoftBodySharedSettings> settingsResult = SoftBodySharedSettings.RestoreWithMaterials(stream, sharedSettingsMap, materialMap);
 		if (settingsResult.HasError())
 		{
 			result.SetError(settingsResult.GetError());
@@ -150,13 +150,13 @@ public struct SoftBodyCreationSettings
 	/// Initial position of the soft body
 	/// </summary>
 	[Serialize(1)]
-	public RVec3 mPosition = RVec3.sZero();
+	public RVec3 mPosition = RVec3.Zero();
 
 	/// <summary>
 	/// Initial rotation of the soft body
 	/// </summary>
 	[Serialize(2)]
-	public Quat mRotation = Quat.sIdentity();
+	public Quat mRotation = Quat.Identity();
 
 	/// <summary>
 	/// User data value (can be used by application)

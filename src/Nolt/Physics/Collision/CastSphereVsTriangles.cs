@@ -30,7 +30,7 @@ public struct CastSphereVsTriangles
 
 		// Cast to sphere shape
 		JPH.Assert(shapeCast.mShape.GetSubType() == EShapeSubType.Sphere);
-		SphereShape sphere = JPH.sStaticCast<SphereShape>(shapeCast.mShape);
+		SphereShape sphere = JPH.StaticCast<SphereShape>(shapeCast.mShape);
 
 		// Scale the radius
 		_radius = sphere.GetRadius() * MathF.Abs(shapeCast.mScale.GetX()) + shapeCastSettings.mExtraConvexRadius;
@@ -84,7 +84,7 @@ public struct CastSphereVsTriangles
 					return;
 
 				// Generate contact point
-				Vec3 contactNormal = qLen > 0.0f ? q / qLen : Vec3.sAxisY();
+				Vec3 contactNormal = qLen > 0.0f ? q / qLen : Vec3.AxisY();
 				Vec3 contactPointA = q + contactNormal * penetrationDepth;
 				Vec3 contactPointB = q;
 				AddHitWithActiveEdgeDetection(v0, v1, v2, backFacing, triangleNormal, activeEdges, subShapeID2, 0.0f, contactPointA, contactPointB, contactNormal);
@@ -131,9 +131,9 @@ public struct CastSphereVsTriangles
 		fraction = RayCylinder(_direction, v2, v0, _radius) < fraction ? RayCylinder(_direction, v2, v0, _radius) : fraction;
 
 		// Test 3 vertices
-		fraction = RaySphere(Vec3.sZero(), _direction, v0, _radius) < fraction ? RaySphere(Vec3.sZero(), _direction, v0, _radius) : fraction;
-		fraction = RaySphere(Vec3.sZero(), _direction, v1, _radius) < fraction ? RaySphere(Vec3.sZero(), _direction, v1, _radius) : fraction;
-		fraction = RaySphere(Vec3.sZero(), _direction, v2, _radius) < fraction ? RaySphere(Vec3.sZero(), _direction, v2, _radius) : fraction;
+		fraction = RaySphere(Vec3.Zero(), _direction, v0, _radius) < fraction ? RaySphere(Vec3.Zero(), _direction, v0, _radius) : fraction;
+		fraction = RaySphere(Vec3.Zero(), _direction, v1, _radius) < fraction ? RaySphere(Vec3.Zero(), _direction, v1, _radius) : fraction;
+		fraction = RaySphere(Vec3.Zero(), _direction, v2, _radius) < fraction ? RaySphere(Vec3.Zero(), _direction, v2, _radius) : fraction;
 
 		// Check if we have a collision
 		JPH.Assert(fraction >= 0.0f);
@@ -187,7 +187,7 @@ public struct CastSphereVsTriangles
 		Vec3 contactNormalWorld = _centerOfMassTransform2.Multiply3x3(contactNormal);
 
 		// Its a hit, store the sub shape id's
-		ShapeCastResult result = new(fraction, contact_point_a, contact_point_b, contactNormalWorld, backFacing, _subShapeIDCreator1.GetID(), subShapeID2, TransformedShape.sGetBodyID(_collector.GetContext()));
+		ShapeCastResult result = new(fraction, contact_point_a, contact_point_b, contactNormalWorld, backFacing, _subShapeIDCreator1.GetID(), subShapeID2, TransformedShape.GetBodyID(_collector.GetContext()));
 
 		// Note: We don't gather faces here because that's only useful if both shapes have a face. Since the sphere always has only 1 contact point, the manifold is always a point.
 

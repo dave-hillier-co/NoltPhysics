@@ -35,8 +35,8 @@ public class StaticCompoundShapeSettings : CompoundShapeSettings
 			{
 				// If there's only 1 part we don't need a StaticCompoundShape
 				ref readonly SubShapeSettings s = ref CollectionsMarshal.AsSpan(mSubShapes)[0];
-				if (s.mPosition == Vec3.sZero()
-					&& s.mRotation == Quat.sIdentity())
+				if (s.mPosition == Vec3.Zero()
+					&& s.mRotation == Quat.Identity())
 				{
 					// No rotation or translation, we can use the shape directly
 					if (s.mShapePtr != null)
@@ -156,8 +156,8 @@ public class StaticCompoundShape : CompoundShape
 					shape.SetPositionCOM(shape.GetPositionCOM() - mCenterOfMass);
 
 					// Transform the shape's bounds into our local space
-					Mat44 transform = Mat44.sRotationTranslation(shape.GetRotation(), shape.GetPositionCOM());
-					AABox shapeBounds = shape.mShape.GetWorldSpaceBounds(transform, Vec3.sOne());
+					Mat44 transform = Mat44.RotationTranslation(shape.GetRotation(), shape.GetPositionCOM());
+					AABox shapeBounds = shape.mShape.GetWorldSpaceBounds(transform, Vec3.One());
 
 					// Store bounds and body index for tree construction
 					bounds[i] = shapeBounds;
@@ -182,7 +182,7 @@ public class StaticCompoundShape : CompoundShape
 					stack[0].mNodeIdx = nextNodeIdx++;
 					stack[0].mChildIdx = -1;
 					stack[0].mBounds = new AABox();
-					sPartition4(new Span<uint>(bodyIdx, (int)numSubshapes), new Span<AABox>(bounds, (int)numSubshapes), 0, (int)numSubshapes, stack[0].mSplit);
+					Partition4(new Span<uint>(bodyIdx, (int)numSubshapes), new Span<AABox>(bounds, (int)numSubshapes), 0, (int)numSubshapes, stack[0].mSplit);
 
 					for (;;)
 					{
@@ -245,7 +245,7 @@ public class StaticCompoundShape : CompoundShape
 								newStack.mNodeIdx = nextNodeIdx++;
 								newStack.mChildIdx = -1;
 								newStack.mBounds = new AABox();
-								sPartition4(new Span<uint>(bodyIdx, (int)numSubshapes), new Span<AABox>(bounds, (int)numSubshapes), low, high, newStack.mSplit);
+								Partition4(new Span<uint>(bodyIdx, (int)numSubshapes), new Span<AABox>(bounds, (int)numSubshapes), low, high, newStack.mSplit);
 							}
 						}
 					}
@@ -331,7 +331,7 @@ public class StaticCompoundShape : CompoundShape
 			SubShapeIDCreator shape2SubShapeId = mSubShapeIDCreator.PushID(subShapeIndex, mSubShapeBits);
 
 			// Transform the ray
-			Mat44 transform = Mat44.sInverseRotationTranslation(subShape.GetRotation(), subShape.GetPositionCOM());
+			Mat44 transform = Mat44.InverseRotationTranslation(subShape.GetRotation(), subShape.GetPositionCOM());
 			RayCast ray = mRay.Transformed(transform);
 			if (subShape.mShape.CastRay(ray, shape2SubShapeId, ref mHit))
 				mReturnValue = true;
@@ -428,7 +428,7 @@ public class StaticCompoundShape : CompoundShape
 			SubShapeIDCreator shape2SubShapeId = mSubShapeIDCreator.PushID(subShapeIndex, mSubShapeBits);
 
 			// Transform the ray
-			Mat44 transform = Mat44.sInverseRotationTranslation(subShape.GetRotation(), subShape.GetPositionCOM());
+			Mat44 transform = Mat44.InverseRotationTranslation(subShape.GetRotation(), subShape.GetPositionCOM());
 			RayCast ray = mRay.Transformed(transform);
 			subShape.mShape.CastRay(ray, mRayCastSettings, shape2SubShapeId, mCollector, mShapeFilter);
 		}
@@ -528,7 +528,7 @@ public class StaticCompoundShape : CompoundShape
 			SubShapeIDCreator shape2SubShapeId = mSubShapeIDCreator.PushID(subShapeIndex, mSubShapeBits);
 
 			// Transform the point
-			Mat44 transform = Mat44.sInverseRotationTranslation(subShape.GetRotation(), subShape.GetPositionCOM());
+			Mat44 transform = Mat44.InverseRotationTranslation(subShape.GetRotation(), subShape.GetPositionCOM());
 			subShape.mShape.CollidePoint(transform * mPoint, shape2SubShapeId, mCollector, mShapeFilter);
 		}
 
@@ -585,7 +585,7 @@ public class StaticCompoundShape : CompoundShape
 		public CollectTransformedShapes_Visitor(in AABox box, StaticCompoundShape shape, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale, in SubShapeIDCreator subShapeIDCreator, ref TransformedShapeCollector collector, ShapeFilter shapeFilter)
 		{
 			mBox = box;
-			mLocalBox = new OrientedBox(Mat44.sInverseRotationTranslation(rotation, positionCOM), box);
+			mLocalBox = new OrientedBox(Mat44.InverseRotationTranslation(rotation, positionCOM), box);
 			mPositionCOM = positionCOM;
 			mRotation = rotation;
 			mScale = scale;
@@ -721,17 +721,17 @@ public class StaticCompoundShape : CompoundShape
 	/// <summary>
 	/// Register shape functions with the registry
 	/// </summary>
-	public static unsafe void sRegister()
+	public static unsafe void Register()
 	{
-		ref ShapeFunctions f = ref ShapeFunctions.sGet(EShapeSubType.StaticCompound);
+		ref ShapeFunctions f = ref ShapeFunctions.Get(EShapeSubType.StaticCompound);
 		f.mConstruct = () => new StaticCompoundShape();
 		f.mColor = Color.Orange;
 
 		foreach (EShapeSubType s in AllSubShapeTypes)
 		{
-			CollisionDispatch.sRegisterCollideShape(EShapeSubType.StaticCompound, s, &sCollideCompoundVsShape);
-			CollisionDispatch.sRegisterCollideShape(s, EShapeSubType.StaticCompound, &sCollideShapeVsCompound);
-			CollisionDispatch.sRegisterCastShape(s, EShapeSubType.StaticCompound, &sCastShapeVsCompound);
+			CollisionDispatch.RegisterCollideShape(EShapeSubType.StaticCompound, s, &CollideCompoundVsShape);
+			CollisionDispatch.RegisterCollideShape(s, EShapeSubType.StaticCompound, &CollideShapeVsCompound);
+			CollisionDispatch.RegisterCastShape(s, EShapeSubType.StaticCompound, &CastShapeVsCompound);
 		}
 	}
 
@@ -828,7 +828,7 @@ public class StaticCompoundShape : CompoundShape
 	/// Sorts ioBodyIdx spatially into 2 groups. Second groups starts at ioBodyIdx + outMidPoint.
 	/// After the function returns ioBodyIdx and ioBounds will be shuffled
 	/// </summary>
-	private static void sPartition(Span<uint> bodyIdx, Span<AABox> bounds, out int midPoint)
+	private static void Partition(Span<uint> bodyIdx, Span<AABox> bounds, out int midPoint)
 	{
 		// Handle trivial case
 		if (bodyIdx.Length <= 4)
@@ -838,13 +838,13 @@ public class StaticCompoundShape : CompoundShape
 		}
 
 		// Calculate bounding box of box centers
-		Vec3 centerMin = Vec3.sReplicate(FLT_MAX);
-		Vec3 centerMax = Vec3.sReplicate(-FLT_MAX);
+		Vec3 centerMin = Vec3.Replicate(FLT_MAX);
+		Vec3 centerMax = Vec3.Replicate(-FLT_MAX);
 		for (int b = 0; b < bodyIdx.Length; ++b)
 		{
 			Vec3 center = bounds[b].GetCenter();
-			centerMin = Vec3.sMin(centerMin, center);
-			centerMax = Vec3.sMax(centerMax, center);
+			centerMin = Vec3.Min(centerMin, center);
+			centerMax = Vec3.Max(centerMax, center);
 		}
 
 		// Calculate split plane
@@ -891,20 +891,20 @@ public class StaticCompoundShape : CompoundShape
 	/// outSplit needs to be 5 ints long, when the function returns each group runs from outSplit[i] to (but excluding) outSplit[i + 1]
 	/// After the function returns ioBodyIdx and ioBounds will be shuffled
 	/// </summary>
-	private static void sPartition4(Span<uint> bodyIdx, Span<AABox> bounds, int begin, int end, Span<int> split)
+	private static void Partition4(Span<uint> bodyIdx, Span<AABox> bounds, int begin, int end, Span<int> split)
 	{
 		Span<uint> body_idx = bodyIdx[begin..end];
 		Span<AABox> nodeBounds = bounds[begin..end];
 		int number = end - begin;
 
 		// Partition entire range
-		sPartition(body_idx, nodeBounds, out split[2]);
+		Partition(body_idx, nodeBounds, out split[2]);
 
 		// Partition lower half
-		sPartition(body_idx.Slice(0, split[2]), nodeBounds.Slice(0, split[2]), out split[1]);
+		Partition(body_idx.Slice(0, split[2]), nodeBounds.Slice(0, split[2]), out split[1]);
 
 		// Partition upper half
-		sPartition(body_idx.Slice(split[2]), nodeBounds.Slice(split[2]), out split[3]);
+		Partition(body_idx.Slice(split[2]), nodeBounds.Slice(split[2]), out split[3]);
 
 		// Convert to proper range
 		split[0] = begin;
@@ -943,7 +943,7 @@ public class StaticCompoundShape : CompoundShape
 
 			// Convert bounding box of 2 into space of 1
 			mBoundsOf2InSpaceOf1 = shape2.GetLocalBounds().Scaled(scale2).Transformed(transform2To1);
-			mBoundsOf2InSpaceOf1.ExpandBy(Vec3.sReplicate(collideShapeSettings.mMaxSeparationDistance));
+			mBoundsOf2InSpaceOf1.ExpandBy(Vec3.Replicate(collideShapeSettings.mMaxSeparationDistance));
 		}
 
 		/// <summary>
@@ -978,7 +978,7 @@ public class StaticCompoundShape : CompoundShape
 			// Create ID for sub shape
 			SubShapeIDCreator shape1SubShapeId = mSubShapeIDCreator1.PushID(subShapeIndex, mSubShapeBits);
 
-			CollisionDispatch.sCollideShapeVsShape(subShape.mShape, mShape2, subShape.TransformScale(mScale1), mScale2, transform1, mTransform2, shape1SubShapeId, mSubShapeIDCreator2, mCollideShapeSettings, mCollector, mShapeFilter);
+			CollisionDispatch.CollideShapeVsShape(subShape.mShape, mShape2, subShape.TransformScale(mScale1), mScale2, transform1, mTransform2, shape1SubShapeId, mSubShapeIDCreator2, mCollideShapeSettings, mCollector, mShapeFilter);
 		}
 
 		public ref readonly CollideShapeSettings mCollideShapeSettings;
@@ -1018,10 +1018,10 @@ public class StaticCompoundShape : CompoundShape
 	/// Helper functions called by CollisionDispatch
 	/// </summary>
 	[System.Runtime.CompilerServices.SkipLocalsInit]
-	private static void sCollideCompoundVsShape(Shape inShape1, Shape shape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
+	private static void CollideCompoundVsShape(Shape inShape1, Shape shape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		JPH.Assert(inShape1.GetSubType() == EShapeSubType.StaticCompound);
-		StaticCompoundShape shape1 = JPH.sStaticCast<StaticCompoundShape>(inShape1);
+		StaticCompoundShape shape1 = JPH.StaticCast<StaticCompoundShape>(inShape1);
 
 		// Port: constructed in place with Init, a constructor call leaves a 256 byte copy of the visitor in the caller
 		scoped sCollideCompoundVsShape_Visitor visitor = default;
@@ -1058,7 +1058,7 @@ public class StaticCompoundShape : CompoundShape
 
 			// Convert bounding box of 1 into space of 2
 			mBoundsOf1InSpaceOf2 = shape1.GetLocalBounds().Scaled(scale1).Transformed(transform1To2);
-			mBoundsOf1InSpaceOf2.ExpandBy(Vec3.sReplicate(collideShapeSettings.mMaxSeparationDistance));
+			mBoundsOf1InSpaceOf2.ExpandBy(Vec3.Replicate(collideShapeSettings.mMaxSeparationDistance));
 		}
 
 		/// <summary>
@@ -1093,7 +1093,7 @@ public class StaticCompoundShape : CompoundShape
 			// Get world transform of 2
 			Mat44 transform2 = mTransform2 * subShape.GetLocalTransformNoScale(mScale2);
 
-			CollisionDispatch.sCollideShapeVsShape(mShape1, subShape.mShape, mScale1, subShape.TransformScale(mScale2), mTransform1, transform2, mSubShapeIDCreator1, shape2SubShapeId, mCollideShapeSettings, mCollector, mShapeFilter);
+			CollisionDispatch.CollideShapeVsShape(mShape1, subShape.mShape, mScale1, subShape.TransformScale(mScale2), mTransform1, transform2, mSubShapeIDCreator1, shape2SubShapeId, mCollideShapeSettings, mCollector, mShapeFilter);
 		}
 
 		public ref readonly CollideShapeSettings mCollideShapeSettings;
@@ -1134,10 +1134,10 @@ public class StaticCompoundShape : CompoundShape
 	/// Helper functions called by CollisionDispatch
 	/// </summary>
 	[System.Runtime.CompilerServices.SkipLocalsInit]
-	private static void sCollideShapeVsCompound(Shape shape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
+	private static void CollideShapeVsCompound(Shape shape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		JPH.Assert(inShape2.GetSubType() == EShapeSubType.StaticCompound);
-		StaticCompoundShape shape2 = JPH.sStaticCast<StaticCompoundShape>(inShape2);
+		StaticCompoundShape shape2 = JPH.StaticCast<StaticCompoundShape>(inShape2);
 
 		// Port: constructed in place with Init, a constructor call leaves a 256 byte copy of the visitor in the caller
 		scoped sCollideShapeVsCompound_Visitor visitor = default;
@@ -1163,7 +1163,7 @@ public class StaticCompoundShape : CompoundShape
 		public void Init(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, StaticCompoundShape shape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 		{
 			mBoxCenter = shapeCast.mShapeWorldBounds.GetCenter();
-			mBoxExtent = shapeCast.mShapeWorldBounds.GetExtent() + Vec3.sReplicate(shapeCastSettings.mExtraConvexRadius);
+			mBoxExtent = shapeCast.mShapeWorldBounds.GetExtent() + Vec3.Replicate(shapeCastSettings.mExtraConvexRadius);
 			mScale = scale;
 			mShapeFilter = shapeFilter;
 			mCollector = collector;
@@ -1211,7 +1211,7 @@ public class StaticCompoundShape : CompoundShape
 			SubShapeIDCreator shape2SubShapeId = mSubShapeIDCreator2.PushID(subShapeIndex, mSubShapeBits);
 
 			// Calculate the local transform for this sub shape
-			Mat44 localTransform = Mat44.sRotationTranslation(subShape.GetRotation(), mScale * subShape.GetPositionCOM());
+			Mat44 localTransform = Mat44.RotationTranslation(subShape.GetRotation(), mScale * subShape.GetPositionCOM());
 
 			// Transform the center of mass of 2
 			Mat44 centerOfMassTransform2 = mCenterOfMassTransform2 * localTransform;
@@ -1219,7 +1219,7 @@ public class StaticCompoundShape : CompoundShape
 			// Transform the shape cast
 			ShapeCast shapeCast = mShapeCast.PostTransformed(localTransform.InversedRotationTranslation());
 
-			CollisionDispatch.sCastShapeVsShapeLocalSpace(shapeCast, mShapeCastSettings, subShape.mShape, subShape.TransformScale(mScale), mShapeFilter, centerOfMassTransform2, mSubShapeIDCreator1, shape2SubShapeId, mCollector);
+			CollisionDispatch.CastShapeVsShapeLocalSpace(shapeCast, mShapeCastSettings, subShape.mShape, subShape.TransformScale(mScale), mShapeFilter, centerOfMassTransform2, mSubShapeIDCreator1, shape2SubShapeId, mCollector);
 		}
 
 		public RayInvDirection mInvDirection;
@@ -1265,10 +1265,10 @@ public class StaticCompoundShape : CompoundShape
 	/// Helper functions called by CollisionDispatch
 	/// </summary>
 	[System.Runtime.CompilerServices.SkipLocalsInit]
-	private static void sCastShapeVsCompound(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
+	private static void CastShapeVsCompound(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
 		JPH.Assert(inShape.GetSubType() == EShapeSubType.StaticCompound);
-		StaticCompoundShape shape = JPH.sStaticCast<StaticCompoundShape>(inShape);
+		StaticCompoundShape shape = JPH.StaticCast<StaticCompoundShape>(inShape);
 
 		// Port: constructed in place with Init, a constructor call leaves a copy of the visitor in the caller
 		scoped sCastShapeVsCompound_Visitor visitor = default;
@@ -1315,13 +1315,13 @@ public class StaticCompoundShape : CompoundShape
 					ref readonly Node node = ref Unsafe.Add(ref nodes0, (int)nodeProperties);
 
 					// Unpack bounds
-					UVec4 boundsMinxy = UVec4.sLoadInt4(MemoryMarshal.Cast<Node, uint32>(MemoryMarshal.CreateReadOnlySpan(in node, 1)).Slice(0, 4));
+					UVec4 boundsMinxy = UVec4.LoadInt4(MemoryMarshal.Cast<Node, uint32>(MemoryMarshal.CreateReadOnlySpan(in node, 1)).Slice(0, 4));
 					HalfFloatConversion.ToFloatLowerUpper(boundsMinxy, out Vec4 boundsMinx, out Vec4 boundsMiny);
 
-					UVec4 boundsMinzmaxx = UVec4.sLoadInt4(MemoryMarshal.Cast<Node, uint32>(MemoryMarshal.CreateReadOnlySpan(in node, 1)).Slice(4, 4));
+					UVec4 boundsMinzmaxx = UVec4.LoadInt4(MemoryMarshal.Cast<Node, uint32>(MemoryMarshal.CreateReadOnlySpan(in node, 1)).Slice(4, 4));
 					HalfFloatConversion.ToFloatLowerUpper(boundsMinzmaxx, out Vec4 boundsMinz, out Vec4 boundsMaxx);
 
-					UVec4 boundsMaxyz = UVec4.sLoadInt4(MemoryMarshal.Cast<Node, uint32>(MemoryMarshal.CreateReadOnlySpan(in node, 1)).Slice(8, 4));
+					UVec4 boundsMaxyz = UVec4.LoadInt4(MemoryMarshal.Cast<Node, uint32>(MemoryMarshal.CreateReadOnlySpan(in node, 1)).Slice(8, 4));
 					HalfFloatConversion.ToFloatLowerUpper(boundsMaxyz, out Vec4 boundsMaxy, out Vec4 boundsMaxz);
 
 					// Load properties for 4 children

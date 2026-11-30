@@ -72,21 +72,21 @@ public sealed class SixDOFConstraintSettings : TwoBodyConstraintSettings
 	/// Body 1 constraint reference frame (space determined by mSpace)
 	/// </summary>
 	[Serialize(1)]
-	public RVec3 mPosition1 = RVec3.sZero();
+	public RVec3 mPosition1 = RVec3.Zero();
 	[Serialize(2)]
-	public Vec3 mAxisX1 = Vec3.sAxisX();
+	public Vec3 mAxisX1 = Vec3.AxisX();
 	[Serialize(3)]
-	public Vec3 mAxisY1 = Vec3.sAxisY();
+	public Vec3 mAxisY1 = Vec3.AxisY();
 
 	/// <summary>
 	/// Body 2 constraint reference frame (space determined by mSpace)
 	/// </summary>
 	[Serialize(4)]
-	public RVec3 mPosition2 = RVec3.sZero();
+	public RVec3 mPosition2 = RVec3.Zero();
 	[Serialize(5)]
-	public Vec3 mAxisX2 = Vec3.sAxisX();
+	public Vec3 mAxisX2 = Vec3.AxisX();
 	[Serialize(6)]
-	public Vec3 mAxisY2 = Vec3.sAxisY();
+	public Vec3 mAxisY2 = Vec3.AxisY();
 
 	/// <summary>
 	/// Friction settings.
@@ -261,14 +261,14 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 		Quat constraintBody1ToWorld = rotation1 * _constraintToBody1;
 
 		// Store world space axis of constraint space
-		Mat44 translationAxisMat = Mat44.sRotation(constraintBody1ToWorld);
+		Mat44 translationAxisMat = Mat44.Rotation(constraintBody1ToWorld);
 		for (int i = 0; i < 3; ++i)
 			_translationAxis[i] = translationAxisMat.GetColumn3((uint)i);
 
 		if (IsTranslationFullyConstrained())
 		{
 			// All translation locked: Setup point constraint
-			_pointConstraintPart.CalculateConstraintProperties(mBody1, Mat44.sRotation(rotation1), _localSpacePosition1, mBody2, Mat44.sRotation(rotation2), _localSpacePosition2);
+			_pointConstraintPart.CalculateConstraintProperties(mBody1, Mat44.Rotation(rotation1), _localSpacePosition1, mBody2, Mat44.Rotation(rotation2), _localSpacePosition2);
 		}
 		else if (IsTranslationConstrained() || _translationMotorActive)
 		{
@@ -357,7 +357,7 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 		if (IsRotationFullyConstrained())
 		{
 			// All rotation locked: Setup rotation constraint
-			_rotationConstraintPart.CalculateConstraintProperties(mBody1, Mat44.sRotation(rotation1), mBody2, Mat44.sRotation(rotation2));
+			_rotationConstraintPart.CalculateConstraintProperties(mBody1, Mat44.Rotation(rotation1), mBody2, Mat44.Rotation(rotation2));
 		}
 		else if (IsRotationConstrained() || _rotationMotorActive)
 		{
@@ -374,7 +374,7 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 			if (_rotationMotorActive)
 			{
 				// Calculate rotation motor axis
-				Mat44 wsAxis = Mat44.sRotation(constraintBody2ToWorld);
+				Mat44 wsAxis = Mat44.Rotation(constraintBody2ToWorld);
 				for (int i = 0; i < 3; ++i)
 					_rotationAxis[i] = wsAxis.GetColumn3((uint)i);
 
@@ -405,25 +405,25 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 				Quat projectedDiff = _rotationPositionMotorActive switch
 				{
 					// Keep only rotation around X
-					0b001 => diff.GetTwist(Vec3.sAxisX()),
+					0b001 => diff.GetTwist(Vec3.AxisX()),
 
 					// Keep only rotation around Y
-					0b010 => diff.GetTwist(Vec3.sAxisY()),
+					0b010 => diff.GetTwist(Vec3.AxisY()),
 
 					// Keep only rotation around Z
-					0b100 => diff.GetTwist(Vec3.sAxisZ()),
+					0b100 => diff.GetTwist(Vec3.AxisZ()),
 
 					// Remove rotation around Z
 					// q = swing_xy * twist_z <=> swing_xy = q * twist_z^*
-					0b011 => diff * diff.GetTwist(Vec3.sAxisZ()).Conjugated(),
+					0b011 => diff * diff.GetTwist(Vec3.AxisZ()).Conjugated(),
 
 					// Remove rotation around Y
 					// q = swing_xz * twist_y <=> swing_xz = q * twist_y^*
-					0b101 => diff * diff.GetTwist(Vec3.sAxisY()).Conjugated(),
+					0b101 => diff * diff.GetTwist(Vec3.AxisY()).Conjugated(),
 
 					// Remove rotation around X
 					// q = swing_yz * twist_x <=> swing_yz = q * twist_x^*
-					0b110 => diff * diff.GetTwist(Vec3.sAxisX()).Conjugated(),
+					0b110 => diff * diff.GetTwist(Vec3.AxisX()).Conjugated(),
 
 					// 0b111 and all motors off (handled here but the results are unused): keep entire rotation
 					_ => diff,
@@ -616,11 +616,11 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 			// Definition of initial orientation r0: q2 = q1 r0
 			// Initial rotation (see: GetRotationInConstraintSpace): q2 = q1 c1 c2^-1
 			// So: r0^-1 = (c1 c2^-1)^-1 = c2 * c1^-1
-			Quat constraintToBody1 = _constraintToBody1 * Quat.sEulerAngles(GetRotationLimitsMin());
+			Quat constraintToBody1 = _constraintToBody1 * Quat.EulerAngles(GetRotationLimitsMin());
 			Quat invInitialOrientation = _constraintToBody2 * constraintToBody1.Conjugated();
 
 			// Solve rotation violations
-			_rotationConstraintPart.CalculateConstraintProperties(mBody1, Mat44.sRotation(mBody1.GetRotation()), mBody2, Mat44.sRotation(mBody2.GetRotation()));
+			_rotationConstraintPart.CalculateConstraintProperties(mBody1, Mat44.Rotation(mBody1.GetRotation()), mBody2, Mat44.Rotation(mBody2.GetRotation()));
 			impulse |= _rotationConstraintPart.SolvePositionConstraint(mBody1, mBody2, invInitialOrientation, baumgarte);
 		}
 		else if (IsRotationConstrained())
@@ -637,7 +637,7 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 		{
 			// Translation locked: Solve point constraint
 			Vec3 localSpacePosition1 = _localSpacePosition1 + _constraintToBody1 * GetTranslationLimitsMin();
-			_pointConstraintPart.CalculateConstraintProperties(mBody1, Mat44.sRotation(mBody1.GetRotation()), localSpacePosition1, mBody2, Mat44.sRotation(mBody2.GetRotation()), _localSpacePosition2);
+			_pointConstraintPart.CalculateConstraintProperties(mBody1, Mat44.Rotation(mBody1.GetRotation()), localSpacePosition1, mBody2, Mat44.Rotation(mBody2.GetRotation()), _localSpacePosition2);
 			impulse |= _pointConstraintPart.SolvePositionConstraint(mBody1, mBody2, baumgarte);
 		}
 		else if (IsTranslationConstrained())
@@ -697,7 +697,7 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 		Quat rotation2 = mBody2.GetRotation() * _constraintToBody2;
 
 		// Draw constraint orientation
-		renderer.DrawCoordinateSystem(RMat44.sRotationTranslation(rotation1, position1), _drawConstraintSize);
+		renderer.DrawCoordinateSystem(RMat44.RotationTranslation(rotation1, position1), _drawConstraintSize);
 
 		if ((IsRotationConstrained() || _rotationPositionMotorActive != 0) && !IsRotationFullyConstrained())
 		{
@@ -718,18 +718,18 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 			renderer.DrawLine(position1, position1 + _drawConstraintSize * (rotation1 * mSwing).RotateAxisX(), Color.Yellow);
 
 		// Draw target angular velocity
-		Vec3 targetAngularVelocity = Vec3.sZero();
+		Vec3 targetAngularVelocity = Vec3.Zero();
 		for (int i = 0; i < 3; ++i)
 			if (IsVelocityMotor(_motorState[(int)SixDOFConstraintSettings.EAxis.RotationX + i]))
 				targetAngularVelocity.SetComponent((uint)i, _targetAngularVelocity[(uint)i]);
-		if (targetAngularVelocity != Vec3.sZero())
+		if (targetAngularVelocity != Vec3.Zero())
 			renderer.DrawArrow(position1, position1 + rotation2 * targetAngularVelocity, Color.Red, 0.1f);
 	}
 
 	public override void DrawConstraintLimits(DebugRenderer renderer)
 	{
 		// Get matrix that transforms from constraint space to world space
-		RMat44 constraintBody1ToWorld = RMat44.sRotationTranslation(mBody1.GetRotation() * _constraintToBody1, mBody1.GetCenterOfMassTransform() * _localSpacePosition1);
+		RMat44 constraintBody1ToWorld = RMat44.RotationTranslation(mBody1.GetRotation() * _constraintToBody1, mBody1.GetCenterOfMassTransform() * _localSpacePosition1);
 
 		// Draw limits
 		if (_swingTwistConstraintPart.GetSwingType() == ESwingType.Pyramid)
@@ -807,8 +807,8 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 	}
 
 	// See: TwoBodyConstraint
-	public override Mat44 GetConstraintToBody1Matrix() => Mat44.sRotationTranslation(_constraintToBody1, _localSpacePosition1);
-	public override Mat44 GetConstraintToBody2Matrix() => Mat44.sRotationTranslation(_constraintToBody2, _localSpacePosition2);
+	public override Mat44 GetConstraintToBody1Matrix() => Mat44.RotationTranslation(_constraintToBody1, _localSpacePosition1);
+	public override Mat44 GetConstraintToBody2Matrix() => Mat44.RotationTranslation(_constraintToBody2, _localSpacePosition2);
 
 	/// <summary>
 	/// Update the translation limits for this constraint
@@ -847,10 +847,10 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 	/// </summary>
 	public float GetLimitsMin(SixDOFConstraintSettings.EAxis axis) => _limitMin[(int)axis];
 	public float GetLimitsMax(SixDOFConstraintSettings.EAxis axis) => _limitMax[(int)axis];
-	public Vec3 GetTranslationLimitsMin() => Vec3.sLoadFloat3Unsafe(Unsafe.As<float, Float3>(ref _limitMin[(int)SixDOFConstraintSettings.EAxis.TranslationX]));
-	public Vec3 GetTranslationLimitsMax() => Vec3.sLoadFloat3Unsafe(Unsafe.As<float, Float3>(ref _limitMax[(int)SixDOFConstraintSettings.EAxis.TranslationX]));
-	public Vec3 GetRotationLimitsMin() => Vec3.sLoadFloat3Unsafe(Unsafe.As<float, Float3>(ref _limitMin[(int)SixDOFConstraintSettings.EAxis.RotationX]));
-	public Vec3 GetRotationLimitsMax() => Vec3.sLoadFloat3Unsafe(Unsafe.As<float, Float3>(ref _limitMax[(int)SixDOFConstraintSettings.EAxis.RotationX]));
+	public Vec3 GetTranslationLimitsMin() => Vec3.LoadFloat3Unsafe(Unsafe.As<float, Float3>(ref _limitMin[(int)SixDOFConstraintSettings.EAxis.TranslationX]));
+	public Vec3 GetTranslationLimitsMax() => Vec3.LoadFloat3Unsafe(Unsafe.As<float, Float3>(ref _limitMax[(int)SixDOFConstraintSettings.EAxis.TranslationX]));
+	public Vec3 GetRotationLimitsMin() => Vec3.LoadFloat3Unsafe(Unsafe.As<float, Float3>(ref _limitMin[(int)SixDOFConstraintSettings.EAxis.RotationX]));
+	public Vec3 GetRotationLimitsMax() => Vec3.LoadFloat3Unsafe(Unsafe.As<float, Float3>(ref _limitMax[(int)SixDOFConstraintSettings.EAxis.RotationX]));
 
 	/// <summary>
 	/// Check which axis are fixed/free
@@ -1143,10 +1143,10 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 
 	// Motor controls
 	private readonly EMotorState[] _motorState = new EMotorState[(int)SixDOFConstraintSettings.EAxis.Num] { EMotorState.Off, EMotorState.Off, EMotorState.Off, EMotorState.Off, EMotorState.Off, EMotorState.Off };
-	private Vec3 _targetVelocity = Vec3.sZero();
-	private Vec3 _targetAngularVelocity = Vec3.sZero();
-	private Vec3 _targetPosition = Vec3.sZero();
-	private Quat _targetOrientation = Quat.sIdentity();
+	private Vec3 _targetVelocity = Vec3.Zero();
+	private Vec3 _targetAngularVelocity = Vec3.Zero();
+	private Vec3 _targetPosition = Vec3.Zero();
+	private Quat _targetOrientation = Quat.Identity();
 
 	// RUN TIME PROPERTIES FOLLOW
 

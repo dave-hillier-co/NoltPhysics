@@ -34,7 +34,7 @@ public class BroadPhaseLayerInterfaceMask : BroadPhaseLayerInterface
 	public override BroadPhaseLayer GetBroadPhaseLayer(ObjectLayer layer)
 	{
 		// Try to find the first broadphase layer that matches
-		uint32 group = ObjectLayerPairFilterMask.sGetGroup(layer);
+		uint32 group = ObjectLayerPairFilterMask.GetGroup(layer);
 		for (int i = 0; i < _mapping.Count; i++)
 		{
 			Mapping m = _mapping[i];
@@ -51,7 +51,7 @@ public class BroadPhaseLayerInterfaceMask : BroadPhaseLayerInterface
 	/// </summary>
 	public bool ShouldCollide(ObjectLayer layer1, BroadPhaseLayer layer2)
 	{
-		uint32 mask = ObjectLayerPairFilterMask.sGetMask(layer1);
+		uint32 mask = ObjectLayerPairFilterMask.GetMask(layer1);
 		ref Mapping m = ref CollectionsMarshal.AsSpan(_mapping)[(uint8)layer2];
 		return Unsafe.AreSame(ref m, ref CollectionsMarshal.AsSpan(_mapping)[^1]) // Last layer may collide with anything
 			|| (m.mGroupsToInclude & mask) != 0; // Mask allows it to collide with objects that could reside in this layer

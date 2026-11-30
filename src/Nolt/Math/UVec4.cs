@@ -103,7 +103,7 @@ public struct UVec4
 	/// Vector with all zeros
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 sZero()
+	public static UVec4 Zero()
 	{
 #if JPH_USE_SSE
 		{
@@ -124,7 +124,7 @@ public struct UVec4
 	/// Replicate int inV across all components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 sReplicate(uint32 v)
+	public static UVec4 Replicate(uint32 v)
 	{
 #if JPH_USE_SSE
 		{
@@ -145,7 +145,7 @@ public struct UVec4
 	/// Load 1 int from memory and place it in the X component, zeros Y, Z and W
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 sLoadInt(in uint32 v)
+	public static UVec4 LoadInt(in uint32 v)
 	{
 #if JPH_USE_SSE
 		{
@@ -166,7 +166,7 @@ public struct UVec4
 	/// Load 4 ints from memory
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 sLoadInt4(ReadOnlySpan<uint32> v)
+	public static UVec4 LoadInt4(ReadOnlySpan<uint32> v)
 	{
 #if JPH_USE_SSE
 		{
@@ -187,7 +187,7 @@ public struct UVec4
 	/// Load 4 ints from memory, aligned to 16 bytes
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 sLoadInt4Aligned(ReadOnlySpan<uint32> v)
+	public static UVec4 LoadInt4Aligned(ReadOnlySpan<uint32> v)
 	{
 #if JPH_USE_SSE
 		{
@@ -210,7 +210,7 @@ public struct UVec4
 	// Port: pointer overload for callers that already hold a pointer (the triangle codec); the source gathers with
 	// raw loads, the span overload pays two bounds checks per lane (24 gathers per decoded block of 4 triangles).
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static unsafe UVec4 sGatherInt4(uint32* inBase, UVec4Arg offsets, int Scale)
+	public static unsafe UVec4 GatherInt4(uint32* inBase, UVec4Arg offsets, int Scale)
 	{
 #if JPH_USE_AVX2
 		{
@@ -232,7 +232,7 @@ public struct UVec4
 	/// Gather 4 ints from memory at inBase + inOffsets[i] * Scale
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 sGatherInt4(ReadOnlySpan<uint32> inBase, UVec4Arg offsets, int Scale)
+	public static UVec4 GatherInt4(ReadOnlySpan<uint32> inBase, UVec4Arg offsets, int Scale)
 	{
 #if JPH_USE_AVX2
 		{
@@ -260,7 +260,7 @@ public struct UVec4
 	/// Return the minimum value of each of the components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 sMin(UVec4Arg v1, UVec4Arg v2)
+	public static UVec4 Min(UVec4Arg v1, UVec4Arg v2)
 	{
 #if JPH_USE_SSE4_1
 		{
@@ -284,7 +284,7 @@ public struct UVec4
 	/// Return the maximum of each of the components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 sMax(UVec4Arg v1, UVec4Arg v2)
+	public static UVec4 Max(UVec4Arg v1, UVec4Arg v2)
 	{
 #if JPH_USE_SSE4_1
 		{
@@ -332,7 +332,7 @@ public struct UVec4
 	/// Component wise select, returns inNotSet when highest bit of inControl = 0 and inSet when highest bit of inControl = 1
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 sSelect(UVec4Arg notSet, UVec4Arg set, UVec4Arg control)
+	public static UVec4 Select(UVec4Arg notSet, UVec4Arg set, UVec4Arg control)
 	{
 #if JPH_USE_SSE4_1
 		{
@@ -361,7 +361,7 @@ public struct UVec4
 	/// Logical or (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 sOr(UVec4Arg v1, UVec4Arg v2)
+	public static UVec4 Or(UVec4Arg v1, UVec4Arg v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -385,7 +385,7 @@ public struct UVec4
 	/// Logical xor (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 sXor(UVec4Arg v1, UVec4Arg v2)
+	public static UVec4 Xor(UVec4Arg v1, UVec4Arg v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -409,7 +409,7 @@ public struct UVec4
 	/// Logical and (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 sAnd(UVec4Arg v1, UVec4Arg v2)
+	public static UVec4 And(UVec4Arg v1, UVec4Arg v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -433,7 +433,7 @@ public struct UVec4
 	/// Logical not (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 sNot(UVec4Arg v1)
+	public static UVec4 Not(UVec4Arg v1)
 	{
 #if JPH_USE_AVX512
 		{
@@ -441,7 +441,7 @@ public struct UVec4
 		}
 #elif JPH_USE_SSE
 		{
-			return sXor(v1, sReplicate(0xffffffff));
+			return Xor(v1, Replicate(0xffffffff));
 		}
 #elif JPH_USE_NEON
 		{
@@ -460,16 +460,16 @@ public struct UVec4
 	/// I.e. if inValue = (true, false, true, false) and inIndex = (1, 2, 3, 4) the function returns (1, 3, 4, 4).
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 sSort4True(UVec4Arg value, UVec4Arg index)
+	public static UVec4 Sort4True(UVec4Arg value, UVec4Arg index)
 	{
 		// If inValue.z is false then shift W to Z
-		UVec4 v = UVec4.sSelect(index.Swizzle(SWIZZLE_X, SWIZZLE_Y, SWIZZLE_W, SWIZZLE_W), index, value.SplatZ());
+		UVec4 v = UVec4.Select(index.Swizzle(SWIZZLE_X, SWIZZLE_Y, SWIZZLE_W, SWIZZLE_W), index, value.SplatZ());
 
 		// If inValue.y is false then shift Z and further to Y and further
-		v = UVec4.sSelect(v.Swizzle(SWIZZLE_X, SWIZZLE_Z, SWIZZLE_W, SWIZZLE_W), v, value.SplatY());
+		v = UVec4.Select(v.Swizzle(SWIZZLE_X, SWIZZLE_Z, SWIZZLE_W, SWIZZLE_W), v, value.SplatY());
 
 		// If inValue.x is false then shift X and further to Y and further
-		v = UVec4.sSelect(v.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_W, SWIZZLE_W), v, value.SplatX());
+		v = UVec4.Select(v.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_W, SWIZZLE_W), v, value.SplatX());
 
 		return v;
 	}
@@ -807,7 +807,7 @@ public struct UVec4
 		}
 #else
 		{
-			return UVec4.sReplicate(mValue.GetElement(0) * v2.mValue.GetElement(0) + mValue.GetElement(1) * v2.mValue.GetElement(1) + mValue.GetElement(2) * v2.mValue.GetElement(2) + mValue.GetElement(3) * v2.mValue.GetElement(3));
+			return UVec4.Replicate(mValue.GetElement(0) * v2.mValue.GetElement(0) + mValue.GetElement(1) * v2.mValue.GetElement(1) + mValue.GetElement(2) * v2.mValue.GetElement(2) + mValue.GetElement(3) * v2.mValue.GetElement(3));
 		}
 #endif
 	}
@@ -1197,7 +1197,7 @@ public struct UVec4
 		}
 #else
 		{
-			UVec4 result = UVec4.sZero();
+			UVec4 result = UVec4.Zero();
 			for (int i = 0; i < count; i++)
 				result.mValue = result.mValue.WithElement(i, mValue.GetElement(i + 4 - count));
 			return result;

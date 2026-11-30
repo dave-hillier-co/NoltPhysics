@@ -155,11 +155,11 @@ public class ShapeFunctions
 	public Color mColor = Color.Black;
 
 	/// <summary>Get an entry in the registry for a particular sub type</summary>
-	public static ref ShapeFunctions sGet(EShapeSubType subType) => ref s_registry[(int)subType];
+	public static ref ShapeFunctions Get(EShapeSubType subType) => ref s_registry[(int)subType];
 
-	private static readonly ShapeFunctions[] s_registry = sCreateRegistry();
+	private static readonly ShapeFunctions[] s_registry = CreateRegistry();
 
-	private static ShapeFunctions[] sCreateRegistry()
+	private static ShapeFunctions[] CreateRegistry()
 	{
 		ShapeFunctions[] registry = new ShapeFunctions[JPH.NumSubShapeTypes];
 		for (int i = 0; i < registry.Length; ++i)
@@ -204,7 +204,7 @@ public abstract class Shape
 	public virtual bool MustBeStatic() => false;
 
 	/// <summary>All shapes are centered around their center of mass. This function returns the center of mass position that needs to be applied to transform the shape to where it was created.</summary>
-	public virtual Vec3 GetCenterOfMass() => Vec3.sZero();
+	public virtual Vec3 GetCenterOfMass() => Vec3.Zero();
 
 	/// <summary>Get local bounding box including convex radius, this box is centered around the center of mass rather than the world transform</summary>
 	public abstract AABox GetLocalBounds();
@@ -380,7 +380,7 @@ public abstract class Shape
 		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
 			return;
 
-		TransformedShape ts = new((RVec3)positionCOM, rotation, this, TransformedShape.sGetBodyID(collector.GetContext()), subShapeIDCreator);
+		TransformedShape ts = new((RVec3)positionCOM, rotation, this, TransformedShape.GetBodyID(collector.GetContext()), subShapeIDCreator);
 		ts.SetShapeScale(scale);
 		collector.AddHit(ts);
 	}
@@ -413,7 +413,7 @@ public abstract class Shape
 	/// </summary>
 	public Result<Shape> ScaleShape(Vec3Arg inScale)
 	{
-		Vec3 unitScale = Vec3.sOne();
+		Vec3 unitScale = Vec3.One();
 
 		if (inScale.IsNearZero())
 		{
@@ -436,7 +436,7 @@ public abstract class Shape
 
 		// Collect the leaf shapes and their transforms
 		ScaleShape_Collector collector = new();
-		TransformShape(Mat44.sScale(inScale) * Mat44.sTranslation(GetCenterOfMass()), collector);
+		TransformShape(Mat44.Scale(inScale) * Mat44.Translation(GetCenterOfMass()), collector);
 
 		// Construct a compound shape
 		StaticCompoundShapeSettings compound = new();
@@ -503,7 +503,7 @@ public abstract class Shape
 	}
 
 	/// <summary>Creates a Shape of the correct type and restores its contents from the binary stream inStream.</summary>
-	public static Result<Shape> sRestoreFromBinaryState(StreamIn stream)
+	public static Result<Shape> RestoreFromBinaryState(StreamIn stream)
 	{
 		Result<Shape> result = new();
 
@@ -517,7 +517,7 @@ public abstract class Shape
 		}
 
 		// Construct and read the data of the shape
-		Shape shape = ShapeFunctions.sGet(shapeSubType).mConstruct();
+		Shape shape = ShapeFunctions.Get(shapeSubType).mConstruct();
 		shape.RestoreBinaryState(stream);
 		if (stream.IsEOF() || stream.IsFailed())
 		{
@@ -594,7 +594,7 @@ public abstract class Shape
 	/// <summary>
 	/// Restore a shape, all its children and materials. Pass in an empty map in ioShapeMap / ioMaterialMap or reuse the same map while reading multiple shapes from the same stream in order to restore duplicates.
 	/// </summary>
-	public static Result<Shape> sRestoreWithChildren(StreamIn stream, ref List<Shape> shapeMap, ref List<PhysicsMaterial> materialMap)
+	public static Result<Shape> RestoreWithChildren(StreamIn stream, ref List<Shape> shapeMap, ref List<PhysicsMaterial> materialMap)
 	{
 		Result<Shape> result = new();
 
@@ -622,7 +622,7 @@ public abstract class Shape
 		}
 
 		// Read the shape
-		result = sRestoreFromBinaryState(stream);
+		result = RestoreFromBinaryState(stream);
 		if (result.HasError())
 			return result;
 		JPH.Assert((uint32)shapeMap.Count == shapeId); // Assert that this is the next ID in the map
@@ -640,7 +640,7 @@ public abstract class Shape
 		subShapes.EnsureCapacity((int)len);
 		for (size_t i = 0; i < len; ++i)
 		{
-			Result<Shape> subShapeResult = sRestoreWithChildren(stream, ref shapeMap, ref materialMap);
+			Result<Shape> subShapeResult = RestoreWithChildren(stream, ref shapeMap, ref materialMap);
 			if (subShapeResult.HasError())
 				return subShapeResult;
 			subShapes.Add(subShapeResult.Get());
@@ -751,7 +751,7 @@ public abstract class Shape
 	}
 
 	/// <summary>A fallback version of CollidePoint that uses a ray cast and counts the number of hits to determine if the point is inside the shape. Odd number of hits means inside, even number of hits means outside.</summary>
-	protected static void sCollidePointUsingRayCast(Shape shape, Vec3Arg point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector ioCollector, ShapeFilter shapeFilter)
+	protected static void CollidePointUsingRayCast(Shape shape, Vec3Arg point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector ioCollector, ShapeFilter shapeFilter)
 	{
 		// First test if we're inside our bounding box
 		AABox bounds = shape.GetLocalBounds();
@@ -764,11 +764,11 @@ public abstract class Shape
 			settings.SetBackFaceMode(EBackFaceMode.CollideWithBackFaces);
 
 			// Cast a ray that's 10% longer than the height of our bounding box
-			shape.CastRay(new RayCast(point, 1.1f * bounds.GetSize().GetY() * Vec3.sAxisY()), settings, subShapeIDCreator, collector, shapeFilter);
+			shape.CastRay(new RayCast(point, 1.1f * bounds.GetSize().GetY() * Vec3.AxisY()), settings, subShapeIDCreator, collector, shapeFilter);
 
 			// Odd amount of hits means inside
 			if ((collector.mHitCount & 1) == 1)
-				ioCollector.AddHit(new CollidePointResult { mBodyID = TransformedShape.sGetBodyID(ioCollector.GetContext()), mSubShapeID2 = collector.mSubShapeID });
+				ioCollector.AddHit(new CollidePointResult { mBodyID = TransformedShape.GetBodyID(ioCollector.GetContext()), mSubShapeID2 = collector.mSubShapeID });
 		}
 	}
 

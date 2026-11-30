@@ -151,7 +151,7 @@ public class PhysicsScene
 	/// </summary>
 	public bool FixInvalidScales()
 	{
-		Vec3 unitScale = Vec3.sOne();
+		Vec3 unitScale = Vec3.One();
 
 		bool success = true;
 		foreach (BodyCreationSettings b in _bodies)
@@ -207,7 +207,7 @@ public class PhysicsScene
 	/// <summary>
 	/// Restore a saved scene from inStream
 	/// </summary>
-	public static Result<PhysicsScene> sRestoreFromBinaryState(StreamIn stream)
+	public static Result<PhysicsScene> RestoreFromBinaryState(StreamIn stream)
 	{
 		Result<PhysicsScene> result = new();
 
@@ -231,7 +231,7 @@ public class PhysicsScene
 		foreach (ref BodyCreationSettings b in CollectionsMarshal.AsSpan(scene._bodies))
 		{
 			// Read creation settings
-			Result<BodyCreationSettings> bcsResult = BodyCreationSettings.sRestoreWithChildren(stream, ref idToShape, ref idToMaterial, ref idToGroupFilter);
+			Result<BodyCreationSettings> bcsResult = BodyCreationSettings.RestoreWithChildren(stream, ref idToShape, ref idToMaterial, ref idToGroupFilter);
 			if (bcsResult.HasError())
 			{
 				result.SetError(bcsResult.GetError());
@@ -246,7 +246,7 @@ public class PhysicsScene
 		scene._constraints.Resize((int)len);
 		foreach (ref ConnectedConstraint cc in CollectionsMarshal.AsSpan(scene._constraints))
 		{
-			Result<ConstraintSettings> cResult = ConstraintSettings.sRestoreFromBinaryState(stream);
+			Result<ConstraintSettings> cResult = ConstraintSettings.RestoreFromBinaryState(stream);
 			if (cResult.HasError())
 			{
 				result.SetError(cResult.GetError());
@@ -264,7 +264,7 @@ public class PhysicsScene
 		foreach (ref SoftBodyCreationSettings b in CollectionsMarshal.AsSpan(scene._softBodies))
 		{
 			// Read creation settings
-			Result<SoftBodyCreationSettings> sbcsResult = SoftBodyCreationSettings.sRestoreWithChildren(stream, ref idToSettings, ref idToMaterial, ref idToGroupFilter);
+			Result<SoftBodyCreationSettings> sbcsResult = SoftBodyCreationSettings.RestoreWithChildren(stream, ref idToSettings, ref idToMaterial, ref idToGroupFilter);
 			if (sbcsResult.HasError())
 			{
 				result.SetError(sbcsResult.GetError());

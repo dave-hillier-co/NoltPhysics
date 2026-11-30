@@ -200,8 +200,8 @@ public struct AABBTreeToBuffer
 					}
 					else
 					{
-						childBoundsMin[(int)i] = Vec3.sZero();
-						childBoundsMax[(int)i] = Vec3.sZero();
+						childBoundsMin[(int)i] = Vec3.Zero();
+						childBoundsMax[(int)i] = Vec3.Zero();
 					}
 
 				// Start a new node

@@ -66,8 +66,8 @@ public class VectorTests
 	[Fact]
 	public void TestVectorAdd()
 	{
-		Vector_5 v1 = Vector_5.sZero();
-		Vector_5 v2 = Vector_5.sZero();
+		Vector_5 v1 = Vector_5.Zero();
+		Vector_5 v2 = Vector_5.Zero();
 		v1[0] = 1;
 		v2[0] = 2;
 		v1[4] = 5;

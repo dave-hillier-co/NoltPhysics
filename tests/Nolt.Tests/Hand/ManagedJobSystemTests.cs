@@ -92,7 +92,7 @@ public class ManagedJobSystemTests
 				waiters[i].Start();
 			}
 			foreach (JobSystem.JobHandle[] batch in handles)
-				JobSystem.JobHandle.sRemoveDependencies(batch);
+				JobSystem.JobHandle.RemoveDependencies(batch);
 			start.Set();
 			foreach (Thread waiter in waiters)
 				Xunit.Assert.True(waiter.Join(TimeSpan.FromSeconds(20)));

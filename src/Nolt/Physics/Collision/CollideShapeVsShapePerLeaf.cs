@@ -79,7 +79,7 @@ public static partial class JPH
 				{
 					// Use the leaf collector to collect max 1 hit for this pair and pass it on to ioCollector
 					LeafCollector collector = new();
-					CollisionDispatch.sCollideShapeVsShape(leaf1.mShape, leaf2.mShape, leaf1.mScale, leaf2.mScale, leaf1.mCenterOfMassTransform, leaf2.mCenterOfMassTransform, leaf1.mSubShapeIDCreator, leaf2.mSubShapeIDCreator, collideShapeSettings, collector, shapeFilter);
+					CollisionDispatch.CollideShapeVsShape(leaf1.mShape, leaf2.mShape, leaf1.mScale, leaf2.mScale, leaf1.mCenterOfMassTransform, leaf2.mCenterOfMassTransform, leaf1.mSubShapeIDCreator, leaf2.mSubShapeIDCreator, collideShapeSettings, collector, shapeFilter);
 					// HadHit and mHit are declared separately on AnyHitCollisionCollector and ClosestHitCollisionCollector, which share no base declaring them
 					if (collector is AnyHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> anyHit)
 					{

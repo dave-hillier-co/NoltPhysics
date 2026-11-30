@@ -54,7 +54,7 @@ public struct Matrix_2_2 : IMatrix
 			mCol[(int)c].SetZero();
 	}
 
-	public static Matrix_2_2 sZero()															{ Matrix_2_2 m = new(); m.SetZero(); return m; }
+	public static Matrix_2_2 Zero()															{ Matrix_2_2 m = new(); m.SetZero(); return m; }
 
 	/// <summary>
 	/// Check if this matrix consists of all zeros
@@ -81,12 +81,12 @@ public struct Matrix_2_2 : IMatrix
 			mCol[(int)rc].mF32[(int)rc] = 1.0f;
 	}
 
-	public static Matrix_2_2 sIdentity()														{ Matrix_2_2 m = new(); m.SetIdentity(); return m; }
+	public static Matrix_2_2 Identity()														{ Matrix_2_2 m = new(); m.SetIdentity(); return m; }
 
 	/// <summary>
 	/// Check if this matrix is identity
 	/// </summary>
-	public readonly bool IsIdentity() => this == sIdentity();
+	public readonly bool IsIdentity() => this == Identity();
 
 	/// <summary>
 	/// Diagonal matrix
@@ -101,7 +101,7 @@ public struct Matrix_2_2 : IMatrix
 			mCol[(int)rc].mF32[(int)rc] = v[rc];
 	}
 
-	public static Matrix_2_2 sDiagonal(in Vector_2 v)
+	public static Matrix_2_2 Diagonal(in Vector_2 v)
 	{
 		Matrix_2_2 m = new();
 		m.SetDiagonal(v);
@@ -350,7 +350,7 @@ public struct Matrix_3_3 : IMatrix
 			mCol[(int)c].SetZero();
 	}
 
-	public static Matrix_3_3 sZero()															{ Matrix_3_3 m = new(); m.SetZero(); return m; }
+	public static Matrix_3_3 Zero()															{ Matrix_3_3 m = new(); m.SetZero(); return m; }
 
 	/// <summary>
 	/// Check if this matrix consists of all zeros
@@ -377,12 +377,12 @@ public struct Matrix_3_3 : IMatrix
 			mCol[(int)rc].mF32[(int)rc] = 1.0f;
 	}
 
-	public static Matrix_3_3 sIdentity()														{ Matrix_3_3 m = new(); m.SetIdentity(); return m; }
+	public static Matrix_3_3 Identity()														{ Matrix_3_3 m = new(); m.SetIdentity(); return m; }
 
 	/// <summary>
 	/// Check if this matrix is identity
 	/// </summary>
-	public readonly bool IsIdentity() => this == sIdentity();
+	public readonly bool IsIdentity() => this == Identity();
 
 	/// <summary>
 	/// Diagonal matrix
@@ -397,7 +397,7 @@ public struct Matrix_3_3 : IMatrix
 			mCol[(int)rc].mF32[(int)rc] = v[rc];
 	}
 
-	public static Matrix_3_3 sDiagonal(in Vector_3 v)
+	public static Matrix_3_3 Diagonal(in Vector_3 v)
 	{
 		Matrix_3_3 m = new();
 		m.SetDiagonal(v);
@@ -672,7 +672,7 @@ public struct Matrix_3_4 : IMatrix
 			mCol[(int)c].SetZero();
 	}
 
-	public static Matrix_3_4 sZero()															{ Matrix_3_4 m = new(); m.SetZero(); return m; }
+	public static Matrix_3_4 Zero()															{ Matrix_3_4 m = new(); m.SetZero(); return m; }
 
 	/// <summary>
 	/// Check if this matrix consists of all zeros
@@ -699,12 +699,12 @@ public struct Matrix_3_4 : IMatrix
 			mCol[(int)rc].mF32[(int)rc] = 1.0f;
 	}
 
-	public static Matrix_3_4 sIdentity()														{ Matrix_3_4 m = new(); m.SetIdentity(); return m; }
+	public static Matrix_3_4 Identity()														{ Matrix_3_4 m = new(); m.SetIdentity(); return m; }
 
 	/// <summary>
 	/// Check if this matrix is identity
 	/// </summary>
-	public readonly bool IsIdentity() => this == sIdentity();
+	public readonly bool IsIdentity() => this == Identity();
 
 	/// <summary>
 	/// Diagonal matrix
@@ -719,7 +719,7 @@ public struct Matrix_3_4 : IMatrix
 			mCol[(int)rc].mF32[(int)rc] = v[rc];
 	}
 
-	public static Matrix_3_4 sDiagonal(in Vector_3 v)
+	public static Matrix_3_4 Diagonal(in Vector_3 v)
 	{
 		Matrix_3_4 m = new();
 		m.SetDiagonal(v);
@@ -949,7 +949,7 @@ public struct Matrix_3_5 : IMatrix
 			mCol[(int)c].SetZero();
 	}
 
-	public static Matrix_3_5 sZero()															{ Matrix_3_5 m = new(); m.SetZero(); return m; }
+	public static Matrix_3_5 Zero()															{ Matrix_3_5 m = new(); m.SetZero(); return m; }
 
 	/// <summary>
 	/// Check if this matrix consists of all zeros
@@ -976,12 +976,12 @@ public struct Matrix_3_5 : IMatrix
 			mCol[(int)rc].mF32[(int)rc] = 1.0f;
 	}
 
-	public static Matrix_3_5 sIdentity()														{ Matrix_3_5 m = new(); m.SetIdentity(); return m; }
+	public static Matrix_3_5 Identity()														{ Matrix_3_5 m = new(); m.SetIdentity(); return m; }
 
 	/// <summary>
 	/// Check if this matrix is identity
 	/// </summary>
-	public readonly bool IsIdentity() => this == sIdentity();
+	public readonly bool IsIdentity() => this == Identity();
 
 	/// <summary>
 	/// Diagonal matrix
@@ -996,7 +996,7 @@ public struct Matrix_3_5 : IMatrix
 			mCol[(int)rc].mF32[(int)rc] = v[rc];
 	}
 
-	public static Matrix_3_5 sDiagonal(in Vector_3 v)
+	public static Matrix_3_5 Diagonal(in Vector_3 v)
 	{
 		Matrix_3_5 m = new();
 		m.SetDiagonal(v);
@@ -1226,7 +1226,7 @@ public struct Matrix_4_4 : IMatrix
 			mCol[(int)c].SetZero();
 	}
 
-	public static Matrix_4_4 sZero()															{ Matrix_4_4 m = new(); m.SetZero(); return m; }
+	public static Matrix_4_4 Zero()															{ Matrix_4_4 m = new(); m.SetZero(); return m; }
 
 	/// <summary>
 	/// Check if this matrix consists of all zeros
@@ -1253,12 +1253,12 @@ public struct Matrix_4_4 : IMatrix
 			mCol[(int)rc].mF32[(int)rc] = 1.0f;
 	}
 
-	public static Matrix_4_4 sIdentity()														{ Matrix_4_4 m = new(); m.SetIdentity(); return m; }
+	public static Matrix_4_4 Identity()														{ Matrix_4_4 m = new(); m.SetIdentity(); return m; }
 
 	/// <summary>
 	/// Check if this matrix is identity
 	/// </summary>
-	public readonly bool IsIdentity() => this == sIdentity();
+	public readonly bool IsIdentity() => this == Identity();
 
 	/// <summary>
 	/// Diagonal matrix
@@ -1273,7 +1273,7 @@ public struct Matrix_4_4 : IMatrix
 			mCol[(int)rc].mF32[(int)rc] = v[rc];
 	}
 
-	public static Matrix_4_4 sDiagonal(in Vector_4 v)
+	public static Matrix_4_4 Diagonal(in Vector_4 v)
 	{
 		Matrix_4_4 m = new();
 		m.SetDiagonal(v);
@@ -1512,7 +1512,7 @@ public struct Matrix_5_4 : IMatrix
 			mCol[(int)c].SetZero();
 	}
 
-	public static Matrix_5_4 sZero()															{ Matrix_5_4 m = new(); m.SetZero(); return m; }
+	public static Matrix_5_4 Zero()															{ Matrix_5_4 m = new(); m.SetZero(); return m; }
 
 	/// <summary>
 	/// Check if this matrix consists of all zeros
@@ -1539,12 +1539,12 @@ public struct Matrix_5_4 : IMatrix
 			mCol[(int)rc].mF32[(int)rc] = 1.0f;
 	}
 
-	public static Matrix_5_4 sIdentity()														{ Matrix_5_4 m = new(); m.SetIdentity(); return m; }
+	public static Matrix_5_4 Identity()														{ Matrix_5_4 m = new(); m.SetIdentity(); return m; }
 
 	/// <summary>
 	/// Check if this matrix is identity
 	/// </summary>
-	public readonly bool IsIdentity() => this == sIdentity();
+	public readonly bool IsIdentity() => this == Identity();
 
 	/// <summary>
 	/// Diagonal matrix
@@ -1559,7 +1559,7 @@ public struct Matrix_5_4 : IMatrix
 			mCol[(int)rc].mF32[(int)rc] = v[rc];
 	}
 
-	public static Matrix_5_4 sDiagonal(in Vector_4 v)
+	public static Matrix_5_4 Diagonal(in Vector_4 v)
 	{
 		Matrix_5_4 m = new();
 		m.SetDiagonal(v);

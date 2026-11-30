@@ -64,9 +64,9 @@ public class ConvexHullBuilder2D : IDisposable
 
 		// Determine a suitable tolerance for detecting that points are colinear
 		// Formula as per: Implementing Quickhull - Dirk Gregorius.
-		Vec3 vmax = Vec3.sZero();
+		Vec3 vmax = Vec3.Zero();
 		foreach (Vec3 v in _positions)
-			vmax = Vec3.sMax(vmax, v.Abs());
+			vmax = Vec3.Max(vmax, v.Abs());
 		float colinearToleranceSq = Square(2.0f * FLT_EPSILON * (vmax.GetX() + vmax.GetY()));
 
 		// Increase desired tolerance if accuracy doesn't allow it

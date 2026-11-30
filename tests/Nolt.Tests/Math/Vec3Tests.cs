@@ -52,7 +52,7 @@ public class Vec3Tests
 		float[] f4 = { 1, 2, 3, 4 }; // Extra element since we read one too many in sLoadFloat3Unsafe
 		ref Float3 f3 = ref Unsafe.As<float, Float3>(ref f4[0]);
 		CHECK(new Vec3(f3) == new Vec3(1, 2, 3));
-		CHECK(Vec3.sLoadFloat3Unsafe(f3) == new Vec3(1, 2, 3));
+		CHECK(Vec3.LoadFloat3Unsafe(f3) == new Vec3(1, 2, 3));
 
 		Float3 f3Out = new();
 		new Vec3(1, 2, 3).StoreFloat3(out f3Out);
@@ -69,7 +69,7 @@ public class Vec3Tests
 	[Fact]
 	public void TestVec3Zero()
 	{
-		Vec3 v = Vec3.sZero();
+		Vec3 v = Vec3.Zero();
 
 		CHECK(v.GetX() == 0);
 		CHECK(v.GetY() == 0);
@@ -79,7 +79,7 @@ public class Vec3Tests
 	[Fact]
 	public void TestVec3NaN()
 	{
-		Vec3 v = Vec3.sNaN();
+		Vec3 v = Vec3.NaN();
 
 		CHECK(float.IsNaN(v.GetX()));
 		CHECK(float.IsNaN(v.GetY()));
@@ -95,7 +95,7 @@ public class Vec3Tests
 	}
 
 	[Fact]
-	public void TestVec3Replicate() => CHECK(Vec3.sReplicate(2) == new Vec3(2, 2, 2));
+	public void TestVec3Replicate() => CHECK(Vec3.Replicate(2) == new Vec3(2, 2, 2));
 
 	[Fact]
 	public void TestVec3MinMax()
@@ -104,8 +104,8 @@ public class Vec3Tests
 		Vec3 v2 = new(4, 2, 6);
 		Vec3 v3 = new(6, 4, 2);
 
-		CHECK(Vec3.sMin(v1, v2) == new Vec3(1, 2, 3));
-		CHECK(Vec3.sMax(v1, v2) == new Vec3(4, 5, 6));
+		CHECK(Vec3.Min(v1, v2) == new Vec3(1, 2, 3));
+		CHECK(Vec3.Max(v1, v2) == new Vec3(4, 5, 6));
 
 		CHECK(v1.ReduceMin() == 1);
 		CHECK(v1.ReduceMax() == 5);
@@ -127,29 +127,29 @@ public class Vec3Tests
 		Vec3 v2 = new(4, 5, 6);
 		Vec3 v = new(-1, 3, 7);
 
-		CHECK(Vec3.sClamp(v, v1, v2) == new Vec3(1, 3, 6));
+		CHECK(Vec3.Clamp(v, v1, v2) == new Vec3(1, 3, 6));
 	}
 
 	[Fact]
 	public void TestVec3Comparisons()
 	{
 		CHECK(Vec3.sEquals(new Vec3(1, 2, 3), new Vec3(1, 4, 3)) == new UVec4(0xffffffffU, 0, 0xffffffffU, 0xffffffffU)); // W is always Z for comparisons
-		CHECK(Vec3.sLess(new Vec3(1, 2, 4), new Vec3(1, 4, 3)) == new UVec4(0, 0xffffffffU, 0, 0));
-		CHECK(Vec3.sLessOrEqual(new Vec3(1, 2, 4), new Vec3(1, 4, 3)) == new UVec4(0xffffffffU, 0xffffffffU, 0, 0));
-		CHECK(Vec3.sGreater(new Vec3(1, 2, 4), new Vec3(1, 4, 3)) == new UVec4(0, 0, 0xffffffffU, 0xffffffffU));
-		CHECK(Vec3.sGreaterOrEqual(new Vec3(1, 2, 4), new Vec3(1, 4, 3)) == new UVec4(0xffffffffU, 0, 0xffffffffU, 0xffffffffU));
+		CHECK(Vec3.Less(new Vec3(1, 2, 4), new Vec3(1, 4, 3)) == new UVec4(0, 0xffffffffU, 0, 0));
+		CHECK(Vec3.LessOrEqual(new Vec3(1, 2, 4), new Vec3(1, 4, 3)) == new UVec4(0xffffffffU, 0xffffffffU, 0, 0));
+		CHECK(Vec3.Greater(new Vec3(1, 2, 4), new Vec3(1, 4, 3)) == new UVec4(0, 0, 0xffffffffU, 0xffffffffU));
+		CHECK(Vec3.GreaterOrEqual(new Vec3(1, 2, 4), new Vec3(1, 4, 3)) == new UVec4(0xffffffffU, 0, 0xffffffffU, 0xffffffffU));
 	}
 
 	[Fact]
-	public void TestVec3FMA() => CHECK(Vec3.sFusedMultiplyAdd(new Vec3(1, 2, 3), new Vec3(4, 5, 6), new Vec3(7, 8, 9)) == new Vec3(1 * 4 + 7, 2 * 5 + 8, 3 * 6 + 9));
+	public void TestVec3FMA() => CHECK(Vec3.FusedMultiplyAdd(new Vec3(1, 2, 3), new Vec3(4, 5, 6), new Vec3(7, 8, 9)) == new Vec3(1 * 4 + 7, 2 * 5 + 8, 3 * 6 + 9));
 
 	[Fact]
 	public void TestVec3Select()
 	{
-		CHECK(Vec3.sSelect(new Vec3(1, 2, 3), new Vec3(4, 5, 6), new UVec4(0x80000000U, 0, 0x80000000U, 0)) == new Vec3(4, 2, 6));
-		CHECK(Vec3.sSelect(new Vec3(1, 2, 3), new Vec3(4, 5, 6), new UVec4(0, 0x80000000U, 0, 0x80000000U)) == new Vec3(1, 5, 3));
-		CHECK(Vec3.sSelect(new Vec3(1, 2, 3), new Vec3(4, 5, 6), new UVec4(0xffffffffU, 0x7fffffffU, 0xffffffffU, 0x7fffffffU)) == new Vec3(4, 2, 6));
-		CHECK(Vec3.sSelect(new Vec3(1, 2, 3), new Vec3(4, 5, 6), new UVec4(0x7fffffffU, 0xffffffffU, 0x7fffffffU, 0xffffffffU)) == new Vec3(1, 5, 3));
+		CHECK(Vec3.Select(new Vec3(1, 2, 3), new Vec3(4, 5, 6), new UVec4(0x80000000U, 0, 0x80000000U, 0)) == new Vec3(4, 2, 6));
+		CHECK(Vec3.Select(new Vec3(1, 2, 3), new Vec3(4, 5, 6), new UVec4(0, 0x80000000U, 0, 0x80000000U)) == new Vec3(1, 5, 3));
+		CHECK(Vec3.Select(new Vec3(1, 2, 3), new Vec3(4, 5, 6), new UVec4(0xffffffffU, 0x7fffffffU, 0xffffffffU, 0x7fffffffU)) == new Vec3(4, 2, 6));
+		CHECK(Vec3.Select(new Vec3(1, 2, 3), new Vec3(4, 5, 6), new UVec4(0x7fffffffU, 0xffffffffU, 0x7fffffffU, 0xffffffffU)) == new Vec3(1, 5, 3));
 	}
 
 	[Fact]
@@ -159,9 +159,9 @@ public class Vec3Tests
 		Vec3 v1 = new(new UVec4(0b0011, 0b00110, 0b001100, 0).ReinterpretAsFloat());
 		Vec3 v2 = new(new UVec4(0b0101, 0b01010, 0b010100, 0).ReinterpretAsFloat());
 
-		CHECK(Vec3.sOr(v1, v2) == new Vec3(new UVec4(0b0111, 0b01110, 0b011100, 0).ReinterpretAsFloat()));
-		CHECK(Vec3.sXor(v1, v2) == new Vec3(new UVec4(0b0110, 0b01100, 0b011000, 0).ReinterpretAsFloat()));
-		CHECK(Vec3.sAnd(v1, v2) == new Vec3(new UVec4(0b0001, 0b00010, 0b000100, 0).ReinterpretAsFloat()));
+		CHECK(Vec3.Or(v1, v2) == new Vec3(new UVec4(0b0111, 0b01110, 0b011100, 0).ReinterpretAsFloat()));
+		CHECK(Vec3.Xor(v1, v2) == new Vec3(new UVec4(0b0110, 0b01100, 0b011000, 0).ReinterpretAsFloat()));
+		CHECK(Vec3.And(v1, v2) == new Vec3(new UVec4(0b0001, 0b00010, 0b000100, 0).ReinterpretAsFloat()));
 	}
 
 	[Fact]
@@ -182,8 +182,8 @@ public class Vec3Tests
 	{
 		CHECK(-new Vec3(1, 2, 3) == new Vec3(-1, -2, -3));
 
-		Vec3 negZero = -Vec3.sZero();
-		CHECK(negZero == Vec3.sZero());
+		Vec3 negZero = -Vec3.Zero();
+		CHECK(negZero == Vec3.Zero());
 
 #if JPH_CROSS_PLATFORM_DETERMINISTIC
 		// When cross platform deterministic, we want to make sure that -0 is represented as 0
@@ -223,9 +223,9 @@ public class Vec3Tests
 	{
 		Vec3 v = new(1, 2, 3);
 
-		CHECK(v.SplatX() == Vec4.sReplicate(1));
-		CHECK(v.SplatY() == Vec4.sReplicate(2));
-		CHECK(v.SplatZ() == Vec4.sReplicate(3));
+		CHECK(v.SplatX() == Vec4.Replicate(1));
+		CHECK(v.SplatY() == Vec4.Replicate(2));
+		CHECK(v.SplatZ() == Vec4.Replicate(3));
 
 		CHECK(v.Swizzle(SWIZZLE_X, SWIZZLE_X, SWIZZLE_X) == new Vec3(1, 1, 1));
 		CHECK(v.Swizzle(SWIZZLE_X, SWIZZLE_X, SWIZZLE_Y) == new Vec3(1, 1, 2));
@@ -286,18 +286,18 @@ public class Vec3Tests
 	public void TestVec3Dot()
 	{
 		CHECK(new Vec3(1, 2, 3).Dot(new Vec3(4, 5, 6)) == (float)(1 * 4 + 2 * 5 + 3 * 6));
-		CHECK(new Vec3(1, 2, 3).DotV(new Vec3(4, 5, 6)) == Vec3.sReplicate(1 * 4 + 2 * 5 + 3 * 6));
-		CHECK(new Vec3(1, 2, 3).DotV4(new Vec3(4, 5, 6)) == Vec4.sReplicate(1 * 4 + 2 * 5 + 3 * 6));
+		CHECK(new Vec3(1, 2, 3).DotV(new Vec3(4, 5, 6)) == Vec3.Replicate(1 * 4 + 2 * 5 + 3 * 6));
+		CHECK(new Vec3(1, 2, 3).DotV4(new Vec3(4, 5, 6)) == Vec4.Replicate(1 * 4 + 2 * 5 + 3 * 6));
 #if JPH_CROSS_PLATFORM_DETERMINISTIC
 		// Test handling of -0.0f
-		CHECK(BitCast<uint32, float>(new Vec3(-0.0f, -0.0f, -0.0f).Dot(Vec3.sReplicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec3(-0.0f, -0.0f, 0.0f).Dot(Vec3.sReplicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec3(-0.0f, 0.0f, -0.0f).Dot(Vec3.sReplicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec3(-0.0f, 0.0f, 0.0f).Dot(Vec3.sReplicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec3(0.0f, -0.0f, -0.0f).Dot(Vec3.sReplicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec3(0.0f, -0.0f, 0.0f).Dot(Vec3.sReplicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec3(0.0f, 0.0f, -0.0f).Dot(Vec3.sReplicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec3(0.0f, 0.0f, 0.0f).Dot(Vec3.sReplicate(1.0f))) == 0);
+		CHECK(BitCast<uint32, float>(new Vec3(-0.0f, -0.0f, -0.0f).Dot(Vec3.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint32, float>(new Vec3(-0.0f, -0.0f, 0.0f).Dot(Vec3.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint32, float>(new Vec3(-0.0f, 0.0f, -0.0f).Dot(Vec3.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint32, float>(new Vec3(-0.0f, 0.0f, 0.0f).Dot(Vec3.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint32, float>(new Vec3(0.0f, -0.0f, -0.0f).Dot(Vec3.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint32, float>(new Vec3(0.0f, -0.0f, 0.0f).Dot(Vec3.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint32, float>(new Vec3(0.0f, 0.0f, -0.0f).Dot(Vec3.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint32, float>(new Vec3(0.0f, 0.0f, 0.0f).Dot(Vec3.Replicate(1.0f))) == 0);
 #endif
 	}
 
@@ -327,7 +327,7 @@ public class Vec3Tests
 	{
 		CHECK(new Vec3(3, 2, 1).Normalized() == new Vec3(3, 2, 1) / Sqrt(9.0f + 4.0f + 1.0f));
 		CHECK(new Vec3(3, 2, 1).NormalizedOr(new Vec3(1, 2, 3)) == new Vec3(3, 2, 1) / Sqrt(9.0f + 4.0f + 1.0f));
-		CHECK(Vec3.sZero().NormalizedOr(new Vec3(1, 2, 3)) == new Vec3(1, 2, 3));
+		CHECK(Vec3.Zero().NormalizedOr(new Vec3(1, 2, 3)) == new Vec3(1, 2, 3));
 		CHECK(new Vec3(0.999f * Sqrt(FLT_MIN), 0, 0).NormalizedOr(new Vec3(1, 2, 3)) == new Vec3(1, 2, 3)); // A vector that has a squared length that is denormal should also be treated as zero
 		CHECK_APPROX_EQUAL(new Vec3(1.001f * Sqrt(FLT_MIN), 0, 0).NormalizedOr(new Vec3(1, 2, 3)), new Vec3(1, 0, 0)); // A value that is just above being denormal should work normally
 	}
@@ -346,7 +346,7 @@ public class Vec3Tests
 		var oneToTen = new UniformRealDistribution<float>(1.0f, 10.0f);
 		for (int i = 0; i < 100; ++i)
 		{
-			Vec3 v = Vec3.sRandom(random);
+			Vec3 v = Vec3.Random(random);
 			CHECK(v.IsNormalized());
 			v *= oneToTen.Invoke(random);
 
@@ -410,19 +410,19 @@ public class Vec3Tests
 	public void TestVec3CompressUnitVector()
 	{
 		// We want these to be preserved exactly
-		CHECK(Vec3.sDecompressUnitVector(Vec3.sAxisX().CompressUnitVector()) == Vec3.sAxisX());
-		CHECK(Vec3.sDecompressUnitVector(Vec3.sAxisY().CompressUnitVector()) == Vec3.sAxisY());
-		CHECK(Vec3.sDecompressUnitVector(Vec3.sAxisZ().CompressUnitVector()) == Vec3.sAxisZ());
-		CHECK(Vec3.sDecompressUnitVector((-Vec3.sAxisX()).CompressUnitVector()) == -Vec3.sAxisX());
-		CHECK(Vec3.sDecompressUnitVector((-Vec3.sAxisY()).CompressUnitVector()) == -Vec3.sAxisY());
-		CHECK(Vec3.sDecompressUnitVector((-Vec3.sAxisZ()).CompressUnitVector()) == -Vec3.sAxisZ());
+		CHECK(Vec3.DecompressUnitVector(Vec3.AxisX().CompressUnitVector()) == Vec3.AxisX());
+		CHECK(Vec3.DecompressUnitVector(Vec3.AxisY().CompressUnitVector()) == Vec3.AxisY());
+		CHECK(Vec3.DecompressUnitVector(Vec3.AxisZ().CompressUnitVector()) == Vec3.AxisZ());
+		CHECK(Vec3.DecompressUnitVector((-Vec3.AxisX()).CompressUnitVector()) == -Vec3.AxisX());
+		CHECK(Vec3.DecompressUnitVector((-Vec3.AxisY()).CompressUnitVector()) == -Vec3.AxisY());
+		CHECK(Vec3.DecompressUnitVector((-Vec3.AxisZ()).CompressUnitVector()) == -Vec3.AxisZ());
 
 		var random = new UnitTestRandom();
 		for (int i = 0; i < 1000; ++i)
 		{
-			Vec3 v = Vec3.sRandom(random);
+			Vec3 v = Vec3.Random(random);
 			uint32 compressed = v.CompressUnitVector();
-			Vec3 decompressed = Vec3.sDecompressUnitVector(compressed);
+			Vec3 decompressed = Vec3.DecompressUnitVector(compressed);
 			float diff = (decompressed - v).Length();
 			CHECK(diff < 1.0e-4f);
 		}
@@ -432,7 +432,7 @@ public class Vec3Tests
 	public void TestDifferenceOfProducts()
 	{
 		Vec3 a = new(33962.035f, 33962.0351f, 33962.0352f), b = new(-30438.8f, -30438.801f, -30438.802f), c = new(41563.4f, 41563.401f, 41563.402f), d = new(-24871.969f, -24871.970f, -24871.971f);
-		Vec3 result = Vec3.sDifferenceOfProducts(a, b, c, d);
+		Vec3 result = Vec3.DifferenceOfProducts(a, b, c, d);
 		DVec3 expected = new DVec3(a) * new DVec3(b) - new DVec3(c) * new DVec3(d);
 		CHECK(expected == new DVec3(-75.165603637695312, 103.16904449462891, 36.836944580078125));
 #if JPH_USE_FMADD

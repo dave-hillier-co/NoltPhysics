@@ -138,7 +138,7 @@ public struct TransformedShape
 			SubShapeIDCreator subShapeId2 = mSubShapeIDCreator;
 			Mat44 transform1 = centerOfMassTransform.PostTranslated(-baseOffset).ToMat44();
 			Mat44 transform2 = GetCenterOfMassTransform().PostTranslated(-baseOffset).ToMat44();
-			CollisionDispatch.sCollideShapeVsShape(shape, mShape, shapeScale, GetShapeScale(), transform1, transform2, subShapeId1, subShapeId2, collideShapeSettings, collector, shapeFilter);
+			CollisionDispatch.CollideShapeVsShape(shape, mShape, shapeScale, GetShapeScale(), transform1, transform2, subShapeId1, subShapeId2, collideShapeSettings, collector, shapeFilter);
 		}
 	}
 
@@ -168,7 +168,7 @@ public struct TransformedShape
 
 			SubShapeIDCreator subShapeId1 = new();
 			SubShapeIDCreator subShapeId2 = mSubShapeIDCreator;
-			CollisionDispatch.sCastShapeVsShapeWorldSpace(shape_cast, shapeCastSettings, mShape, GetShapeScale(), shapeFilter, centerOfMassTransform2, subShapeId1, subShapeId2, collector);
+			CollisionDispatch.CastShapeVsShapeWorldSpace(shape_cast, shapeCastSettings, mShape, GetShapeScale(), shapeFilter, centerOfMassTransform2, subShapeId1, subShapeId2, collector);
 		}
 	}
 
@@ -218,7 +218,7 @@ public struct TransformedShape
 			AABox box = inBox;
 			box.Translate(-mShapePositionCOM);
 
-			mShape.CollectTransformedShapes(box, Vec3.sZero(), mShapeRotation, GetShapeScale(), mSubShapeIDCreator, collector, shapeFilter);
+			mShape.CollectTransformedShapes(box, Vec3.Zero(), mShapeRotation, GetShapeScale(), mSubShapeIDCreator, collector, shapeFilter);
 		}
 	}
 
@@ -265,18 +265,18 @@ public struct TransformedShape
 	/// <summary>
 	/// Get/set the scale of the shape as a Vec3
 	/// </summary>
-	public readonly Vec3 GetShapeScale() => Vec3.sLoadFloat3Unsafe(mShapeScale);
+	public readonly Vec3 GetShapeScale() => Vec3.LoadFloat3Unsafe(mShapeScale);
 	public void SetShapeScale(Vec3Arg scale) => scale.StoreFloat3(out mShapeScale);
 
 	/// <summary>
 	/// Calculates the transform for this shape's center of mass (excluding scale)
 	/// </summary>
-	public readonly RMat44 GetCenterOfMassTransform() => RMat44.sRotationTranslation(mShapeRotation, mShapePositionCOM);
+	public readonly RMat44 GetCenterOfMassTransform() => RMat44.RotationTranslation(mShapeRotation, mShapePositionCOM);
 
 	/// <summary>
 	/// Calculates the inverse of the transform for this shape's center of mass (excluding scale)
 	/// </summary>
-	public readonly RMat44 GetInverseCenterOfMassTransform() => RMat44.sInverseRotationTranslation(mShapeRotation, mShapePositionCOM);
+	public readonly RMat44 GetInverseCenterOfMassTransform() => RMat44.InverseRotationTranslation(mShapeRotation, mShapePositionCOM);
 
 	/// <summary>
 	/// Sets the world transform (including scale) of this transformed shape (not from the center of mass but in the space the shape was created)
@@ -303,7 +303,7 @@ public struct TransformedShape
 	/// </summary>
 	public readonly RMat44 GetWorldTransform()
 	{
-		RMat44 transform = RMat44.sRotation(mShapeRotation).PreScaled(GetShapeScale());
+		RMat44 transform = RMat44.Rotation(mShapeRotation).PreScaled(GetShapeScale());
 		transform.SetTranslation(mShapePositionCOM - transform.Multiply3x3(mShape.GetCenterOfMass()));
 		return transform;
 	}
@@ -373,7 +373,7 @@ public struct TransformedShape
 	/// </summary>
 	public readonly TransformedShape GetSubShapeTransformedShape(in SubShapeID subShapeID, out SubShapeID remainder)
 	{
-		TransformedShape ts = mShape.GetSubShapeTransformedShape(subShapeID, Vec3.sZero(), mShapeRotation, GetShapeScale(), out remainder);
+		TransformedShape ts = mShape.GetSubShapeTransformedShape(subShapeID, Vec3.Zero(), mShapeRotation, GetShapeScale(), out remainder);
 		ts.mShapePositionCOM += mShapePositionCOM;
 		return ts;
 	}
@@ -381,7 +381,7 @@ public struct TransformedShape
 	/// <summary>
 	/// Helper function to return the body id from a transformed shape. If the transformed shape is null an invalid body ID will be returned.
 	/// </summary>
-	public static BodyID sGetBodyID(in TransformedShape ts) => ts.mShape != null ? ts.mBodyID : new BodyID();
+	public static BodyID GetBodyID(in TransformedShape ts) => ts.mShape != null ? ts.mBodyID : new BodyID();
 
 	/// <summary>
 	/// Center of mass world position of the shape

@@ -45,7 +45,7 @@ public struct DualAxisConstraintPart
 	// Default member initialisers: mTotalLambda { Vec2::sZero() }
 	public DualAxisConstraintPart()
 	{
-		_totalLambda = Vector_2.sZero();
+		_totalLambda = Vector_2.Zero();
 	}
 
 	/// Internal helper function to update velocities of bodies after Lagrange multiplier is calculated
@@ -126,13 +126,13 @@ public struct DualAxisConstraintPart
 		else
 		{
 #if DEBUG
-			_invI1_R1PlusUxN1 = Vec3.sNaN();
+			_invI1_R1PlusUxN1 = Vec3.NaN();
 #endif
 #if DEBUG
-			_invI1_R1PlusUxN2 = Vec3.sNaN();
+			_invI1_R1PlusUxN2 = Vec3.NaN();
 #endif
 
-			invEffectiveMass = Matrix_2_2.sZero();
+			invEffectiveMass = Matrix_2_2.Zero();
 		}
 
 		if (body2.IsDynamic())
@@ -150,10 +150,10 @@ public struct DualAxisConstraintPart
 		else
 		{
 #if DEBUG
-			_invI2_R2xN1 = Vec3.sNaN();
+			_invI2_R2xN1 = Vec3.NaN();
 #endif
 #if DEBUG
-			_invI2_R2xN2 = Vec3.sNaN();
+			_invI2_R2xN2 = Vec3.NaN();
 #endif
 		}
 

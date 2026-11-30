@@ -79,7 +79,7 @@ public interface IBinarySaveable<TSelf>
 	where TSelf : class, IBinarySaveable<TSelf>
 {
 	void SaveBinaryState(StreamOut stream);
-	static abstract Result<TSelf> sRestoreFromBinaryState(StreamIn stream);
+	static abstract Result<TSelf> RestoreFromBinaryState(StreamIn stream);
 }
 #endif
 

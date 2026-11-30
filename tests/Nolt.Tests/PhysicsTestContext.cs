@@ -39,7 +39,7 @@ public struct PhysicsTestContext : IDisposable
 	}
 
 	// Set the gravity to zero
-	public readonly void ZeroGravity() => _system.SetGravity(Vec3.sZero());
+	public readonly void ZeroGravity() => _system.SetGravity(Vec3.Zero());
 
 	// Create a floor at Y = 0
 	public readonly Body CreateFloor()
@@ -87,7 +87,7 @@ public struct PhysicsTestContext : IDisposable
 	public Body CreateBox(RVec3Arg position, QuatArg rotation, EMotionType motionType, EMotionQuality motionQuality, ObjectLayer layer, Vec3Arg halfExtent, EActivation activation = EActivation.Activate) => CreateBody(new BoxShapeSettings(halfExtent), position, rotation, motionType, motionQuality, layer, activation);
 
 	// Create a sphere and add it to the world
-	public Body CreateSphere(RVec3Arg position, float radius, EMotionType motionType, EMotionQuality motionQuality, ObjectLayer layer, EActivation activation = EActivation.Activate) => CreateBody(new SphereShapeSettings(radius), position, Quat.sIdentity(), motionType, motionQuality, layer, activation);
+	public Body CreateSphere(RVec3Arg position, float radius, EMotionType motionType, EMotionQuality motionQuality, ObjectLayer layer, EActivation activation = EActivation.Activate) => CreateBody(new SphereShapeSettings(radius), position, Quat.Identity(), motionType, motionQuality, layer, activation);
 
 	// Create a constraint and add it to the world
 	public readonly T CreateConstraint<T>(Body body1, Body body2, TwoBodyConstraintSettings settings) where T : TwoBodyConstraint
@@ -171,7 +171,7 @@ public struct PhysicsTestContext : IDisposable
 			vel += angularAcceleration * deltaTime;
 			float velLen = vel.Length();
 			if (velLen != 0.0f)
-				rot = Quat.sRotation(vel / velLen, velLen * deltaTime) * rot;
+				rot = Quat.Rotation(vel / velLen, velLen * deltaTime) * rot;
 		}
 		return rot;
 	}

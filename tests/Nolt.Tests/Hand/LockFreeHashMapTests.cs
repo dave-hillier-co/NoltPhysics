@@ -32,7 +32,7 @@ public unsafe class LockFreeHashMapTests
 	{
 		public TestValue() { }
 
-		public static int sGetRequiredExtraSize(int numPoints) => System.Math.Max(0, numPoints - 1) * sizeof(float);
+		public static int GetRequiredExtraSize(int numPoints) => System.Math.Max(0, numPoints - 1) * sizeof(float);
 
 		public int mNumPoints = 0;
 		public float mPoints0 = 0.0f;					// First element of the tail
@@ -55,7 +55,7 @@ public unsafe class LockFreeHashMapTests
 		{
 			TestKey key = new(i, i * 7);
 			int numPoints = (int)(i % 5) + 1;
-			LockFreeHashMap<TestKey, TestValue>.KeyValue *kv = map.Create(context, key, key.GetHash(), TestValue.sGetRequiredExtraSize(numPoints));
+			LockFreeHashMap<TestKey, TestValue>.KeyValue *kv = map.Create(context, key, key.GetHash(), TestValue.GetRequiredExtraSize(numPoints));
 			Xunit.Assert.True(kv != null);
 			Xunit.Assert.Equal(0, kv->GetValue().mNumPoints); // Default constructed
 			kv->GetValue().mNumPoints = numPoints;
@@ -143,7 +143,7 @@ public unsafe class LockFreeHashMapTests
 		const int MaxPoints = 4;
 
 		LFHMAllocator allocator = new();
-		allocator.Init(NumThreads * PerThread * (uint)(sizeof(LockFreeHashMap<TestKey, TestValue>.KeyValue) + TestValue.sGetRequiredExtraSize(MaxPoints)) + NumThreads * 4096);
+		allocator.Init(NumThreads * PerThread * (uint)(sizeof(LockFreeHashMap<TestKey, TestValue>.KeyValue) + TestValue.GetRequiredExtraSize(MaxPoints)) + NumThreads * 4096);
 		LockFreeHashMap<TestKey, TestValue> map = new(allocator);
 		map.Init(1024);
 
@@ -159,7 +159,7 @@ public unsafe class LockFreeHashMapTests
 				{
 					TestKey key = new(threadId, i);
 					int numPoints = (int)(i % MaxPoints) + 1;
-					LockFreeHashMap<TestKey, TestValue>.KeyValue *kv = map.Create(context, key, key.GetHash(), TestValue.sGetRequiredExtraSize(numPoints));
+					LockFreeHashMap<TestKey, TestValue>.KeyValue *kv = map.Create(context, key, key.GetHash(), TestValue.GetRequiredExtraSize(numPoints));
 					if (kv == null)
 					{
 						Interlocked.Increment(ref failures);

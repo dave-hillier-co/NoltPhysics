@@ -18,28 +18,28 @@ public class ObjectLayerPairFilterMaskTests
 
 		ObjectLayerPairFilterMask pairFilter = new();
 
-		ObjectLayer layer1 = ObjectLayerPairFilterMask.sGetObjectLayer(FilterDefault, FilterAll);
-		ObjectLayer layer2 = ObjectLayerPairFilterMask.sGetObjectLayer(FilterStatic, FilterAll);
+		ObjectLayer layer1 = ObjectLayerPairFilterMask.GetObjectLayer(FilterDefault, FilterAll);
+		ObjectLayer layer2 = ObjectLayerPairFilterMask.GetObjectLayer(FilterStatic, FilterAll);
 		CHECK(pairFilter.ShouldCollide(layer1, layer2));
 		CHECK(pairFilter.ShouldCollide(layer2, layer1));
 
-		layer1 = ObjectLayerPairFilterMask.sGetObjectLayer(FilterDefault, FilterStatic);
-		layer2 = ObjectLayerPairFilterMask.sGetObjectLayer(FilterStatic, FilterDefault);
+		layer1 = ObjectLayerPairFilterMask.GetObjectLayer(FilterDefault, FilterStatic);
+		layer2 = ObjectLayerPairFilterMask.GetObjectLayer(FilterStatic, FilterDefault);
 		CHECK(pairFilter.ShouldCollide(layer1, layer2));
 		CHECK(pairFilter.ShouldCollide(layer2, layer1));
 
-		layer1 = ObjectLayerPairFilterMask.sGetObjectLayer(FilterDefault, FilterDefault);
-		layer2 = ObjectLayerPairFilterMask.sGetObjectLayer(FilterStatic, FilterDefault);
+		layer1 = ObjectLayerPairFilterMask.GetObjectLayer(FilterDefault, FilterDefault);
+		layer2 = ObjectLayerPairFilterMask.GetObjectLayer(FilterStatic, FilterDefault);
 		CHECK(!pairFilter.ShouldCollide(layer1, layer2));
 		CHECK(!pairFilter.ShouldCollide(layer2, layer1));
 
-		layer1 = ObjectLayerPairFilterMask.sGetObjectLayer(FilterDefault, FilterStatic);
-		layer2 = ObjectLayerPairFilterMask.sGetObjectLayer(FilterStatic, FilterStatic);
+		layer1 = ObjectLayerPairFilterMask.GetObjectLayer(FilterDefault, FilterStatic);
+		layer2 = ObjectLayerPairFilterMask.GetObjectLayer(FilterStatic, FilterStatic);
 		CHECK(!pairFilter.ShouldCollide(layer1, layer2));
 		CHECK(!pairFilter.ShouldCollide(layer2, layer1));
 
-		layer1 = ObjectLayerPairFilterMask.sGetObjectLayer(FilterDefault | FilterDebris, FilterAll);
-		layer2 = ObjectLayerPairFilterMask.sGetObjectLayer(FilterStatic, FilterStatic);
+		layer1 = ObjectLayerPairFilterMask.GetObjectLayer(FilterDefault | FilterDebris, FilterAll);
+		layer2 = ObjectLayerPairFilterMask.GetObjectLayer(FilterStatic, FilterStatic);
 		CHECK(!pairFilter.ShouldCollide(layer1, layer2));
 		CHECK(!pairFilter.ShouldCollide(layer2, layer1));
 
@@ -49,28 +49,28 @@ public class ObjectLayerPairFilterMaskTests
 		bpInterface.ConfigureLayer(new BroadPhaseLayer(2), FilterStatic, 0); // Everything else static goes to 2
 		// Last layer is for everything else
 
-		CHECK(bpInterface.GetBroadPhaseLayer(ObjectLayerPairFilterMask.sGetObjectLayer(FilterDefault)) == new BroadPhaseLayer(0));
-		CHECK(bpInterface.GetBroadPhaseLayer(ObjectLayerPairFilterMask.sGetObjectLayer(FilterAll)) == new BroadPhaseLayer(0));
-		CHECK(bpInterface.GetBroadPhaseLayer(ObjectLayerPairFilterMask.sGetObjectLayer(FilterStatic)) == new BroadPhaseLayer(1));
-		CHECK(bpInterface.GetBroadPhaseLayer(ObjectLayerPairFilterMask.sGetObjectLayer(FilterStatic | FilterSensor)) == new BroadPhaseLayer(2));
-		CHECK(bpInterface.GetBroadPhaseLayer(ObjectLayerPairFilterMask.sGetObjectLayer(FilterDebris)) == new BroadPhaseLayer(3));
+		CHECK(bpInterface.GetBroadPhaseLayer(ObjectLayerPairFilterMask.GetObjectLayer(FilterDefault)) == new BroadPhaseLayer(0));
+		CHECK(bpInterface.GetBroadPhaseLayer(ObjectLayerPairFilterMask.GetObjectLayer(FilterAll)) == new BroadPhaseLayer(0));
+		CHECK(bpInterface.GetBroadPhaseLayer(ObjectLayerPairFilterMask.GetObjectLayer(FilterStatic)) == new BroadPhaseLayer(1));
+		CHECK(bpInterface.GetBroadPhaseLayer(ObjectLayerPairFilterMask.GetObjectLayer(FilterStatic | FilterSensor)) == new BroadPhaseLayer(2));
+		CHECK(bpInterface.GetBroadPhaseLayer(ObjectLayerPairFilterMask.GetObjectLayer(FilterDebris)) == new BroadPhaseLayer(3));
 
 		ObjectVsBroadPhaseLayerFilterMask bpFilter = new(bpInterface);
 
-		CHECK(bpFilter.ShouldCollide(ObjectLayerPairFilterMask.sGetObjectLayer(FilterAll, FilterDefault), new BroadPhaseLayer(0)));
-		CHECK(!bpFilter.ShouldCollide(ObjectLayerPairFilterMask.sGetObjectLayer(FilterAll, FilterDefault), new BroadPhaseLayer(1)));
-		CHECK(!bpFilter.ShouldCollide(ObjectLayerPairFilterMask.sGetObjectLayer(FilterAll, FilterDefault), new BroadPhaseLayer(2)));
-		CHECK(bpFilter.ShouldCollide(ObjectLayerPairFilterMask.sGetObjectLayer(FilterAll, FilterDefault), new BroadPhaseLayer(3)));
+		CHECK(bpFilter.ShouldCollide(ObjectLayerPairFilterMask.GetObjectLayer(FilterAll, FilterDefault), new BroadPhaseLayer(0)));
+		CHECK(!bpFilter.ShouldCollide(ObjectLayerPairFilterMask.GetObjectLayer(FilterAll, FilterDefault), new BroadPhaseLayer(1)));
+		CHECK(!bpFilter.ShouldCollide(ObjectLayerPairFilterMask.GetObjectLayer(FilterAll, FilterDefault), new BroadPhaseLayer(2)));
+		CHECK(bpFilter.ShouldCollide(ObjectLayerPairFilterMask.GetObjectLayer(FilterAll, FilterDefault), new BroadPhaseLayer(3)));
 
-		CHECK(!bpFilter.ShouldCollide(ObjectLayerPairFilterMask.sGetObjectLayer(FilterAll, FilterStatic), new BroadPhaseLayer(0)));
-		CHECK(bpFilter.ShouldCollide(ObjectLayerPairFilterMask.sGetObjectLayer(FilterAll, FilterStatic), new BroadPhaseLayer(1)));
-		CHECK(bpFilter.ShouldCollide(ObjectLayerPairFilterMask.sGetObjectLayer(FilterAll, FilterStatic), new BroadPhaseLayer(2)));
-		CHECK(bpFilter.ShouldCollide(ObjectLayerPairFilterMask.sGetObjectLayer(FilterAll, FilterStatic), new BroadPhaseLayer(3)));
+		CHECK(!bpFilter.ShouldCollide(ObjectLayerPairFilterMask.GetObjectLayer(FilterAll, FilterStatic), new BroadPhaseLayer(0)));
+		CHECK(bpFilter.ShouldCollide(ObjectLayerPairFilterMask.GetObjectLayer(FilterAll, FilterStatic), new BroadPhaseLayer(1)));
+		CHECK(bpFilter.ShouldCollide(ObjectLayerPairFilterMask.GetObjectLayer(FilterAll, FilterStatic), new BroadPhaseLayer(2)));
+		CHECK(bpFilter.ShouldCollide(ObjectLayerPairFilterMask.GetObjectLayer(FilterAll, FilterStatic), new BroadPhaseLayer(3)));
 
-		CHECK(!bpFilter.ShouldCollide(ObjectLayerPairFilterMask.sGetObjectLayer(FilterAll, FilterSensor), new BroadPhaseLayer(0)));
-		CHECK(!bpFilter.ShouldCollide(ObjectLayerPairFilterMask.sGetObjectLayer(FilterAll, FilterSensor), new BroadPhaseLayer(1)));
-		CHECK(!bpFilter.ShouldCollide(ObjectLayerPairFilterMask.sGetObjectLayer(FilterAll, FilterSensor), new BroadPhaseLayer(2)));
-		CHECK(bpFilter.ShouldCollide(ObjectLayerPairFilterMask.sGetObjectLayer(FilterAll, FilterSensor), new BroadPhaseLayer(3)));
+		CHECK(!bpFilter.ShouldCollide(ObjectLayerPairFilterMask.GetObjectLayer(FilterAll, FilterSensor), new BroadPhaseLayer(0)));
+		CHECK(!bpFilter.ShouldCollide(ObjectLayerPairFilterMask.GetObjectLayer(FilterAll, FilterSensor), new BroadPhaseLayer(1)));
+		CHECK(!bpFilter.ShouldCollide(ObjectLayerPairFilterMask.GetObjectLayer(FilterAll, FilterSensor), new BroadPhaseLayer(2)));
+		CHECK(bpFilter.ShouldCollide(ObjectLayerPairFilterMask.GetObjectLayer(FilterAll, FilterSensor), new BroadPhaseLayer(3)));
 	}
 
 	[Fact]
@@ -100,17 +100,17 @@ public class ObjectLayerPairFilterMaskTests
 
 		// Create 3 floors, each colliding with a different group
 		Shape floorShape = new BoxShape(new Vec3(10, 0.1f, 10));
-		BodyID ground = bodyInterface.CreateAndAddBody(new BodyCreationSettings(new BoxShape(new Vec3(20, 0.1f, 20)), RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, ObjectLayerPairFilterMask.sGetObjectLayer(GROUP_STATIC, GROUP_FLOOR1)), EActivation.DontActivate);
-		BodyID floor1 = bodyInterface.CreateAndAddBody(new BodyCreationSettings(floorShape, new RVec3(0, 2, 0), Quat.sIdentity(), EMotionType.Static, ObjectLayerPairFilterMask.sGetObjectLayer(GROUP_STATIC, GROUP_FLOOR1)), EActivation.DontActivate);
-		BodyID floor2 = bodyInterface.CreateAndAddBody(new BodyCreationSettings(floorShape, new RVec3(0, 4, 0), Quat.sIdentity(), EMotionType.Static, ObjectLayerPairFilterMask.sGetObjectLayer(GROUP_STATIC, GROUP_FLOOR2)), EActivation.DontActivate);
-		BodyID floor3 = bodyInterface.CreateAndAddBody(new BodyCreationSettings(floorShape, new RVec3(0, 6, 0), Quat.sIdentity(), EMotionType.Static, ObjectLayerPairFilterMask.sGetObjectLayer(GROUP_STATIC, GROUP_FLOOR3)), EActivation.DontActivate);
+		BodyID ground = bodyInterface.CreateAndAddBody(new BodyCreationSettings(new BoxShape(new Vec3(20, 0.1f, 20)), RVec3.Zero(), Quat.Identity(), EMotionType.Static, ObjectLayerPairFilterMask.GetObjectLayer(GROUP_STATIC, GROUP_FLOOR1)), EActivation.DontActivate);
+		BodyID floor1 = bodyInterface.CreateAndAddBody(new BodyCreationSettings(floorShape, new RVec3(0, 2, 0), Quat.Identity(), EMotionType.Static, ObjectLayerPairFilterMask.GetObjectLayer(GROUP_STATIC, GROUP_FLOOR1)), EActivation.DontActivate);
+		BodyID floor2 = bodyInterface.CreateAndAddBody(new BodyCreationSettings(floorShape, new RVec3(0, 4, 0), Quat.Identity(), EMotionType.Static, ObjectLayerPairFilterMask.GetObjectLayer(GROUP_STATIC, GROUP_FLOOR2)), EActivation.DontActivate);
+		BodyID floor3 = bodyInterface.CreateAndAddBody(new BodyCreationSettings(floorShape, new RVec3(0, 6, 0), Quat.Identity(), EMotionType.Static, ObjectLayerPairFilterMask.GetObjectLayer(GROUP_STATIC, GROUP_FLOOR3)), EActivation.DontActivate);
 
 		// Create dynamic bodies, each colliding with a different floor
-		Shape boxShape = new BoxShape(Vec3.sReplicate(0.5f));
-		BodyID dynamicFloor1 = bodyInterface.CreateAndAddBody(new BodyCreationSettings(boxShape, new RVec3(0, 8, 0), Quat.sIdentity(), EMotionType.Dynamic, ObjectLayerPairFilterMask.sGetObjectLayer(GROUP_FLOOR1, GROUP_ALL)), EActivation.Activate);
-		BodyID dynamicFloor2 = bodyInterface.CreateAndAddBody(new BodyCreationSettings(boxShape, new RVec3(0, 9, 0), Quat.sIdentity(), EMotionType.Dynamic, ObjectLayerPairFilterMask.sGetObjectLayer(GROUP_FLOOR2, GROUP_ALL)), EActivation.Activate);
-		BodyID dynamicFloor3 = bodyInterface.CreateAndAddBody(new BodyCreationSettings(boxShape, new RVec3(0, 10, 0), Quat.sIdentity(), EMotionType.Dynamic, ObjectLayerPairFilterMask.sGetObjectLayer(GROUP_FLOOR3, GROUP_ALL)), EActivation.Activate);
-		BodyID dynamicGround = bodyInterface.CreateAndAddBody(new BodyCreationSettings(boxShape, new RVec3(15, 8, 0), Quat.sIdentity(), EMotionType.Dynamic, ObjectLayerPairFilterMask.sGetObjectLayer(GROUP_FLOOR1, GROUP_ALL)), EActivation.Activate);
+		Shape boxShape = new BoxShape(Vec3.Replicate(0.5f));
+		BodyID dynamicFloor1 = bodyInterface.CreateAndAddBody(new BodyCreationSettings(boxShape, new RVec3(0, 8, 0), Quat.Identity(), EMotionType.Dynamic, ObjectLayerPairFilterMask.GetObjectLayer(GROUP_FLOOR1, GROUP_ALL)), EActivation.Activate);
+		BodyID dynamicFloor2 = bodyInterface.CreateAndAddBody(new BodyCreationSettings(boxShape, new RVec3(0, 9, 0), Quat.Identity(), EMotionType.Dynamic, ObjectLayerPairFilterMask.GetObjectLayer(GROUP_FLOOR2, GROUP_ALL)), EActivation.Activate);
+		BodyID dynamicFloor3 = bodyInterface.CreateAndAddBody(new BodyCreationSettings(boxShape, new RVec3(0, 10, 0), Quat.Identity(), EMotionType.Dynamic, ObjectLayerPairFilterMask.GetObjectLayer(GROUP_FLOOR3, GROUP_ALL)), EActivation.Activate);
+		BodyID dynamicGround = bodyInterface.CreateAndAddBody(new BodyCreationSettings(boxShape, new RVec3(15, 8, 0), Quat.Identity(), EMotionType.Dynamic, ObjectLayerPairFilterMask.GetObjectLayer(GROUP_FLOOR1, GROUP_ALL)), EActivation.Activate);
 
 		// Start listening to collision events
 		LoggingContactListener listener = new();

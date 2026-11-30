@@ -93,7 +93,7 @@ public static partial class StreamUtils
 		if (id >= (uint32)idToObjectMap.Count)
 		{
 			// New object, restore it
-			result = Type.sRestoreFromBinaryState(stream);
+			result = Type.RestoreFromBinaryState(stream);
 			if (result.HasError())
 				return result;
 			JPH.Assert(id == (uint32)idToObjectMap.Count);

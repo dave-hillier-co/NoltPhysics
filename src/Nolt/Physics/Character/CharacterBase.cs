@@ -28,14 +28,14 @@ public class CharacterBaseSettings
 	/// <summary>
 	/// Vector indicating the up direction of the character
 	/// </summary>
-	public Vec3 mUp = Vec3.sAxisY();
+	public Vec3 mUp = Vec3.AxisY();
 
 	/// <summary>
 	/// Plane, defined in local space relative to the character. Every contact behind this plane can support the
 	/// character, every contact in front of this plane is treated as only colliding with the player.
 	/// Default: Accept any contact.
 	/// </summary>
-	public Plane mSupportingVolume = new(Vec3.sAxisY(), -1.0e10f);
+	public Plane mSupportingVolume = new(Vec3.AxisY(), -1.0e10f);
 
 	/// <summary>
 	/// Maximum angle of slope that character can still walk on (radians).
@@ -246,9 +246,9 @@ public class CharacterBase
 	protected EGroundState mGroundState = EGroundState.InAir;
 	protected BodyID mGroundBodyID = new();
 	protected SubShapeID mGroundBodySubShapeID;
-	protected RVec3 mGroundPosition = RVec3.sZero();
-	protected Vec3 mGroundNormal = Vec3.sZero();
-	protected Vec3 mGroundVelocity = Vec3.sZero();
+	protected RVec3 mGroundPosition = RVec3.Zero();
+	protected Vec3 mGroundNormal = Vec3.Zero();
+	protected Vec3 mGroundVelocity = Vec3.Zero();
 	protected PhysicsMaterial mGroundMaterial = PhysicsMaterial.Default;
 	protected uint64 mGroundUserData = 0;
 }

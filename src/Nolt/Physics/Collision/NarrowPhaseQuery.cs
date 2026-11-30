@@ -322,7 +322,7 @@ public class NarrowPhaseQuery
 
 		// Calculate bounds for shape and expand by max separation distance
 		AABox bounds = shape.GetWorldSpaceBounds(centerOfMassTransform, shapeScale);
-		bounds.ExpandBy(Vec3.sReplicate(collideShapeSettings.mMaxSeparationDistance));
+		bounds.ExpandBy(Vec3.Replicate(collideShapeSettings.mMaxSeparationDistance));
 
 		// Do broadphase test
 		CollideShape_MyCollector collector = new(shape, shapeScale, centerOfMassTransform, collideShapeSettings, baseOffset, ioCollector, _bodyLockInterface, bodyFilter, shapeFilter);
@@ -424,7 +424,7 @@ public class NarrowPhaseQuery
 
 		// Calculate bounds for shape and expand by extra convex radius
 		AABox bounds = shapeCast.mShapeWorldBounds;
-		bounds.ExpandBy(Vec3.sReplicate(shapeCastSettings.mExtraConvexRadius));
+		bounds.ExpandBy(Vec3.Replicate(shapeCastSettings.mExtraConvexRadius));
 
 		// Do broadphase test
 		CastShape_MyCollector collector = new(shapeCast, shapeCastSettings, baseOffset, ioCollector, _bodyLockInterface, bodyFilter, shapeFilter);

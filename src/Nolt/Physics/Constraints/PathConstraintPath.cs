@@ -46,7 +46,7 @@ public abstract class PathConstraintPath : SerializableObject
 
 #if JPH_DEBUG_RENDERER
 	// Helper function to transform the results of GetPointOnPath to world space
-	private static void sTransformPathPoint(RMat44Arg transform, Vec3Arg inPosition, out RVec3 outPosition, ref Vec3 normal, ref Vec3 binormal)
+	private static void TransformPathPoint(RMat44Arg transform, Vec3Arg inPosition, out RVec3 outPosition, ref Vec3 normal, ref Vec3 binormal)
 	{
 		outPosition = transform * inPosition;
 		normal = transform.Multiply3x3(normal);
@@ -54,7 +54,7 @@ public abstract class PathConstraintPath : SerializableObject
 	}
 
 	// Helper function to draw a path segment
-	private static void sDrawPathSegment(DebugRenderer renderer, RVec3Arg prevPosition, RVec3Arg position, Vec3Arg normal, Vec3Arg binormal)
+	private static void DrawPathSegment(DebugRenderer renderer, RVec3Arg prevPosition, RVec3Arg position, Vec3Arg normal, Vec3Arg binormal)
 	{
 		renderer.DrawLine(prevPosition, position, Color.White);
 		renderer.DrawArrow(position, position + 0.1f * normal, Color.Red, 0.02f);
@@ -70,7 +70,7 @@ public abstract class PathConstraintPath : SerializableObject
 		Vec3 lfirstPos, firstTangent, firstNormal, firstBinormal;
 		GetPointOnPath(0.0f, out lfirstPos, out firstTangent, out firstNormal, out firstBinormal);
 		RVec3 firstPos;
-		sTransformPathPoint(baseTransform, lfirstPos, out firstPos, ref firstNormal, ref firstBinormal);
+		TransformPathPoint(baseTransform, lfirstPos, out firstPos, ref firstNormal, ref firstBinormal);
 
 		float tMax = GetPathMaxFraction();
 
@@ -81,8 +81,8 @@ public abstract class PathConstraintPath : SerializableObject
 			Vec3 lpos, tangent, normal, binormal;
 			GetPointOnPath(t, out lpos, out tangent, out normal, out binormal);
 			RVec3 pos;
-			sTransformPathPoint(baseTransform, lpos, out pos, ref normal, ref binormal);
-			sDrawPathSegment(renderer, prevPos, pos, normal, binormal);
+			TransformPathPoint(baseTransform, lpos, out pos, ref normal, ref binormal);
+			DrawPathSegment(renderer, prevPos, pos, normal, binormal);
 			prevPos = pos;
 		}
 
@@ -91,8 +91,8 @@ public abstract class PathConstraintPath : SerializableObject
 			Vec3 lpos, tangent, normal, binormal;
 			GetPointOnPath(tMax, out lpos, out tangent, out normal, out binormal);
 			RVec3 pos;
-			sTransformPathPoint(baseTransform, lpos, out pos, ref normal, ref binormal);
-			sDrawPathSegment(renderer, prevPos, pos, normal, binormal);
+			TransformPathPoint(baseTransform, lpos, out pos, ref normal, ref binormal);
+			DrawPathSegment(renderer, prevPos, pos, normal, binormal);
 		}
 	}
 #endif // JPH_DEBUG_RENDERER
@@ -109,7 +109,7 @@ public abstract class PathConstraintPath : SerializableObject
 	/// <summary>
 	/// Creates a Shape of the correct type and restores its contents from the binary stream inStream.
 	/// </summary>
-	public static Result<PathConstraintPath> sRestoreFromBinaryState(StreamIn stream) => StreamUtils.RestoreObject<PathConstraintPath>(stream, (PathConstraintPath inObject, StreamIn restoreStream) => inObject.RestoreBinaryState(restoreStream));
+	public static Result<PathConstraintPath> RestoreFromBinaryState(StreamIn stream) => StreamUtils.RestoreObject<PathConstraintPath>(stream, (PathConstraintPath inObject, StreamIn restoreStream) => inObject.RestoreBinaryState(restoreStream));
 
 	/// <summary>
 	/// Don't allow (copy) constructing this base class, but allow derived classes to (copy) construct themselves

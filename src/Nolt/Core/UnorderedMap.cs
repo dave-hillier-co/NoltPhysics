@@ -13,7 +13,7 @@ public readonly struct UnorderedMapDetail<Key, Value> : IHashTableDetail<Key, (K
 	/// <summary>
 	/// Get key from key value pair
 	/// </summary>
-	public static ref readonly Key sGetKey(in (Key, Value) keyValue) => ref keyValue.Item1;
+	public static ref readonly Key GetKey(in (Key, Value) keyValue) => ref keyValue.Item1;
 }
 
 /// <summary>

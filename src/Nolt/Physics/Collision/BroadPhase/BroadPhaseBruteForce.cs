@@ -263,7 +263,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 
 			// Expand the bounding box by the speculative contact distance
 			AABox bounds1 = body1.GetWorldSpaceBounds();
-			bounds1.ExpandBy(Vec3.sReplicate(speculativeContactDistance));
+			bounds1.ExpandBy(Vec3.Replicate(speculativeContactDistance));
 
 			// For all other bodies
 			for (size_t b2 = 0; b2 < numBodies; ++b2)
@@ -271,7 +271,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 				// Check if bodies can collide
 				BodyID b2Id = _bodyIDs[(int)b2];
 				Body body2 = mBodyManager.GetBody(b2Id);
-				if (!Body.sFindCollidingPairsCanCollide(body1, body2))
+				if (!Body.FindCollidingPairsCanCollide(body1, body2))
 					continue;
 
 				// Check if layers can collide

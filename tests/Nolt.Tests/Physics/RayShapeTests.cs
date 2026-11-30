@@ -25,7 +25,7 @@ public class RayShapeTests
 		testFunction(new RayCast(l1, l2 - l1), FLT_MAX, FLT_MAX);
 
 		// -----O>-|--------|--------
-		testFunction(new RayCast(l2, Vec3.sZero()), FLT_MAX, FLT_MAX);
+		testFunction(new RayCast(l2, Vec3.Zero()), FLT_MAX, FLT_MAX);
 
 		// ------O-|->------|--------
 		testFunction(new RayCast(l2, i1 - l2), 0.5f, FLT_MAX);
@@ -34,7 +34,7 @@ public class RayShapeTests
 		testFunction(new RayCast(l2, r1 - l2), 0.1f / 1.2f, 1.1f / 1.2f);
 
 		// --------|-----O>-|--------
-		testFunction(new RayCast(i2, Vec3.sZero()), 0.0f, FLT_MAX);
+		testFunction(new RayCast(i2, Vec3.Zero()), 0.0f, FLT_MAX);
 
 		// --------|------O-|->------
 		testFunction(new RayCast(i2, r1 - i2), 0.0f, 0.5f);
@@ -254,8 +254,8 @@ public class RayShapeTests
 
 		// A non-zero test position for the shape
 		Vec3 shapePosition = new(2, 3, 4);
-		Quat shapeRotation = Quat.sRotation(Vec3.sAxisX(), 0.25f * JPH_PI);
-		Mat44 shapeMatrix = Mat44.sRotationTranslation(shapeRotation, shapePosition);
+		Quat shapeRotation = Quat.Rotation(Vec3.AxisX(), 0.25f * JPH_PI);
+		Mat44 shapeMatrix = Mat44.RotationTranslation(shapeRotation, shapePosition);
 
 		// Make the shape part of a body and insert it into the physics system
 		BPLayerInterfaceImpl broadPhaseLayerInterface = new();
@@ -530,9 +530,9 @@ public class RayShapeTests
 
 		// Translate/rotate the shape through a compound (off center to force center of mass not zero)
 		Vec3 shape1Position = new(10, 20, 30);
-		Quat shape1Rotation = Quat.sRotation(Vec3.sAxisX(), 0.1f * JPH_PI) * Quat.sRotation(Vec3.sAxisY(), 0.2f * JPH_PI);
+		Quat shape1Rotation = Quat.Rotation(Vec3.AxisX(), 0.1f * JPH_PI) * Quat.Rotation(Vec3.AxisY(), 0.2f * JPH_PI);
 		Vec3 shape2Position = new(40, 50, 60);
-		Quat shape2Rotation = Quat.sRotation(Vec3.sAxisZ(), 0.3f * JPH_PI);
+		Quat shape2Rotation = Quat.Rotation(Vec3.AxisZ(), 0.3f * JPH_PI);
 
 		StaticCompoundShapeSettings compoundSettings = new();
 		compoundSettings.AddShape(shape1Position, shape1Rotation, hull); // Shape 1
@@ -567,9 +567,9 @@ public class RayShapeTests
 
 		// Translate/rotate the shape through a compound (off center to force center of mass not zero)
 		Vec3 shape1Position = new(10, 20, 30);
-		Quat shape1Rotation = Quat.sRotation(Vec3.sAxisX(), 0.1f * JPH_PI) * Quat.sRotation(Vec3.sAxisY(), 0.2f * JPH_PI);
+		Quat shape1Rotation = Quat.Rotation(Vec3.AxisX(), 0.1f * JPH_PI) * Quat.Rotation(Vec3.AxisY(), 0.2f * JPH_PI);
 		Vec3 shape2Position = new(40, 50, 60);
-		Quat shape2Rotation = Quat.sRotation(Vec3.sAxisZ(), 0.3f * JPH_PI);
+		Quat shape2Rotation = Quat.Rotation(Vec3.AxisZ(), 0.3f * JPH_PI);
 
 		MutableCompoundShapeSettings compoundSettings = new();
 		compoundSettings.AddShape(shape1Position, shape1Rotation, hull); // Shape 1

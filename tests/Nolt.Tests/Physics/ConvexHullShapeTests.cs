@@ -7,7 +7,7 @@ namespace Nolt;
 public class ConvexHullShapeTests
 {
 	// Create a convex hull of a box centered around the origin
-	private static ConvexHullShape sCreateBoxHull(Vec3Arg halfExtent, float convexRadius)
+	private static ConvexHullShape CreateBoxHull(Vec3Arg halfExtent, float convexRadius)
 	{
 		List<Vec3> points = new();
 		for (int i = 0; i < 8; ++i)
@@ -19,7 +19,7 @@ public class ConvexHullShapeTests
 	}
 
 	// Create a convex hull that approximates a sphere
-	private static ConvexHullShape sCreateSphereHull(float radius)
+	private static ConvexHullShape CreateSphereHull(float radius)
 	{
 		List<Vec3> points = new();
 		int numTheta = 8;
@@ -28,7 +28,7 @@ public class ConvexHullShapeTests
 		points.Add(new Vec3(0, -radius, 0));
 		for (int t = 1; t < numTheta; ++t)
 			for (int p = 0; p < numPhi; ++p)
-				points.Add(Vec3.sUnitSpherical(JPH_PI * t / numTheta, 2.0f * JPH_PI * p / numPhi) * radius);
+				points.Add(Vec3.UnitSpherical(JPH_PI * t / numTheta, 2.0f * JPH_PI * p / numPhi) * radius);
 		ConvexHullShapeSettings settings = new(points);
 		Result<Shape> result = settings.Create();
 		CHECK(result.IsValid());
@@ -65,14 +65,14 @@ public class ConvexHullShapeTests
 	[Fact]
 	public void TestConvexHullShapeSurfaceNormal()
 	{
-		ConvexHullShape hull = sCreateBoxHull(new Vec3(1, 2, 3), 0.0f);
+		ConvexHullShape hull = CreateBoxHull(new Vec3(1, 2, 3), 0.0f);
 
-		CHECK_APPROX_EQUAL(hull.GetSurfaceNormal(new SubShapeID(), new Vec3(1, 0.5f, 0.5f)), Vec3.sAxisX());
-		CHECK_APPROX_EQUAL(hull.GetSurfaceNormal(new SubShapeID(), new Vec3(-1, 0.5f, 0.5f)), -Vec3.sAxisX());
-		CHECK_APPROX_EQUAL(hull.GetSurfaceNormal(new SubShapeID(), new Vec3(0.5f, 2, 0.5f)), Vec3.sAxisY());
-		CHECK_APPROX_EQUAL(hull.GetSurfaceNormal(new SubShapeID(), new Vec3(0.5f, -2, 0.5f)), -Vec3.sAxisY());
-		CHECK_APPROX_EQUAL(hull.GetSurfaceNormal(new SubShapeID(), new Vec3(0.5f, 0.5f, 3)), Vec3.sAxisZ());
-		CHECK_APPROX_EQUAL(hull.GetSurfaceNormal(new SubShapeID(), new Vec3(0.5f, 0.5f, -3)), -Vec3.sAxisZ());
+		CHECK_APPROX_EQUAL(hull.GetSurfaceNormal(new SubShapeID(), new Vec3(1, 0.5f, 0.5f)), Vec3.AxisX());
+		CHECK_APPROX_EQUAL(hull.GetSurfaceNormal(new SubShapeID(), new Vec3(-1, 0.5f, 0.5f)), -Vec3.AxisX());
+		CHECK_APPROX_EQUAL(hull.GetSurfaceNormal(new SubShapeID(), new Vec3(0.5f, 2, 0.5f)), Vec3.AxisY());
+		CHECK_APPROX_EQUAL(hull.GetSurfaceNormal(new SubShapeID(), new Vec3(0.5f, -2, 0.5f)), -Vec3.AxisY());
+		CHECK_APPROX_EQUAL(hull.GetSurfaceNormal(new SubShapeID(), new Vec3(0.5f, 0.5f, 3)), Vec3.AxisZ());
+		CHECK_APPROX_EQUAL(hull.GetSurfaceNormal(new SubShapeID(), new Vec3(0.5f, 0.5f, -3)), -Vec3.AxisZ());
 	}
 
 	[Fact]
@@ -83,10 +83,10 @@ public class ConvexHullShapeTests
 
 		foreach (float convexRadius in new float[] { 0.0f, 0.05f })
 		{
-			ConvexHullShape hull = sCreateBoxHull(halfExtent, convexRadius);
+			ConvexHullShape hull = CreateBoxHull(halfExtent, convexRadius);
 			CHECK_APPROX_EQUAL(hull.GetConvexRadius(), convexRadius);
 
-			foreach (Vec3 scale in new Vec3[] { Vec3.sOne(), new(2, 3, 0.5f), new(-2, 3, 0.5f) })
+			foreach (Vec3 scale in new Vec3[] { Vec3.One(), new(2, 3, 0.5f), new(-2, 3, 0.5f) })
 			{
 				Vec3 scaledHalfExtent = scale.Abs() * halfExtent;
 				float scaledConvexRadius = ScaleHelpers.ScaleConvexRadius(hull.GetConvexRadius(), scale);
@@ -106,7 +106,7 @@ public class ConvexHullShapeTests
 					ConvexShape.SupportBuffer buffer = new();
 					ConvexShape.Support support = hull.GetSupportFunction(ConvexShape.ESupportMode.ExcludeConvexRadius, ref buffer, scale);
 					CHECK_APPROX_EQUAL(support.GetConvexRadius(), scaledConvexRadius);
-					Vec3 shrunkHalfExtent = scaledHalfExtent - Vec3.sReplicate(scaledConvexRadius);
+					Vec3 shrunkHalfExtent = scaledHalfExtent - Vec3.Replicate(scaledConvexRadius);
 					CHECK_APPROX_EQUAL(support.GetSupport(direction), shrunkHalfExtent, 1.0e-5f);
 					CHECK_APPROX_EQUAL(support.GetSupport(-direction), -shrunkHalfExtent, 1.0e-5f);
 				}
@@ -118,12 +118,12 @@ public class ConvexHullShapeTests
 	public void TestConvexHullShapeSupportingFace()
 	{
 		Vec3 halfExtent = new(1, 2, 3);
-		ConvexHullShape hull = sCreateBoxHull(halfExtent, 0.0f);
+		ConvexHullShape hull = CreateBoxHull(halfExtent, 0.0f);
 		BoxShape box = new(halfExtent, 0.0f);
-		Mat44 transform = Mat44.sRotationTranslation(Quat.sRotation(Vec3.sAxisY(), 0.1f * JPH_PI), new Vec3(1, 2, 3));
+		Mat44 transform = Mat44.RotationTranslation(Quat.Rotation(Vec3.AxisY(), 0.1f * JPH_PI), new Vec3(1, 2, 3));
 
-		foreach (Vec3 scale in new Vec3[] { Vec3.sOne(), new(2, 3, 0.5f), new(-2, 3, 0.5f) })
-			foreach (Vec3 direction in new Vec3[] { Vec3.sAxisX(), -Vec3.sAxisX(), Vec3.sAxisY(), -Vec3.sAxisY(), new(0.1f, 0.2f, 1.0f), new(0.1f, 0.2f, -1.0f) })
+		foreach (Vec3 scale in new Vec3[] { Vec3.One(), new(2, 3, 0.5f), new(-2, 3, 0.5f) })
+			foreach (Vec3 direction in new Vec3[] { Vec3.AxisX(), -Vec3.AxisX(), Vec3.AxisY(), -Vec3.AxisY(), new(0.1f, 0.2f, 1.0f), new(0.1f, 0.2f, -1.0f) })
 			{
 				StaticArray<Vec3, Storage_32<Vec3>> hullFace = new();
 				StaticArray<Vec3, Storage_32<Vec3>> boxFace = new();
@@ -156,20 +156,20 @@ public class ConvexHullShapeTests
 	public void TestConvexHullShapeSubmergedVolume()
 	{
 		Vec3 halfExtent = new(1, 2, 3);
-		ConvexHullShape hull = sCreateBoxHull(halfExtent, 0.0f);
+		ConvexHullShape hull = CreateBoxHull(halfExtent, 0.0f);
 		BoxShape box = new(halfExtent, 0.0f);
-		Mat44 transform = Mat44.sRotationTranslation(Quat.sRotation(Vec3.sAxisZ(), 0.1f * JPH_PI), new Vec3(0, 1, 0));
+		Mat44 transform = Mat44.RotationTranslation(Quat.Rotation(Vec3.AxisZ(), 0.1f * JPH_PI), new Vec3(0, 1, 0));
 
-		foreach (Vec3 scale in new Vec3[] { Vec3.sOne(), new(2, 3, 0.5f), new(-2, 3, 0.5f) })
+		foreach (Vec3 scale in new Vec3[] { Vec3.One(), new(2, 3, 0.5f), new(-2, 3, 0.5f) })
 			foreach (float surfaceHeight in new float[] { -10.0f, 0.0f, 1.0f, 2.0f, 10.0f })
 			{
-				Plane surface = Plane.sFromPointAndNormal(new Vec3(0, surfaceHeight, 0), Vec3.sAxisY());
+				Plane surface = Plane.FromPointAndNormal(new Vec3(0, surfaceHeight, 0), Vec3.AxisY());
 
 				float hullTotalVolume, hullSubmergedVolume;
 				Vec3 hullCenterOfBuoyancy;
 				hull.GetSubmergedVolume(transform, scale, surface, out hullTotalVolume, out hullSubmergedVolume, out hullCenterOfBuoyancy
 #if JPH_DEBUG_RENDERER
-					, RVec3.sZero()
+					, RVec3.Zero()
 #endif
 					);
 
@@ -177,7 +177,7 @@ public class ConvexHullShapeTests
 				Vec3 boxCenterOfBuoyancy;
 				box.GetSubmergedVolume(transform, scale, surface, out boxTotalVolume, out boxSubmergedVolume, out boxCenterOfBuoyancy
 #if JPH_DEBUG_RENDERER
-					, RVec3.sZero()
+					, RVec3.Zero()
 #endif
 					);
 
@@ -233,18 +233,18 @@ public class ConvexHullShapeTests
 	public void TestConvexHullShapeGetTriangles()
 	{
 		Vec3 halfExtent = new(1, 2, 3);
-		foreach (ConvexHullShape hull in new ConvexHullShape[] { sCreateBoxHull(halfExtent, 0.0f), sCreateSphereHull(2.0f) })
+		foreach (ConvexHullShape hull in new ConvexHullShape[] { CreateBoxHull(halfExtent, 0.0f), CreateSphereHull(2.0f) })
 		{
 			Shape.Stats stats = hull.GetStats();
 			CHECK(stats.mSizeBytes > (size_t)Unsafe.SizeOf<ConvexHullShape>());
 
-			foreach (Vec3 scale in new Vec3[] { Vec3.sOne(), new(2, 3, 0.5f), new(-2, 3, 0.5f) })
+			foreach (Vec3 scale in new Vec3[] { Vec3.One(), new(2, 3, 0.5f), new(-2, 3, 0.5f) })
 			{
 				Vec3 position = new(1, 2, 3);
-				Quat rotation = Quat.sRotation(Vec3.sAxisY(), 0.1f * JPH_PI);
+				Quat rotation = Quat.Rotation(Vec3.AxisY(), 0.1f * JPH_PI);
 
 				Shape.GetTrianglesContext context = new();
-				hull.GetTrianglesStart(ref context, AABox.sBiggest(), position, rotation, scale);
+				hull.GetTrianglesStart(ref context, AABox.Biggest(), position, rotation, scale);
 
 				uint totalTriangles = 0;
 				float totalArea = 0.0f;
@@ -322,7 +322,7 @@ public class ConvexHullShapeTests
 				if (trianglesPerBatch >= Shape.GetTrianglesMinTrianglesRequested)
 				{
 					Shape.GetTrianglesContext context = new();
-					hull.GetTrianglesStart(ref context, AABox.sBiggest(), Vec3.sZero(), Quat.sIdentity(), Vec3.sOne());
+					hull.GetTrianglesStart(ref context, AABox.Biggest(), Vec3.Zero(), Quat.Identity(), Vec3.One());
 
 					// Loop until we have all triangles
 					uint totalTriangles = 0;
@@ -346,7 +346,7 @@ public class ConvexHullShapeTests
 	[Fact]
 	public void TestConvexHullShapeSaveRestore()
 	{
-		ConvexHullShape hull = sCreateSphereHull(2.0f);
+		ConvexHullShape hull = CreateSphereHull(2.0f);
 
 		MemoryStream data = new();
 
@@ -357,7 +357,7 @@ public class ConvexHullShapeTests
 		// Read it back
 		data.Position = 0;
 		StreamInWrapper streamIn = new(data);
-		Result<Shape> result = Shape.sRestoreFromBinaryState(streamIn);
+		Result<Shape> result = Shape.RestoreFromBinaryState(streamIn);
 		CHECK(result.IsValid());
 		ConvexHullShape restored = (ConvexHullShape)result.Get();
 

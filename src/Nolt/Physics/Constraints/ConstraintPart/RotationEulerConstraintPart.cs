@@ -38,7 +38,7 @@ public struct RotationEulerConstraintPart
 	private readonly bool ApplyVelocityStep(Body body1, Body body2, Vec3Arg lambda)
 	{
 		// Apply impulse if delta is not zero
-		if (lambda != Vec3.sZero())
+		if (lambda != Vec3.Zero())
 		{
 			// Calculate velocity change due to constraint
 			//
@@ -60,7 +60,7 @@ public struct RotationEulerConstraintPart
 	/// <summary>
 	/// Return inverse of initial rotation from body 1 to body 2 in body 1 space
 	/// </summary>
-	public static Quat sGetInvInitialOrientation(Body body1, Body body2) =>
+	public static Quat GetInvInitialOrientation(Body body1, Body body2) =>
 		// q20 = q10 r0
 		// <=> r0 = q10^-1 q20
 		// <=> r0^-1 = q20^-1 q10
@@ -79,7 +79,7 @@ public struct RotationEulerConstraintPart
 	/// @param inAxisX2 Reference axis X for body 2
 	/// @param inAxisY2 Reference axis Y for body 2
 	/// </summary>
-	public static Quat sGetInvInitialOrientationXY(Vec3Arg axisX1, Vec3Arg axisY1, Vec3Arg axisX2, Vec3Arg axisY2)
+	public static Quat GetInvInitialOrientationXY(Vec3Arg axisX1, Vec3Arg axisY1, Vec3Arg axisX2, Vec3Arg axisY2)
 	{
 		// Store inverse of initial rotation from body 1 to body 2 in body 1 space:
 		//
@@ -105,7 +105,7 @@ public struct RotationEulerConstraintPart
 		if (axisX1 == axisX2 && axisY1 == axisY2)
 		{
 			// Axis are the same -> identity transform
-			return Quat.sIdentity();
+			return Quat.Identity();
 		}
 		else
 		{
@@ -122,12 +122,12 @@ public struct RotationEulerConstraintPart
 	/// @param inAxisX2 Reference axis X for body 2
 	/// @param inAxisZ2 Reference axis Z for body 2
 	/// </summary>
-	public static Quat sGetInvInitialOrientationXZ(Vec3Arg axisX1, Vec3Arg axisZ1, Vec3Arg axisX2, Vec3Arg axisZ2)
+	public static Quat GetInvInitialOrientationXZ(Vec3Arg axisX1, Vec3Arg axisZ1, Vec3Arg axisX2, Vec3Arg axisZ2)
 	{
 		// See comment at sGetInvInitialOrientationXY
 		if (axisX1 == axisX2 && axisZ1 == axisZ2)
 		{
-			return Quat.sIdentity();
+			return Quat.Identity();
 		}
 		else
 		{
@@ -143,8 +143,8 @@ public struct RotationEulerConstraintPart
 	public void CalculateConstraintProperties(Body body1, Mat44Arg rotation1, Body body2, Mat44Arg rotation2)
 	{
 		// Calculate properties used during constraint solving
-		_invI1 = body1.IsDynamic() ? body1.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation1) : Mat44.sZero();
-		_invI2 = body2.IsDynamic() ? body2.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation2) : Mat44.sZero();
+		_invI1 = body1.IsDynamic() ? body1.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation1) : Mat44.Zero();
+		_invI2 = body2.IsDynamic() ? body2.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation2) : Mat44.Zero();
 
 		// Calculate effective mass: K^-1 = (J M^-1 J^T)^-1
 		Mat44 inertiaSum = _invI1 + _invI2;
@@ -152,7 +152,7 @@ public struct RotationEulerConstraintPart
 		{
 			// If a column is zero, the axis is locked and we set the column to identity.
 			// This does not matter because any impulse will always be multiplied with mInvI1 or mInvI2 which will result in zero for the locked coordinate.
-			Vec4 zero = Vec4.sZero();
+			Vec4 zero = Vec4.Zero();
 			if (inertiaSum.GetColumn4(0) == zero)
 				inertiaSum.SetColumn4(0, new Vec4(1, 0, 0, 0));
 			if (inertiaSum.GetColumn4(1) == zero)
@@ -169,8 +169,8 @@ public struct RotationEulerConstraintPart
 	/// </summary>
 	public void Deactivate()
 	{
-		_effectiveMass = Mat44.sZero();
-		_totalLambda = Vec3.sZero();
+		_effectiveMass = Mat44.Zero();
+		_totalLambda = Vec3.Zero();
 	}
 
 	/// <summary>
@@ -232,7 +232,7 @@ public struct RotationEulerConstraintPart
 		//
 		// If we assume theta is small (error is small) then sin(x) = x so an approximation of the error angles is:
 		Vec3 error = 2.0f * diff.EnsureWPositive().GetXYZ();
-		if (error != Vec3.sZero())
+		if (error != Vec3.Zero())
 		{
 			// Calculate lagrange multiplier (lambda) for Baumgarte stabilization:
 			//
@@ -288,6 +288,6 @@ public struct RotationEulerConstraintPart
 
 	public RotationEulerConstraintPart()
 	{
-		_totalLambda = Vec3.sZero();
+		_totalLambda = Vec3.Zero();
 	}
 }

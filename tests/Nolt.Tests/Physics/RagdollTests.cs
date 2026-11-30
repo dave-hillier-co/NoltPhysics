@@ -19,7 +19,7 @@ public class RagdollTests
 	// 3 -- 0 -- 1 -- 2
 	//
 	// 0 is the root, 1 and 3 are connected to 0 with a swing twist constraint, 2 is connected to 1 with a hinge constraint
-	private static RagdollSettings sCreateRagdollSettings(EMotionType motionType, ReadOnlySpan<float> densities = default)
+	private static RagdollSettings CreateRagdollSettings(EMotionType motionType, ReadOnlySpan<float> densities = default)
 	{
 		Skeleton skeleton = new();
 		skeleton.AddJoint("Root");
@@ -33,7 +33,7 @@ public class RagdollTests
 		for (int p = 0; p < NumParts; ++p)
 		{
 			RagdollSettings.Part part = settings.mParts[p];
-			part.SetShape(new BoxShape(Vec3.sReplicate(HalfExtent), 0.05f));
+			part.SetShape(new BoxShape(Vec3.Replicate(HalfExtent), 0.05f));
 			part.mPosition = (RVec3)Positions[p];
 			part.mMotionType = motionType;
 			part.mObjectLayer = Layers.MOVING;
@@ -50,7 +50,7 @@ public class RagdollTests
 			SwingTwistConstraintSettings constraint = new();
 			constraint.mPosition1 = constraint.mPosition2 = (RVec3)(0.5f * (Positions[0] + Positions[p]));
 			constraint.mTwistAxis1 = constraint.mTwistAxis2 = (Positions[p] - Positions[0]).Normalized();
-			constraint.mPlaneAxis1 = constraint.mPlaneAxis2 = Vec3.sAxisY();
+			constraint.mPlaneAxis1 = constraint.mPlaneAxis2 = Vec3.AxisY();
 			constraint.mNormalHalfConeAngle = DegreesToRadians(80.0f);
 			constraint.mPlaneHalfConeAngle = DegreesToRadians(80.0f);
 			constraint.mTwistMinAngle = DegreesToRadians(-80.0f);
@@ -61,8 +61,8 @@ public class RagdollTests
 		// Hinge constraint between 1 - 2
 		HingeConstraintSettings hinge = new();
 		hinge.mPoint1 = hinge.mPoint2 = (RVec3)(0.5f * (Positions[1] + Positions[2]));
-		hinge.mHingeAxis1 = hinge.mHingeAxis2 = Vec3.sAxisZ();
-		hinge.mNormalAxis1 = hinge.mNormalAxis2 = Vec3.sAxisX();
+		hinge.mHingeAxis1 = hinge.mHingeAxis2 = Vec3.AxisZ();
+		hinge.mNormalAxis1 = hinge.mNormalAxis2 = Vec3.AxisX();
 		settings.mParts[2].mToParent = hinge;
 
 		settings.CalculateBodyIndexToConstraintIndex();
@@ -84,7 +84,7 @@ public class RagdollTests
 	{
 		// Create a ragdoll with large mass differences
 		Span<float> densities = [1000.0f, 10.0f, 1000.0f, 500.0f];
-		RagdollSettings settings = sCreateRagdollSettings(EMotionType.Dynamic, densities);
+		RagdollSettings settings = CreateRagdollSettings(EMotionType.Dynamic, densities);
 
 		// Calculate the original mass properties
 		float originalTotalMass = 0.0f;
@@ -126,19 +126,19 @@ public class RagdollTests
 			if (p == 2 || p == 3)
 				CHECK_APPROX_EQUAL(inertia, scaledInertia, 1.0e-3f * scaledInertia.Length());
 			else
-				CHECK(Vec3.sGreaterOrEqual(inertia, scaledInertia * (1.0f - 1.0e-5f)).TestAllXYZTrue());
+				CHECK(Vec3.GreaterOrEqual(inertia, scaledInertia * (1.0f - 1.0e-5f)).TestAllXYZTrue());
 		}
 
 		// The root has 2 children, its inertia should have been increased
 		Vec3 rootScaledInertia = original[0].mInertia.GetDiagonal3() * (settings.mParts[0].mMassPropertiesOverride.mMass / original[0].mMass);
-		CHECK(Vec3.sGreater(settings.mParts[0].mMassPropertiesOverride.mInertia.GetDiagonal3(), 1.1f * rootScaledInertia).TestAllXYZTrue());
+		CHECK(Vec3.Greater(settings.mParts[0].mMassPropertiesOverride.mInertia.GetDiagonal3(), 1.1f * rootScaledInertia).TestAllXYZTrue());
 	}
 
 	[Fact]
 	public void TestRagdollStabilizeStaticRoot()
 	{
 		Span<float> densities = [1000.0f, 10.0f, 1000.0f, 500.0f];
-		RagdollSettings settings = sCreateRagdollSettings(EMotionType.Dynamic, densities);
+		RagdollSettings settings = CreateRagdollSettings(EMotionType.Dynamic, densities);
 		settings.mParts[0].mMotionType = EMotionType.Static;
 		MassProperties part3 = settings.mParts[3].GetMassProperties();
 
@@ -160,7 +160,7 @@ public class RagdollTests
 	[Fact]
 	public void TestRagdollCalculateConstraintPriorities()
 	{
-		RagdollSettings settings = sCreateRagdollSettings(EMotionType.Dynamic);
+		RagdollSettings settings = CreateRagdollSettings(EMotionType.Dynamic);
 		settings.mAdditionalConstraints.Add(new RagdollSettings.AdditionalConstraint(1, 3, new DistanceConstraintSettings()));
 
 		uint32 basePriority = 10;
@@ -192,7 +192,7 @@ public class RagdollTests
 
 		{
 			// Without a pose, only parent / child collisions should be disabled
-			RagdollSettings settings = sCreateRagdollSettings(EMotionType.Dynamic);
+			RagdollSettings settings = CreateRagdollSettings(EMotionType.Dynamic);
 			settings.DisableParentChildCollisions();
 			GroupFilterTable filter = getFilter(settings);
 			CHECK(!filter.IsCollisionEnabled(0, 1));
@@ -206,15 +206,15 @@ public class RagdollTests
 		// Create a pose where 2 overlaps with 0 and 3 is close to 1
 		Span<Mat44> jointMatrices =
 		[
-			Mat44.sTranslation(new Vec3(0, 0, 0)),
-			Mat44.sTranslation(new Vec3(1, 0, 0)),
-			Mat44.sTranslation(new Vec3(0, 0.4f, 0)),
-			Mat44.sTranslation(new Vec3(1, 2.0f * HalfExtent + 0.1f, 0))
+			Mat44.Translation(new Vec3(0, 0, 0)),
+			Mat44.Translation(new Vec3(1, 0, 0)),
+			Mat44.Translation(new Vec3(0, 0.4f, 0)),
+			Mat44.Translation(new Vec3(1, 2.0f * HalfExtent + 0.1f, 0))
 		];
 
 		{
 			// Overlapping parts should get their collision disabled
-			RagdollSettings settings = sCreateRagdollSettings(EMotionType.Dynamic);
+			RagdollSettings settings = CreateRagdollSettings(EMotionType.Dynamic);
 			settings.DisableParentChildCollisions(jointMatrices, 0.0f);
 			GroupFilterTable filter = getFilter(settings);
 			CHECK(!filter.IsCollisionEnabled(0, 1));
@@ -228,7 +228,7 @@ public class RagdollTests
 		{
 			// Parts that are closer than the separation distance should get their collision disabled too.
 			// Make the root static to test static vs dynamic.
-			RagdollSettings settings = sCreateRagdollSettings(EMotionType.Dynamic);
+			RagdollSettings settings = CreateRagdollSettings(EMotionType.Dynamic);
 			settings.mParts[0].mMotionType = EMotionType.Static;
 			settings.DisableParentChildCollisions(jointMatrices, 0.2f);
 			GroupFilterTable filter = getFilter(settings);
@@ -242,7 +242,7 @@ public class RagdollTests
 
 		{
 			// When both parts are static, no collision test is done
-			RagdollSettings settings = sCreateRagdollSettings(EMotionType.Static);
+			RagdollSettings settings = CreateRagdollSettings(EMotionType.Static);
 			settings.DisableParentChildCollisions(jointMatrices, 0.2f);
 			GroupFilterTable filter = getFilter(settings);
 			CHECK(filter.IsCollisionEnabled(0, 2));
@@ -253,7 +253,7 @@ public class RagdollTests
 	[Fact]
 	public void TestRagdollSaveRestore()
 	{
-		RagdollSettings settings = sCreateRagdollSettings(EMotionType.Dynamic);
+		RagdollSettings settings = CreateRagdollSettings(EMotionType.Dynamic);
 		settings.mAdditionalConstraints.Add(new RagdollSettings.AdditionalConstraint(2, 3, new DistanceConstraintSettings()));
 		settings.DisableParentChildCollisions();
 
@@ -267,7 +267,7 @@ public class RagdollTests
 		// Read it back
 		data.Seek(0, SeekOrigin.Begin);
 		StreamInWrapper streamIn = new(data);
-		Result<RagdollSettings> result = RagdollSettings.sRestoreFromBinaryState(streamIn);
+		Result<RagdollSettings> result = RagdollSettings.RestoreFromBinaryState(streamIn);
 		CHECK(result.IsValid());
 		RagdollSettings restored = result.Get();
 
@@ -324,7 +324,7 @@ public class RagdollTests
 		PhysicsTestContext c = new(1.0f / 60.0f, 1, 0, 2);
 
 		// Creating a ragdoll with 4 bodies should fail
-		RagdollSettings settings = sCreateRagdollSettings(EMotionType.Dynamic);
+		RagdollSettings settings = CreateRagdollSettings(EMotionType.Dynamic);
 		Ragdoll ragdoll = settings.CreateRagdoll(0, 0, c.GetSystem());
 		CHECK(ragdoll == null);
 		CHECK(c.GetSystem().GetNumBodies() == 0);
@@ -338,7 +338,7 @@ public class RagdollTests
 		PhysicsSystem system = c.GetSystem();
 		BodyInterface bi = c.GetBodyInterface();
 
-		RagdollSettings settings = sCreateRagdollSettings(EMotionType.Dynamic);
+		RagdollSettings settings = CreateRagdollSettings(EMotionType.Dynamic);
 		settings.mAdditionalConstraints.Add(new RagdollSettings.AdditionalConstraint(2, 3, new DistanceConstraintSettings()));
 		settings.CalculateConstraintIndexToBodyIdxPair();
 
@@ -404,7 +404,7 @@ public class RagdollTests
 		Quat rootRot = default;
 		ragdoll.GetRootTransform(out rootPos, out rootRot);
 		CHECK(rootPos == (RVec3)Positions[0]);
-		CHECK(rootRot == Quat.sIdentity());
+		CHECK(rootRot == Quat.Identity());
 
 		// Check bounds
 		AABox bounds = ragdoll.GetWorldSpaceBounds();
@@ -426,7 +426,7 @@ public class RagdollTests
 		ragdoll.AddLinearVelocity(linearVelocity);
 		foreach (BodyID id in ragdoll.GetBodyIDs())
 			CHECK_APPROX_EQUAL(bi.GetLinearVelocity(id), 3.0f * linearVelocity);
-		ragdoll.SetLinearVelocity(Vec3.sZero());
+		ragdoll.SetLinearVelocity(Vec3.Zero());
 		Vec3 impulse = new(10, 0, 0);
 		ragdoll.AddImpulse(impulse);
 		foreach (BodyID id in ragdoll.GetBodyIDs())
@@ -461,7 +461,7 @@ public class RagdollTests
 	public void TestRagdollSetGetPose()
 	{
 		PhysicsTestContext c = new();
-		RagdollSettings settings = sCreateRagdollSettings(EMotionType.Dynamic);
+		RagdollSettings settings = CreateRagdollSettings(EMotionType.Dynamic);
 		Ragdoll ragdoll = settings.CreateRagdoll(0, 0, c.GetSystem());
 		ragdoll.AddToPhysicsSystem(EActivation.DontActivate);
 
@@ -469,13 +469,13 @@ public class RagdollTests
 		SkeletonPose pose = new();
 		pose.SetSkeleton(settings.GetSkeleton());
 		pose.SetRootOffset(new RVec3(5, 6, 7));
-		pose.GetJoint(0).mRotation = Quat.sRotation(Vec3.sAxisY(), 0.1f * JPH_PI);
+		pose.GetJoint(0).mRotation = Quat.Rotation(Vec3.AxisY(), 0.1f * JPH_PI);
 		pose.GetJoint(1).mTranslation = new Vec3(1, 0, 0);
-		pose.GetJoint(1).mRotation = Quat.sRotation(Vec3.sAxisZ(), 0.2f * JPH_PI);
+		pose.GetJoint(1).mRotation = Quat.Rotation(Vec3.AxisZ(), 0.2f * JPH_PI);
 		pose.GetJoint(2).mTranslation = new Vec3(1, 0, 0);
-		pose.GetJoint(2).mRotation = Quat.sRotation(Vec3.sAxisZ(), 0.3f * JPH_PI);
+		pose.GetJoint(2).mRotation = Quat.Rotation(Vec3.AxisZ(), 0.3f * JPH_PI);
 		pose.GetJoint(3).mTranslation = new Vec3(-1, 0, 0);
-		pose.GetJoint(3).mRotation = Quat.sRotation(Vec3.sAxisX(), 0.4f * JPH_PI);
+		pose.GetJoint(3).mRotation = Quat.Rotation(Vec3.AxisX(), 0.4f * JPH_PI);
 		pose.CalculateJointMatrices();
 
 		foreach (bool lockBodies in new bool[] { true, false })
@@ -501,13 +501,13 @@ public class RagdollTests
 
 			// Reset the pose
 			List<Mat44> identity = new();
-			identity.Resize(NumParts, Mat44.sIdentity());
-			ragdoll.SetPose(RVec3.sZero(), CollectionsMarshal.AsSpan(identity), lockBodies);
+			identity.Resize(NumParts, Mat44.Identity());
+			ragdoll.SetPose(RVec3.Zero(), CollectionsMarshal.AsSpan(identity), lockBodies);
 			RVec3 rootPos = default;
 			Quat rootRot = default;
 			ragdoll.GetRootTransform(out rootPos, out rootRot, lockBodies);
-			CHECK(rootPos == RVec3.sZero());
-			CHECK(rootRot == Quat.sIdentity());
+			CHECK(rootPos == RVec3.Zero());
+			CHECK(rootRot == Quat.Identity());
 		}
 
 		ragdoll.RemoveFromPhysicsSystem();
@@ -517,7 +517,7 @@ public class RagdollTests
 	public void TestRagdollDriveToPoseUsingKinematics()
 	{
 		PhysicsTestContext c = new();
-		RagdollSettings settings = sCreateRagdollSettings(EMotionType.Kinematic);
+		RagdollSettings settings = CreateRagdollSettings(EMotionType.Kinematic);
 		Ragdoll ragdoll = settings.CreateRagdoll(0, 0, c.GetSystem());
 		ragdoll.AddToPhysicsSystem(EActivation.Activate);
 
@@ -525,10 +525,10 @@ public class RagdollTests
 		SkeletonPose pose = new();
 		pose.SetSkeleton(settings.GetSkeleton());
 		pose.SetRootOffset(new RVec3(1, 2, 3));
-		pose.GetJoint(0).mRotation = Quat.sRotation(Vec3.sAxisY(), 0.1f * JPH_PI);
+		pose.GetJoint(0).mRotation = Quat.Rotation(Vec3.AxisY(), 0.1f * JPH_PI);
 		for (int p = 1; p < NumParts; ++p)
 			pose.GetJoint(p).mTranslation = Positions[p] - Positions[settings.GetSkeleton().GetJoint(p).mParentJointIndex];
-		pose.GetJoint(2).mRotation = Quat.sRotation(Vec3.sAxisZ(), 0.25f * JPH_PI);
+		pose.GetJoint(2).mRotation = Quat.Rotation(Vec3.AxisZ(), 0.25f * JPH_PI);
 		pose.CalculateJointMatrices();
 
 		foreach (bool lockBodies in new bool[] { true, false })
@@ -566,7 +566,7 @@ public class RagdollTests
 			c.ZeroGravity();
 
 			// Create ragdoll with a static root
-			RagdollSettings settings = sCreateRagdollSettings(EMotionType.Dynamic);
+			RagdollSettings settings = CreateRagdollSettings(EMotionType.Dynamic);
 			settings.mParts[0].mMotionType = EMotionType.Static;
 			settings.DisableParentChildCollisions();
 
@@ -590,9 +590,9 @@ public class RagdollTests
 			// Create the target pose
 			SkeletonPose target = new();
 			target.SetSkeleton(settings.GetSkeleton());
-			target.GetJoint(1).mRotation = Quat.sRotation(Vec3.sAxisY(), DegreesToRadians(30.0f));
-			target.GetJoint(2).mRotation = Quat.sRotation(Vec3.sAxisZ(), DegreesToRadians(45.0f));
-			target.GetJoint(3).mRotation = Quat.sRotation(Vec3.sAxisX(), DegreesToRadians(20.0f));
+			target.GetJoint(1).mRotation = Quat.Rotation(Vec3.AxisY(), DegreesToRadians(30.0f));
+			target.GetJoint(2).mRotation = Quat.Rotation(Vec3.AxisZ(), DegreesToRadians(45.0f));
+			target.GetJoint(3).mRotation = Quat.Rotation(Vec3.AxisX(), DegreesToRadians(20.0f));
 
 			if (useVelocity)
 			{
@@ -606,7 +606,7 @@ public class RagdollTests
 					pose.SetSkeleton(settings.GetSkeleton());
 					float fraction = ((float)step / numSteps < 1.0f ? (float)step / numSteps : 1.0f);
 					for (int p = 0; p < NumParts; ++p)
-						pose.GetJoint(p).mRotation = Quat.sIdentity().SLERP(target.GetJoint(p).mRotation, fraction);
+						pose.GetJoint(p).mRotation = Quat.Identity().SLERP(target.GetJoint(p).mRotation, fraction);
 					ragdoll.DriveToPoseUsingMotors(prevPose, pose, c.GetDeltaTime());
 					c.SimulateSingleStep();
 					prevPose = pose;

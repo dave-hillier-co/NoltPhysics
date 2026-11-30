@@ -366,7 +366,7 @@ public class SoftBodySharedSettings
 			ref RodStretchShear r0 = ref CollectionsMarshal.AsSpan(mRodStretchShearConstraints)[(int)r0Idx];
 
 			// Do not calculate a 2nd time
-			if (r0.mBishop == Quat.sZero())
+			if (r0.mBishop == Quat.Zero())
 			{
 				// Calculate the frame for this rod
 				{
@@ -381,7 +381,7 @@ public class SoftBodySharedSettings
 
 				// Add connected rods to the stack if they haven't been calculated yet
 				foreach (uint32 r1Idx in connections[(int)r0Idx])
-					if (mRodStretchShearConstraints[(int)r1Idx].mBishop == Quat.sZero())
+					if (mRodStretchShearConstraints[(int)r1Idx].mBishop == Quat.Zero())
 						stack.Add(new CalculateRodProperties_Entry { mFrom = r0Idx, mTo = r1Idx });
 
 				// Now connect the bishop frame for all connected rods on the stack
@@ -397,7 +397,7 @@ public class SoftBodySharedSettings
 					ref RodStretchShear r2 = ref CollectionsMarshal.AsSpan(mRodStretchShearConstraints)[(int)r2Idx];
 
 					// Get the normal and tangent of the first rod's Bishop frame (that was already calculated)
-					Mat44 r1Frame = Mat44.sRotation(r1.mBishop);
+					Mat44 r1Frame = Mat44.Rotation(r1.mBishop);
 					Vec3 tangent1 = r1Frame.GetAxisZ();
 					Vec3 normal1 = r1Frame.GetAxisX();
 
@@ -418,14 +418,14 @@ public class SoftBodySharedSettings
 					if (sinAngle > 1.0e-6f)
 					{
 						t1CrossT2 /= sinAngle;
-						normal2 = Quat.sRotation(t1CrossT2, ASin(sinAngle)) * normal2;
+						normal2 = Quat.Rotation(t1CrossT2, ASin(sinAngle)) * normal2;
 					}
 					Vec3 binormal2 = tangent2.Cross(normal2);
 					r2.mBishop = new Mat44(new Vec4(normal2, 0), new Vec4(binormal2, 0), new Vec4(tangent2, 0), new Vec4(0, 0, 0, 1)).GetQuaternion().Normalized();
 
 					// Add connected rods to the stack if they haven't been calculated yet
 					foreach (uint32 r3Idx in connections[(int)r2Idx])
-						if (mRodStretchShearConstraints[(int)r3Idx].mBishop == Quat.sZero())
+						if (mRodStretchShearConstraints[(int)r3Idx].mBishop == Quat.Zero())
 							stack.Add(new CalculateRodProperties_Entry { mFrom = r2Idx, mTo = r3Idx });
 				}
 			}
@@ -1376,7 +1376,7 @@ public class SoftBodySharedSettings
 	/// <summary>
 	/// Restore a shape and materials. Pass in an empty map in ioSettingsMap / ioMaterialMap or reuse the same map while reading multiple settings objects from the same stream in order to restore duplicates.
 	/// </summary>
-	public static Result<SoftBodySharedSettings> sRestoreWithMaterials(StreamIn stream, List<SoftBodySharedSettings> settingsMap, List<PhysicsMaterial> materialMap)
+	public static Result<SoftBodySharedSettings> RestoreWithMaterials(StreamIn stream, List<SoftBodySharedSettings> settingsMap, List<PhysicsMaterial> materialMap)
 	{
 		Result<SoftBodySharedSettings> result = new();
 
@@ -1431,9 +1431,9 @@ public class SoftBodySharedSettings
 	/// @param inGridSize Number of points along each axis
 	/// @param inGridSpacing Distance between points
 	/// </summary>
-	public static SoftBodySharedSettings sCreateCube(uint gridSize, float gridSpacing)
+	public static SoftBodySharedSettings CreateCube(uint gridSize, float gridSpacing)
 	{
-		Vec3 offset = Vec3.sReplicate(-0.5f * gridSpacing * (gridSize - 1));
+		Vec3 offset = Vec3.Replicate(-0.5f * gridSpacing * (gridSize - 1));
 
 		// Create settings
 		SoftBodySharedSettings settings = new();
@@ -1442,7 +1442,7 @@ public class SoftBodySharedSettings
 				for (uint x = 0; x < gridSize; ++x)
 				{
 					SoftBodySharedSettings.Vertex v = new();
-					(offset + Vec3.sReplicate(gridSpacing) * new Vec3((float)x, (float)y, (float)z)).StoreFloat3(out v.mPosition);
+					(offset + Vec3.Replicate(gridSpacing) * new Vec3((float)x, (float)y, (float)z)).StoreFloat3(out v.mPosition);
 					settings.mVertices.Add(v);
 				}
 
@@ -1839,7 +1839,7 @@ public class SoftBodySharedSettings
 		/// The inverse bind matrix, this takes a vertex in its bind pose (Vertex::mPosition) to joint local space
 		/// </summary>
 		[Serialize(1)]
-		public Mat44 mInvBind = Mat44.sIdentity();
+		public Mat44 mInvBind = Mat44.Identity();
 	}
 
 	/// <summary>
@@ -2056,7 +2056,7 @@ public class SoftBodySharedSettings
 		/// The Bishop frame of the rod (the rotation of the rod in its rest pose so that it has zero twist towards adjacent rods), calculated by CalculateRodProperties
 		/// </summary>
 		[Serialize(4)]
-		public Quat mBishop = Quat.sZero();
+		public Quat mBishop = Quat.Zero();
 	}
 
 	/// <summary>
@@ -2098,7 +2098,7 @@ public class SoftBodySharedSettings
 		/// The initial rotation between the rods: rod1.mBishop.Conjugated() * rod2.mBishop, calculated by CalculateRodProperties
 		/// </summary>
 		[Serialize(2)]
-		public Quat mOmega0 = Quat.sZero();
+		public Quat mOmega0 = Quat.Zero();
 	}
 
 	/// <summary>

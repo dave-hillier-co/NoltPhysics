@@ -37,7 +37,7 @@ public class ConvexHullPileScene : PerformanceTestScene
 		BodyInterface bi = physicsSystem.GetBodyInterface();
 
 		// Create floor
-		BodyCreationSettings floor = new(new BoxShape(new Vec3(50.0f, 1.0f, 50.0f)), new RVec3(0, -(Real)0.5, 0), Quat.sIdentity(), EMotionType.Static, Layers.NON_MOVING);
+		BodyCreationSettings floor = new(new BoxShape(new Vec3(50.0f, 1.0f, 50.0f)), new RVec3(0, -(Real)0.5, 0), Quat.Identity(), EMotionType.Static, Layers.NON_MOVING);
 		floor.mFriction = 1.0f;
 		bi.CreateAndAddBody(floor, EActivation.DontActivate);
 
@@ -48,7 +48,7 @@ public class ConvexHullPileScene : PerformanceTestScene
 			for (int y = 0; y < 40; ++y)
 				for (int z = 0; z < 10; ++z)
 				{
-					BodyCreationSettings bcs = new(_shapes[nextShape], new RVec3(x * (Real)2.0 - (Real)10.0, y * (Real)2.0 + (Real)1.0, z * (Real)2.0 - (Real)10.0), Quat.sRandom(random), EMotionType.Dynamic, Layers.MOVING);
+					BodyCreationSettings bcs = new(_shapes[nextShape], new RVec3(x * (Real)2.0 - (Real)10.0, y * (Real)2.0 + (Real)1.0, z * (Real)2.0 - (Real)10.0), Quat.Random(random), EMotionType.Dynamic, Layers.MOVING);
 					bcs.mFriction = 1.0f;
 					bi.CreateAndAddBody(bcs, EActivation.Activate);
 					nextShape = (nextShape + 1) % (int)_shapes.Count;

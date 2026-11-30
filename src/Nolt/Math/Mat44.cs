@@ -55,71 +55,71 @@ public struct Mat44
 
 	/// <summary>Zero matrix</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Mat44 sZero() => new Mat44(Vec4.sZero(), Vec4.sZero(), Vec4.sZero(), Vec4.sZero());
+	public static Mat44 Zero() => new Mat44(Vec4.Zero(), Vec4.Zero(), Vec4.Zero(), Vec4.Zero());
 
 	/// <summary>Identity matrix</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Mat44 sIdentity() => new Mat44(new Vec4(1, 0, 0, 0), new Vec4(0, 1, 0, 0), new Vec4(0, 0, 1, 0), new Vec4(0, 0, 0, 1));
+	public static Mat44 Identity() => new Mat44(new Vec4(1, 0, 0, 0), new Vec4(0, 1, 0, 0), new Vec4(0, 0, 1, 0), new Vec4(0, 0, 0, 1));
 
 	/// <summary>Matrix filled with NaN's</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Mat44 sNaN() => new Mat44(Vec4.sNaN(), Vec4.sNaN(), Vec4.sNaN(), Vec4.sNaN());
+	public static Mat44 NaN() => new Mat44(Vec4.NaN(), Vec4.NaN(), Vec4.NaN(), Vec4.NaN());
 
 	/// <summary>Load 16 floats from memory</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Mat44 sLoadFloat4x4(ReadOnlySpan<Float4> v)
+	public static Mat44 LoadFloat4x4(ReadOnlySpan<Float4> v)
 	{
 		Mat44 result = new();
 		for (int c = 0; c < 4; ++c)
-			result._col[c] = Vec4.sLoadFloat4(v[c]);
+			result._col[c] = Vec4.LoadFloat4(v[c]);
 		return result;
 	}
 
 	/// <summary>Load 16 floats from memory, 16 bytes aligned</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Mat44 sLoadFloat4x4Aligned(ReadOnlySpan<Float4> v)
+	public static Mat44 LoadFloat4x4Aligned(ReadOnlySpan<Float4> v)
 	{
 		Mat44 result = new();
 		for (int c = 0; c < 4; ++c)
-			result._col[c] = Vec4.sLoadFloat4Aligned(v[c]);
+			result._col[c] = Vec4.LoadFloat4Aligned(v[c]);
 		return result;
 	}
 
 	/// <summary>Rotate around X, Y or Z axis (angle in radians)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Mat44 sRotationX(float x)
+	public static Mat44 RotationX(float x)
 	{
 		Vec4 sv, cv;
-		Vec4.sReplicate(x).SinCos(out sv, out cv);
+		Vec4.Replicate(x).SinCos(out sv, out cv);
 		float s = sv.GetX(), c = cv.GetX();
 		return new Mat44(new Vec4(1, 0, 0, 0), new Vec4(0, c, s, 0), new Vec4(0, -s, c, 0), new Vec4(0, 0, 0, 1));
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Mat44 sRotationY(float y)
+	public static Mat44 RotationY(float y)
 	{
 		Vec4 sv, cv;
-		Vec4.sReplicate(y).SinCos(out sv, out cv);
+		Vec4.Replicate(y).SinCos(out sv, out cv);
 		float s = sv.GetX(), c = cv.GetX();
 		return new Mat44(new Vec4(c, 0, -s, 0), new Vec4(0, 1, 0, 0), new Vec4(s, 0, c, 0), new Vec4(0, 0, 0, 1));
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Mat44 sRotationZ(float z)
+	public static Mat44 RotationZ(float z)
 	{
 		Vec4 sv, cv;
-		Vec4.sReplicate(z).SinCos(out sv, out cv);
+		Vec4.Replicate(z).SinCos(out sv, out cv);
 		float s = sv.GetX(), c = cv.GetX();
 		return new Mat44(new Vec4(c, s, 0, 0), new Vec4(-s, c, 0, 0), new Vec4(0, 0, 1, 0), new Vec4(0, 0, 0, 1));
 	}
 
 	/// <summary>Rotate around arbitrary axis</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Mat44 sRotation(Vec3Arg axis, float angle) => sRotation(Quat.sRotation(axis, angle));
+	public static Mat44 Rotation(Vec3Arg axis, float angle) => Rotation(Quat.Rotation(axis, angle));
 
 	/// <summary>Rotate from quaternion</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Mat44 sRotation(QuatArg quat)
+	public static Mat44 Rotation(QuatArg quat)
 	{
 		JPH.Assert(quat.IsNormalized());
 
@@ -179,37 +179,37 @@ public struct Mat44
 
 	/// <summary>Get matrix that translates</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Mat44 sTranslation(Vec3Arg v) => new Mat44(new Vec4(1, 0, 0, 0), new Vec4(0, 1, 0, 0), new Vec4(0, 0, 1, 0), new Vec4(v, 1));
+	public static Mat44 Translation(Vec3Arg v) => new Mat44(new Vec4(1, 0, 0, 0), new Vec4(0, 1, 0, 0), new Vec4(0, 0, 1, 0), new Vec4(v, 1));
 
 	/// <summary>Get matrix that rotates and translates</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Mat44 sRotationTranslation(QuatArg r, Vec3Arg t)
+	public static Mat44 RotationTranslation(QuatArg r, Vec3Arg t)
 	{
-		Mat44 m = sRotation(r);
+		Mat44 m = Rotation(r);
 		m.SetTranslation(t);
 		return m;
 	}
 
 	/// <summary>Get inverse matrix of sRotationTranslation</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Mat44 sInverseRotationTranslation(QuatArg r, Vec3Arg t)
+	public static Mat44 InverseRotationTranslation(QuatArg r, Vec3Arg t)
 	{
-		Mat44 m = sRotation(r.Conjugated());
+		Mat44 m = Rotation(r.Conjugated());
 		m.SetTranslation(-m.Multiply3x3(t));
 		return m;
 	}
 
 	/// <summary>Get matrix that scales uniformly</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Mat44 sScale(float scale) => new Mat44(new Vec4(scale, 0, 0, 0), new Vec4(0, scale, 0, 0), new Vec4(0, 0, scale, 0), new Vec4(0, 0, 0, 1));
+	public static Mat44 Scale(float scale) => new Mat44(new Vec4(scale, 0, 0, 0), new Vec4(0, scale, 0, 0), new Vec4(0, 0, scale, 0), new Vec4(0, 0, 0, 1));
 
 	/// <summary>Get matrix that scales (produces a matrix with (inV, 1) on its diagonal)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Mat44 sScale(Vec3Arg v) => new Mat44(new Vec4(v.GetX(), 0, 0, 0), new Vec4(0, v.GetY(), 0, 0), new Vec4(0, 0, v.GetZ(), 0), new Vec4(0, 0, 0, 1));
+	public static Mat44 Scale(Vec3Arg v) => new Mat44(new Vec4(v.GetX(), 0, 0, 0), new Vec4(0, v.GetY(), 0, 0), new Vec4(0, 0, v.GetZ(), 0), new Vec4(0, 0, 0, 1));
 
 	/// <summary>Get outer product of inV and inV2 (equivalent to \f$inV1 \otimes inV2\f$)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Mat44 sOuterProduct(Vec3Arg inV1, Vec3Arg v2)
+	public static Mat44 OuterProduct(Vec3Arg inV1, Vec3Arg v2)
 	{
 		Vec4 v1 = new(inV1, 0);
 		return new Mat44(v1 * v2.SplatX(), v1 * v2.SplatY(), v1 * v2.SplatZ(), new Vec4(0, 0, 0, 1));
@@ -217,7 +217,7 @@ public struct Mat44
 
 	/// <summary>Get matrix that represents a cross product \f$A \times B = \text{sCrossProduct}(A) \: B\f$</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Mat44 sCrossProduct(Vec3Arg inV)
+	public static Mat44 CrossProduct(Vec3Arg inV)
 	{
 #if JPH_USE_SSE4_1
 		{
@@ -251,7 +251,7 @@ public struct Mat44
 
 	/// <summary>Returns matrix ML so that \f$ML(q) \: p = q \: p\f$ (where p and q are quaternions)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Mat44 sQuatLeftMultiply(QuatArg q)
+	public static Mat44 QuatLeftMultiply(QuatArg q)
 	{
 		return new Mat44(
 			q.mValue.Swizzle(SWIZZLE_W, SWIZZLE_Z, SWIZZLE_Y, SWIZZLE_X).FlipSign(1, 1, -1, -1),
@@ -262,7 +262,7 @@ public struct Mat44
 
 	/// <summary>Returns matrix MR so that \f$MR(q) \: p = p \: q\f$ (where p and q are quaternions)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Mat44 sQuatRightMultiply(QuatArg q)
+	public static Mat44 QuatRightMultiply(QuatArg q)
 	{
 		return new Mat44(
 			q.mValue.Swizzle(SWIZZLE_W, SWIZZLE_Z, SWIZZLE_Y, SWIZZLE_X).FlipSign(1, -1, 1, -1),
@@ -278,10 +278,10 @@ public struct Mat44
 	/// @param inUp Up vector
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Mat44 sLookAt(Vec3Arg pos, Vec3Arg target, Vec3Arg inUp)
+	public static Mat44 LookAt(Vec3Arg pos, Vec3Arg target, Vec3Arg inUp)
 	{
-		Vec3 direction = (target - pos).NormalizedOr(-Vec3.sAxisZ());
-		Vec3 right = direction.Cross(inUp).NormalizedOr(Vec3.sAxisX());
+		Vec3 direction = (target - pos).NormalizedOr(-Vec3.AxisZ());
+		Vec3 right = direction.Cross(inUp).NormalizedOr(Vec3.AxisX());
 		Vec3 up = right.Cross(direction);
 
 		return new Mat44(new Vec4(right, 0), new Vec4(up, 0), new Vec4(-direction, 0), new Vec4(pos, 1)).InversedRotationTranslation();
@@ -289,7 +289,7 @@ public struct Mat44
 
 	/// <summary>Returns a right-handed perspective projection matrix</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Mat44 sPerspective(float fovY, float aspect, float near, float far)
+	public static Mat44 Perspective(float fovY, float aspect, float near, float far)
 	{
 		float height = 1.0f / Tan(0.5f * fovY);
 		float width = height / aspect;
@@ -321,9 +321,9 @@ public struct Mat44
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static bool operator ==(Mat44 lhs, Mat44Arg m2)
 	{
-		return UVec4.sAnd(
-			UVec4.sAnd(Vec4.sEquals(lhs._col[0], m2._col[0]), Vec4.sEquals(lhs._col[1], m2._col[1])),
-			UVec4.sAnd(Vec4.sEquals(lhs._col[2], m2._col[2]), Vec4.sEquals(lhs._col[3], m2._col[3]))
+		return UVec4.And(
+			UVec4.And(Vec4.sEquals(lhs._col[0], m2._col[0]), Vec4.sEquals(lhs._col[1], m2._col[1])),
+			UVec4.And(Vec4.sEquals(lhs._col[2], m2._col[2]), Vec4.sEquals(lhs._col[3], m2._col[3]))
 		).TestAllTrue();
 	}
 
@@ -393,7 +393,7 @@ public struct Mat44
 			t = Sse.Add(t, Sse.Multiply(lhs._col[1].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 1))));
 			t = Sse.Add(t, Sse.Multiply(lhs._col[2].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))));
 			t = Sse.Add(t, lhs._col[3].mValue);
-			return Vec3.sFixW(t);
+			return Vec3.FixW(t);
 		}
 #elif JPH_USE_NEON
 		{
@@ -401,7 +401,7 @@ public struct Mat44
 			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(lhs._col[1].mValue, v.mValue, 1));
 			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(lhs._col[2].mValue, v.mValue, 2));
 			t = AdvSimd.Add(t, lhs._col[3].mValue); // Don't combine this with the first mul into a fused multiply add, causes precision issues
-			return Vec3.sFixW(t);
+			return Vec3.FixW(t);
 		}
 #else
 		{
@@ -423,7 +423,7 @@ public struct Mat44
 			t = Sse.Add(t, Sse.Multiply(_col[1].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 1))));
 			t = Sse.Add(t, Sse.Multiply(_col[2].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))));
 			t = Sse.Add(t, _col[3].mValue);
-			return Vec3.sFixW(t);
+			return Vec3.FixW(t);
 		}
 #elif JPH_USE_NEON
 		{
@@ -431,7 +431,7 @@ public struct Mat44
 			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(_col[1].mValue, v.mValue, 1));
 			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(_col[2].mValue, v.mValue, 2));
 			t = AdvSimd.Add(t, _col[3].mValue); // Don't combine this with the first mul into a fused multiply add, causes precision issues
-			return Vec3.sFixW(t);
+			return Vec3.FixW(t);
 		}
 #else
 		{
@@ -482,14 +482,14 @@ public struct Mat44
 			Vector128<float> t = Sse.Multiply(_col[0].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0)));
 			t = Sse.Add(t, Sse.Multiply(_col[1].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 1))));
 			t = Sse.Add(t, Sse.Multiply(_col[2].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))));
-			return Vec3.sFixW(t);
+			return Vec3.FixW(t);
 		}
 #elif JPH_USE_NEON
 		{
 			Vector128<float> t = AdvSimd.MultiplyBySelectedScalar(_col[0].mValue, v.mValue, 0);
 			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(_col[1].mValue, v.mValue, 1));
 			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(_col[2].mValue, v.mValue, 2));
-			return Vec3.sFixW(t);
+			return Vec3.FixW(t);
 		}
 #else
 		{
@@ -606,7 +606,7 @@ public struct Mat44
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Mat44 operator *(Mat44 lhs, float v)
 	{
-		Vec4 multiplier = Vec4.sReplicate(v);
+		Vec4 multiplier = Vec4.Replicate(v);
 
 		// Port: unrolled so every column index is constant and the result is not zeroed and kept on the stack (RyuJIT does not unroll the loop).
 		Mat44 result = new();
@@ -757,7 +757,7 @@ public struct Mat44
 	// loop index is a register select after unrolling; here the Mat44 is an inline array that is address exposed, so it
 	// is zeroed and stored to the stack and every variable-index read goes through memory. Same shuffles as Transposed().
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static void sTranspose4(Vec4Arg c0, Vec4Arg c1, Vec4Arg c2, Vec4Arg c3, out Vec4 r0, out Vec4 r1, out Vec4 r2, out Vec4 r3)
+	public static void Transpose4(Vec4Arg c0, Vec4Arg c1, Vec4Arg c2, Vec4Arg c3, out Vec4 r0, out Vec4 r1, out Vec4 r2, out Vec4 r3)
 	{
 #if JPH_USE_SSE
 		{

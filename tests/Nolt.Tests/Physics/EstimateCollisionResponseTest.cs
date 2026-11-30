@@ -43,8 +43,8 @@ public class EstimateCollisionResponseTests
 						foreach (float z in new float[] { 0.0f, 0.5f, box2HalfExtents.GetZ() })
 							foreach (float w in new float[] { 0.0f, -1.0f, 1.0f })
 								foreach (float invM1 in new float[] { 1.0f, 2.0f })
-									foreach (Vec3 linearSurfaceVelocity in new Vec3[] { Vec3.sZero(), new(2, 2.5f, 3) })
-										foreach (Vec3 angularSurfaceVelocity in new Vec3[] { Vec3.sZero(), new(2.5f, 3, 3.5f) })
+									foreach (Vec3 linearSurfaceVelocity in new Vec3[] { Vec3.Zero(), new(2, 2.5f, 3) })
+										foreach (Vec3 angularSurfaceVelocity in new Vec3[] { Vec3.Zero(), new(2.5f, 3, 3.5f) })
 										{
 											// Install a listener that predicts the collision response
 											TestEstimateCollisionResponse_MyListener listener = new();
@@ -56,13 +56,13 @@ public class EstimateCollisionResponseTests
 											RVec3 baseOffset = new(1, 2, 3);
 											const Real Epsilon = (Real)0.0001;
 
-											Body box1 = c.CreateBox(baseOffset, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, box1HalfExtents);
+											Body box1 = c.CreateBox(baseOffset, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, box1HalfExtents);
 											box1.SetFriction(friction);
 											box1.SetRestitution(restitution);
 											box1.SetLinearVelocity(new Vec3(1, 1, 0));
 											box1.SetAngularVelocity(new Vec3(0, w, 0));
 
-											Body box2 = c.CreateBox(baseOffset + new RVec3(box1HalfExtents.GetX() + box2HalfExtents.GetX() - Epsilon, y, z), Quat.sIdentity(), mt, EMotionQuality.Discrete, mt == EMotionType.Static ? Layers.NON_MOVING : Layers.MOVING, box2HalfExtents);
+											Body box2 = c.CreateBox(baseOffset + new RVec3(box1HalfExtents.GetX() + box2HalfExtents.GetX() - Epsilon, y, z), Quat.Identity(), mt, EMotionQuality.Discrete, mt == EMotionType.Static ? Layers.NON_MOVING : Layers.MOVING, box2HalfExtents);
 											box2.SetFriction(friction);
 											box2.SetRestitution(restitution);
 											if (mt != EMotionType.Static)

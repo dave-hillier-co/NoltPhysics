@@ -56,14 +56,14 @@ public class CollidePointTests
 		new( 1.0f,  1.0f,  1.0f)
 	};
 
-	private static void sTestHit(Shape shape, Vec3Arg position)
+	private static void TestHit(Shape shape, Vec3Arg position)
 	{
 		AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new();
 		shape.CollidePoint(position - shape.GetCenterOfMass(), new SubShapeIDCreator(), collector);
 		CHECK(collector.mHits.Count == 1);
 	}
 
-	private static void sTestHit(NarrowPhaseQuery narrowPhase, RVec3Arg position, in BodyID bodyID)
+	private static void TestHit(NarrowPhaseQuery narrowPhase, RVec3Arg position, in BodyID bodyID)
 	{
 		AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new();
 		narrowPhase.CollidePoint(position, collector);
@@ -71,14 +71,14 @@ public class CollidePointTests
 		CHECK(collector.mHits[0].mBodyID == bodyID);
 	}
 
-	private static void sTestMiss(Shape shape, Vec3Arg position)
+	private static void TestMiss(Shape shape, Vec3Arg position)
 	{
 		AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new();
 		shape.CollidePoint(position - shape.GetCenterOfMass(), new SubShapeIDCreator(), collector);
 		CHECK(collector.mHits.Count == 0);
 	}
 
-	private static void sTestMiss(NarrowPhaseQuery narrowPhase, RVec3Arg position)
+	private static void TestMiss(NarrowPhaseQuery narrowPhase, RVec3Arg position)
 	{
 		AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new();
 		narrowPhase.CollidePoint(position, collector);
@@ -93,11 +93,11 @@ public class CollidePointTests
 
 		// Hits
 		foreach (Vec3 probe in cube_and_zero_probes)
-			sTestHit(shape, 0.99f * halfBoxSize * probe);
+			TestHit(shape, 0.99f * halfBoxSize * probe);
 
 		// Misses
 		foreach (Vec3 probe in cube_probes)
-			sTestMiss(shape, 1.01f * halfBoxSize * probe);
+			TestMiss(shape, 1.01f * halfBoxSize * probe);
 	}
 
 	[Fact]
@@ -108,11 +108,11 @@ public class CollidePointTests
 
 		// Hits
 		foreach (Vec3 probe in cube_and_zero_probes)
-			sTestHit(shape, 0.99f * Vec3.sReplicate(radius) * probe);
+			TestHit(shape, 0.99f * Vec3.Replicate(radius) * probe);
 
 		// Misses
 		foreach (Vec3 probe in cube_probes)
-			sTestMiss(shape, 1.01f * Vec3.sReplicate(radius) * probe);
+			TestMiss(shape, 1.01f * Vec3.Replicate(radius) * probe);
 	}
 
 	[Fact]
@@ -124,18 +124,18 @@ public class CollidePointTests
 
 		// Top hits
 		foreach (Vec3 probe in xy_and_zero_probes)
-			sTestHit(shape, 0.99f * radius * probe + new Vec3(0, HalfHeight, 0));
+			TestHit(shape, 0.99f * radius * probe + new Vec3(0, HalfHeight, 0));
 
 		// Center hit
-		sTestHit(shape, Vec3.sZero());
+		TestHit(shape, Vec3.Zero());
 
 		// Bottom hits
 		foreach (Vec3 probe in xy_and_zero_probes)
-			sTestHit(shape, 0.99f * radius * probe + new Vec3(0, -HalfHeight, 0));
+			TestHit(shape, 0.99f * radius * probe + new Vec3(0, -HalfHeight, 0));
 
 		// Misses
 		foreach (Vec3 probe in cube_probes)
-			sTestMiss(shape, 1.01f * new Vec3(radius, HalfHeight + radius, radius) * probe);
+			TestMiss(shape, 1.01f * new Vec3(radius, HalfHeight + radius, radius) * probe);
 	}
 
 	[Fact]
@@ -149,24 +149,24 @@ public class CollidePointTests
 
 		// Top hits
 		foreach (Vec3 probe in xy_and_zero_probes)
-			sTestHit(shape, 0.99f * TopRadius * probe + new Vec3(0, HalfHeight, 0));
+			TestHit(shape, 0.99f * TopRadius * probe + new Vec3(0, HalfHeight, 0));
 
 		// Center hit
-		sTestHit(shape, Vec3.sZero());
+		TestHit(shape, Vec3.Zero());
 
 		// Bottom hits
 		foreach (Vec3 probe in xy_and_zero_probes)
-			sTestHit(shape, 0.99f * BottomRadius * probe + new Vec3(0, -HalfHeight, 0));
+			TestHit(shape, 0.99f * BottomRadius * probe + new Vec3(0, -HalfHeight, 0));
 
 		// Top misses
-		sTestMiss(shape, new Vec3(0, HalfHeight + TopRadius + 0.01f, 0));
+		TestMiss(shape, new Vec3(0, HalfHeight + TopRadius + 0.01f, 0));
 		foreach (Vec3 probe in xy_probes)
-			sTestMiss(shape, 1.01f * TopRadius * probe + new Vec3(0, HalfHeight, 0));
+			TestMiss(shape, 1.01f * TopRadius * probe + new Vec3(0, HalfHeight, 0));
 
 		// Bottom misses
-		sTestMiss(shape, new Vec3(0, -HalfHeight - BottomRadius - 0.01f, 0));
+		TestMiss(shape, new Vec3(0, -HalfHeight - BottomRadius - 0.01f, 0));
 		foreach (Vec3 probe in xy_probes)
-			sTestMiss(shape, 1.01f * BottomRadius * probe + new Vec3(0, -HalfHeight, 0));
+			TestMiss(shape, 1.01f * BottomRadius * probe + new Vec3(0, -HalfHeight, 0));
 	}
 
 	[Fact]
@@ -178,18 +178,18 @@ public class CollidePointTests
 
 		// Top hits
 		foreach (Vec3 probe in xy_and_zero_probes)
-			sTestHit(shape, 0.99f * (radius * probe + new Vec3(0, HalfHeight, 0)));
+			TestHit(shape, 0.99f * (radius * probe + new Vec3(0, HalfHeight, 0)));
 
 		// Center hit
-		sTestHit(shape, Vec3.sZero());
+		TestHit(shape, Vec3.Zero());
 
 		// Bottom hits
 		foreach (Vec3 probe in xy_and_zero_probes)
-			sTestHit(shape, 0.99f * (radius * probe + new Vec3(0, -HalfHeight, 0)));
+			TestHit(shape, 0.99f * (radius * probe + new Vec3(0, -HalfHeight, 0)));
 
 		// Misses
 		foreach (Vec3 probe in cube_probes)
-			sTestMiss(shape, 1.01f * new Vec3(radius, HalfHeight, radius) * probe);
+			TestMiss(shape, 1.01f * new Vec3(radius, HalfHeight, radius) * probe);
 	}
 
 	[Fact]
@@ -205,19 +205,19 @@ public class CollidePointTests
 
 		// Hits
 		foreach (Vec3 probe in cube_and_zero_probes)
-			sTestHit(shape, offset + 0.99f * halfBoxSize * probe);
+			TestHit(shape, offset + 0.99f * halfBoxSize * probe);
 
 		// Misses
 		foreach (Vec3 probe in cube_probes)
-			sTestMiss(shape, offset + 1.01f * halfBoxSize * probe);
+			TestMiss(shape, offset + 1.01f * halfBoxSize * probe);
 	}
 
 	[Fact]
 	public void TestCollidePointVsRotatedTranslated()
 	{
 		Vec3 translation = new(10.0f, 11.0f, 12.0f);
-		Quat rotation = Quat.sRotation(new Vec3(1, 2, 3).Normalized(), 0.3f * JPH_PI);
-		Mat44 transform = Mat44.sRotationTranslation(rotation, translation);
+		Quat rotation = Quat.Rotation(new Vec3(1, 2, 3).Normalized(), 0.3f * JPH_PI);
+		Mat44 transform = Mat44.RotationTranslation(rotation, translation);
 
 		Vec3 halfBoxSize = new(0.1f, 0.2f, 0.3f);
 		RotatedTranslatedShapeSettings settings = new(translation, rotation, new BoxShape(halfBoxSize));
@@ -225,11 +225,11 @@ public class CollidePointTests
 
 		// Hits
 		foreach (Vec3 probe in cube_and_zero_probes)
-			sTestHit(shape, transform * (0.99f * halfBoxSize * probe));
+			TestHit(shape, transform * (0.99f * halfBoxSize * probe));
 
 		// Misses
 		foreach (Vec3 probe in cube_probes)
-			sTestMiss(shape, transform * (1.01f * halfBoxSize * probe));
+			TestMiss(shape, transform * (1.01f * halfBoxSize * probe));
 	}
 
 	[Fact]
@@ -241,11 +241,11 @@ public class CollidePointTests
 
 		// Hits
 		foreach (Vec3 probe in cube_and_zero_probes)
-			sTestHit(shape, scale * (0.99f * halfBoxSize * probe));
+			TestHit(shape, scale * (0.99f * halfBoxSize * probe));
 
 		// Misses
 		foreach (Vec3 probe in cube_probes)
-			sTestMiss(shape, scale * (1.01f * halfBoxSize * probe));
+			TestMiss(shape, scale * (1.01f * halfBoxSize * probe));
 	}
 
 	[Fact]
@@ -258,23 +258,23 @@ public class CollidePointTests
 
 		// Hits
 		foreach (Vec3 probe in cube_and_zero_probes)
-			sTestHit(shape, 0.99f * halfBoxSize * probe);
+			TestHit(shape, 0.99f * halfBoxSize * probe);
 
 		// Misses
 		foreach (Vec3 probe in cube_probes)
-			sTestMiss(shape, 1.01f * halfBoxSize * probe);
+			TestMiss(shape, 1.01f * halfBoxSize * probe);
 	}
 
 	[Fact]
 	public void TestCollidePointVsStaticCompound()
 	{
 		Vec3 translation1 = new(10.0f, 11.0f, 12.0f);
-		Quat rotation1 = Quat.sRotation(new Vec3(1, 2, 3).Normalized(), 0.3f * JPH_PI);
-		Mat44 transform1 = Mat44.sRotationTranslation(rotation1, translation1);
+		Quat rotation1 = Quat.Rotation(new Vec3(1, 2, 3).Normalized(), 0.3f * JPH_PI);
+		Mat44 transform1 = Mat44.RotationTranslation(rotation1, translation1);
 
 		Vec3 translation2 = new(-1.0f, -2.0f, -3.0f);
-		Quat rotation2 = Quat.sRotation(new Vec3(4, 5, 6).Normalized(), 0.2f * JPH_PI);
-		Mat44 transform2 = Mat44.sRotationTranslation(rotation2, translation2);
+		Quat rotation2 = Quat.Rotation(new Vec3(4, 5, 6).Normalized(), 0.2f * JPH_PI);
+		Mat44 transform2 = Mat44.RotationTranslation(rotation2, translation2);
 
 		Vec3 halfBoxSize = new(0.1f, 0.2f, 0.3f);
 		ShapeRefC box = new BoxShape(halfBoxSize);
@@ -288,16 +288,16 @@ public class CollidePointTests
 		foreach (Vec3 probe in cube_and_zero_probes)
 		{
 			Vec3 point = 0.99f * halfBoxSize * probe;
-			sTestHit(shape, transform1 * point);
-			sTestHit(shape, transform2 * point);
+			TestHit(shape, transform1 * point);
+			TestHit(shape, transform2 * point);
 		}
 
 		// Misses
 		foreach (Vec3 probe in cube_probes)
 		{
 			Vec3 point = 1.01f * halfBoxSize * probe;
-			sTestMiss(shape, transform1 * point);
-			sTestMiss(shape, transform2 * point);
+			TestMiss(shape, transform1 * point);
+			TestMiss(shape, transform2 * point);
 		}
 	}
 
@@ -305,12 +305,12 @@ public class CollidePointTests
 	public void TestCollidePointVsMutableCompound()
 	{
 		Vec3 translation1 = new(10.0f, 11.0f, 12.0f);
-		Quat rotation1 = Quat.sRotation(new Vec3(1, 2, 3).Normalized(), 0.3f * JPH_PI);
-		Mat44 transform1 = Mat44.sRotationTranslation(rotation1, translation1);
+		Quat rotation1 = Quat.Rotation(new Vec3(1, 2, 3).Normalized(), 0.3f * JPH_PI);
+		Mat44 transform1 = Mat44.RotationTranslation(rotation1, translation1);
 
 		Vec3 translation2 = new(-1.0f, -2.0f, -3.0f);
-		Quat rotation2 = Quat.sRotation(new Vec3(4, 5, 6).Normalized(), 0.2f * JPH_PI);
-		Mat44 transform2 = Mat44.sRotationTranslation(rotation2, translation2);
+		Quat rotation2 = Quat.Rotation(new Vec3(4, 5, 6).Normalized(), 0.2f * JPH_PI);
+		Mat44 transform2 = Mat44.RotationTranslation(rotation2, translation2);
 
 		Vec3 halfBoxSize = new(0.1f, 0.2f, 0.3f);
 		ShapeRefC box = new BoxShape(halfBoxSize);
@@ -324,16 +324,16 @@ public class CollidePointTests
 		foreach (Vec3 probe in cube_and_zero_probes)
 		{
 			Vec3 point = 0.99f * halfBoxSize * probe;
-			sTestHit(shape, transform1 * point);
-			sTestHit(shape, transform2 * point);
+			TestHit(shape, transform1 * point);
+			TestHit(shape, transform2 * point);
 		}
 
 		// Misses
 		foreach (Vec3 probe in cube_probes)
 		{
 			Vec3 point = 1.01f * halfBoxSize * probe;
-			sTestMiss(shape, transform1 * point);
-			sTestMiss(shape, transform2 * point);
+			TestMiss(shape, transform1 * point);
+			TestMiss(shape, transform2 * point);
 		}
 	}
 
@@ -394,7 +394,7 @@ public class CollidePointTests
 
 		// Create body with random orientation
 		PhysicsTestContext context = new();
-		Body meshBody = context.CreateBody(settings, Vec3.sRandom(random), Quat.sRandom(random), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, EActivation.DontActivate);
+		Body meshBody = context.CreateBody(settings, Vec3.Random(random), Quat.Random(random), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, EActivation.DontActivate);
 
 		// Get the shape
 		ShapeRefC meshShape = meshBody.GetShape();
@@ -404,7 +404,7 @@ public class CollidePointTests
 
 		// Get transform
 		RMat44 bodyTransform = meshBody.GetWorldTransform();
-		CHECK(bodyTransform != RMat44.sIdentity());
+		CHECK(bodyTransform != RMat44.Identity());
 
 		// Test points
 		for (int x = -GridSize; x <= GridSize; ++x)
@@ -414,15 +414,15 @@ public class CollidePointTests
 					Vec3 center = new((float)x, (float)y, (float)z);
 
 					// The center point should hit
-					sTestHit(meshShape, center);
-					sTestHit(narrowPhase, bodyTransform * center, meshBody.GetID());
+					TestHit(meshShape, center);
+					TestHit(narrowPhase, bodyTransform * center, meshBody.GetID());
 
 					// Points outside the hull should not hit
 					foreach (Vec3 probe in cube_probes)
 					{
 						Vec3 point = center + 0.4f * probe;
-						sTestMiss(meshShape, point);
-						sTestMiss(narrowPhase, bodyTransform * point);
+						TestMiss(meshShape, point);
+						TestMiss(narrowPhase, bodyTransform * point);
 					}
 				}
 	}

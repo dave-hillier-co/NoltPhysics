@@ -146,7 +146,7 @@ public static partial class PortRTTI
 
 	static PortRTTI()
 	{
-		sDeclareLibraryTypes();
+		DeclareLibraryTypes();
 	}
 
 	/// <summary>

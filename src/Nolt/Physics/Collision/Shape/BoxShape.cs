@@ -38,7 +38,7 @@ public sealed class BoxShapeSettings : ConvexShapeSettings
 	/// Half the size of the box (including convex radius)
 	/// </summary>
 	[Serialize(0)]
-	public Vec3 mHalfExtent = Vec3.sZero();
+	public Vec3 mHalfExtent = Vec3.Zero();
 
 	[Serialize(1)]
 	public float mConvexRadius = 0.0f;
@@ -130,7 +130,7 @@ public sealed class BoxShape : ConvexShape
 		int index = (localSurfacePosition.Abs() - _halfExtent).Abs().GetLowestComponentIndex();
 
 		// Calculate normal
-		Vec3 normal = Vec3.sZero();
+		Vec3 normal = Vec3.Zero();
 		normal.SetComponent((uint)index, localSurfacePosition[(uint)index] > 0.0f ? 1.0f : -1.0f);
 		return normal;
 	}
@@ -171,7 +171,7 @@ public sealed class BoxShape : ConvexShape
 			{
 				// Reduce the box by our convex radius
 				float convexRadius = ScaleHelpers.ScaleConvexRadius(_convexRadius, scale);
-				Vec3 convexRadius3 = Vec3.sReplicate(convexRadius);
+				Vec3 convexRadius3 = Vec3.Replicate(convexRadius);
 				Vec3 reducedHalfExtent = scaledHalfExtent - convexRadius3;
 				AABox box = new(-reducedHalfExtent, reducedHalfExtent);
 				JPH.Assert(box.IsValid());
@@ -188,7 +188,7 @@ public sealed class BoxShape : ConvexShape
 	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale, ColorArg color, bool useMaterialColors, bool drawWireframe)
 	{
 		DebugRenderer.EDrawMode drawMode = drawWireframe ? DebugRenderer.EDrawMode.Wireframe : DebugRenderer.EDrawMode.Solid;
-		renderer.DrawBox(centerOfMassTransform * Mat44.sScale(scale.Abs()), GetLocalBounds(), useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.ECastShadow.On, drawMode);
+		renderer.DrawBox(centerOfMassTransform * Mat44.Scale(scale.Abs()), GetLocalBounds(), useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.ECastShadow.On, drawMode);
 	}
 #endif // JPH_DEBUG_RENDERER
 
@@ -223,7 +223,7 @@ public sealed class BoxShape : ConvexShape
 		{
 			// Better hit than the current hit
 			RayCastResult hit = new();
-			hit.mBodyID = TransformedShape.sGetBodyID(collector.GetContext());
+			hit.mBodyID = TransformedShape.GetBodyID(collector.GetContext());
 			hit.mSubShapeID2 = subShapeIDCreator.GetID();
 
 			// Check front side
@@ -252,8 +252,8 @@ public sealed class BoxShape : ConvexShape
 		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
 			return;
 
-		if (Vec3.sLessOrEqual(point.Abs(), _halfExtent).TestAllXYZTrue())
-			collector.AddHit(new CollidePointResult { mBodyID = TransformedShape.sGetBodyID(collector.GetContext()), mSubShapeID2 = subShapeIDCreator.GetID() });
+		if (Vec3.LessOrEqual(point.Abs(), _halfExtent).TestAllXYZTrue())
+			collector.AddHit(new CollidePointResult { mBodyID = TransformedShape.GetBodyID(collector.GetContext()), mSubShapeID2 = subShapeIDCreator.GetID() });
 	}
 
 	// See: Shape::CollideSoftBodyVertices
@@ -269,7 +269,7 @@ public sealed class BoxShape : ConvexShape
 				Vec3 localPos = inverseTransform * v.GetPosition();
 
 				// Clamp point to inside box
-				Vec3 clampedPoint = Vec3.sMax(Vec3.sMin(localPos, halfExtent), -halfExtent);
+				Vec3 clampedPoint = Vec3.Max(Vec3.Min(localPos, halfExtent), -halfExtent);
 
 				// Test if point was inside
 				if (clampedPoint == localPos)
@@ -281,12 +281,12 @@ public sealed class BoxShape : ConvexShape
 					if (v.UpdatePenetration(penetration))
 					{
 						// Calculate contact point and normal
-						Vec3[] possibleNormals = { Vec3.sAxisX(), Vec3.sAxisY(), Vec3.sAxisZ() };
+						Vec3[] possibleNormals = { Vec3.AxisX(), Vec3.AxisY(), Vec3.AxisZ() };
 						Vec3 normal = localPos.GetSign() * possibleNormals[index];
 						Vec3 point = normal * halfExtent;
 
 						// Store collision
-						v.SetCollision(Plane.sFromPointAndNormal(point, normal).GetTransformed(centerOfMassTransform), collidingShapeIndex);
+						v.SetCollision(Plane.FromPointAndNormal(point, normal).GetTransformed(centerOfMassTransform), collidingShapeIndex);
 					}
 				}
 				else
@@ -302,14 +302,14 @@ public sealed class BoxShape : ConvexShape
 						normal /= normalLength;
 
 						// Store collision
-						v.SetCollision(Plane.sFromPointAndNormal(clampedPoint, normal).GetTransformed(centerOfMassTransform), collidingShapeIndex);
+						v.SetCollision(Plane.FromPointAndNormal(clampedPoint, normal).GetTransformed(centerOfMassTransform), collidingShapeIndex);
 					}
 				}
 			}
 	}
 
 	// See Shape::GetTrianglesStart
-	public override void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale) => context.mData = new GetTrianglesContextVertexList(positionCOM, rotation, scale, Mat44.sScale(_halfExtent), s_unitBoxTriangles, GetMaterial());
+	public override void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale) => context.mData = new GetTrianglesContextVertexList(positionCOM, rotation, scale, Mat44.Scale(_halfExtent), s_unitBoxTriangles, GetMaterial());
 
 	// See Shape::GetTrianglesNext
 	public override int GetTrianglesNext(ref GetTrianglesContext context, int maxTrianglesRequested, Span<Float3> triangleVertices, Span<PhysicsMaterial> materials = default) => Unsafe.Unbox<GetTrianglesContextVertexList>(context.mData).GetTrianglesNext(maxTrianglesRequested, triangleVertices, materials);
@@ -335,9 +335,9 @@ public sealed class BoxShape : ConvexShape
 	public float GetConvexRadius() => _convexRadius;
 
 	// Register shape functions with the registry
-	public static void sRegister()
+	public static void Register()
 	{
-		ref ShapeFunctions f = ref ShapeFunctions.sGet(EShapeSubType.Box);
+		ref ShapeFunctions f = ref ShapeFunctions.Get(EShapeSubType.Box);
 		f.mConstruct = () => new BoxShape();
 		f.mColor = Color.Green;
 	}
@@ -372,6 +372,6 @@ public sealed class BoxShape : ConvexShape
 		private float _convexRadius;
 	}
 
-	private Vec3 _halfExtent = Vec3.sZero();
+	private Vec3 _halfExtent = Vec3.Zero();
 	private float _convexRadius = 0.0f;
 }

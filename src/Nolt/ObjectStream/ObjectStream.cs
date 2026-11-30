@@ -229,29 +229,29 @@ internal sealed class OSType
 	/// <summary>
 	/// Get the behaviour for a type. inMode says how a class kind (as the type or as the innermost element of an array) is held.
 	/// </summary>
-	public static OSType sGet(System.Type type, EOSClassMode mode) => s_cache.GetOrAdd((type, mode), static key => new OSType(key.Item1, key.Item2));
+	public static OSType Get(System.Type type, EOSClassMode mode) => s_cache.GetOrAdd((type, mode), static key => new OSType(key.Item1, key.Item2));
 
 	/// <summary>
 	/// The primitive data type of a type, Invalid if it is not one of the source's primitives
 	/// </summary>
-	public static EOSDataType sGetPrimitiveDataType(System.Type inType) => s_primitives.TryGetValue(inType, out EOSDataType type) ? type : EOSDataType.Invalid;
+	public static EOSDataType GetPrimitiveDataType(System.Type inType) => s_primitives.TryGetValue(inType, out EOSDataType type) ? type : EOSDataType.Invalid;
 
 	/// <summary>
 	/// Name of a class in the stream: the Jolt class name, Outer::Inner for a nested type (the name JPH_IMPLEMENT_SERIALIZABLE_* registers)
 	/// </summary>
-	public static string sGetClassName(System.Type type)
+	public static string GetClassName(System.Type type)
 	{
 		string name = type.Name;
 		int tick = name.IndexOf('`');
 		if (tick >= 0)
 			name = name.Substring(0, tick);
-		return type.IsNested && !type.IsGenericParameter ? sGetClassName(type.DeclaringType!) + "::" + name : name;
+		return type.IsNested && !type.IsGenericParameter ? GetClassName(type.DeclaringType!) + "::" + name : name;
 	}
 
 	/// <summary>
 	/// The List<T> that inType is or derives from, or null
 	/// </summary>
-	private static System.Type? sGetListBase(System.Type type)
+	private static System.Type? GetListBase(System.Type type)
 	{
 		for (System.Type? t = type; t != null && t != typeof(object); t = t.BaseType)
 			if (t.IsGenericType && t.GetGenericTypeDefinition() == typeof(List<>))
@@ -265,7 +265,7 @@ internal sealed class OSType
 		_declared = PortRTTI.FindDeclared(type);
 		_access = _declared?.mAccess;
 
-		EOSDataType primitive = sGetPrimitiveDataType(type);
+		EOSDataType primitive = GetPrimitiveDataType(type);
 		if (primitive != EOSDataType.Invalid)
 		{
 			mKind = EOSKind.Primitive;
@@ -278,22 +278,22 @@ internal sealed class OSType
 			TypeCode underlying = System.Type.GetTypeCode(Enum.GetUnderlyingType(type));
 			mDataType = underlying == TypeCode.Int64 || underlying == TypeCode.UInt64 ? EOSDataType.T_uint64 : EOSDataType.T_uint32;
 		}
-		else if (sGetListBase(type) is System.Type listType)
+		else if (GetListBase(type) is System.Type listType)
 		{
 			// Array<T> is List<T>, or a class derived from List<T> where the element needs construction on resize (RagdollSettings::PartVector)
 			mKind = EOSKind.DynamicArray;
-			mElement = sGet(listType.GetGenericArguments()[0], mode);
+			mElement = Get(listType.GetGenericArguments()[0], mode);
 		}
 		else if (type.IsArray && type.GetArrayRank() == 1)
 		{
 			mKind = EOSKind.CArray;
-			mElement = sGet(type.GetElementType()!, mode);
+			mElement = Get(type.GetElementType()!, mode);
 		}
 		else if (_declared?.mInlineArray is OSInlineArrayAccess inlineArray)
 		{
 			// An inline array is known through its declaration (PortRTTI.DeclareInlineArray), which gives its element type and length
 			mFixedCount = inlineArray.mLength;
-			mElement = sGet(inlineArray.mElementType, mode);
+			mElement = Get(inlineArray.mElementType, mode);
 			if (mElement._access != null)
 			{
 				mKind = EOSKind.InlineArray;
@@ -305,7 +305,7 @@ internal sealed class OSType
 		else if (type.IsValueType && type.IsGenericType && typeof(IStaticArray).IsAssignableFrom(type))
 		{
 			mKind = EOSKind.StaticArray;
-			mElement = sGet(type.GetGenericArguments()[0], mode);
+			mElement = Get(type.GetGenericArguments()[0], mode);
 			_spanAccessor = OSStaticArrayAccessor.Instance;
 		}
 		else if (type.IsClass && !type.IsArray && type != typeof(string) && !typeof(Delegate).IsAssignableFrom(type))
@@ -317,7 +317,7 @@ internal sealed class OSType
 				_ => EOSKind.Reference,
 			};
 		}
-		else if (type.IsValueType && !type.IsPrimitive && SerializableAttribute.sGetAttributes(type).Length > 0)
+		else if (type.IsValueType && !type.IsPrimitive && SerializableAttribute.GetAttributes(type).Length > 0)
 		{
 			mKind = EOSKind.Instance;
 		}
@@ -354,8 +354,8 @@ internal sealed class OSType
 		{
 			EOSKind.Primitive or EOSKind.Enum => arrayDepth == 0 && dataType == mDataType,
 			EOSKind.DynamicArray or EOSKind.CArray or EOSKind.InlineArray or EOSKind.StaticArray => arrayDepth > 0 && mElement!.IsType(arrayDepth - 1, dataType, className),
-			EOSKind.Reference or EOSKind.Instance => arrayDepth == 0 && dataType == EOSDataType.Instance && className == sGetClassName(mType),
-			EOSKind.Pointer => arrayDepth == 0 && dataType == EOSDataType.Pointer && className == sGetClassName(mType),
+			EOSKind.Reference or EOSKind.Instance => arrayDepth == 0 && dataType == EOSDataType.Instance && className == GetClassName(mType),
+			EOSKind.Pointer => arrayDepth == 0 && dataType == EOSDataType.Pointer && className == GetClassName(mType),
 			_ => false,
 		};
 	}
@@ -384,12 +384,12 @@ internal sealed class OSType
 			// OSWriteDataType(Ref<T> *) forwards to OSWriteDataType(T *), which writes Instance
 		case EOSKind.Instance:
 			stream.WriteDataType(EOSDataType.Instance);
-			stream.WriteName(sGetClassName(mType));
+			stream.WriteName(GetClassName(mType));
 			break;
 
 		case EOSKind.Pointer:
 			stream.WriteDataType(EOSDataType.Pointer);
-			stream.WriteName(sGetClassName(mType));
+			stream.WriteName(GetClassName(mType));
 			break;
 
 		case EOSKind.Unsupported:
@@ -413,7 +413,7 @@ internal sealed class OSType
 
 		case EOSKind.Enum:
 			{
-				uint64 temporary = sEnumToUInt64(value!);
+				uint64 temporary = EnumToUInt64(value!);
 				stream.HintNextItem();
 				if (mDataType == EOSDataType.T_uint32)
 					stream.WritePrimitiveData((uint32)temporary);
@@ -632,7 +632,7 @@ internal sealed class OSType
 					if (!mType.IsValueType)
 						location.Set(instance);
 				}
-				bool result = stream.ReadClassData(sGetClassName(mType), instance, mType.IsValueType ? location : null);
+				bool result = stream.ReadClassData(GetClassName(mType), instance, mType.IsValueType ? location : null);
 				if (mType.IsValueType)
 					location.Set(instance);
 				return result;
@@ -683,7 +683,7 @@ internal sealed class OSType
 		return result;
 	}
 
-	private static uint64 sEnumToUInt64(object value)
+	private static uint64 EnumToUInt64(object value)
 	{
 		return System.Type.GetTypeCode(Enum.GetUnderlyingType(value.GetType())) switch
 		{

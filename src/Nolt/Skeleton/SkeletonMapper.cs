@@ -121,7 +121,7 @@ public class SkeletonMapper
 	/// <summary>
 	/// Default function that checks if the names of the joints are equal
 	/// </summary>
-	public static bool sDefaultCanMapJoint(Skeleton skeleton1, int index1, Skeleton skeleton2, int index2) => skeleton1.GetJoint(index1).mName == skeleton2.GetJoint(index2).mName;
+	public static bool DefaultCanMapJoint(Skeleton skeleton1, int index1, Skeleton skeleton2, int index2) => skeleton1.GetJoint(index1).mName == skeleton2.GetJoint(index2).mName;
 
 	/// <summary>
 	/// Initialize the skeleton mapper. Skeleton 1 should be the (low detail) ragdoll skeleton and skeleton 2 the (high detail) animation skeleton.
@@ -239,7 +239,7 @@ public class SkeletonMapper
 	/// <summary>
 	/// Initialize with the default joint comparison, which is the default argument of the source
 	/// </summary>
-	public void Initialize(Skeleton skeleton1, ReadOnlySpan<Mat44> neutralPose1, Skeleton skeleton2, ReadOnlySpan<Mat44> neutralPose2) => Initialize(skeleton1, neutralPose1, skeleton2, neutralPose2, sDefaultCanMapJoint);
+	public void Initialize(Skeleton skeleton1, ReadOnlySpan<Mat44> neutralPose1, Skeleton skeleton2, ReadOnlySpan<Mat44> neutralPose2) => Initialize(skeleton1, neutralPose1, skeleton2, neutralPose2, DefaultCanMapJoint);
 
 	/// <summary>
 	/// After Initialize(), this can be called to lock the translation of all joints in skeleton 2 below the first mapped joint to those of the neutral pose.
@@ -335,10 +335,10 @@ public class SkeletonMapper
 			// Calculate the direction in world space for skeleton 1 and skeleton 2 and the rotation between them
 			Vec3 actual = chainEnd.GetTranslation() - chainStart.GetTranslation();
 			Vec3 desired = pose1ModelSpace[c.mJointIndices1[^1]].GetTranslation() - pose1ModelSpace[c.mJointIndices1[0]].GetTranslation();
-			Quat rotation = Quat.sFromTo(actual, desired);
+			Quat rotation = Quat.FromTo(actual, desired);
 
 			// Rotate the start of the chain
-			chainStart.SetRotation(Mat44.sRotation(rotation) * chainStart.GetRotation());
+			chainStart.SetRotation(Mat44.Rotation(rotation) * chainStart.GetRotation());
 
 			// Update all joints but the first and the last joint using their local space transforms
 			for (int j = 1; j < (int)c.mJointIndices2.Count - 1; ++j)

@@ -73,7 +73,7 @@ public struct CastConvexVsTriangles
 			ConvexShape.ESupportMode supportMode = _shapeCastSettings.mUseShrunkenShapeAndConvexRadius ? ConvexShape.ESupportMode.ExcludeConvexRadius : ConvexShape.ESupportMode.Default;
 
 			// Create support function
-			_support = (JPH.sStaticCast<ConvexShape>(_shapeCast.mShape)).GetSupportFunction(supportMode, ref _supportBuffer, _shapeCast.mScale);
+			_support = (JPH.StaticCast<ConvexShape>(_shapeCast.mShape)).GetSupportFunction(supportMode, ref _supportBuffer, _shapeCast.mScale);
 		}
 
 		System.Runtime.CompilerServices.Unsafe.SkipInit(out EPAPenetrationDepth epa); epa.Init(); // Port: the source leaves the GJK simplex arrays uninitialised, a constructed struct zeroes them (228 bytes) per call
@@ -100,7 +100,7 @@ public struct CastConvexVsTriangles
 			Vec3 contactNormalWorld = _centerOfMassTransform2.Multiply3x3(contactNormal);
 
 			// Its a hit, store the sub shape id's
-			ShapeCastResult result = new(fraction, contactPointA, contactPointB, contactNormalWorld, backFacing, _subShapeIDCreator1.GetID(), subShapeID2, TransformedShape.sGetBodyID(_collector.GetContext()));
+			ShapeCastResult result = new(fraction, contactPointA, contactPointB, contactNormalWorld, backFacing, _subShapeIDCreator1.GetID(), subShapeID2, TransformedShape.GetBodyID(_collector.GetContext()));
 
 			// Early out if this hit is deeper than the collector's early out value
 			if (fraction == 0.0f && -result.mPenetrationDepth >= _collector.GetEarlyOutFraction())
@@ -112,7 +112,7 @@ public struct CastConvexVsTriangles
 				// Get supporting face of shape 1
 				Mat44 transform1To2 = _shapeCast.mCenterOfMassStart;
 				transform1To2.SetTranslation(transform1To2.GetTranslation() + fraction * _shapeCast.mDirection);
-				(JPH.sStaticCast<ConvexShape>(_shapeCast.mShape)).GetSupportingFace(new SubShapeID(), transform1To2.Multiply3x3Transposed(-contactNormal), _shapeCast.mScale, _centerOfMassTransform2 * transform1To2, ref result.mShape1Face);
+				(JPH.StaticCast<ConvexShape>(_shapeCast.mShape)).GetSupportingFace(new SubShapeID(), transform1To2.Multiply3x3Transposed(-contactNormal), _shapeCast.mScale, _centerOfMassTransform2 * transform1To2, ref result.mShape1Face);
 
 				// Get face of the triangle
 				result.mShape2Face.resize(3);
@@ -144,7 +144,7 @@ public struct CastConvexVsTriangles
 	/// <summary>
 	/// Buffer that holds the support function of the cast shape
 	/// </summary>
-	private ConvexShape.SupportBuffer _supportBuffer = ConvexShape.SupportBuffer.sFromThreadPool(); // Port: storage from this thread's pool, released in Dispose
+	private ConvexShape.SupportBuffer _supportBuffer = ConvexShape.SupportBuffer.FromThreadPool(); // Port: storage from this thread's pool, released in Dispose
 
 	/// <summary>Port: the end of this object's scope in the source, where its SupportBuffer members go out of scope. Returns their storage to the thread's pool; the Support objects must not be used after this.</summary>
 	public void Dispose() => _supportBuffer.Release();

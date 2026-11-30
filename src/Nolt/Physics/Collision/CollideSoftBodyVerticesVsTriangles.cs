@@ -56,7 +56,7 @@ public struct CollideSoftBodyVerticesVsTriangles
 			Vec3 v0 = mTransform * mV0;
 			Vec3 v1 = mTransform * mV1;
 			Vec3 v2 = mTransform * mV2;
-			Vec3 triangleNormal = mNormalSign * (v1 - v0).Cross(v2 - v0).NormalizedOr(Vec3.sAxisY());
+			Vec3 triangleNormal = mNormalSign * (v1 - v0).Cross(v2 - v0).NormalizedOr(Vec3.AxisY());
 
 			if (mSet == 0b111)
 			{
@@ -64,7 +64,7 @@ public struct CollideSoftBodyVerticesVsTriangles
 				// because otherwise a triangle half a level a way will have a huge penetration if it is back facing
 				float penetration = triangleNormal.Dot(v0 - vertex.GetPosition());
 				if (penetration < TriangleThickness && vertex.UpdatePenetration(penetration))
-					vertex.SetCollision(Plane.sFromPointAndNormal(v0, triangleNormal), collidingShapeIndex);
+					vertex.SetCollision(Plane.FromPointAndNormal(v0, triangleNormal), collidingShapeIndex);
 			}
 			else
 			{
@@ -76,7 +76,7 @@ public struct CollideSoftBodyVerticesVsTriangles
 					float normalLength = normal.Length();
 					float penetration = -normalLength;
 					if (vertex.UpdatePenetration(penetration))
-						vertex.SetCollision(Plane.sFromPointAndNormal(closestPoint, normalLength > 0.0f ? normal / normalLength : triangleNormal), collidingShapeIndex);
+						vertex.SetCollision(Plane.FromPointAndNormal(closestPoint, normalLength > 0.0f ? normal / normalLength : triangleNormal), collidingShapeIndex);
 				}
 			}
 		}

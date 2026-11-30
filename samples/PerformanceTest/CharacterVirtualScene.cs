@@ -55,14 +55,14 @@ public class CharacterVirtualScene : PerformanceTestScene
 			}
 
 		// Create mesh
-		BodyCreationSettings mesh = new(new MeshShapeSettings(vertices, indices), new RVec3((Real)(-center), 0, (Real)(-center)), Quat.sIdentity(), EMotionType.Static, Layers.NON_MOVING);
+		BodyCreationSettings mesh = new(new MeshShapeSettings(vertices, indices), new RVec3((Real)(-center), 0, (Real)(-center)), Quat.Identity(), EMotionType.Static, Layers.NON_MOVING);
 		_world.Add(new BodyCreationSettings(mesh));
 
 		// Create pyramid stairs
 		for (int i = 0; i < 10; ++i)
 		{
 			float width = 4.0f - 0.4f * i;
-			BodyCreationSettings step = new(new BoxShape(new Vec3(width, 0.5f * StairsStepHeight, width)), new RVec3(-(Real)4.0, -(Real)1.0 + (Real)(i * StairsStepHeight), 0), Quat.sIdentity(), EMotionType.Static, Layers.NON_MOVING);
+			BodyCreationSettings step = new(new BoxShape(new Vec3(width, 0.5f * StairsStepHeight, width)), new RVec3(-(Real)4.0, -(Real)1.0 + (Real)(i * StairsStepHeight), 0), Quat.Identity(), EMotionType.Static, Layers.NON_MOVING);
 			_world.Add(new BodyCreationSettings(step));
 		}
 
@@ -70,16 +70,16 @@ public class CharacterVirtualScene : PerformanceTestScene
 		Shape wall = new BoxShape(new Vec3(0.1f, 2.5f, 0.1f), 0.0f);
 		for (int z = 0; z < 10; ++z)
 		{
-			BodyCreationSettings bcs = new(wall, new RVec3((Real)2.0, (Real)1.0, (Real)2.0 + (Real)0.2 * z), Quat.sIdentity(), EMotionType.Static, Layers.NON_MOVING);
+			BodyCreationSettings bcs = new(wall, new RVec3((Real)2.0, (Real)1.0, (Real)2.0 + (Real)0.2 * z), Quat.Identity(), EMotionType.Static, Layers.NON_MOVING);
 			_world.Add(new BodyCreationSettings(bcs));
 		}
 
 		// Create some dynamic boxes
-		Shape box = new BoxShape(Vec3.sReplicate(0.25f));
+		Shape box = new BoxShape(Vec3.Replicate(0.25f));
 		for (int x = 0; x < 10; ++x)
 			for (int z = 0; z < 10; ++z)
 			{
-				BodyCreationSettings bcs = new(box, new RVec3((Real)4.0 * x - (Real)20.0, (Real)5.0, (Real)4.0 * z - (Real)20.0), Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
+				BodyCreationSettings bcs = new(box, new RVec3((Real)4.0 * x - (Real)20.0, (Real)5.0, (Real)4.0 * z - (Real)20.0), Quat.Identity(), EMotionType.Dynamic, Layers.MOVING);
 				bcs.mOverrideMassProperties = EOverrideMassProperties.CalculateInertia;
 				bcs.mMassPropertiesOverride.mMass = 1.0f;
 				_world.Add(new BodyCreationSettings(bcs));
@@ -102,18 +102,18 @@ public class CharacterVirtualScene : PerformanceTestScene
 				bi.CreateAndAddBody(bcs, EActivation.DontActivate);
 
 		// Construct characters
-		CharacterID.sSetNextCharacterID();
-		Shape standingShape = new RotatedTranslatedShapeSettings(new Vec3(0, 0.5f * CharacterHeightStanding + CharacterRadiusStanding, 0), Quat.sIdentity(), new CapsuleShape(0.5f * CharacterHeightStanding, CharacterRadiusStanding)).Create().Get();
-		Shape innerStandingShape = new RotatedTranslatedShapeSettings(new Vec3(0, 0.5f * CharacterHeightStanding + CharacterRadiusStanding, 0), Quat.sIdentity(), new CapsuleShape(0.5f * InnerShapeFraction * CharacterHeightStanding, InnerShapeFraction * CharacterRadiusStanding)).Create().Get();
+		CharacterID.SetNextCharacterID();
+		Shape standingShape = new RotatedTranslatedShapeSettings(new Vec3(0, 0.5f * CharacterHeightStanding + CharacterRadiusStanding, 0), Quat.Identity(), new CapsuleShape(0.5f * CharacterHeightStanding, CharacterRadiusStanding)).Create().Get();
+		Shape innerStandingShape = new RotatedTranslatedShapeSettings(new Vec3(0, 0.5f * CharacterHeightStanding + CharacterRadiusStanding, 0), Quat.Identity(), new CapsuleShape(0.5f * InnerShapeFraction * CharacterHeightStanding, InnerShapeFraction * CharacterRadiusStanding)).Create().Get();
 		for (int y = 0; y < NumCharactersY; ++y)
 			for (int x = 0; x < NumCharactersX; ++x)
 			{
 				CharacterVirtualSettings settings = new();
 				settings.mShape = standingShape;
-				settings.mSupportingVolume = new Plane(Vec3.sAxisY(), -CharacterRadiusStanding); // Accept contacts that touch the lower sphere of the capsule
+				settings.mSupportingVolume = new Plane(Vec3.AxisY(), -CharacterRadiusStanding); // Accept contacts that touch the lower sphere of the capsule
 				settings.mInnerBodyShape = innerStandingShape;
 				settings.mInnerBodyLayer = Layers.MOVING;
-				CharacterVirtual character = new(settings, new RVec3((Real)4.0 * x - (Real)20.0, (Real)2.0, (Real)4.0 * y - (Real)20.0), Quat.sIdentity(), 0, physicsSystem);
+				CharacterVirtual character = new(settings, new RVec3((Real)4.0 * x - (Real)20.0, (Real)2.0, (Real)4.0 * y - (Real)20.0), Quat.Identity(), 0, physicsSystem);
 				character.SetCharacterVsCharacterCollision(_characterVsCharacterCollision);
 				character.SetListener(_listener);
 				_characters.Add(character);
@@ -137,7 +137,7 @@ public class CharacterVirtualScene : PerformanceTestScene
 			Vec3 newVelocity;
 			if (ch.GetGroundState() == CharacterVirtual.EGroundState.OnGround	// If on ground
 				&& ch.GetLinearVelocity().GetY() < 0.1f)						// And not moving away from ground
-				newVelocity = Vec3.sZero();
+				newVelocity = Vec3.Zero();
 			else
 				newVelocity = ch.GetLinearVelocity() * new Vec3(0, 1, 0);
 			newVelocity += physicsSystem.GetGravity() * deltaTime;
@@ -152,7 +152,7 @@ public class CharacterVirtualScene : PerformanceTestScene
 			RVec3 target = new((Real)4.0 * x - (Real)20.0, (Real)5.0, (Real)4.0 * y - (Real)20.0);
 
 			// Determine new character velocity
-			Vec3 direction = ((Vec3)(target - ch.GetPosition())).NormalizedOr(Vec3.sZero());
+			Vec3 direction = ((Vec3)(target - ch.GetPosition())).NormalizedOr(Vec3.Zero());
 			direction.SetY(0);
 			newVelocity += (5.0f + 0.5f * speed) * direction;
 			ch.SetLinearVelocity(newVelocity);

@@ -91,7 +91,7 @@ public struct CollideSphereVsTriangles
 			return;
 
 		// Calculate penetration axis, direction along which to push 2 to move it out of collision (this is always away from the sphere center)
-		Vec3 penetrationAxis = point2.NormalizedOr(Vec3.sAxisY());
+		Vec3 penetrationAxis = point2.NormalizedOr(Vec3.AxisY());
 
 		// Calculate the point on the sphere
 		Vec3 point1 = _radius * penetrationAxis;
@@ -118,7 +118,7 @@ public struct CollideSphereVsTriangles
 		Vec3 penetrationAxisWorld = _transform2.Multiply3x3(penetrationAxis);
 
 		// Create collision result
-		CollideShapeResult result = new(point1, point2, penetrationAxisWorld, penetrationDepth, _subShapeID1, subShapeID2, TransformedShape.sGetBodyID(_collector.GetContext()));
+		CollideShapeResult result = new(point1, point2, penetrationAxisWorld, penetrationDepth, _subShapeID1, subShapeID2, TransformedShape.GetBodyID(_collector.GetContext()));
 
 		// Gather faces
 		if (_collideShapeSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)

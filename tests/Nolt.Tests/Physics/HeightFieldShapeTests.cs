@@ -67,14 +67,14 @@ public class HeightFieldShapeTests
 		{
 			HeightFieldShapeSettings settings = makeSettings();
 			for (uint i = 0; i < 257; ++i)
-				settings.mMaterials.Add(new PhysicsMaterialSimple("Material " + ConvertToString(i), Color.sGetDistinctColor((int)i)));
+				settings.mMaterials.Add(new PhysicsMaterialSimple("Material " + ConvertToString(i), Color.GetDistinctColor((int)i)));
 			CHECK(settings.Create().HasError());
 		}
 
 		// Material index beyond the material list
 		{
 			HeightFieldShapeSettings settings = makeSettings();
-			settings.mMaterials.Add(new PhysicsMaterialSimple("Material 0", Color.sGetDistinctColor(0)));
+			settings.mMaterials.Add(new PhysicsMaterialSimple("Material 0", Color.GetDistinctColor(0)));
 			settings.mMaterialIndices.Resize((int)Square(settings.mSampleCount - 1), (uint8)0);
 			settings.mMaterialIndices[10] = 1;
 			CHECK(settings.Create().HasError());
@@ -88,11 +88,11 @@ public class HeightFieldShapeTests
 		}
 	}
 
-	private static void sRandomizeMaterials(HeightFieldShapeSettings settings, uint maxMaterials)
+	private static void RandomizeMaterials(HeightFieldShapeSettings settings, uint maxMaterials)
 	{
 		// Create materials
 		for (uint i = 0; i < maxMaterials; ++i)
-			settings.mMaterials.Add(new PhysicsMaterialSimple("Material " + ConvertToString(i), Color.sGetDistinctColor((int)i)));
+			settings.mMaterials.Add(new PhysicsMaterialSimple("Material " + ConvertToString(i), Color.GetDistinctColor((int)i)));
 
 		if (maxMaterials > 1)
 		{
@@ -106,7 +106,7 @@ public class HeightFieldShapeTests
 		}
 	}
 
-	private static HeightFieldShape sValidateGetPosition(HeightFieldShapeSettings settings, float maxError)
+	private static HeightFieldShape ValidateGetPosition(HeightFieldShapeSettings settings, float maxError)
 	{
 		// Create shape
 		HeightFieldShape shape = (HeightFieldShape)settings.Create().Get();
@@ -198,8 +198,8 @@ public class HeightFieldShapeTests
 		// We should be able to encode a flat plane in 1 bit
 		CHECK(settings.CalculateBitsPerSampleForError(0.0f) == 1);
 
-		sRandomizeMaterials(settings, 256);
-		sValidateGetPosition(settings, 0.0f);
+		RandomizeMaterials(settings, 256);
+		ValidateGetPosition(settings, 0.0f);
 	}
 
 	[Fact]
@@ -217,8 +217,8 @@ public class HeightFieldShapeTests
 		// We should be able to encode a flat plane in 1 bit
 		CHECK(settings.CalculateBitsPerSampleForError(0.0f) == 1);
 
-		sRandomizeMaterials(settings, 50);
-		sValidateGetPosition(settings, 0.0f);
+		RandomizeMaterials(settings, 50);
+		ValidateGetPosition(settings, 0.0f);
 	}
 
 	[Fact]
@@ -251,8 +251,8 @@ public class HeightFieldShapeTests
 			uint32 calculatedBitsPerSample = settings.CalculateBitsPerSampleForError(maxError);
 			CHECK(calculatedBitsPerSample <= bitsPerSample);
 
-			sRandomizeMaterials(settings, 1);
-			sValidateGetPosition(settings, settings.mScale.GetY() * (MaxHeight - MinHeight) / ((1 << (int)settings.mBitsPerSample) - 1));
+			RandomizeMaterials(settings, 1);
+			ValidateGetPosition(settings, settings.mScale.GetY() * (MaxHeight - MinHeight) / ((1 << (int)settings.mBitsPerSample) - 1));
 		}
 	}
 
@@ -269,13 +269,13 @@ public class HeightFieldShapeTests
 		// This should use the minimum amount of bits
 		CHECK(settings.CalculateBitsPerSampleForError(0.0f) == 1);
 
-		sRandomizeMaterials(settings, 50);
-		HeightFieldShape shape = sValidateGetPosition(settings, 0.0f);
+		RandomizeMaterials(settings, 50);
+		HeightFieldShape shape = ValidateGetPosition(settings, 0.0f);
 
 		// Check that we allocated the minimum amount of memory
 		Shape.Stats stats = shape.GetStats();
 		CHECK(stats.mNumTriangles == 0);
-		CHECK(stats.mSizeBytes == (size_t)HeightFieldShape.sObjectSizeEstimate());
+		CHECK(stats.mSizeBytes == (size_t)HeightFieldShape.ObjectSizeEstimate());
 
 		// Check that a clone also has no collision and also allocated the minimum amount of memory
 		HeightFieldShape clone = shape.Clone();
@@ -285,7 +285,7 @@ public class HeightFieldShapeTests
 				CHECK(clone.IsNoCollision(x, y));
 		Shape.Stats cloneStats = clone.GetStats();
 		CHECK(cloneStats.mNumTriangles == 0);
-		CHECK(cloneStats.mSizeBytes == (size_t)HeightFieldShape.sObjectSizeEstimate());
+		CHECK(cloneStats.mSizeBytes == (size_t)HeightFieldShape.ObjectSizeEstimate());
 	}
 
 	[Fact]
@@ -315,7 +315,7 @@ public class HeightFieldShapeTests
 
 			// Check that the calculated amount of bits is enough to reach the requested accuracy
 			settings.mBitsPerSample = bitsPerSample;
-			HeightFieldShape shape = sValidateGetPosition(settings, maxError);
+			HeightFieldShape shape = ValidateGetPosition(settings, maxError);
 			CHECK(shape.GetSampleCount() == 24);
 		}
 	}
@@ -489,7 +489,7 @@ public class HeightFieldShapeTests
 			float top = (((heights[(int)(inY * SampleCount + inX)] < heights[(int)(inY * SampleCount + inX + 1)] ? heights[(int)(inY * SampleCount + inX + 1)] : heights[(int)(inY * SampleCount + inX)]) < (heights[(int)((inY + 1) * SampleCount + inX)] < heights[(int)((inY + 1) * SampleCount + inX + 1)] ? heights[(int)((inY + 1) * SampleCount + inX + 1)] : heights[(int)((inY + 1) * SampleCount + inX)])) ? (heights[(int)((inY + 1) * SampleCount + inX)] < heights[(int)((inY + 1) * SampleCount + inX + 1)] ? heights[(int)((inY + 1) * SampleCount + inX + 1)] : heights[(int)((inY + 1) * SampleCount + inX)]) : (heights[(int)(inY * SampleCount + inX)] < heights[(int)(inY * SampleCount + inX + 1)] ? heights[(int)(inY * SampleCount + inX + 1)] : heights[(int)(inY * SampleCount + inX)]));
 			Vec3 spherePosition = new((float)inX + 0.5f, top + SphereRadius - 0.25f, (float)inY + 0.5f);
 			AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
-			CollisionDispatch.sCollideShapeVsShape(sphere, shape, Vec3.sOne(), Vec3.sOne(), Mat44.sTranslation(spherePosition), Mat44.sIdentity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collideSettings, collector);
+			CollisionDispatch.CollideShapeVsShape(sphere, shape, Vec3.One(), Vec3.One(), Mat44.Translation(spherePosition), Mat44.Identity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collideSettings, collector);
 			return collector.HadHit();
 		};
 
@@ -550,7 +550,7 @@ public class HeightFieldShapeTests
 			float top = (((heights[(int)(inY * SampleCount + inX)] < heights[(int)(inY * SampleCount + inX + 1)] ? heights[(int)(inY * SampleCount + inX + 1)] : heights[(int)(inY * SampleCount + inX)]) < (heights[(int)((inY + 1) * SampleCount + inX)] < heights[(int)((inY + 1) * SampleCount + inX + 1)] ? heights[(int)((inY + 1) * SampleCount + inX + 1)] : heights[(int)((inY + 1) * SampleCount + inX)])) ? (heights[(int)((inY + 1) * SampleCount + inX)] < heights[(int)((inY + 1) * SampleCount + inX + 1)] ? heights[(int)((inY + 1) * SampleCount + inX + 1)] : heights[(int)((inY + 1) * SampleCount + inX)]) : (heights[(int)(inY * SampleCount + inX)] < heights[(int)(inY * SampleCount + inX + 1)] ? heights[(int)(inY * SampleCount + inX + 1)] : heights[(int)(inY * SampleCount + inX)]));
 			Vec3 spherePosition = new((float)inX + 0.5f, top + SphereRadius - 0.25f, (float)inY + 0.5f);
 			AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
-			CollisionDispatch.sCollideShapeVsShape(sphere, shape, Vec3.sOne(), Vec3.sOne(), Mat44.sTranslation(spherePosition), Mat44.sIdentity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collideSettings, collector);
+			CollisionDispatch.CollideShapeVsShape(sphere, shape, Vec3.One(), Vec3.One(), Mat44.Translation(spherePosition), Mat44.Identity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collideSettings, collector);
 			return collector.HadHit();
 		};
 
@@ -590,7 +590,7 @@ public class HeightFieldShapeTests
 			{
 				// CAPTURE(sphere_position);
 				AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
-				CollisionDispatch.sCollideShapeVsShape(sphere, shape, Vec3.sOne(), Vec3.sOne(), Mat44.sTranslation(spherePosition), Mat44.sIdentity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collideSettings, collector);
+				CollisionDispatch.CollideShapeVsShape(sphere, shape, Vec3.One(), Vec3.One(), Mat44.Translation(spherePosition), Mat44.Identity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collideSettings, collector);
 				CHECK(collector.HadHit());
 				foreach (CollideShapeResult hit in collector.mHits)
 				{
@@ -602,7 +602,7 @@ public class HeightFieldShapeTests
 
 		// Get the triangles in a box that overlaps the far corner and extends beyond the height field
 		Shape.GetTrianglesContext context = new();
-		shape.GetTrianglesStart(ref context, new AABox(new Vec3(MaxCoordinate - 0.5f, Height - 1.0f, MaxCoordinate - 0.5f), new Vec3(MaxCoordinate + 10.0f, Height + 1.0f, MaxCoordinate + 10.0f)), Vec3.sZero(), Quat.sIdentity(), Vec3.sOne());
+		shape.GetTrianglesStart(ref context, new AABox(new Vec3(MaxCoordinate - 0.5f, Height - 1.0f, MaxCoordinate - 0.5f), new Vec3(MaxCoordinate + 10.0f, Height + 1.0f, MaxCoordinate + 10.0f)), Vec3.Zero(), Quat.Identity(), Vec3.One());
 		Span<Float3> vertices = stackalloc Float3[3 * Shape.GetTrianglesMinTrianglesRequested];
 		int numTriangles = 0;
 		for (;;)
@@ -625,12 +625,12 @@ public class HeightFieldShapeTests
 	{
 		const uint SampleCount = 32;
 
-		PhysicsMaterialRefC material0 = new PhysicsMaterialSimple("Material 0", Color.sGetDistinctColor(0));
-		PhysicsMaterialRefC material1 = new PhysicsMaterialSimple("Material 1", Color.sGetDistinctColor(1));
-		PhysicsMaterialRefC material2 = new PhysicsMaterialSimple("Material 2", Color.sGetDistinctColor(2));
-		PhysicsMaterialRefC material3 = new PhysicsMaterialSimple("Material 3", Color.sGetDistinctColor(3));
-		PhysicsMaterialRefC material4 = new PhysicsMaterialSimple("Material 4", Color.sGetDistinctColor(4));
-		PhysicsMaterialRefC material5 = new PhysicsMaterialSimple("Material 5", Color.sGetDistinctColor(5));
+		PhysicsMaterialRefC material0 = new PhysicsMaterialSimple("Material 0", Color.GetDistinctColor(0));
+		PhysicsMaterialRefC material1 = new PhysicsMaterialSimple("Material 1", Color.GetDistinctColor(1));
+		PhysicsMaterialRefC material2 = new PhysicsMaterialSimple("Material 2", Color.GetDistinctColor(2));
+		PhysicsMaterialRefC material3 = new PhysicsMaterialSimple("Material 3", Color.GetDistinctColor(3));
+		PhysicsMaterialRefC material4 = new PhysicsMaterialSimple("Material 4", Color.GetDistinctColor(4));
+		PhysicsMaterialRefC material5 = new PhysicsMaterialSimple("Material 5", Color.GetDistinctColor(5));
 
 		// Create height field with a single material
 		HeightFieldShapeSettings settings = new();
@@ -779,19 +779,19 @@ public class HeightFieldShapeTests
 			mSettings.mHeightSamples.Resize((int)Square(sampleCount));
 			for (uint y = 0; y < sampleCount; ++y)
 				for (uint x = 0; x < sampleCount; ++x)
-					mSettings.mHeightSamples[(int)(y * sampleCount + x)] = IsHole(x, y)? HeightFieldShapeConstants.NoCollisionValue : sHeight(x, y);
+					mSettings.mHeightSamples[(int)(y * sampleCount + x)] = IsHole(x, y)? HeightFieldShapeConstants.NoCollisionValue : Height(x, y);
 
 			mShape = (HeightFieldShape)mSettings.Create().Get();
 		}
 
 		// Analytic height function
-		public static float sHeight(uint x, uint y) => Sin(0.3f * (float)x) * Cos(0.25f * (float)y);
+		public static float Height(uint x, uint y) => Sin(0.3f * (float)x) * Cos(0.25f * (float)y);
 
 		// Check if a sample is the hole
 		public static bool IsHole(uint x, uint y) => x == HoleX && y == HoleY;
 
 		// Get the position of a sample in the local space of the height field
-		public readonly Vec3 GetPosition(uint x, uint y) => mSettings.mOffset + mSettings.mScale * new Vec3((float)x, sHeight(x, y), (float)y);
+		public readonly Vec3 GetPosition(uint x, uint y) => mSettings.mOffset + mSettings.mScale * new Vec3((float)x, Height(x, y), (float)y);
 
 		// Get the vertices of a triangle, triangle 0 is (x, y), (x, y + 1), (x + 1, y + 1) and triangle 1 is (x, y), (x + 1, y + 1), (x + 1, y)
 		// @return False if the triangle has no collision because it touches the hole
@@ -854,10 +854,10 @@ public class HeightFieldShapeTests
 				// Cast the sphere along the normal towards the centroid of the triangle, it should touch the triangle halfway
 				Vec3 start = centroid + (Radius + Distance) * normal;
 				Vec3 direction = -2.0f * Distance * normal;
-				ShapeCast shapeCast = ShapeCast.sFromWorldTransform(sphere, Vec3.sOne(), Mat44.sTranslation(start), direction);
+				ShapeCast shapeCast = ShapeCast.FromWorldTransform(sphere, Vec3.One(), Mat44.Translation(start), direction);
 				ShapeCastSettings settings = new();
 				ClosestHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new();
-				CollisionDispatch.sCastShapeVsShapeWorldSpace(shapeCast, settings, heightField.mShape, Vec3.sOne(), new ShapeFilter(), Mat44.sIdentity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collector);
+				CollisionDispatch.CastShapeVsShapeWorldSpace(shapeCast, settings, heightField.mShape, Vec3.One(), new ShapeFilter(), Mat44.Identity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collector);
 
 				if (hasCollision)
 				{
@@ -1017,13 +1017,13 @@ public class HeightFieldShapeTests
 
 				SoftBodyVertex v = new();
 				v.mPreviousPosition = v.mPosition = centroid + Distance * normal;
-				v.mVelocity = Vec3.sZero();
+				v.mVelocity = Vec3.Zero();
 				v.mInvMass = 1.0f;
 				v.ResetCollision();
 				vertices.Add(v);
 			});
 
-			heightField.mShape.CollideSoftBodyVertices(Mat44.sIdentity(), Vec3.sOne(), new CollideSoftBodyVertexIterator(ref CollectionsMarshal.AsSpan(vertices)[0]), (uint)vertices.Count, CollidingShapeIndex);
+			heightField.mShape.CollideSoftBodyVertices(Mat44.Identity(), Vec3.One(), new CollideSoftBodyVertexIterator(ref CollectionsMarshal.AsSpan(vertices)[0]), (uint)vertices.Count, CollidingShapeIndex);
 
 			for (size_t i = 0; i < (size_t)vertices.Count; ++i)
 			{
@@ -1068,7 +1068,7 @@ public class HeightFieldShapeTests
 
 				// Get the supporting face in local space
 				StaticArray<Vec3, Storage_32<Vec3>> face = new();
-				heightField.mShape.GetSupportingFace(subShapeId, Vec3.sAxisY(), Vec3.sOne(), Mat44.sIdentity(), ref face);
+				heightField.mShape.GetSupportingFace(subShapeId, Vec3.AxisY(), Vec3.One(), Mat44.Identity(), ref face);
 				CHECK(face.Count == 3);
 				if (face.Count == 3)
 				{
@@ -1079,9 +1079,9 @@ public class HeightFieldShapeTests
 
 				// Get the supporting face with a transform and an inside out scale, the winding order should be reversed
 				Vec3 scale = new(-1.0f, 2.0f, 3.0f);
-				Mat44 transform = Mat44.sRotationTranslation(Quat.sRotation(Vec3.sAxisY(), 0.3f), new Vec3(1, 2, 3));
+				Mat44 transform = Mat44.RotationTranslation(Quat.Rotation(Vec3.AxisY(), 0.3f), new Vec3(1, 2, 3));
 				Mat44 scaledTransform = transform.PreScaled(scale);
-				heightField.mShape.GetSupportingFace(subShapeId, Vec3.sAxisY(), scale, transform, ref face);
+				heightField.mShape.GetSupportingFace(subShapeId, Vec3.AxisY(), scale, transform, ref face);
 				CHECK(face.Count == 3);
 				if (face.Count == 3)
 				{
@@ -1137,7 +1137,7 @@ public class HeightFieldShapeTests
 
 				// Collect triangles in a small box around the centroid
 				Shape.GetTrianglesContext context = new();
-				heightField.mShape.GetTrianglesStart(ref context, AABox.sFromTwoPoints(centroid - Vec3.sReplicate(HalfExtent), centroid + Vec3.sReplicate(HalfExtent)), Vec3.sZero(), Quat.sIdentity(), Vec3.sOne());
+				heightField.mShape.GetTrianglesStart(ref context, AABox.FromTwoPoints(centroid - Vec3.Replicate(HalfExtent), centroid + Vec3.Replicate(HalfExtent)), Vec3.Zero(), Quat.Identity(), Vec3.One());
 				Span<Float3> vertices = stackalloc Float3[3 * Shape.GetTrianglesMinTrianglesRequested];
 				int numTriangles = heightField.mShape.GetTrianglesNext(ref context, Shape.GetTrianglesMinTrianglesRequested, vertices);
 				CHECK(heightField.mShape.GetTrianglesNext(ref context, Shape.GetTrianglesMinTrianglesRequested, vertices.Slice(3 * numTriangles)) == 0);
@@ -1194,7 +1194,7 @@ public class HeightFieldShapeTests
 					List<uint> count = new();
 					count.Resize((int)(2 * Square(numQuads)), 0u);
 					Shape.GetTrianglesContext context = new();
-					heightField.mShape.GetTrianglesStart(ref context, heightField.mShape.GetLocalBounds(), Vec3.sZero(), Quat.sIdentity(), Vec3.sOne());
+					heightField.mShape.GetTrianglesStart(ref context, heightField.mShape.GetLocalBounds(), Vec3.Zero(), Quat.Identity(), Vec3.One());
 					List<Float3> vertices = new();
 					vertices.Resize((int)(3 * (size_t)batchSize));
 					uint totalTriangles = 0;

@@ -74,7 +74,7 @@ public struct CharacterID : IHashable
 	/// <summary>
 	/// Generate the next available character ID
 	/// </summary>
-	public static CharacterID sNextCharacterID()
+	public static CharacterID NextCharacterID()
 	{
 		for (;;)
 		{
@@ -87,7 +87,7 @@ public struct CharacterID : IHashable
 	/// <summary>
 	/// Set the next available character ID, can be used after destroying all character to prepare for a second deterministic run
 	/// </summary>
-	public static void sSetNextCharacterID(uint32 nextValue = 1) => Volatile.Write(ref s_nextID, nextValue);
+	public static void SetNextCharacterID(uint32 nextValue = 1) => Volatile.Write(ref s_nextID, nextValue);
 
 	/// <summary>
 	/// Next character ID to be assigned

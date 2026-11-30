@@ -10,19 +10,19 @@ public class DMat44Tests
 	[Fact]
 	public void TestDMat44Zero()
 	{
-		DMat44 zero = DMat44.sZero();
+		DMat44 zero = DMat44.Zero();
 
 		CHECK(zero == new DMat44(new Vec4(0, 0, 0, 0), new Vec4(0, 0, 0, 0), new Vec4(0, 0, 0, 0), new DVec3(0, 0, 0)));
-		CHECK(zero.GetAxisX() == Vec3.sZero());
-		CHECK(zero.GetAxisY() == Vec3.sZero());
-		CHECK(zero.GetAxisZ() == Vec3.sZero());
-		CHECK(zero.GetTranslation() == DVec3.sZero());
+		CHECK(zero.GetAxisX() == Vec3.Zero());
+		CHECK(zero.GetAxisY() == Vec3.Zero());
+		CHECK(zero.GetAxisZ() == Vec3.Zero());
+		CHECK(zero.GetTranslation() == DVec3.Zero());
 	}
 
 	[Fact]
 	public void TestDMat44Identity()
 	{
-		DMat44 identity = DMat44.sIdentity();
+		DMat44 identity = DMat44.Identity();
 
 		CHECK(identity == new DMat44(new Vec4(1, 0, 0, 0), new Vec4(0, 1, 0, 0), new Vec4(0, 0, 1, 0), new DVec3(0, 0, 0)));
 
@@ -52,7 +52,7 @@ public class DMat44Tests
 	}
 
 	[Fact]
-	public void TestDMat44Scale() => CHECK(DMat44.sScale(new Vec3(2, 3, 4)) == new DMat44(new Vec4(2, 0, 0, 0), new Vec4(0, 3, 0, 0), new Vec4(0, 0, 4, 0), new DVec3(0, 0, 0)));
+	public void TestDMat44Scale() => CHECK(DMat44.Scale(new Vec3(2, 3, 4)) == new DMat44(new Vec4(2, 0, 0, 0), new Vec4(0, 3, 0, 0), new Vec4(0, 0, 4, 0), new DVec3(0, 0, 0)));
 
 	[Fact]
 	public void TestDMat44Rotation()
@@ -74,18 +74,18 @@ public class DMat44Tests
 	[Fact]
 	public void TestDMat44Rotation_2()
 	{
-		Quat q = Quat.sRotation(new Vec3(1, 1, 1).Normalized(), 0.2f * JPH_PI);
-		CHECK(DMat44.sRotation(q).ToMat44() == Mat44.sRotation(q));
+		Quat q = Quat.Rotation(new Vec3(1, 1, 1).Normalized(), 0.2f * JPH_PI);
+		CHECK(DMat44.Rotation(q).ToMat44() == Mat44.Rotation(q));
 	}
 
 	[Fact]
-	public void TestDMat44Translation() => CHECK(DMat44.sTranslation(new DVec3(1, 2, 3)) == new DMat44(new Vec4(1, 0, 0, 0), new Vec4(0, 1, 0, 0), new Vec4(0, 0, 1, 0), new DVec3(1, 2, 3)));
+	public void TestDMat44Translation() => CHECK(DMat44.Translation(new DVec3(1, 2, 3)) == new DMat44(new Vec4(1, 0, 0, 0), new Vec4(0, 1, 0, 0), new Vec4(0, 0, 1, 0), new DVec3(1, 2, 3)));
 
 	[Fact]
 	public void TestDMat44RotationTranslation()
 	{
-		Quat q = Quat.sRotation(new Vec3(1, 1, 1).Normalized(), 0.2f * JPH_PI);
-		CHECK(DMat44.sRotationTranslation(q, new DVec3(1, 2, 3)).ToMat44() == Mat44.sRotationTranslation(q, new Vec3(1, 2, 3)));
+		Quat q = Quat.Rotation(new Vec3(1, 1, 1).Normalized(), 0.2f * JPH_PI);
+		CHECK(DMat44.RotationTranslation(q, new DVec3(1, 2, 3)).ToMat44() == Mat44.RotationTranslation(q, new Vec3(1, 2, 3)));
 	}
 
 	[Fact]
@@ -133,17 +133,17 @@ public class DMat44Tests
 		DMat44 mat = new(new Vec4(1, 16, 2, 0), new Vec4(2, 8, 4, 0), new Vec4(8, 4, 1, 0), new DVec3(4, 2, 8));
 		DMat44 inverse = mat.Inversed();
 		DMat44 identity = mat * inverse;
-		CHECK_APPROX_EQUAL(identity, DMat44.sIdentity());
+		CHECK_APPROX_EQUAL(identity, DMat44.Identity());
 	}
 
 	[Fact]
 	public void TestDMat44InverseRotateTranslate()
 	{
-		Quat rot = Quat.sRotation(new Vec3(0, 1, 0), 0.2f * JPH_PI);
+		Quat rot = Quat.Rotation(new Vec3(0, 1, 0), 0.2f * JPH_PI);
 		DVec3 pos = new(2, 3, 4);
 
-		DMat44 m1 = DMat44.sRotationTranslation(rot, pos).Inversed();
-		DMat44 m2 = DMat44.sInverseRotationTranslation(rot, pos);
+		DMat44 m1 = DMat44.RotationTranslation(rot, pos).Inversed();
+		DMat44 m2 = DMat44.InverseRotationTranslation(rot, pos);
 
 		CHECK_APPROX_EQUAL(m1, m2);
 	}
@@ -151,11 +151,11 @@ public class DMat44Tests
 	[Fact]
 	public void TestDMat44InversedRotationTranslation()
 	{
-		Quat rot = Quat.sRotation(new Vec3(0, 1, 0), 0.2f * JPH_PI);
+		Quat rot = Quat.Rotation(new Vec3(0, 1, 0), 0.2f * JPH_PI);
 		DVec3 pos = new(2, 3, 4);
 
-		DMat44 m1 = DMat44.sRotationTranslation(rot, pos).InversedRotationTranslation();
-		DMat44 m2 = DMat44.sInverseRotationTranslation(rot, pos);
+		DMat44 m1 = DMat44.RotationTranslation(rot, pos).InversedRotationTranslation();
+		DMat44 m2 = DMat44.InverseRotationTranslation(rot, pos);
 
 		CHECK_APPROX_EQUAL(m1, m2);
 	}
@@ -166,8 +166,8 @@ public class DMat44Tests
 		DMat44 m = new(new Vec4(2, 3, 4, 0), new Vec4(5, 6, 7, 0), new Vec4(8, 9, 10, 0), new DVec3(11, 12, 13));
 		Vec3 v = new(14, 15, 16);
 
-		CHECK(m.PreScaled(v) == m * DMat44.sScale(v));
-		CHECK(m.PostScaled(v) == DMat44.sScale(v) * m);
+		CHECK(m.PreScaled(v) == m * DMat44.Scale(v));
+		CHECK(m.PostScaled(v) == DMat44.Scale(v) * m);
 	}
 
 	[Fact]
@@ -176,21 +176,21 @@ public class DMat44Tests
 		DMat44 m = new(new Vec4(2, 3, 4, 0), new Vec4(5, 6, 7, 0), new Vec4(8, 9, 10, 0), new DVec3(11, 12, 13));
 		Vec3 v = new(14, 15, 16);
 
-		CHECK_APPROX_EQUAL(m.PreTranslated(v), m * DMat44.sTranslation(new DVec3(v)));
-		CHECK_APPROX_EQUAL(m.PostTranslated(v), DMat44.sTranslation(new DVec3(v)) * m);
+		CHECK_APPROX_EQUAL(m.PreTranslated(v), m * DMat44.Translation(new DVec3(v)));
+		CHECK_APPROX_EQUAL(m.PostTranslated(v), DMat44.Translation(new DVec3(v)) * m);
 	}
 
 	[Fact]
 	public void TestDMat44Decompose()
 	{
 		// Create a rotation/translation matrix
-		Quat rot = Quat.sRotation(new Vec3(1, 1, 1).Normalized(), 0.2f * JPH_PI);
+		Quat rot = Quat.Rotation(new Vec3(1, 1, 1).Normalized(), 0.2f * JPH_PI);
 		DVec3 pos = new(2, 3, 4);
-		DMat44 rotationTranslation = DMat44.sRotationTranslation(rot, pos);
+		DMat44 rotationTranslation = DMat44.RotationTranslation(rot, pos);
 
 		// Scale the matrix
 		Vec3 scale = new(2, 1, 3);
-		DMat44 m1 = rotationTranslation * DMat44.sScale(scale);
+		DMat44 m1 = rotationTranslation * DMat44.Scale(scale);
 
 		// Decompose scale
 		Vec3 scaleOut;
@@ -211,7 +211,7 @@ public class DMat44Tests
 	[Fact]
 	public void TestDMat44Column()
 	{
-		DMat44 mat = DMat44.sZero();
+		DMat44 mat = DMat44.Zero();
 		mat.SetColumn4(0, new Vec4(1, 2, 3, 4));
 		CHECK(mat.GetColumn4(0) == new Vec4(1, 2, 3, 4));
 		mat.SetColumn3(0, new Vec3(5, 6, 7));
@@ -239,8 +239,8 @@ public class DMat44Tests
 	[Fact]
 	public void TestDMat44GetQuaternion()
 	{
-		Quat rot = Quat.sRotation(new Vec3(1, 1, 1).Normalized(), 0.2f * JPH_PI);
-		DMat44 mat = DMat44.sRotation(rot);
+		Quat rot = Quat.Rotation(new Vec3(1, 1, 1).Normalized(), 0.2f * JPH_PI);
+		DMat44 mat = DMat44.Rotation(rot);
 		CHECK_APPROX_EQUAL(mat.GetQuaternion(), rot);
 	}
 
@@ -250,8 +250,8 @@ public class DMat44Tests
 		DMat44 m = new(new Vec4(2, 3, 4, 0), new Vec4(5, 6, 7, 0), new Vec4(8, 9, 10, 0), new DVec3(11, 12, 13));
 		DVec3 v = new(14, 15, 16);
 
-		CHECK(m.PreTranslated(v) == m * DMat44.sTranslation(v));
-		CHECK(m.PostTranslated(v) == DMat44.sTranslation(v) * m);
+		CHECK(m.PreTranslated(v) == m * DMat44.Translation(v));
+		CHECK(m.PostTranslated(v) == DMat44.Translation(v) * m);
 	}
 
 	[Fact]

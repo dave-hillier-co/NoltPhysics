@@ -18,7 +18,7 @@ public class DVec3Tests
 	[Fact]
 	public void TestDVec3Zero()
 	{
-		DVec3 v = DVec3.sZero();
+		DVec3 v = DVec3.Zero();
 
 		CHECK(v.GetX() == 0);
 		CHECK(v.GetY() == 0);
@@ -28,15 +28,15 @@ public class DVec3Tests
 	[Fact]
 	public void TestDVec3Axis()
 	{
-		CHECK(DVec3.sAxisX() == new DVec3(1, 0, 0));
-		CHECK(DVec3.sAxisY() == new DVec3(0, 1, 0));
-		CHECK(DVec3.sAxisZ() == new DVec3(0, 0, 1));
+		CHECK(DVec3.AxisX() == new DVec3(1, 0, 0));
+		CHECK(DVec3.AxisY() == new DVec3(0, 1, 0));
+		CHECK(DVec3.AxisZ() == new DVec3(0, 0, 1));
 	}
 
 	[Fact]
 	public void TestVec3NaN()
 	{
-		DVec3 v = DVec3.sNaN();
+		DVec3 v = DVec3.NaN();
 
 		CHECK(double.IsNaN(v.GetX()));
 		CHECK(double.IsNaN(v.GetY()));
@@ -91,7 +91,7 @@ public class DVec3Tests
 	public void TestVec4ToDVec3() => CHECK(new DVec3(new Vec4(1, 3, 5, 7)) == new DVec3(1, 3, 5));
 
 	[Fact]
-	public void TestDVec3Replicate() => CHECK(DVec3.sReplicate(2) == new DVec3(2, 2, 2));
+	public void TestDVec3Replicate() => CHECK(DVec3.Replicate(2) == new DVec3(2, 2, 2));
 
 	[Fact]
 	public void TestDVec3ToVec3()
@@ -124,8 +124,8 @@ public class DVec3Tests
 		DVec3 v1 = new(1, 5, 3);
 		DVec3 v2 = new(4, 2, 6);
 
-		CHECK(DVec3.sMin(v1, v2) == new DVec3(1, 2, 3));
-		CHECK(DVec3.sMax(v1, v2) == new DVec3(4, 5, 6));
+		CHECK(DVec3.Min(v1, v2) == new DVec3(1, 2, 3));
+		CHECK(DVec3.Max(v1, v2) == new DVec3(4, 5, 6));
 	}
 
 	[Fact]
@@ -135,7 +135,7 @@ public class DVec3Tests
 		DVec3 v2 = new(4, 5, 6);
 		DVec3 v = new(-1, 3, 7);
 
-		CHECK(DVec3.sClamp(v, v1, v2) == new DVec3(1, 3, 6));
+		CHECK(DVec3.Clamp(v, v1, v2) == new DVec3(1, 3, 6));
 	}
 
 	[Fact]
@@ -173,14 +173,14 @@ public class DVec3Tests
 	public void TestDVec3Comparisons()
 	{
 		CHECK(DVec3.sEquals(new DVec3(1, 2, 3), new DVec3(1, 4, 3)).GetTrues() == 0b101); // Can't directly check if equal to (true, false, true) because true = -NaN and -NaN != -NaN
-		CHECK(DVec3.sLess(new DVec3(1, 2, 4), new DVec3(1, 4, 3)).GetTrues() == 0b010);
-		CHECK(DVec3.sLessOrEqual(new DVec3(1, 2, 4), new DVec3(1, 4, 3)).GetTrues() == 0b011);
-		CHECK(DVec3.sGreater(new DVec3(1, 2, 4), new DVec3(1, 4, 3)).GetTrues() == 0b100);
-		CHECK(DVec3.sGreaterOrEqual(new DVec3(1, 2, 4), new DVec3(1, 4, 3)).GetTrues() == 0b101);
+		CHECK(DVec3.Less(new DVec3(1, 2, 4), new DVec3(1, 4, 3)).GetTrues() == 0b010);
+		CHECK(DVec3.LessOrEqual(new DVec3(1, 2, 4), new DVec3(1, 4, 3)).GetTrues() == 0b011);
+		CHECK(DVec3.Greater(new DVec3(1, 2, 4), new DVec3(1, 4, 3)).GetTrues() == 0b100);
+		CHECK(DVec3.GreaterOrEqual(new DVec3(1, 2, 4), new DVec3(1, 4, 3)).GetTrues() == 0b101);
 	}
 
 	[Fact]
-	public void TestDVec3FMA() => CHECK(DVec3.sFusedMultiplyAdd(new DVec3(1, 2, 3), new DVec3(4, 5, 6), new DVec3(7, 8, 9)) == new DVec3(1 * 4 + 7, 2 * 5 + 8, 3 * 6 + 9));
+	public void TestDVec3FMA() => CHECK(DVec3.FusedMultiplyAdd(new DVec3(1, 2, 3), new DVec3(4, 5, 6), new DVec3(7, 8, 9)) == new DVec3(1 * 4 + 7, 2 * 5 + 8, 3 * 6 + 9));
 
 	[Fact]
 	public void TestDVec3Select()
@@ -188,10 +188,10 @@ public class DVec3Tests
 		double true2 = BitCast<double, uint64>((uint64)1 << 63);
 		double false2 = BitCast<double, uint64>(~(uint64)0 >> 1);
 
-		CHECK(DVec3.sSelect(new DVec3(1, 2, 3), new DVec3(4, 5, 6), new DVec3(DVec3.True, DVec3.False, DVec3.True)) == new DVec3(4, 2, 6));
-		CHECK(DVec3.sSelect(new DVec3(1, 2, 3), new DVec3(4, 5, 6), new DVec3(DVec3.False, DVec3.True, DVec3.False)) == new DVec3(1, 5, 3));
-		CHECK(DVec3.sSelect(new DVec3(1, 2, 3), new DVec3(4, 5, 6), new DVec3(true2, false2, true2)) == new DVec3(4, 2, 6));
-		CHECK(DVec3.sSelect(new DVec3(1, 2, 3), new DVec3(4, 5, 6), new DVec3(false2, true2, false2)) == new DVec3(1, 5, 3));
+		CHECK(DVec3.Select(new DVec3(1, 2, 3), new DVec3(4, 5, 6), new DVec3(DVec3.True, DVec3.False, DVec3.True)) == new DVec3(4, 2, 6));
+		CHECK(DVec3.Select(new DVec3(1, 2, 3), new DVec3(4, 5, 6), new DVec3(DVec3.False, DVec3.True, DVec3.False)) == new DVec3(1, 5, 3));
+		CHECK(DVec3.Select(new DVec3(1, 2, 3), new DVec3(4, 5, 6), new DVec3(true2, false2, true2)) == new DVec3(4, 2, 6));
+		CHECK(DVec3.Select(new DVec3(1, 2, 3), new DVec3(4, 5, 6), new DVec3(false2, true2, false2)) == new DVec3(1, 5, 3));
 	}
 
 	[Fact]
@@ -201,9 +201,9 @@ public class DVec3Tests
 		DVec3 v1 = new(BitCast<double, uint64>(0b0011), BitCast<double, uint64>(0b00110), BitCast<double, uint64>(0b001100));
 		DVec3 v2 = new(BitCast<double, uint64>(0b0101), BitCast<double, uint64>(0b01010), BitCast<double, uint64>(0b010100));
 
-		CHECK(DVec3.sOr(v1, v2) == new DVec3(BitCast<double, uint64>(0b0111), BitCast<double, uint64>(0b01110), BitCast<double, uint64>(0b011100)));
-		CHECK(DVec3.sXor(v1, v2) == new DVec3(BitCast<double, uint64>(0b0110), BitCast<double, uint64>(0b01100), BitCast<double, uint64>(0b011000)));
-		CHECK(DVec3.sAnd(v1, v2) == new DVec3(BitCast<double, uint64>(0b0001), BitCast<double, uint64>(0b00010), BitCast<double, uint64>(0b000100)));
+		CHECK(DVec3.Or(v1, v2) == new DVec3(BitCast<double, uint64>(0b0111), BitCast<double, uint64>(0b01110), BitCast<double, uint64>(0b011100)));
+		CHECK(DVec3.Xor(v1, v2) == new DVec3(BitCast<double, uint64>(0b0110), BitCast<double, uint64>(0b01100), BitCast<double, uint64>(0b011000)));
+		CHECK(DVec3.And(v1, v2) == new DVec3(BitCast<double, uint64>(0b0001), BitCast<double, uint64>(0b00010), BitCast<double, uint64>(0b000100)));
 	}
 
 	[Fact]
@@ -224,8 +224,8 @@ public class DVec3Tests
 	{
 		CHECK(-new DVec3(1, 2, 3) == new DVec3(-1, -2, -3));
 
-		DVec3 negZero = -DVec3.sZero();
-		CHECK(negZero == DVec3.sZero());
+		DVec3 negZero = -DVec3.Zero();
+		CHECK(negZero == DVec3.Zero());
 
 #if JPH_CROSS_PLATFORM_DETERMINISTIC
 		// When cross platform deterministic, we want to make sure that -0 is represented as 0
@@ -299,7 +299,7 @@ public class DVec3Tests
 	{
 		Span<double> d4 = [1, 2, 3, 4];
 		ref Double3 d3 = ref Unsafe.As<double, Double3>(ref d4[0]);
-		DVec3 v = DVec3.sLoadDouble3Unsafe(d3);
+		DVec3 v = DVec3.LoadDouble3Unsafe(d3);
 		DVec3 v2 = new(1, 2, 3);
 		CHECK(v == v2);
 

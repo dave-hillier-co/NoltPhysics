@@ -19,7 +19,7 @@ public class LargeMeshScene : PerformanceTestScene
 		// Create mesh shape creation settings
 		_meshCreationSettings.mMotionType = EMotionType.Static;
 		_meshCreationSettings.mObjectLayer = Layers.NON_MOVING;
-		_meshCreationSettings.mPosition = RVec3.sZero();
+		_meshCreationSettings.mPosition = RVec3.Zero();
 		_meshCreationSettings.mFriction = 0.5f;
 		_meshCreationSettings.mRestitution = 0.6f;
 

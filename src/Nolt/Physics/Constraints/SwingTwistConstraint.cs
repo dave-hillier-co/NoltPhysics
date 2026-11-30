@@ -50,21 +50,21 @@ public sealed class SwingTwistConstraintSettings : TwoBodyConstraintSettings
 	/// @name Body 1 constraint reference frame (space determined by mSpace)
 	/// </summary>
 	[Serialize(1)]
-	public RVec3 mPosition1 = RVec3.sZero();
+	public RVec3 mPosition1 = RVec3.Zero();
 	[Serialize(2)]
-	public Vec3 mTwistAxis1 = Vec3.sAxisX();
+	public Vec3 mTwistAxis1 = Vec3.AxisX();
 	[Serialize(3)]
-	public Vec3 mPlaneAxis1 = Vec3.sAxisY();
+	public Vec3 mPlaneAxis1 = Vec3.AxisY();
 
 	/// <summary>
 	/// @name Body 2 constraint reference frame (space determined by mSpace)
 	/// </summary>
 	[Serialize(4)]
-	public RVec3 mPosition2 = RVec3.sZero();
+	public RVec3 mPosition2 = RVec3.Zero();
 	[Serialize(5)]
-	public Vec3 mTwistAxis2 = Vec3.sAxisX();
+	public Vec3 mTwistAxis2 = Vec3.AxisX();
 	[Serialize(6)]
-	public Vec3 mPlaneAxis2 = Vec3.sAxisY();
+	public Vec3 mPlaneAxis2 = Vec3.AxisY();
 
 	/// <summary>
 	/// The type of swing constraint that we want to use.
@@ -207,8 +207,8 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 	public override void SetupVelocityConstraint(float deltaTime)
 	{
 		// Setup point constraint
-		Mat44 rotation1 = Mat44.sRotation(mBody1.GetRotation());
-		Mat44 rotation2 = Mat44.sRotation(mBody2.GetRotation());
+		Mat44 rotation1 = Mat44.Rotation(mBody1.GetRotation());
+		Mat44 rotation2 = Mat44.Rotation(mBody2.GetRotation());
 		_pointConstraintPart.CalculateConstraintProperties(mBody1, rotation1, _localSpacePosition1, mBody2, rotation2, _localSpacePosition2);
 
 		// GetRotationInConstraintSpace written out since we reuse the sub expressions
@@ -222,7 +222,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 		if (_swingMotorState != EMotorState.Off || _twistMotorState != EMotorState.Off || _maxFrictionTorque > 0.0f)
 		{
 			// Calculate rotation motor axis
-			Mat44 wsAxis = Mat44.sRotation(constraintBody2ToWorld);
+			Mat44 wsAxis = Mat44.Rotation(constraintBody2ToWorld);
 			// Port: unrolled; in the loop the JIT rebuilt ws_axis (zeroed and stored it on the stack) for every iteration.
 			MotorAxis(0) = wsAxis.GetColumn3(0);
 			MotorAxis(1) = wsAxis.GetColumn3(1);
@@ -446,7 +446,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 		impulse |= _swingTwistConstraintPart.SolvePositionConstraint(mBody1, mBody2, q, _constraintToBody1, _constraintToBody2, baumgarte);
 
 		// Solve position violations
-		_pointConstraintPart.CalculateConstraintProperties(mBody1, Mat44.sRotation(mBody1.GetRotation()), _localSpacePosition1, mBody2, Mat44.sRotation(mBody2.GetRotation()), _localSpacePosition2);
+		_pointConstraintPart.CalculateConstraintProperties(mBody1, Mat44.Rotation(mBody1.GetRotation()), _localSpacePosition1, mBody2, Mat44.Rotation(mBody2.GetRotation()), _localSpacePosition2);
 		impulse |= _pointConstraintPart.SolvePositionConstraint(mBody1, mBody2, baumgarte);
 
 		return impulse;
@@ -462,7 +462,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 		Quat rotation2 = mBody2.GetRotation() * _constraintToBody2;
 
 		// Draw constraint orientation
-		renderer.DrawCoordinateSystem(RMat44.sRotationTranslation(rotation1, position1), _drawConstraintSize);
+		renderer.DrawCoordinateSystem(RMat44.RotationTranslation(rotation1, position1), _drawConstraintSize);
 
 		// Draw current swing and twist
 		Quat q = GetRotationInConstraintSpace();
@@ -489,7 +489,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 	public override void DrawConstraintLimits(DebugRenderer renderer)
 	{
 		// Get matrix that transforms from constraint space to world space
-		RMat44 constraintToWorld = RMat44.sRotationTranslation(mBody1.GetRotation() * _constraintToBody1, mBody1.GetCenterOfMassTransform() * _localSpacePosition1);
+		RMat44 constraintToWorld = RMat44.RotationTranslation(mBody1.GetRotation() * _constraintToBody1, mBody1.GetCenterOfMassTransform() * _localSpacePosition1);
 
 		// Draw limits
 		if (_swingTwistConstraintPart.GetSwingType() == ESwingType.Pyramid)
@@ -555,9 +555,9 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 	/// <summary>
 	/// @name Constraint reference frame
 	/// </summary>
-	public override Mat44 GetConstraintToBody1Matrix() => Mat44.sRotationTranslation(_constraintToBody1, _localSpacePosition1);
+	public override Mat44 GetConstraintToBody1Matrix() => Mat44.RotationTranslation(_constraintToBody1, _localSpacePosition1);
 
-	public override Mat44 GetConstraintToBody2Matrix() => Mat44.sRotationTranslation(_constraintToBody2, _localSpacePosition2);
+	public override Mat44 GetConstraintToBody2Matrix() => Mat44.RotationTranslation(_constraintToBody2, _localSpacePosition2);
 
 	public Vec3 GetLocalSpacePosition1() => _localSpacePosition1;
 
@@ -756,8 +756,8 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 	private MotorSettings _twistMotorSettings;
 	private EMotorState _swingMotorState = EMotorState.Off;
 	private EMotorState _twistMotorState = EMotorState.Off;
-	private Vec3 _targetAngularVelocity = Vec3.sZero();
-	private Quat _targetOrientation = Quat.sIdentity();
+	private Vec3 _targetAngularVelocity = Vec3.Zero();
+	private Quat _targetOrientation = Quat.Identity();
 
 	// RUN TIME PROPERTIES FOLLOW
 

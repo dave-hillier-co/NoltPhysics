@@ -189,7 +189,7 @@ public sealed class CylinderShape : ConvexShape
 		float inertiaZ = inertiaX;
 
 		// Set inertia
-		p.mInertia = Mat44.sScale(new Vec3(inertiaX, inertiaY, inertiaZ));
+		p.mInertia = Mat44.Scale(new Vec3(inertiaX, inertiaY, inertiaZ));
 
 		return p;
 	}
@@ -211,7 +211,7 @@ public sealed class CylinderShape : ConvexShape
 		if (distanceToCurvedSurface < distanceToTopOrBottom)
 			return localSurfacePositionXz / localSurfacePositionXzLen;
 		else
-			return localSurfacePosition.GetY() > 0.0f ? Vec3.sAxisY() : -Vec3.sAxisY();
+			return localSurfacePosition.GetY() > 0.0f ? Vec3.AxisY() : -Vec3.AxisY();
 	}
 
 	// See Shape::GetSupportingFace
@@ -296,7 +296,7 @@ public sealed class CylinderShape : ConvexShape
 	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale, ColorArg color, bool useMaterialColors, bool drawWireframe)
 	{
 		DebugRenderer.EDrawMode drawMode = drawWireframe ? DebugRenderer.EDrawMode.Wireframe : DebugRenderer.EDrawMode.Solid;
-		renderer.DrawCylinder(centerOfMassTransform * Mat44.sScale(scale.Abs()), _halfHeight, _radius, useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.ECastShadow.On, drawMode);
+		renderer.DrawCylinder(centerOfMassTransform * Mat44.Scale(scale.Abs()), _halfHeight, _radius, useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.ECastShadow.On, drawMode);
 	}
 #endif // JPH_DEBUG_RENDERER
 
@@ -328,7 +328,7 @@ public sealed class CylinderShape : ConvexShape
 		// Check if the point is in the cylinder
 		if (MathF.Abs(point.GetY()) <= _halfHeight											// Within the height
 			&& Square(point.GetX()) + Square(point.GetZ()) <= Square(_radius))		// Within the radius
-			collector.AddHit(new CollidePointResult { mBodyID = TransformedShape.sGetBodyID(collector.GetContext()), mSubShapeID2 = subShapeIDCreator.GetID() });
+			collector.AddHit(new CollidePointResult { mBodyID = TransformedShape.GetBodyID(collector.GetContext()), mSubShapeID2 = subShapeIDCreator.GetID() });
 	}
 
 	// See: Shape::CollideSoftBodyVertices
@@ -362,12 +362,12 @@ public sealed class CylinderShape : ConvexShape
 				{
 					// We're outside the cylinder height and radius
 					point = sideNormal * (radius / sideNormalLength) + new Vec3(0, halfHeight * Sign(localPos.GetY()), 0);
-					normal = (localPos - point).NormalizedOr(Vec3.sAxisY());
+					normal = (localPos - point).NormalizedOr(Vec3.AxisY());
 				}
 				else if (sidePenetration < topPenetration)
 				{
 					// Side surface is closest
-					normal = sideNormalLength > 0.0f ? sideNormal / sideNormalLength : Vec3.sAxisX();
+					normal = sideNormalLength > 0.0f ? sideNormal / sideNormalLength : Vec3.AxisX();
 					point = radius * normal;
 				}
 				else
@@ -378,7 +378,7 @@ public sealed class CylinderShape : ConvexShape
 				}
 
 				// Calculate penetration
-				Plane plane = Plane.sFromPointAndNormal(point, normal);
+				Plane plane = Plane.FromPointAndNormal(point, normal);
 				float penetration = -plane.SignedDistance(localPos);
 				if (v.UpdatePenetration(penetration))
 					v.SetCollision(plane.GetTransformed(centerOfMassTransform), collidingShapeIndex);
@@ -428,9 +428,9 @@ public sealed class CylinderShape : ConvexShape
 	}
 
 	// Register shape functions with the registry
-	public static void sRegister()
+	public static void Register()
 	{
-		ref ShapeFunctions f = ref ShapeFunctions.sGet(EShapeSubType.Cylinder);
+		ref ShapeFunctions f = ref ShapeFunctions.Get(EShapeSubType.Cylinder);
 		f.mConstruct = () => new CylinderShape();
 		f.mColor = Color.Green;
 	}

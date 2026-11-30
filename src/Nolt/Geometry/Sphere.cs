@@ -27,18 +27,18 @@ public struct Sphere : ISupport
 	public readonly Vec3 GetSupport(Vec3Arg direction)
 	{
 		float length = direction.Length();
-		return length > 0.0f ? Vec3.sLoadFloat3Unsafe(_center) + (_radius / length) * direction : Vec3.sLoadFloat3Unsafe(_center);
+		return length > 0.0f ? Vec3.LoadFloat3Unsafe(_center) + (_radius / length) * direction : Vec3.LoadFloat3Unsafe(_center);
 	}
 
 	// Properties
-	public readonly Vec3 GetCenter() => Vec3.sLoadFloat3Unsafe(_center);
+	public readonly Vec3 GetCenter() => Vec3.LoadFloat3Unsafe(_center);
 
 	public readonly float GetRadius() => _radius;
 
 	/// <summary>
 	/// Test if two spheres overlap
 	/// </summary>
-	public readonly bool Overlaps(in Sphere b) => (Vec3.sLoadFloat3Unsafe(_center) - Vec3.sLoadFloat3Unsafe(b._center)).LengthSq() <= Square(_radius + b._radius);
+	public readonly bool Overlaps(in Sphere b) => (Vec3.LoadFloat3Unsafe(_center) - Vec3.LoadFloat3Unsafe(b._center)).LengthSq() <= Square(_radius + b._radius);
 
 	/// <summary>
 	/// Check if this sphere overlaps with a box

@@ -91,9 +91,9 @@ public struct AngularFrictionConstraintPart
 		if (lambda != 0.0f)
 		{
 			if (Type1 == EMotionType.Dynamic)
-				angularVelocity1 -= lambda * Vec3.sLoadFloat3Unsafe(_invI1_Axis);
+				angularVelocity1 -= lambda * Vec3.LoadFloat3Unsafe(_invI1_Axis);
 			if (Type2 == EMotionType.Dynamic)
-				angularVelocity2 += lambda * Vec3.sLoadFloat3Unsafe(_invI2_Axis);
+				angularVelocity2 += lambda * Vec3.LoadFloat3Unsafe(_invI2_Axis);
 			return true;
 		}
 

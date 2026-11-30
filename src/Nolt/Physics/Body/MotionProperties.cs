@@ -91,7 +91,7 @@ public class MotionProperties
 	public Vec3 GetLinearVelocity()
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sVelocityAccess(), BodyAccess.EAccess.Read));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.VelocityAccess(), BodyAccess.EAccess.Read));
 #endif
 		return _linearVelocity;
 	}
@@ -104,7 +104,7 @@ public class MotionProperties
 	public void SetLinearVelocity(Vec3Arg linearVelocity)
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sVelocityAccess(), BodyAccess.EAccess.ReadWrite));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.VelocityAccess(), BodyAccess.EAccess.ReadWrite));
 #endif
 		JPH.Assert(linearVelocity.Length() <= _maxLinearVelocity);
 		_linearVelocity = LockTranslation(linearVelocity);
@@ -127,7 +127,7 @@ public class MotionProperties
 	public Vec3 GetAngularVelocity()
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sVelocityAccess(), BodyAccess.EAccess.Read));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.VelocityAccess(), BodyAccess.EAccess.Read));
 #endif
 		return _angularVelocity;
 	}
@@ -140,7 +140,7 @@ public class MotionProperties
 	public void SetAngularVelocity(Vec3Arg angularVelocity)
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sVelocityAccess(), BodyAccess.EAccess.ReadWrite));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.VelocityAccess(), BodyAccess.EAccess.ReadWrite));
 #endif
 		JPH.Assert(angularVelocity.Length() <= _maxAngularVelocity);
 		_angularVelocity = LockAngular(angularVelocity);
@@ -165,10 +165,10 @@ public class MotionProperties
 	public void MoveKinematic(Vec3Arg deltaPosition, QuatArg deltaRotation, float deltaTime)
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sVelocityAccess(), BodyAccess.EAccess.ReadWrite));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.VelocityAccess(), BodyAccess.EAccess.ReadWrite));
 #endif
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sPositionAccess(), BodyAccess.EAccess.Read));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.EAccess.Read));
 #endif
 #if JPH_ENABLE_ASSERTS
 		JPH.Assert(_cachedBodyType == EBodyType.RigidBody);
@@ -218,7 +218,7 @@ public class MotionProperties
 	public void ClampLinearVelocity()
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sVelocityAccess(), BodyAccess.EAccess.ReadWrite));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.VelocityAccess(), BodyAccess.EAccess.ReadWrite));
 #endif
 
 		float lenSq = _linearVelocity.LengthSq();
@@ -231,7 +231,7 @@ public class MotionProperties
 	public void ClampAngularVelocity()
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sVelocityAccess(), BodyAccess.EAccess.ReadWrite));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.VelocityAccess(), BodyAccess.EAccess.ReadWrite));
 #endif
 
 		float lenSq = _angularVelocity.LengthSq();
@@ -298,8 +298,8 @@ public class MotionProperties
 		if (allowedRotationAxis == 0)
 		{
 			// No rotation possible
-			_invInertiaDiagonal = Vec3.sZero();
-			_inertiaRotation = Quat.sIdentity();
+			_invInertiaDiagonal = Vec3.Zero();
+			_inertiaRotation = Quat.Identity();
 		}
 		else
 		{
@@ -315,12 +315,12 @@ public class MotionProperties
 			else
 			{
 				// Failed! Fall back to inertia tensor of sphere with radius 1.
-				_invInertiaDiagonal = Vec3.sReplicate(2.5f * _invMass);
-				_inertiaRotation = Quat.sIdentity();
+				_invInertiaDiagonal = Vec3.Replicate(2.5f * _invMass);
+				_inertiaRotation = Quat.Identity();
 			}
 		}
 
-		JPH.Assert(_invMass != 0.0f || _invInertiaDiagonal != Vec3.sZero(), "Can't lock all axes, use a static body for this. This will crash with a division by zero later!");
+		JPH.Assert(_invMass != 0.0f || _invInertiaDiagonal != Vec3.Zero(), "Can't lock all axes, use a static body for this. This will crash with a division by zero later!");
 	}
 
 	/// <summary>
@@ -402,7 +402,7 @@ public class MotionProperties
 	/// </summary>
 	public Mat44 GetLocalSpaceInverseInertiaUnchecked()
 	{
-		Mat44 rotation = Mat44.sRotation(_inertiaRotation);
+		Mat44 rotation = Mat44.Rotation(_inertiaRotation);
 #if JPH_USE_NEON
 		// Port: multiply by lane instead of splat then multiply, as clang does.
 		Mat44 rotationMulScaleTransposed = new(AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(0).mValue, _invInertiaDiagonal.mValue, 0), AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(1).mValue, _invInertiaDiagonal.mValue, 1), AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(2).mValue, _invInertiaDiagonal.mValue, 2), new Vec4(0, 0, 0, 1));
@@ -428,8 +428,8 @@ public class MotionProperties
 	{
 		// Port: only the 3x3 part is returned scaled; the callers only use Multiply3x3 on the result, so the fourth column (which the source scales to (0, 0, 0, inScale)) is returned as zero and its multiply and constant load are not emitted.
 		Mat44 inverseInertia = GetInverseInertiaForRotationInlined(rotation);
-		Vec4 multiplier = Vec4.sReplicate(scale);
-		return new Mat44(inverseInertia.GetColumn4(0) * multiplier, inverseInertia.GetColumn4(1) * multiplier, inverseInertia.GetColumn4(2) * multiplier, Vec4.sZero());
+		Vec4 multiplier = Vec4.Replicate(scale);
+		return new Mat44(inverseInertia.GetColumn4(0) * multiplier, inverseInertia.GetColumn4(1) * multiplier, inverseInertia.GetColumn4(2) * multiplier, Vec4.Zero());
 	}
 
 	/// <summary>Same as GetScaledInverseInertiaForRotation, forced inline</summary>
@@ -445,7 +445,7 @@ public class MotionProperties
 		JPH.Assert(_cachedMotionType == EMotionType.Dynamic);
 #endif
 
-		Mat44 rotation = inRotation.Multiply3x3(Mat44.sRotation(_inertiaRotation));
+		Mat44 rotation = inRotation.Multiply3x3(Mat44.Rotation(_inertiaRotation));
 #if JPH_USE_NEON
 		// Port: multiply by lane instead of splat then multiply, as clang does.
 		Mat44 rotationMulScaleTransposed = new(AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(0).mValue, _invInertiaDiagonal.mValue, 0), AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(1).mValue, _invInertiaDiagonal.mValue, 1), AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(2).mValue, _invInertiaDiagonal.mValue, 2), new Vec4(0, 0, 0, 1));
@@ -456,9 +456,9 @@ public class MotionProperties
 
 		// We need to mask out both the rows and columns of DOFs that are not allowed
 		Vec4 angularDofsMask = GetAngularDOFsMask().ReinterpretAsFloat();
-		inverseInertia.SetColumn4(0, Vec4.sAnd(inverseInertia.GetColumn4(0), Vec4.sAnd(angularDofsMask, angularDofsMask.SplatX())));
-		inverseInertia.SetColumn4(1, Vec4.sAnd(inverseInertia.GetColumn4(1), Vec4.sAnd(angularDofsMask, angularDofsMask.SplatY())));
-		inverseInertia.SetColumn4(2, Vec4.sAnd(inverseInertia.GetColumn4(2), Vec4.sAnd(angularDofsMask, angularDofsMask.SplatZ())));
+		inverseInertia.SetColumn4(0, Vec4.And(inverseInertia.GetColumn4(0), Vec4.And(angularDofsMask, angularDofsMask.SplatX())));
+		inverseInertia.SetColumn4(1, Vec4.And(inverseInertia.GetColumn4(1), Vec4.And(angularDofsMask, angularDofsMask.SplatY())));
+		inverseInertia.SetColumn4(2, Vec4.And(inverseInertia.GetColumn4(2), Vec4.And(angularDofsMask, angularDofsMask.SplatZ())));
 
 		return inverseInertia;
 	}
@@ -475,14 +475,14 @@ public class MotionProperties
 
 		// Mask out columns of DOFs that are not allowed
 		Vec3 angularDofsMask = new(GetAngularDOFsMask().ReinterpretAsFloat());
-		Vec3 v = Vec3.sAnd(inV, angularDofsMask);
+		Vec3 v = Vec3.And(inV, angularDofsMask);
 
 		// Multiply vector by inverse inertia
-		Mat44 rotation = Mat44.sRotation(bodyRotation * _inertiaRotation);
+		Mat44 rotation = Mat44.Rotation(bodyRotation * _inertiaRotation);
 		Vec3 result = rotation.Multiply3x3(_invInertiaDiagonal * rotation.Multiply3x3Transposed(v));
 
 		// Mask out rows of DOFs that are not allowed
-		return Vec3.sAnd(result, angularDofsMask);
+		return Vec3.And(result, angularDofsMask);
 	}
 
 	/// <summary>
@@ -493,11 +493,11 @@ public class MotionProperties
 
 	// Get the total amount of force applied to the center of mass this time step (through Body::AddForce calls). Note that it will reset to zero after PhysicsSystem::Update.
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public Vec3 GetAccumulatedForce() => Vec3.sLoadFloat3Unsafe(_force);
+	public Vec3 GetAccumulatedForce() => Vec3.LoadFloat3Unsafe(_force);
 
 	// Get the total amount of torque applied to the center of mass this time step (through Body::AddForce/Body::AddTorque calls). Note that it will reset to zero after PhysicsSystem::Update.
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public Vec3 GetAccumulatedTorque() => Vec3.sLoadFloat3Unsafe(_torque);
+	public Vec3 GetAccumulatedTorque() => Vec3.LoadFloat3Unsafe(_torque);
 
 	// Reset the total accumulated force, note that this will be done automatically after every time step.
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -512,9 +512,9 @@ public class MotionProperties
 	public void ResetMotion()
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sVelocityAccess(), BodyAccess.EAccess.ReadWrite));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.VelocityAccess(), BodyAccess.EAccess.ReadWrite));
 #endif
-		_linearVelocity = _angularVelocity = Vec3.sZero();
+		_linearVelocity = _angularVelocity = Vec3.Zero();
 		_force = _torque = new Float3(0, 0, 0);
 	}
 
@@ -525,14 +525,14 @@ public class MotionProperties
 	public UVec4 GetLinearDOFsMask()
 	{
 		UVec4 mask = new((uint32)EAllowedDOFs.TranslationX, (uint32)EAllowedDOFs.TranslationY, (uint32)EAllowedDOFs.TranslationZ, 0);
-		return UVec4.sEquals(UVec4.sAnd(UVec4.sReplicate((uint32)_allowedDOFs), mask), mask);
+		return UVec4.sEquals(UVec4.And(UVec4.Replicate((uint32)_allowedDOFs), mask), mask);
 	}
 
 	/// <summary>
 	/// Takes a translation vector inV and returns a vector where the components that are not allowed by mAllowedDOFs are set to 0
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public Vec3 LockTranslation(Vec3Arg v) => Vec3.sAnd(v, new Vec3(GetLinearDOFsMask().ReinterpretAsFloat()));
+	public Vec3 LockTranslation(Vec3Arg v) => Vec3.And(v, new Vec3(GetLinearDOFsMask().ReinterpretAsFloat()));
 
 	/// <summary>
 	/// Returns a vector where the angular components that are not allowed by mAllowedDOFs are set to 0 and the rest to 0xffffffff
@@ -541,14 +541,14 @@ public class MotionProperties
 	public UVec4 GetAngularDOFsMask()
 	{
 		UVec4 mask = new((uint32)EAllowedDOFs.RotationX, (uint32)EAllowedDOFs.RotationY, (uint32)EAllowedDOFs.RotationZ, 0);
-		return UVec4.sEquals(UVec4.sAnd(UVec4.sReplicate((uint32)_allowedDOFs), mask), mask);
+		return UVec4.sEquals(UVec4.And(UVec4.Replicate((uint32)_allowedDOFs), mask), mask);
 	}
 
 	/// <summary>
 	/// Takes an angular velocity / torque vector inV and returns a vector where the components that are not allowed by mAllowedDOFs are set to 0
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public Vec3 LockAngular(Vec3Arg v) => Vec3.sAnd(v, new Vec3(GetAngularDOFsMask().ReinterpretAsFloat()));
+	public Vec3 LockAngular(Vec3Arg v) => Vec3.And(v, new Vec3(GetAngularDOFsMask().ReinterpretAsFloat()));
 
 	/// <summary>
 	/// Used only when this body is dynamic and colliding. Override for the number of solver velocity iterations to run, 0 means use the default in PhysicsSettings::mNumVelocitySteps. The number of iterations to use is the max of all contacts and constraints in the island.
@@ -583,7 +583,7 @@ public class MotionProperties
 	{
 		// JPH_DET_LOG removed: determinism log pinned off
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sVelocityAccess(), BodyAccess.EAccess.ReadWrite));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.VelocityAccess(), BodyAccess.EAccess.ReadWrite));
 #endif
 #if JPH_ENABLE_ASSERTS
 		JPH.Assert(_cachedMotionType == EMotionType.Dynamic);
@@ -600,7 +600,7 @@ public class MotionProperties
 	{
 		// JPH_DET_LOG removed: determinism log pinned off
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sVelocityAccess(), BodyAccess.EAccess.ReadWrite));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.VelocityAccess(), BodyAccess.EAccess.ReadWrite));
 #endif
 #if JPH_ENABLE_ASSERTS
 		JPH.Assert(_cachedMotionType == EMotionType.Dynamic);
@@ -620,7 +620,7 @@ public class MotionProperties
 	public void ApplyGyroscopicForceInternal(QuatArg bodyRotation, float deltaTime)
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sVelocityAccess(), BodyAccess.EAccess.ReadWrite));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.VelocityAccess(), BodyAccess.EAccess.ReadWrite));
 #endif
 #if JPH_ENABLE_ASSERTS
 		JPH.Assert(_cachedBodyType == EBodyType.RigidBody);
@@ -630,9 +630,9 @@ public class MotionProperties
 #endif
 
 		// Calculate local space inertia tensor (a diagonal in local space)
-		UVec4 isZero = Vec3.sEquals(_invInertiaDiagonal, Vec3.sZero());
-		Vec3 denominator = Vec3.sSelect(_invInertiaDiagonal, Vec3.sOne(), isZero);
-		Vec3 nominator = Vec3.sSelect(Vec3.sOne(), Vec3.sZero(), isZero);
+		UVec4 isZero = Vec3.sEquals(_invInertiaDiagonal, Vec3.Zero());
+		Vec3 denominator = Vec3.Select(_invInertiaDiagonal, Vec3.One(), isZero);
+		Vec3 nominator = Vec3.Select(Vec3.One(), Vec3.Zero(), isZero);
 		Vec3 localInertia = nominator / denominator; // Avoid dividing by zero, inertia in this axis will be zero
 
 		// Calculate local space angular momentum
@@ -645,7 +645,7 @@ public class MotionProperties
 		// to avoid introducing energy into the system due to the Euler step
 		Vec3 newLocalMomentum = localMomentum - deltaTime * localAngularVelocity.Cross(localMomentum);
 		float newLocalMomentumLenSq = newLocalMomentum.LengthSq();
-		newLocalMomentum = newLocalMomentumLenSq > 0.0f? newLocalMomentum * Sqrt(localMomentum.LengthSq() / newLocalMomentumLenSq) : Vec3.sZero();
+		newLocalMomentum = newLocalMomentumLenSq > 0.0f? newLocalMomentum * Sqrt(localMomentum.LengthSq() / newLocalMomentumLenSq) : Vec3.Zero();
 
 		// Convert back to world space angular velocity
 		_angularVelocity = inertiaSpaceToWorldSpace * (_invInertiaDiagonal * newLocalMomentum);
@@ -658,7 +658,7 @@ public class MotionProperties
 	public void ApplyForceTorqueAndDragInternal(QuatArg bodyRotation, Vec3Arg gravity, float deltaTime)
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sVelocityAccess(), BodyAccess.EAccess.ReadWrite));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.VelocityAccess(), BodyAccess.EAccess.ReadWrite));
 #endif
 #if JPH_ENABLE_ASSERTS
 		JPH.Assert(_cachedBodyType == EBodyType.RigidBody);
@@ -700,7 +700,7 @@ public class MotionProperties
 #if JPH_DOUBLE_PRECISION
 	public DVec3 GetSleepTestOffset()
 	{
-		return DVec3.sLoadDouble3Unsafe(_sleepTestOffset);
+		return DVec3.LoadDouble3Unsafe(_sleepTestOffset);
 	}
 #endif // JPH_DOUBLE_PRECISION
 
@@ -713,7 +713,7 @@ public class MotionProperties
 		// Make spheres relative to the first point and initialize them to zero radius
 		DVec3 offset = points[0];
 		offset.StoreDouble3(_sleepTestOffset);
-		_sleepTestSpheres[0] = new Sphere(Vec3.sZero(), 0.0f);
+		_sleepTestSpheres[0] = new Sphere(Vec3.Zero(), 0.0f);
 		for (int i = 1; i < 3; ++i)
 			_sleepTestSpheres[i] = new Sphere((Vec3)(points[i] - offset), 0.0f);
 #else
@@ -785,12 +785,12 @@ public class MotionProperties
 	/// World space linear velocity of the center of mass (m/s)
 	/// </summary>
 	[FieldOffset(0)]
-	internal Vec3 _linearVelocity = Vec3.sZero();
+	internal Vec3 _linearVelocity = Vec3.Zero();
 	/// <summary>
 	/// World space angular velocity (rad/s)
 	/// </summary>
 	[FieldOffset(16)]
-	internal Vec3 _angularVelocity = Vec3.sZero();
+	internal Vec3 _angularVelocity = Vec3.Zero();
 	/// <summary>
 	/// Diagonal of inverse inertia matrix: D
 	/// </summary>

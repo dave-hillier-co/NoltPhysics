@@ -49,25 +49,25 @@ public sealed class PulleyConstraintSettings : TwoBodyConstraintSettings
 	/// Body 1 constraint attachment point (space determined by mSpace).
 	/// </summary>
 	[Serialize(1)]
-	public RVec3 mBodyPoint1 = RVec3.sZero();
+	public RVec3 mBodyPoint1 = RVec3.Zero();
 
 	/// <summary>
 	/// Fixed world point to which body 1 is connected (always world space)
 	/// </summary>
 	[Serialize(2)]
-	public RVec3 mFixedPoint1 = RVec3.sZero();
+	public RVec3 mFixedPoint1 = RVec3.Zero();
 
 	/// <summary>
 	/// Body 2 constraint attachment point (space determined by mSpace)
 	/// </summary>
 	[Serialize(3)]
-	public RVec3 mBodyPoint2 = RVec3.sZero();
+	public RVec3 mBodyPoint2 = RVec3.Zero();
 
 	/// <summary>
 	/// Fixed world point to which body 2 is connected (always world space)
 	/// </summary>
 	[Serialize(4)]
-	public RVec3 mFixedPoint2 = RVec3.sZero();
+	public RVec3 mFixedPoint2 = RVec3.Zero();
 
 	/// <summary>
 	/// Ratio between the two line segments (see formula above), can be used to create a block and tackle
@@ -145,7 +145,7 @@ public sealed class PulleyConstraint : TwoBodyConstraint
 			_maxLength = currentLength;
 
 		// Initialize the normals to a likely valid axis in case the fixed points overlap with the attachment points (most likely the fixed points are above both bodies)
-		_worldSpaceNormal1 = _worldSpaceNormal2 = -Vec3.sAxisY();
+		_worldSpaceNormal1 = _worldSpaceNormal2 = -Vec3.AxisY();
 	}
 
 	// Generic interface of a constraint
@@ -266,8 +266,8 @@ public sealed class PulleyConstraint : TwoBodyConstraint
 	}
 
 	// See: TwoBodyConstraint
-	public override Mat44 GetConstraintToBody1Matrix() => Mat44.sTranslation(_localSpacePosition1);
-	public override Mat44 GetConstraintToBody2Matrix() => Mat44.sTranslation(_localSpacePosition2);  // Note: Incorrect rotation as we don't track the original rotation difference, should not matter though as the constraint is not limiting rotation.
+	public override Mat44 GetConstraintToBody1Matrix() => Mat44.Translation(_localSpacePosition1);
+	public override Mat44 GetConstraintToBody2Matrix() => Mat44.Translation(_localSpacePosition2);  // Note: Incorrect rotation as we don't track the original rotation difference, should not matter though as the constraint is not limiting rotation.
 
 	/// <summary>
 	/// Update the minimum and maximum length for the constraint

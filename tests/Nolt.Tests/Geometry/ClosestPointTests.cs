@@ -90,7 +90,7 @@ public class ClosestPointTests
 		Vec3 ac = c - a;
 		Vec3 expectedClosest = a + (-a.Dot(ac) / ac.LengthSq()) * ac;
 
-		TestClosestPointToTriangle(a, b, c, Vec3.sZero(), expectedClosest, 0b0101);
+		TestClosestPointToTriangle(a, b, c, Vec3.Zero(), expectedClosest, 0b0101);
 	}
 
 	[Fact]
@@ -106,7 +106,7 @@ public class ClosestPointTests
 
 		// Closest point should be close to origin
 		Vec3 p = a * u + b * v + c * w;
-		CHECK_APPROX_EQUAL(p, Vec3.sZero());
+		CHECK_APPROX_EQUAL(p, Vec3.Zero());
 
 		// Closest point should be outside triangle
 		CHECK((u < 0.0f || v > 0.0f || w < 0.0f));

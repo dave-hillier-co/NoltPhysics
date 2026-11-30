@@ -22,7 +22,7 @@ public class SizedMathTests
 		Xunit.Assert.Equal(5 * 4 * sizeof(float), Unsafe.SizeOf<Matrix_5_4>());
 
 		// Column-major: element (r, c) is float c * Rows + r
-		Matrix_3_5 m = Matrix_3_5.sZero();
+		Matrix_3_5 m = Matrix_3_5.Zero();
 		for (uint r = 0; r < 3; ++r)
 			for (uint c = 0; c < 5; ++c)
 				m[r, c] = r * 10 + c;
@@ -39,7 +39,7 @@ public class SizedMathTests
 	[Fact]
 	public void IndexersWriteThroughRef()
 	{
-		Vector_3 v = Vector_3.sZero();
+		Vector_3 v = Vector_3.Zero();
 		ref float f = ref v[1];
 		f = 3.0f;
 		v[2] = 4.0f;
@@ -47,7 +47,7 @@ public class SizedMathTests
 		Xunit.Assert.Equal(25.0f, v.LengthSq());
 		Xunit.Assert.Equal(5.0f, v.Length());
 
-		Matrix_3_3 m = Matrix_3_3.sZero();
+		Matrix_3_3 m = Matrix_3_3.Zero();
 		m[0, 2] = 7.0f;
 		m.GetColumn(1)[2] = 5.0f;
 		Xunit.Assert.Equal(7.0f, m.GetColumn(2)[0]);
@@ -67,8 +67,8 @@ public class SizedMathTests
 	[Fact]
 	public void VectorOperators()
 	{
-		Vector_5 v1 = Vector_5.sZero();
-		Vector_5 v2 = Vector_5.sZero();
+		Vector_5 v1 = Vector_5.Zero();
+		Vector_5 v2 = Vector_5.Zero();
 		for (uint i = 0; i < 5; ++i)
 		{
 			v1[i] = i;
@@ -88,13 +88,13 @@ public class SizedMathTests
 		Xunit.Assert.True(sum - v2 == v1);
 		Xunit.Assert.Equal(300.0f, v1.Dot(v2));
 		Xunit.Assert.Equal("[0, 1, 2, 3, 4]", v1.ToString());
-		Xunit.Assert.True(Vector_5.sZero().IsZero());
-		Vector_3 n = Vector_3.sZero();
+		Xunit.Assert.True(Vector_5.Zero().IsZero());
+		Vector_3 n = Vector_3.Zero();
 		n[0] = 3.0f;
 		n[1] = 4.0f;
 		Xunit.Assert.True(n.Normalized().IsNormalized());
 
-		Vector_2 part = Vector_2.sZero();
+		Vector_2 part = Vector_2.Zero();
 		part.CopyPart(v1, 3, 2, 0);
 		Xunit.Assert.Equal(3.0f, part[0]);
 		Xunit.Assert.Equal(4.0f, part[1]);
@@ -103,21 +103,21 @@ public class SizedMathTests
 	[Fact]
 	public void IdentityAndZero()
 	{
-		Matrix_3_5 m = Matrix_3_5.sIdentity();
+		Matrix_3_5 m = Matrix_3_5.Identity();
 		for (uint r = 0; r < 3; ++r)
 			for (uint c = 0; c < 5; ++c)
 				Xunit.Assert.Equal(r == c ? 1.0f : 0.0f, m[r, c]);
 		Xunit.Assert.True(m.IsIdentity());
 		Xunit.Assert.False(m.IsZero());
-		Xunit.Assert.True(Matrix_3_5.sZero().IsZero());
-		Xunit.Assert.True(m != Matrix_3_5.sZero());
+		Xunit.Assert.True(Matrix_3_5.Zero().IsZero());
+		Xunit.Assert.True(m != Matrix_3_5.Zero());
 		Xunit.Assert.Equal("[1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, 0], [0, 0, 0]", m.ToString());
 
-		Vector_3 d = Vector_3.sZero();
+		Vector_3 d = Vector_3.Zero();
 		d[0] = 1.0f;
 		d[1] = 2.0f;
 		d[2] = 3.0f;
-		Matrix_3_3 diag = Matrix_3_3.sDiagonal(d);
+		Matrix_3_3 diag = Matrix_3_3.Diagonal(d);
 		Xunit.Assert.Equal(2.0f, diag[1, 1]);
 		Xunit.Assert.Equal(0.0f, diag[0, 1]);
 	}
@@ -125,8 +125,8 @@ public class SizedMathTests
 	[Fact]
 	public void Products()
 	{
-		Matrix_3_5 m1 = Matrix_3_5.sZero();
-		Matrix_5_4 m2 = Matrix_5_4.sZero();
+		Matrix_3_5 m1 = Matrix_3_5.Zero();
+		Matrix_5_4 m2 = Matrix_5_4.Zero();
 
 		for (uint r = 0; r < 3; ++r)
 			for (uint c = 0; c < 5; ++c)
@@ -152,7 +152,7 @@ public class SizedMathTests
 		Xunit.Assert.Equal(820.0f, m3[2, 3]);
 
 		// Matrix * vector
-		Vector_5 v = Vector_5.sZero();
+		Vector_5 v = Vector_5.Zero();
 		for (uint i = 0; i < 5; ++i)
 			v[i] = 1.0f;
 		Vector_3 mv = m1 * v;
@@ -161,7 +161,7 @@ public class SizedMathTests
 		Xunit.Assert.Equal(65.0f, mv[2]);
 
 		// Transposed and scalar
-		Matrix_3_3 sq = Matrix_3_3.sIdentity() * 2.0f;
+		Matrix_3_3 sq = Matrix_3_3.Identity() * 2.0f;
 		sq[0, 1] = 5.0f;
 		Matrix_3_3 t = sq.Transposed();
 		Xunit.Assert.Equal(5.0f, t[1, 0]);
@@ -181,7 +181,7 @@ public class SizedMathTests
 		Matrix_2_2 inverse = new();
 		Xunit.Assert.True(inverse.SetInversed(mat));
 		Matrix_2_2 identity = mat * inverse;
-		Xunit.Assert.True(identity == Matrix_2_2.sIdentity());
+		Xunit.Assert.True(identity == Matrix_2_2.Identity());
 		Xunit.Assert.True(mat.Inversed() == inverse);
 
 		// Make non-invertible
@@ -194,7 +194,7 @@ public class SizedMathTests
 	[Fact]
 	public void Matrix44Inversed()
 	{
-		Matrix_4_4 mat = Matrix_4_4.sZero();
+		Matrix_4_4 mat = Matrix_4_4.Zero();
 		mat[1, 0] = 4;
 		mat[3, 0] = 8;
 		mat[0, 1] = 2;
@@ -206,7 +206,7 @@ public class SizedMathTests
 		Matrix_4_4 inverse = new();
 		Xunit.Assert.True(inverse.SetInversed(mat));
 		Matrix_4_4 identity = mat * inverse;
-		Xunit.Assert.True(identity == Matrix_4_4.sIdentity());
+		Xunit.Assert.True(identity == Matrix_4_4.Identity());
 
 		// Make non-invertible
 		mat[1, 0] = 0;

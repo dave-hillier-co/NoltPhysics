@@ -17,7 +17,7 @@ public struct PolyhedronSubmergedVolumeCalculator
 
 	// Calculate submerged volume * 6 and center of mass * 4 for a tetrahedron with 4 vertices submerged
 	// inV1 .. inV4 are submerged
-	private static void sTetrahedronVolume4(Vec3Arg v1, Vec3Arg v2, Vec3Arg v3, Vec3Arg v4, out float volumeTimes6, out Vec3 centerTimes4)
+	private static void TetrahedronVolume4(Vec3Arg v1, Vec3Arg v2, Vec3Arg v3, Vec3Arg v4, out float volumeTimes6, out Vec3 centerTimes4)
 	{
 		// Calculate center of mass and mass of this tetrahedron,
 		// see: https://en.wikipedia.org/wiki/Tetrahedron#Volume
@@ -27,7 +27,7 @@ public struct PolyhedronSubmergedVolumeCalculator
 
 	// Get the intersection point with a plane.
 	// inV1 is inD1 distance away from the plane, inV2 is inD2 distance away from the plane
-	private static Vec3 sGetPlaneIntersection(Vec3Arg v1, float d1, Vec3Arg v2, float d2)
+	private static Vec3 GetPlaneIntersection(Vec3Arg v1, float d1, Vec3Arg v2, float d2)
 	{
 		JPH.Assert(Sign(d1) != Sign(d2), "Assuming both points are on opposite ends of the plane");
 		float delta = d1 - d2;
@@ -44,12 +44,12 @@ public struct PolyhedronSubmergedVolumeCalculator
 #if !JPH_DEBUG_RENDERER
 		static
 #endif
-		void sTetrahedronVolume1(Vec3Arg v1, float d1, Vec3Arg inV2, float d2, Vec3Arg inV3, float d3, Vec3Arg inV4, float d4, out float volumeTimes6, out Vec3 centerTimes4)
+		void TetrahedronVolume1(Vec3Arg v1, float d1, Vec3Arg inV2, float d2, Vec3Arg inV3, float d3, Vec3Arg inV4, float d4, out float volumeTimes6, out Vec3 centerTimes4)
 	{
 		// A tetrahedron with 1 point submerged is cut along 3 edges forming a new tetrahedron
-		Vec3 v2 = sGetPlaneIntersection(v1, d1, inV2, d2);
-		Vec3 v3 = sGetPlaneIntersection(v1, d1, inV3, d3);
-		Vec3 v4 = sGetPlaneIntersection(v1, d1, inV4, d4);
+		Vec3 v2 = GetPlaneIntersection(v1, d1, inV2, d2);
+		Vec3 v3 = GetPlaneIntersection(v1, d1, inV3, d3);
+		Vec3 v4 = GetPlaneIntersection(v1, d1, inV4, d4);
 
 #if JPH_DEBUG_RENDERER
 		// Draw intersection between tetrahedron and surface
@@ -64,7 +64,7 @@ public struct PolyhedronSubmergedVolumeCalculator
 		}
 #endif // JPH_DEBUG_RENDERER
 
-		sTetrahedronVolume4(v1, v2, v3, v4, out volumeTimes6, out centerTimes4);
+		TetrahedronVolume4(v1, v2, v3, v4, out volumeTimes6, out centerTimes4);
 	}
 
 	// Calculate submerged volume * 6 and center of mass * 4 for a tetrahedron with 2 vertices submerged
@@ -74,13 +74,13 @@ public struct PolyhedronSubmergedVolumeCalculator
 #if !JPH_DEBUG_RENDERER
 		static
 #endif
-		void sTetrahedronVolume2(Vec3Arg v1, float d1, Vec3Arg v2, float d2, Vec3Arg v3, float d3, Vec3Arg v4, float d4, out float volumeTimes6, out Vec3 centerTimes4)
+		void TetrahedronVolume2(Vec3Arg v1, float d1, Vec3Arg v2, float d2, Vec3Arg v3, float d3, Vec3Arg v4, float d4, out float volumeTimes6, out Vec3 centerTimes4)
 	{
 		// A tetrahedron with 2 points submerged is cut along 4 edges forming a quad
-		Vec3 c = sGetPlaneIntersection(v1, d1, v3, d3);
-		Vec3 d = sGetPlaneIntersection(v1, d1, v4, d4);
-		Vec3 e = sGetPlaneIntersection(v2, d2, v4, d4);
-		Vec3 f = sGetPlaneIntersection(v2, d2, v3, d3);
+		Vec3 c = GetPlaneIntersection(v1, d1, v3, d3);
+		Vec3 d = GetPlaneIntersection(v1, d1, v4, d4);
+		Vec3 e = GetPlaneIntersection(v2, d2, v4, d4);
+		Vec3 f = GetPlaneIntersection(v2, d2, v3, d3);
 
 #if JPH_DEBUG_RENDERER
 		// Draw intersection between tetrahedron and surface
@@ -102,13 +102,13 @@ public struct PolyhedronSubmergedVolumeCalculator
 		// This leaves us with three tetrahedrons to sum up (any faces that are in the same plane as c will have zero volume)
 		Vec3 center1, center2, center3;
 		float volume1, volume2, volume3;
-		sTetrahedronVolume4(e, f, v2, c, out volume1, out center1);
-		sTetrahedronVolume4(e, v1, d, c, out volume2, out center2);
-		sTetrahedronVolume4(e, v2, v1, c, out volume3, out center3);
+		TetrahedronVolume4(e, f, v2, c, out volume1, out center1);
+		TetrahedronVolume4(e, v1, d, c, out volume2, out center2);
+		TetrahedronVolume4(e, v2, v1, c, out volume3, out center3);
 
 		// Tally up the totals
 		volumeTimes6 = volume1 + volume2 + volume3;
-		centerTimes4 = volumeTimes6 > 0.0f? (volume1 * center1 + volume2 * center2 + volume3 * center3) / volumeTimes6 : Vec3.sZero();
+		centerTimes4 = volumeTimes6 > 0.0f? (volume1 * center1 + volume2 * center2 + volume3 * center3) / volumeTimes6 : Vec3.Zero();
 	}
 
 	// Calculate submerged volume * 6 and center of mass * 4 for a tetrahedron with 3 vertices submerged
@@ -118,12 +118,12 @@ public struct PolyhedronSubmergedVolumeCalculator
 #if !JPH_DEBUG_RENDERER
 		static
 #endif
-		void sTetrahedronVolume3(Vec3Arg inV1, float d1, Vec3Arg inV2, float d2, Vec3Arg inV3, float d3, Vec3Arg v4, float d4, out float volumeTimes6, out Vec3 centerTimes4)
+		void TetrahedronVolume3(Vec3Arg inV1, float d1, Vec3Arg inV2, float d2, Vec3Arg inV3, float d3, Vec3Arg v4, float d4, out float volumeTimes6, out Vec3 centerTimes4)
 	{
 		// A tetrahedron with 1 point above the surface is cut along 3 edges forming a new tetrahedron
-		Vec3 v1 = sGetPlaneIntersection(inV1, d1, v4, d4);
-		Vec3 v2 = sGetPlaneIntersection(inV2, d2, v4, d4);
-		Vec3 v3 = sGetPlaneIntersection(inV3, d3, v4, d4);
+		Vec3 v1 = GetPlaneIntersection(inV1, d1, v4, d4);
+		Vec3 v2 = GetPlaneIntersection(inV2, d2, v4, d4);
+		Vec3 v3 = GetPlaneIntersection(inV3, d3, v4, d4);
 
 #if JPH_DEBUG_RENDERER
 		// Draw intersection between tetrahedron and surface
@@ -142,14 +142,14 @@ public struct PolyhedronSubmergedVolumeCalculator
 		float dryVolume, totalVolume;
 
 		// We first calculate the part that is above the surface
-		sTetrahedronVolume4(v1, v2, v3, v4, out dryVolume, out dryCenter);
+		TetrahedronVolume4(v1, v2, v3, v4, out dryVolume, out dryCenter);
 
 		// Calculate the total volume
-		sTetrahedronVolume4(inV1, inV2, inV3, v4, out totalVolume, out totalCenter);
+		TetrahedronVolume4(inV1, inV2, inV3, v4, out totalVolume, out totalCenter);
 
 		// From this we can calculate the center and volume of the submerged part
 		volumeTimes6 = ((totalVolume - dryVolume) < 0.0f ? 0.0f : (totalVolume - dryVolume));
-		centerTimes4 = volumeTimes6 > 0.0f? (totalCenter * totalVolume - dryCenter * dryVolume) / volumeTimes6 : Vec3.sZero();
+		centerTimes4 = volumeTimes6 > 0.0f? (totalCenter * totalVolume - dryCenter * dryVolume) / volumeTimes6 : Vec3.Zero();
 	}
 
 	/// <summary>
@@ -263,49 +263,49 @@ public struct PolyhedronSubmergedVolumeCalculator
 		{
 		case 0b000:
 			// One point submerged
-			sTetrahedronVolume1(@ref.mPosition, @ref.mDistanceToSurface, p3.mPosition, p3.mDistanceToSurface, p2.mPosition, p2.mDistanceToSurface, p1.mPosition, p1.mDistanceToSurface, out volume, out center);
+			TetrahedronVolume1(@ref.mPosition, @ref.mDistanceToSurface, p3.mPosition, p3.mDistanceToSurface, p2.mPosition, p2.mDistanceToSurface, p1.mPosition, p1.mDistanceToSurface, out volume, out center);
 			break;
 
 		case 0b001:
 			// Two points submerged
-			sTetrahedronVolume2(@ref.mPosition, @ref.mDistanceToSurface, p1.mPosition, p1.mDistanceToSurface, p3.mPosition, p3.mDistanceToSurface, p2.mPosition, p2.mDistanceToSurface, out volume, out center);
+			TetrahedronVolume2(@ref.mPosition, @ref.mDistanceToSurface, p1.mPosition, p1.mDistanceToSurface, p3.mPosition, p3.mDistanceToSurface, p2.mPosition, p2.mDistanceToSurface, out volume, out center);
 			break;
 
 		case 0b010:
 			// Two points submerged
-			sTetrahedronVolume2(@ref.mPosition, @ref.mDistanceToSurface, p2.mPosition, p2.mDistanceToSurface, p1.mPosition, p1.mDistanceToSurface, p3.mPosition, p3.mDistanceToSurface, out volume, out center);
+			TetrahedronVolume2(@ref.mPosition, @ref.mDistanceToSurface, p2.mPosition, p2.mDistanceToSurface, p1.mPosition, p1.mDistanceToSurface, p3.mPosition, p3.mDistanceToSurface, out volume, out center);
 			break;
 
 		case 0b100:
 			// Two points submerged
-			sTetrahedronVolume2(@ref.mPosition, @ref.mDistanceToSurface, p3.mPosition, p3.mDistanceToSurface, p2.mPosition, p2.mDistanceToSurface, p1.mPosition, p1.mDistanceToSurface, out volume, out center);
+			TetrahedronVolume2(@ref.mPosition, @ref.mDistanceToSurface, p3.mPosition, p3.mDistanceToSurface, p2.mPosition, p2.mDistanceToSurface, p1.mPosition, p1.mDistanceToSurface, out volume, out center);
 			break;
 
 		case 0b011:
 			// Three points submerged
-			sTetrahedronVolume3(@ref.mPosition, @ref.mDistanceToSurface, p2.mPosition, p2.mDistanceToSurface, p1.mPosition, p1.mDistanceToSurface, p3.mPosition, p3.mDistanceToSurface, out volume, out center);
+			TetrahedronVolume3(@ref.mPosition, @ref.mDistanceToSurface, p2.mPosition, p2.mDistanceToSurface, p1.mPosition, p1.mDistanceToSurface, p3.mPosition, p3.mDistanceToSurface, out volume, out center);
 			break;
 
 		case 0b101:
 			// Three points submerged
-			sTetrahedronVolume3(@ref.mPosition, @ref.mDistanceToSurface, p1.mPosition, p1.mDistanceToSurface, p3.mPosition, p3.mDistanceToSurface, p2.mPosition, p2.mDistanceToSurface, out volume, out center);
+			TetrahedronVolume3(@ref.mPosition, @ref.mDistanceToSurface, p1.mPosition, p1.mDistanceToSurface, p3.mPosition, p3.mDistanceToSurface, p2.mPosition, p2.mDistanceToSurface, out volume, out center);
 			break;
 
 		case 0b110:
 			// Three points submerged
-			sTetrahedronVolume3(@ref.mPosition, @ref.mDistanceToSurface, p3.mPosition, p3.mDistanceToSurface, p2.mPosition, p2.mDistanceToSurface, p1.mPosition, p1.mDistanceToSurface, out volume, out center);
+			TetrahedronVolume3(@ref.mPosition, @ref.mDistanceToSurface, p3.mPosition, p3.mDistanceToSurface, p2.mPosition, p2.mDistanceToSurface, p1.mPosition, p1.mDistanceToSurface, out volume, out center);
 			break;
 
 		case 0b111:
 			// Four points submerged
-			sTetrahedronVolume4(@ref.mPosition, p3.mPosition, p2.mPosition, p1.mPosition, out volume, out center);
+			TetrahedronVolume4(@ref.mPosition, p3.mPosition, p2.mPosition, p1.mPosition, out volume, out center);
 			break;
 
 		default:
 			// Should not be possible
 			JPH.Assert(false);
 			volume = 0.0f;
-			center = Vec3.sZero();
+			center = Vec3.Zero();
 			break;
 		}
 
@@ -318,7 +318,7 @@ public struct PolyhedronSubmergedVolumeCalculator
 	/// </summary>
 	public readonly void GetResult(out float submergedVolume, out Vec3 centerOfBuoyancy)
 	{
-		centerOfBuoyancy = _submergedVolume > 0.0f? _centerOfBuoyancy / (4.0f * _submergedVolume) : Vec3.sZero(); // Do this before dividing submerged volume by 6 to get correct weight factor
+		centerOfBuoyancy = _submergedVolume > 0.0f? _centerOfBuoyancy / (4.0f * _submergedVolume) : Vec3.Zero(); // Do this before dividing submerged volume by 6 to get correct weight factor
 		submergedVolume = _submergedVolume / 6.0f;
 	}
 
@@ -334,7 +334,7 @@ public struct PolyhedronSubmergedVolumeCalculator
 
 	// Aggregator for submerged volume and center of buoyancy
 	private float _submergedVolume = 0.0f;
-	private Vec3 _centerOfBuoyancy = Vec3.sZero();
+	private Vec3 _centerOfBuoyancy = Vec3.Zero();
 
 #if JPH_DEBUG_RENDERER
 	// Base offset used for drawing

@@ -63,7 +63,7 @@ public class SixDOFConstraintTests
 
 				// Simulate spring
 				RVec3 x = initialPosition;
-				Vec3 v = Vec3.sZero();
+				Vec3 v = Vec3.Zero();
 				float dt = context.GetDeltaTime();
 				for (int i = 0; i < 120; ++i)
 				{
@@ -102,16 +102,16 @@ public class SixDOFConstraintTests
 			{
 				PhysicsTestContext context = new();
 				context.ZeroGravity();
-				Body body = context.CreateSphere(RVec3.sZero(), radius, EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING);
+				Body body = context.CreateSphere(RVec3.Zero(), radius, EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING);
 				body.GetMotionProperties().SetLinearDamping(0.0f);
 				body.GetMotionProperties().SetAngularDamping(0.0f);
 
 				SixDOFConstraintSettings settings = new();
-				settings.mPosition1 = settings.mPosition2 = RVec3.sZero();
+				settings.mPosition1 = settings.mPosition2 = RVec3.Zero();
 				settings.mMotorSettings[axis].mSpringSettings = new SpringSettings(ESpringMode.MassNormalizedStiffnessAndDamping, 0.0f, Damping);
 				SixDOFConstraint constraint = context.CreateConstraint<SixDOFConstraint>(Body.FixedToWorld, body, settings);
 				constraint.SetMotorState((SixDOFConstraintSettings.EAxis)axis, EMotorState.PositionAndVelocity);
-				Vec3 target = Vec3.sZero();
+				Vec3 target = Vec3.Zero();
 				target.SetComponent((uint)(axis % 3), TargetVelocity);
 				if (isRotation)
 					constraint.SetTargetAngularVelocityCS(target);
@@ -127,7 +127,7 @@ public class SixDOFConstraintTests
 				{
 					v = (v + dt * Damping * TargetVelocity) / (1.0f + dt * Damping);
 					context.SimulateSingleStep();
-					Vec3 expected = Vec3.sZero();
+					Vec3 expected = Vec3.Zero();
 					expected.SetComponent((uint)(axis % 3), v);
 					Vec3 actual = isRotation ? body.GetAngularVelocity() : body.GetLinearVelocity();
 					CHECK_APPROX_EQUAL(expected, actual, 1.0e-5f);
@@ -144,16 +144,16 @@ public class SixDOFConstraintTests
 		BodyInterface bi = context.GetBodyInterface();
 		PhysicsSystem system = context.GetSystem();
 
-		Shape boxShape = new BoxShape(Vec3.sReplicate(1.0f));
+		Shape boxShape = new BoxShape(Vec3.Replicate(1.0f));
 
 		// Static 'anchor' body
-		BodyCreationSettings settings1 = new(boxShape, RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, Layers.NON_MOVING);
+		BodyCreationSettings settings1 = new(boxShape, RVec3.Zero(), Quat.Identity(), EMotionType.Static, Layers.NON_MOVING);
 		Body body1 = bi.CreateBody(settings1);
 		bi.AddBody(body1.GetID(), EActivation.Activate);
 
 		// Dynamic body that cannot rotate around X and Y
 		RVec3 position2 = new(3, 0, 0);
-		Quat rotation2 = Quat.sIdentity();
+		Quat rotation2 = Quat.Identity();
 		BodyCreationSettings settings2 = new(boxShape, position2, rotation2, EMotionType.Dynamic, Layers.MOVING);
 		settings2.mAllowedDOFs = EAllowedDOFs.RotationZ | EAllowedDOFs.TranslationX | EAllowedDOFs.TranslationY | EAllowedDOFs.TranslationZ;
 		Body body2 = bi.CreateBody(settings2);

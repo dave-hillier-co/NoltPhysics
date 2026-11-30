@@ -126,12 +126,12 @@ public struct ContactConstraintPart
 			if (Type1 == EMotionType.Dynamic)
 			{
 				linearVelocity1 -= (lambda * invMass1) * worldSpaceAxis;
-				angularVelocity1 -= lambda * Vec3.sLoadFloat3Unsafe(_invI1_R1PlusUxAxis);
+				angularVelocity1 -= lambda * Vec3.LoadFloat3Unsafe(_invI1_R1PlusUxAxis);
 			}
 			if (Type2 == EMotionType.Dynamic)
 			{
 				linearVelocity2 += (lambda * invMass2) * worldSpaceAxis;
-				angularVelocity2 += lambda * Vec3.sLoadFloat3Unsafe(_invI2_R2xAxis);
+				angularVelocity2 += lambda * Vec3.LoadFloat3Unsafe(_invI2_R2xAxis);
 			}
 			return true;
 		}
@@ -220,9 +220,9 @@ public struct ContactConstraintPart
 			JPH.Assert(false); // Static vs static is nonsensical!
 
 		if (Type1 != EMotionType.Static)
-			acc += Vec3.sLoadFloat3Unsafe(_r1PlusUxAxis) * angularVelocity1;
+			acc += Vec3.LoadFloat3Unsafe(_r1PlusUxAxis) * angularVelocity1;
 		if (Type2 != EMotionType.Static)
-			acc -= Vec3.sLoadFloat3Unsafe(_r2xAxis) * angularVelocity2;
+			acc -= Vec3.LoadFloat3Unsafe(_r2xAxis) * angularVelocity2;
 
 		float jv = acc.ReduceSum();
 
@@ -273,12 +273,12 @@ public struct ContactConstraintPart
 			if (Type1 == EMotionType.Dynamic)
 			{
 				body1.SubPositionStep((lambda * invMass1) * worldSpaceAxis);
-				body1.SubRotationStep(lambda * Vec3.sLoadFloat3Unsafe(_invI1_R1PlusUxAxis));
+				body1.SubRotationStep(lambda * Vec3.LoadFloat3Unsafe(_invI1_R1PlusUxAxis));
 			}
 			if (Type2 == EMotionType.Dynamic)
 			{
 				body2.AddPositionStep((lambda * invMass2) * worldSpaceAxis);
-				body2.AddRotationStep(lambda * Vec3.sLoadFloat3Unsafe(_invI2_R2xAxis));
+				body2.AddRotationStep(lambda * Vec3.LoadFloat3Unsafe(_invI2_R2xAxis));
 			}
 			return true;
 		}

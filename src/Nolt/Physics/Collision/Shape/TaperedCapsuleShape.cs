@@ -66,7 +66,7 @@ public class TaperedCapsuleShapeSettings : ConvexShapeSettings
 				// Offset sphere if needed
 				if (MathF.Abs(center) > 1.0e-6f)
 				{
-					RotatedTranslatedShapeSettings rotTrans = new(new Vec3(0, center, 0), Quat.sIdentity(), shape);
+					RotatedTranslatedShapeSettings rotTrans = new(new Vec3(0, center, 0), Quat.Identity(), shape);
 					mCachedResult = rotTrans.Create();
 				}
 				else
@@ -190,12 +190,12 @@ public class TaperedCapsuleShape : ConvexShape
 		Vec3 absScale = scale.Abs();
 		float scaleXz = absScale.GetX();
 		float scaleY = scale.GetY(); // The sign of y is important as it flips the tapered capsule
-		Vec3 bottomExtent = Vec3.sReplicate(scaleXz * _bottomRadius);
+		Vec3 bottomExtent = Vec3.Replicate(scaleXz * _bottomRadius);
 		Vec3 bottomCenter = centerOfMassTransform * new Vec3(0, scaleY * _bottomCenter, 0);
-		Vec3 topExtent = Vec3.sReplicate(scaleXz * _topRadius);
+		Vec3 topExtent = Vec3.Replicate(scaleXz * _topRadius);
 		Vec3 topCenter = centerOfMassTransform * new Vec3(0, scaleY * _topCenter, 0);
-		Vec3 p1 = Vec3.sMin(topCenter - topExtent, bottomCenter - bottomExtent);
-		Vec3 p2 = Vec3.sMax(topCenter + topExtent, bottomCenter + bottomExtent);
+		Vec3 p1 = Vec3.Min(topCenter - topExtent, bottomCenter - bottomExtent);
+		Vec3 p2 = Vec3.Max(topCenter + topExtent, bottomCenter + bottomExtent);
 		return new AABox(p1, p2);
 	}
 	// using Shape::GetWorldSpaceBounds;
@@ -230,7 +230,7 @@ public class TaperedCapsuleShape : ConvexShape
 		else
 		{
 			// Get perpendicular vector to the surface in the xz plane
-			Vec3 perpendicular = new Vec3(localSurfacePosition.GetX(), 0, localSurfacePosition.GetZ()).NormalizedOr(Vec3.sAxisX());
+			Vec3 perpendicular = new Vec3(localSurfacePosition.GetX(), 0, localSurfacePosition.GetZ()).NormalizedOr(Vec3.AxisX());
 
 			// We know that the perpendicular has length 1 and that it needs a y component where tan(alpha) = y / 1 in order to align it to the surface
 			perpendicular.SetY(_tanAlpha);
@@ -342,7 +342,7 @@ public class TaperedCapsuleShape : ConvexShape
 				if (topCenterToLocalPos.GetY() >= _sinAlpha * topCenterToLocalPosLen)
 				{
 					// Top sphere
-					normal = topCenterToLocalPosLen != 0.0f ? topCenterToLocalPos / topCenterToLocalPosLen : Vec3.sAxisY();
+					normal = topCenterToLocalPosLen != 0.0f ? topCenterToLocalPos / topCenterToLocalPosLen : Vec3.AxisY();
 					position = scaledTopCenter + scaledTopRadius * normal;
 				}
 				else
@@ -355,19 +355,19 @@ public class TaperedCapsuleShape : ConvexShape
 					if (bottomCenterToLocalPos.GetY() <= _sinAlpha * bottomCenterToLocalPosLen)
 					{
 						// Bottom sphere
-						normal = bottomCenterToLocalPosLen != 0.0f ? bottomCenterToLocalPos / bottomCenterToLocalPosLen : -Vec3.sAxisY();
+						normal = bottomCenterToLocalPosLen != 0.0f ? bottomCenterToLocalPos / bottomCenterToLocalPosLen : -Vec3.AxisY();
 					}
 					else
 					{
 						// Tapered cylinder
-						normal = new Vec3(localPos.GetX(), 0, localPos.GetZ()).NormalizedOr(Vec3.sAxisX());
+						normal = new Vec3(localPos.GetX(), 0, localPos.GetZ()).NormalizedOr(Vec3.AxisX());
 						normal.SetY(_tanAlpha);
-						normal = normal.NormalizedOr(Vec3.sAxisX());
+						normal = normal.NormalizedOr(Vec3.AxisX());
 					}
 					position = scaledBottomCenter + scaledBottomRadius * normal;
 				}
 
-				Plane plane = Plane.sFromPointAndNormal(position, normal);
+				Plane plane = Plane.FromPointAndNormal(position, normal);
 				float penetration = -plane.SignedDistance(localPos);
 				if (v.UpdatePenetration(penetration))
 				{
@@ -387,13 +387,13 @@ public class TaperedCapsuleShape : ConvexShape
 		if (_geometry == null)
 		{
 			SupportBuffer buffer = new SupportBuffer();
-			Support? support = GetSupportFunction(ESupportMode.IncludeConvexRadius, ref buffer, Vec3.sOne());
+			Support? support = GetSupportFunction(ESupportMode.IncludeConvexRadius, ref buffer, Vec3.One());
 			_geometry = renderer.CreateTriangleGeometryForConvex((Vec3Arg direction) => support.GetSupport(direction));
 		}
 
 		// Preserve flip along y axis but make sure we're not inside out
 		Vec3 scale = ScaleHelpers.IsInsideOut(inScale) ? inScale.FlipSign(-1, 1, 1) : inScale;
-		RMat44 worldTransform = centerOfMassTransform * Mat44.sScale(scale);
+		RMat44 worldTransform = centerOfMassTransform * Mat44.Scale(scale);
 
 		AABox bounds = base.GetWorldSpaceBounds(centerOfMassTransform, inScale);
 
@@ -440,9 +440,9 @@ public class TaperedCapsuleShape : ConvexShape
 	}
 
 	// Register shape functions with the registry
-	public static void sRegister()
+	public static void Register()
 	{
-		ref ShapeFunctions f = ref ShapeFunctions.sGet(EShapeSubType.TaperedCapsule);
+		ref ShapeFunctions f = ref ShapeFunctions.Get(EShapeSubType.TaperedCapsule);
 		f.mConstruct = () => new TaperedCapsuleShape();
 		f.mColor = Color.Green;
 	}
@@ -513,7 +513,7 @@ public class TaperedCapsuleShape : ConvexShape
 		return new AABox(new Vec3(-avgRadius, _bottomCenter - _bottomRadius, -avgRadius), new Vec3(avgRadius, _topCenter + _topRadius, avgRadius));
 	}
 
-	private Vec3 _centerOfMass = Vec3.sZero();
+	private Vec3 _centerOfMass = Vec3.Zero();
 	private float _topRadius = 0.0f;
 	private float _bottomRadius = 0.0f;
 	private float _topCenter = 0.0f;

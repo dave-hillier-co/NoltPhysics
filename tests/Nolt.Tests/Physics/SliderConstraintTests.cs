@@ -18,8 +18,8 @@ public class SliderConstraintTests
 
 		// Create two boxes
 		PhysicsTestContext c = new();
-		Body body1 = c.CreateBox(RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, new Vec3(1, 1, 1));
-		Body body2 = c.CreateBox(initialPos, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
+		Body body1 = c.CreateBox(RVec3.Zero(), Quat.Identity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, new Vec3(1, 1, 1));
+		Body body2 = c.CreateBox(initialPos, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
 
 		// Give body 2 velocity towards min limit (and ensure that it arrives well before 1 second)
 		body2.SetLinearVelocity(-new Vec3(10.0f, 0, 0));
@@ -31,7 +31,7 @@ public class SliderConstraintTests
 		// Create slider constraint
 		SliderConstraintSettings s = new();
 		s.mAutoDetectPoint = true;
-		s.SetSliderAxis(Vec3.sAxisX());
+		s.SetSliderAxis(Vec3.AxisX());
 		s.mLimitsMin = LimitMin;
 		s.mLimitsMax = 0.0f;
 		c.CreateConstraint<SliderConstraint>(body1, body2, s);
@@ -40,7 +40,7 @@ public class SliderConstraintTests
 		c.Simulate(1.0f);
 
 		// Test resulting velocity
-		CHECK_APPROX_EQUAL(Vec3.sZero(), body2.GetLinearVelocity(), 1.0e-4f);
+		CHECK_APPROX_EQUAL(Vec3.Zero(), body2.GetLinearVelocity(), 1.0e-4f);
 
 		// Test resulting position
 		CHECK_APPROX_EQUAL(initialPos + LimitMin * s.mSliderAxis1, body2.GetPosition(), 1.0e-4f);
@@ -55,8 +55,8 @@ public class SliderConstraintTests
 
 		// Create two boxes
 		PhysicsTestContext c = new();
-		Body body1 = c.CreateBox(RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, new Vec3(1, 1, 1));
-		Body body2 = c.CreateBox(initialPos, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
+		Body body1 = c.CreateBox(RVec3.Zero(), Quat.Identity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, new Vec3(1, 1, 1));
+		Body body2 = c.CreateBox(initialPos, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
 
 		// Give body 2 velocity towards max limit (and ensure that it arrives well before 1 second)
 		body2.SetLinearVelocity(new Vec3(10.0f, 0, 0));
@@ -64,7 +64,7 @@ public class SliderConstraintTests
 		// Create slider constraint
 		SliderConstraintSettings s = new();
 		s.mAutoDetectPoint = true;
-		s.SetSliderAxis(Vec3.sAxisX());
+		s.SetSliderAxis(Vec3.AxisX());
 		s.mLimitsMin = 0.0f;
 		s.mLimitsMax = LimitMax;
 		c.CreateConstraint<SliderConstraint>(body1, body2, s);
@@ -73,7 +73,7 @@ public class SliderConstraintTests
 		c.Simulate(1.0f);
 
 		// Test resulting velocity
-		CHECK_APPROX_EQUAL(Vec3.sZero(), body2.GetLinearVelocity(), 1.0e-4f);
+		CHECK_APPROX_EQUAL(Vec3.Zero(), body2.GetLinearVelocity(), 1.0e-4f);
 
 		// Test resulting position
 		CHECK_APPROX_EQUAL(initialPos + LimitMax * s.mSliderAxis1, body2.GetPosition(), 1.0e-4f);
@@ -88,13 +88,13 @@ public class SliderConstraintTests
 
 		// Create two boxes
 		PhysicsTestContext c = new();
-		Body body1 = c.CreateBox(RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, new Vec3(1, 1, 1));
-		Body body2 = c.CreateBox(initialPos, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
+		Body body1 = c.CreateBox(RVec3.Zero(), Quat.Identity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, new Vec3(1, 1, 1));
+		Body body2 = c.CreateBox(initialPos, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
 
 		// Create slider constraint
 		SliderConstraintSettings s = new();
 		s.mAutoDetectPoint = true;
-		s.SetSliderAxis(Vec3.sAxisX());
+		s.SetSliderAxis(Vec3.AxisX());
 		float mass = Cubed(2.0f) * 1000.0f; // Density * Volume
 		s.mMotorSettings = new MotorSettings(0.0f, 0.0f, mass * MotorAcceleration, 0.0f);
 		SliderConstraint constraint = c.CreateConstraint<SliderConstraint>(body1, body2, s);
@@ -116,7 +116,7 @@ public class SliderConstraintTests
 		CHECK_APPROX_EQUAL(expectedVel, body2.GetLinearVelocity(), 1.0e-4f);
 
 		// Test resulting position (1.5s of acceleration + 0.5s of constant speed)
-		RVec3 expectedPos = c.PredictPosition(initialPos, Vec3.sZero(), MotorAcceleration * s.mSliderAxis1, 1.5f) + 0.5f * expectedVel;
+		RVec3 expectedPos = c.PredictPosition(initialPos, Vec3.Zero(), MotorAcceleration * s.mSliderAxis1, 1.5f) + 0.5f * expectedVel;
 		CHECK_APPROX_EQUAL(expectedPos, body2.GetPosition(), 1.0e-4f);
 	}
 
@@ -130,13 +130,13 @@ public class SliderConstraintTests
 		// Create two boxes
 		PhysicsTestContext c = new();
 		c.ZeroGravity();
-		Body body1 = c.CreateBox(RVec3.sZero(), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
-		Body body2 = c.CreateBox(initialPos, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
+		Body body1 = c.CreateBox(RVec3.Zero(), Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
+		Body body2 = c.CreateBox(initialPos, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
 
 		// Create slider constraint
 		SliderConstraintSettings s = new();
 		s.mAutoDetectPoint = true;
-		s.SetSliderAxis(Vec3.sAxisX());
+		s.SetSliderAxis(Vec3.AxisX());
 		float mass = Cubed(2.0f) * 1000.0f; // Density * Volume
 		s.mMotorSettings = new MotorSettings(0.0f, 0.0f, mass * MotorAcceleration, 0.0f);
 		SliderConstraint constraint = c.CreateConstraint<SliderConstraint>(body1, body2, s);
@@ -160,8 +160,8 @@ public class SliderConstraintTests
 		CHECK_APPROX_EQUAL(expectedVel, body2.GetLinearVelocity(), 1.0e-4f);
 
 		// Test resulting position (1.5s of acceleration + 0.5s of constant speed)
-		RVec3 expectedPos1 = c.PredictPosition(RVec3.sZero(), Vec3.sZero(), -MotorAcceleration * s.mSliderAxis1, 1.5f) - 0.5f * expectedVel;
-		RVec3 expectedPos2 = c.PredictPosition(initialPos, Vec3.sZero(), MotorAcceleration * s.mSliderAxis1, 1.5f) + 0.5f * expectedVel;
+		RVec3 expectedPos1 = c.PredictPosition(RVec3.Zero(), Vec3.Zero(), -MotorAcceleration * s.mSliderAxis1, 1.5f) - 0.5f * expectedVel;
+		RVec3 expectedPos2 = c.PredictPosition(initialPos, Vec3.Zero(), MotorAcceleration * s.mSliderAxis1, 1.5f) + 0.5f * expectedVel;
 		CHECK_APPROX_EQUAL(expectedPos1, body1.GetPosition(), 1.0e-4f);
 		CHECK_APPROX_EQUAL(expectedPos2, body2.GetPosition(), 1.0e-4f);
 	}
@@ -175,13 +175,13 @@ public class SliderConstraintTests
 
 		// Create two boxes
 		PhysicsTestContext c = new();
-		Body body1 = c.CreateBox(RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, new Vec3(1, 1, 1));
-		Body body2 = c.CreateBox(initialPos, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
+		Body body1 = c.CreateBox(RVec3.Zero(), Quat.Identity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, new Vec3(1, 1, 1));
+		Body body2 = c.CreateBox(initialPos, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
 
 		// Create slider constraint
 		SliderConstraintSettings s = new();
 		s.mAutoDetectPoint = true;
-		s.SetSliderAxis(Vec3.sAxisX());
+		s.SetSliderAxis(Vec3.AxisX());
 		SliderConstraint constraint = c.CreateConstraint<SliderConstraint>(body1, body2, s);
 		constraint.SetMotorState(EMotorState.Position);
 		constraint.SetTargetPosition(((Vec3)(motorPos - initialPos)).Dot(s.mSliderAxis1));
@@ -190,7 +190,7 @@ public class SliderConstraintTests
 		c.Simulate(2.0f);
 
 		// Test resulting velocity
-		CHECK_APPROX_EQUAL(Vec3.sZero(), body2.GetLinearVelocity(), 1.0e-4f);
+		CHECK_APPROX_EQUAL(Vec3.Zero(), body2.GetLinearVelocity(), 1.0e-4f);
 
 		// Test resulting position
 		CHECK_APPROX_EQUAL(motorPos, body2.GetPosition(), 1.0e-4f);
@@ -207,14 +207,14 @@ public class SliderConstraintTests
 
 		// Create two boxes
 		PhysicsTestContext c = new();
-		Body body1 = c.CreateBox(RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, new Vec3(1, 1, 1));
-		Body body2 = c.CreateBox(initialPos, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
+		Body body1 = c.CreateBox(RVec3.Zero(), Quat.Identity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, new Vec3(1, 1, 1));
+		Body body2 = c.CreateBox(initialPos, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
 		body2.SetLinearVelocity(initialVelocity);
 
 		// Create slider constraint
 		SliderConstraintSettings s = new();
 		s.mAutoDetectPoint = true;
-		s.SetSliderAxis(Vec3.sAxisX());
+		s.SetSliderAxis(Vec3.AxisX());
 		float mass = Cubed(2.0f) * 1000.0f; // Density * Volume
 		s.mMaxFrictionForce = mass * FrictionAcceleration;
 		c.CreateConstraint<SliderConstraint>(body1, body2, s);
@@ -237,13 +237,13 @@ public class SliderConstraintTests
 	{
 		// Create two boxes far away enough so they are not touching
 		PhysicsTestContext c = new();
-		Body body1 = c.CreateBox(RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, new Vec3(1, 1, 1), EActivation.DontActivate);
-		Body body2 = c.CreateBox(new RVec3(10, 0, 0), Quat.sIdentity(), EMotionType.Kinematic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1), EActivation.DontActivate);
+		Body body1 = c.CreateBox(RVec3.Zero(), Quat.Identity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, new Vec3(1, 1, 1), EActivation.DontActivate);
+		Body body2 = c.CreateBox(new RVec3(10, 0, 0), Quat.Identity(), EMotionType.Kinematic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1), EActivation.DontActivate);
 
 		// Create slider constraint
 		SliderConstraintSettings s = new();
 		s.mAutoDetectPoint = true;
-		s.SetSliderAxis(Vec3.sAxisX());
+		s.SetSliderAxis(Vec3.AxisX());
 		c.CreateConstraint<SliderConstraint>(body1, body2, s);
 
 		// Verify they're not active
@@ -272,13 +272,13 @@ public class SliderConstraintTests
 	{
 		// Create two boxes far away enough so they are not touching
 		PhysicsTestContext c = new();
-		Body body1 = c.CreateBox(RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, new Vec3(1, 1, 1), EActivation.DontActivate);
-		Body body2 = c.CreateBox(new RVec3(10, 0, 0), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1), EActivation.DontActivate);
+		Body body1 = c.CreateBox(RVec3.Zero(), Quat.Identity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, new Vec3(1, 1, 1), EActivation.DontActivate);
+		Body body2 = c.CreateBox(new RVec3(10, 0, 0), Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1), EActivation.DontActivate);
 
 		// Create slider constraint
 		SliderConstraintSettings s = new();
 		s.mAutoDetectPoint = true;
-		s.SetSliderAxis(Vec3.sAxisX());
+		s.SetSliderAxis(Vec3.AxisX());
 		c.CreateConstraint<SliderConstraint>(body1, body2, s);
 
 		// Verify they're not active
@@ -307,13 +307,13 @@ public class SliderConstraintTests
 	{
 		// Create two boxes far away enough so they are not touching
 		PhysicsTestContext c = new();
-		Body body1 = c.CreateBox(RVec3.sZero(), Quat.sIdentity(), EMotionType.Kinematic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1), EActivation.DontActivate);
-		Body body2 = c.CreateBox(new RVec3(10, 0, 0), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1), EActivation.DontActivate);
+		Body body1 = c.CreateBox(RVec3.Zero(), Quat.Identity(), EMotionType.Kinematic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1), EActivation.DontActivate);
+		Body body2 = c.CreateBox(new RVec3(10, 0, 0), Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1), EActivation.DontActivate);
 
 		// Create slider constraint
 		SliderConstraintSettings s = new();
 		s.mAutoDetectPoint = true;
-		s.SetSliderAxis(Vec3.sAxisX());
+		s.SetSliderAxis(Vec3.AxisX());
 		c.CreateConstraint<SliderConstraint>(body1, body2, s);
 
 		// Verify they're not active
@@ -342,13 +342,13 @@ public class SliderConstraintTests
 	{
 		// Create two boxes far away enough so they are not touching
 		PhysicsTestContext c = new();
-		Body body1 = c.CreateBox(RVec3.sZero(), Quat.sIdentity(), EMotionType.Kinematic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1), EActivation.DontActivate);
-		Body body2 = c.CreateBox(new RVec3(10, 0, 0), Quat.sIdentity(), EMotionType.Kinematic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1), EActivation.DontActivate);
+		Body body1 = c.CreateBox(RVec3.Zero(), Quat.Identity(), EMotionType.Kinematic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1), EActivation.DontActivate);
+		Body body2 = c.CreateBox(new RVec3(10, 0, 0), Quat.Identity(), EMotionType.Kinematic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1), EActivation.DontActivate);
 
 		// Create slider constraint
 		SliderConstraintSettings s = new();
 		s.mAutoDetectPoint = true;
-		s.SetSliderAxis(Vec3.sAxisX());
+		s.SetSliderAxis(Vec3.AxisX());
 		c.CreateConstraint<SliderConstraint>(body1, body2, s);
 
 		// Verify they're not active
@@ -377,13 +377,13 @@ public class SliderConstraintTests
 	{
 		// Create two boxes far away enough so they are not touching
 		PhysicsTestContext c = new();
-		Body body1 = c.CreateBox(RVec3.sZero(), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1), EActivation.DontActivate);
-		Body body2 = c.CreateBox(new RVec3(10, 0, 0), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1), EActivation.DontActivate);
+		Body body1 = c.CreateBox(RVec3.Zero(), Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1), EActivation.DontActivate);
+		Body body2 = c.CreateBox(new RVec3(10, 0, 0), Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1), EActivation.DontActivate);
 
 		// Create slider constraint
 		SliderConstraintSettings s = new();
 		s.mAutoDetectPoint = true;
-		s.SetSliderAxis(Vec3.sAxisX());
+		s.SetSliderAxis(Vec3.AxisX());
 		c.CreateConstraint<SliderConstraint>(body1, body2, s);
 
 		// Verify they're not active
@@ -412,8 +412,8 @@ public class SliderConstraintTests
 	{
 		// Create two boxes in semi random position/orientation
 		PhysicsTestContext c = new();
-		Body body1 = c.CreateBox(new RVec3(1, 2, 3), Quat.sRotation(new Vec3(1, 1, 1).Normalized(), 0.1f * JPH_PI), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1), EActivation.Activate);
-		Body body2 = c.CreateBox(new RVec3(-3, -2, -1), Quat.sRotation(new Vec3(1, 0, 1).Normalized(), 0.2f * JPH_PI), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1), EActivation.Activate);
+		Body body1 = c.CreateBox(new RVec3(1, 2, 3), Quat.Rotation(new Vec3(1, 1, 1).Normalized(), 0.1f * JPH_PI), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1), EActivation.Activate);
+		Body body2 = c.CreateBox(new RVec3(-3, -2, -1), Quat.Rotation(new Vec3(1, 0, 1).Normalized(), 0.2f * JPH_PI), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1), EActivation.Activate);
 
 		// Disable collision between the boxes
 		GroupFilterTable groupFilter = new(2);
@@ -525,9 +525,9 @@ public class SliderConstraintTests
 				{
 					// Create 3 boxes with different motion types that are apart
 					PhysicsTestContext c = new();
-					Body b1 = c.CreateBox(new RVec3(0, 0, 0), Quat.sIdentity(), m1, EMotionQuality.Discrete, Layers.MOVING, Vec3.sOne(), EActivation.Activate);
-					Body b2 = c.CreateBox(new RVec3(5, 0, 0), Quat.sIdentity(), m2, EMotionQuality.Discrete, Layers.MOVING, Vec3.sOne(), EActivation.Activate);
-					Body b3 = c.CreateBox(new RVec3(10, 0, 0), Quat.sIdentity(), m3, EMotionQuality.Discrete, Layers.MOVING, Vec3.sOne(), EActivation.Activate);
+					Body b1 = c.CreateBox(new RVec3(0, 0, 0), Quat.Identity(), m1, EMotionQuality.Discrete, Layers.MOVING, Vec3.One(), EActivation.Activate);
+					Body b2 = c.CreateBox(new RVec3(5, 0, 0), Quat.Identity(), m2, EMotionQuality.Discrete, Layers.MOVING, Vec3.One(), EActivation.Activate);
+					Body b3 = c.CreateBox(new RVec3(10, 0, 0), Quat.Identity(), m3, EMotionQuality.Discrete, Layers.MOVING, Vec3.One(), EActivation.Activate);
 
 					// Constrain b1 to b2 and b2 to b3
 					SliderConstraintSettings s = new();

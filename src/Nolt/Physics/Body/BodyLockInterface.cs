@@ -86,7 +86,7 @@ public sealed class BodyLockInterfaceLocking : BodyLockInterface
 	public override SharedMutex? LockRead(in BodyID bodyID)
 	{
 		SharedMutex mutex = mBodyManager.GetMutexForBody(bodyID);
-		PhysicsLock.sLockShared(mutex
+		PhysicsLock.LockShared(mutex
 #if JPH_ENABLE_ASSERTS
 			, mBodyManager, EPhysicsLockTypes.PerBody
 #endif
@@ -96,7 +96,7 @@ public sealed class BodyLockInterfaceLocking : BodyLockInterface
 
 	public override void UnlockRead(SharedMutex? mutex)
 	{
-		PhysicsLock.sUnlockShared(mutex
+		PhysicsLock.UnlockShared(mutex
 #if JPH_ENABLE_ASSERTS
 			, mBodyManager, EPhysicsLockTypes.PerBody
 #endif
@@ -116,7 +116,7 @@ public sealed class BodyLockInterfaceLocking : BodyLockInterface
 
 	public override void UnlockWrite(SharedMutex? mutex)
 	{
-		PhysicsLock.sUnlock(mutex
+		PhysicsLock.Unlock(mutex
 #if JPH_ENABLE_ASSERTS
 			, mBodyManager, EPhysicsLockTypes.PerBody
 #endif

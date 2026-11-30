@@ -124,7 +124,7 @@ public class ConvexHullBuilder : IDisposable
 			int n = 2;
 
 			// Start accumulating the normal
-			mNormal = Vec3.sZero();
+			mNormal = Vec3.Zero();
 
 			// Loop over remaining edges accumulating normals in a triangle fan fashion
 			for (e = e.mNextEdge; e != mFirstEdge; e = e.mNextEdge)
@@ -142,12 +142,12 @@ public class ConvexHullBuilder : IDisposable
 				// The difference in normals is most pronounced when one edge is much smaller than the others (in which case the others must have roughly the same length).
 				// Therefore we can suffice by just picking the shortest from 2 edges and use that with the 3rd edge to calculate the normal.
 				// We first check which of the edges is shorter: e1 or e2
-				UVec4 e1ShorterThanE2 = Vec4.sLess(e1.DotV4(e1), e2.DotV4(e2));
+				UVec4 e1ShorterThanE2 = Vec4.Less(e1.DotV4(e1), e2.DotV4(e2));
 
 				// We calculate both normals and then select the one that had the shortest edge for our normal (this avoids branching)
 				Vec3 normalE01 = e0.Cross(e1);
 				Vec3 normalE02 = e2.Cross(e0);
-				mNormal += Vec3.sSelect(normalE02, normalE01, e1ShorterThanE2);
+				mNormal += Vec3.Select(normalE02, normalE01, e1ShorterThanE2);
 
 				// Accumulate centroid
 				mCentroid += y2;
@@ -325,9 +325,9 @@ public class ConvexHullBuilder : IDisposable
 			Face t23 = CreateTriangle(idx1, idx3, idx2);
 
 			// Link faces edges
-			sLinkFace(t13.mFirstEdge, t23.mFirstEdge.mNextEdge.mNextEdge);
-			sLinkFace(t13.mFirstEdge.mNextEdge, t23.mFirstEdge.mNextEdge);
-			sLinkFace(t13.mFirstEdge.mNextEdge.mNextEdge, t23.mFirstEdge);
+			LinkFace(t13.mFirstEdge, t23.mFirstEdge.mNextEdge.mNextEdge);
+			LinkFace(t13.mFirstEdge.mNextEdge, t23.mFirstEdge.mNextEdge);
+			LinkFace(t13.mFirstEdge.mNextEdge.mNextEdge, t23.mFirstEdge);
 
 
 			return EResult.Success;
@@ -399,7 +399,7 @@ public class ConvexHullBuilder : IDisposable
 
 			// Link edges
 			for (size_t i = 0; i < (size_t)edges2d.Count; ++i)
-				sLinkFace(edgesF1[(int)i], edgesF2[(int)((2 * (size_t)edges2d.Count - 2 - i) % (size_t)edges2d.Count)]);
+				LinkFace(edgesF1[(int)i], edgesF2[(int)((2 * (size_t)edges2d.Count - 2 - i) % (size_t)edges2d.Count)]);
 
 			// Calculate the plane for both faces
 			f1.CalculateNormalAndCentroid(CollectionsMarshal.AsSpan(_positions));
@@ -421,12 +421,12 @@ public class ConvexHullBuilder : IDisposable
 		Face t4 = CreateTriangle(idx1, idx3, idx2);
 
 		// Link face edges
-		sLinkFace(t1.mFirstEdge, t4.mFirstEdge.mNextEdge.mNextEdge);
-		sLinkFace(t1.mFirstEdge.mNextEdge, t2.mFirstEdge.mNextEdge.mNextEdge);
-		sLinkFace(t1.mFirstEdge.mNextEdge.mNextEdge, t3.mFirstEdge.mNextEdge);
-		sLinkFace(t2.mFirstEdge, t4.mFirstEdge.mNextEdge);
-		sLinkFace(t2.mFirstEdge.mNextEdge, t3.mFirstEdge.mNextEdge.mNextEdge);
-		sLinkFace(t3.mFirstEdge, t4.mFirstEdge);
+		LinkFace(t1.mFirstEdge, t4.mFirstEdge.mNextEdge.mNextEdge);
+		LinkFace(t1.mFirstEdge.mNextEdge, t2.mFirstEdge.mNextEdge.mNextEdge);
+		LinkFace(t1.mFirstEdge.mNextEdge.mNextEdge, t3.mFirstEdge.mNextEdge);
+		LinkFace(t2.mFirstEdge, t4.mFirstEdge.mNextEdge);
+		LinkFace(t2.mFirstEdge.mNextEdge, t3.mFirstEdge.mNextEdge.mNextEdge);
+		LinkFace(t3.mFirstEdge, t4.mFirstEdge);
 
 		// Build the initial conflict lists
 		List<Face> faces = [t1, t2, t3, t4];
@@ -613,14 +613,14 @@ public class ConvexHullBuilder : IDisposable
 	public void GetCenterOfMassAndVolume(out Vec3 centerOfMass, out float volume)
 	{
 		// Fourth point is the average of all face centroids
-		Vec3 v4 = Vec3.sZero();
+		Vec3 v4 = Vec3.Zero();
 		foreach (Face f in _faces)
 			v4 += f.mCentroid;
 		v4 /= (float)_faces.Count;
 
 		// Calculate mass and center of mass of this convex hull by summing all tetrahedrons
 		volume = 0.0f;
-		centerOfMass = Vec3.sZero();
+		centerOfMass = Vec3.Zero();
 		foreach (Face f in _faces)
 		{
 			// Get the first vertex that we'll use to create a triangle fan
@@ -769,9 +769,9 @@ public class ConvexHullBuilder : IDisposable
 	private float DetermineCoplanarDistance()
 	{
 		// Formula as per: Implementing Quickhull - Dirk Gregorius.
-		Vec3 vmax = Vec3.sZero();
+		Vec3 vmax = Vec3.Zero();
 		foreach (Vec3 v in _positions)
-			vmax = Vec3.sMax(vmax, v.Abs());
+			vmax = Vec3.Max(vmax, v.Abs());
 		return 3.0f * FLT_EPSILON * (vmax.GetX() + vmax.GetY() + vmax.GetZ());
 	}
 
@@ -919,8 +919,8 @@ public class ConvexHullBuilder : IDisposable
 		// Link edges
 		for (size_t i = 0; i < (size_t)newFaces.Count; ++i)
 		{
-			sLinkFace(newFaces[(int)i].mFirstEdge, edges[(int)i].mNeighbourEdge);
-			sLinkFace(newFaces[(int)i].mFirstEdge.mNextEdge, newFaces[(int)((i + 1) % (size_t)newFaces.Count)].mFirstEdge.mNextEdge.mNextEdge);
+			LinkFace(newFaces[(int)i].mFirstEdge, edges[(int)i].mNeighbourEdge);
+			LinkFace(newFaces[(int)i].mFirstEdge.mNextEdge, newFaces[(int)((i + 1) % (size_t)newFaces.Count)].mFirstEdge.mNextEdge.mNextEdge);
 		}
 
 		// Loop on faces that were modified until nothing needs to be checked anymore
@@ -1025,7 +1025,7 @@ public class ConvexHullBuilder : IDisposable
 	/// <summary>
 	/// Link face edge to other face edge
 	/// </summary>
-	private static void sLinkFace(Edge edge1, Edge edge2)
+	private static void LinkFace(Edge edge1, Edge edge2)
 	{
 		// Check not connected yet
 		JPH.Assert(edge1.mNeighbourEdge == null);
@@ -1044,7 +1044,7 @@ public class ConvexHullBuilder : IDisposable
 	/// <summary>
 	/// Unlink this face from all of its neighbours
 	/// </summary>
-	private static void sUnlinkFace(Face face)
+	private static void UnlinkFace(Face face)
 	{
 		// Unlink from neighbours
 		Edge e = face.mFirstEdge;
@@ -1113,7 +1113,7 @@ public class ConvexHullBuilder : IDisposable
 			if (!rawETagged && rawE == curEntry.mFirstEdge)
 			{
 				// This face needs to be removed, unlink it now, caller will free
-				sUnlinkFace(e.mFace);
+				UnlinkFace(e.mFace);
 
 				// Pop from stack
 				if (--curStackPos < 0)
@@ -1307,7 +1307,7 @@ public class ConvexHullBuilder : IDisposable
 	/// <summary>
 	/// Mark face as affected if it is not already in the list
 	/// </summary>
-	private static void sMarkAffected(Face face, ref List<Face> affectedFaces)
+	private static void MarkAffected(Face face, ref List<Face> affectedFaces)
 	{
 		if (affectedFaces.IndexOf(face) == -1)
 			affectedFaces.Add(face);
@@ -1390,7 +1390,7 @@ public class ConvexHullBuilder : IDisposable
 						neighbourFace.CalculateNormalAndCentroid(CollectionsMarshal.AsSpan(_positions));
 
 						// Mark neighbour face as affected
-						sMarkAffected(neighbourFace, ref affectedFaces);
+						MarkAffected(neighbourFace, ref affectedFaces);
 					}
 
 					// Check if inFace now has only 2 edges left
@@ -1434,8 +1434,8 @@ public class ConvexHullBuilder : IDisposable
 			Face neighbourFace = neighbourEdge.mFace;
 			Edge nextNeighbourEdge = nextEdge.mNeighbourEdge;
 			Face nextNeighbourFace = nextNeighbourEdge.mFace;
-			sMarkAffected(neighbourFace, ref affectedFaces);
-			sMarkAffected(nextNeighbourFace, ref affectedFaces);
+			MarkAffected(neighbourFace, ref affectedFaces);
+			MarkAffected(nextNeighbourFace, ref affectedFaces);
 
 			// Link my neighbours to each other
 			neighbourEdge.mNeighbourEdge = nextNeighbourEdge;

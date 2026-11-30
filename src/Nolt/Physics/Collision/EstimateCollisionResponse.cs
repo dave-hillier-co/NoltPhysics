@@ -83,7 +83,7 @@ public static partial class JPH
 			result.mAngularVelocity1 = motionProperties1.GetAngularVelocity();
 		}
 		else
-			result.mLinearVelocity1 = result.mAngularVelocity1 = Vec3.sZero();
+			result.mLinearVelocity1 = result.mAngularVelocity1 = Vec3.Zero();
 
 		EMotionType motionType2 = body2.GetMotionType();
 		MotionProperties motionProperties2 = body2.GetMotionPropertiesUnchecked();
@@ -93,13 +93,13 @@ public static partial class JPH
 			result.mAngularVelocity2 = motionProperties2.GetAngularVelocity();
 		}
 		else
-			result.mLinearVelocity2 = result.mAngularVelocity2 = Vec3.sZero();
+			result.mLinearVelocity2 = result.mAngularVelocity2 = Vec3.Zero();
 
 		if (contactSettings.mIsSensor)
 		{
 			// Sensors don't have a collision response
-			result.mFrictionPoint = Vec3.sZero();
-			result.mFrictionImpulse = Vec3.sZero();
+			result.mFrictionPoint = Vec3.Zero();
+			result.mFrictionImpulse = Vec3.Zero();
 			result.mAngularFrictionImpulse = 0.0f;
 			result.mContactImpulse.resize(numPoints);
 			for (uint c = 0; c < numPoints; ++c)
@@ -118,7 +118,7 @@ public static partial class JPH
 		else
 		{
 			invM1 = 0.0f;
-			invI1 = Mat44.sZero();
+			invI1 = Mat44.Zero();
 		}
 
 		if (motionType2 == EMotionType.Dynamic)
@@ -129,7 +129,7 @@ public static partial class JPH
 		else
 		{
 			invM2 = 0.0f;
-			invI2 = Mat44.sZero();
+			invI2 = Mat44.Zero();
 		}
 
 		// Get center of masses relative to the base offset
@@ -138,7 +138,7 @@ public static partial class JPH
 
 		// Initialize the constraint properties
 		Span<ContactConstraintPart> contactConstraints = stackalloc ContactConstraintPart[(int)StaticArray<Vec3, Storage_64<Vec3>>.Capacity];
-		Vec3 frictionPoint1 = Vec3.sZero(), frictionPoint2 = Vec3.sZero();
+		Vec3 frictionPoint1 = Vec3.Zero(), frictionPoint2 = Vec3.Zero();
 		for (uint c = 0; c < numPoints; ++c)
 		{
 			Vec3 p1 = manifold.mRelativeContactPointsOn1[c];

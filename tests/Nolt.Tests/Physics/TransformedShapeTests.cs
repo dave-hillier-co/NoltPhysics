@@ -12,9 +12,9 @@ public class TransformedShapeTests
 		Vec3 halfExtents = new(0.5f, 1.0f, 1.5f);
 		Vec3 scale = new(-2, 3, 4);
 		Vec3 rtshapeTranslation = new(1, 3, 5);
-		Quat rtshapeRotation = Quat.sRotation(new Vec3(1, 2, 3).Normalized(), 0.25f * JPH_PI);
+		Quat rtshapeRotation = Quat.Rotation(new Vec3(1, 2, 3).Normalized(), 0.25f * JPH_PI);
 		RVec3 translation = new(13, 9, 7);
-		Quat rotation = Quat.sRotation(Vec3.sAxisY(), 0.5f * JPH_PI); // A rotation of 90 degrees in order to not shear the shape
+		Quat rotation = Quat.Rotation(Vec3.AxisY(), 0.5f * JPH_PI); // A rotation of 90 degrees in order to not shear the shape
 
 		PhysicsMaterialSimple material = new("Test Material", Color.Red);
 
@@ -32,7 +32,7 @@ public class TransformedShapeTests
 
 		// Collect the leaf shape transform
 		AllHitCollisionCollector<TransformedShape, CollisionCollectorTraitsCollideShape> collector = new();
-		c.GetSystem().GetNarrowPhaseQuery().CollectTransformedShapes(AABox.sBiggest(), collector);
+		c.GetSystem().GetNarrowPhaseQuery().CollectTransformedShapes(AABox.Biggest(), collector);
 
 		// Check that there is exactly 1 shape
 		CHECK(collector.mHits.Count == 1);
@@ -42,7 +42,7 @@ public class TransformedShapeTests
 		CHECK(ts.mShape == boxSettings.Create().Get());
 
 		// Check that its transform matches the transform that we provided
-		RMat44 calcTransform = RMat44.sRotationTranslation(rotation, translation) * Mat44.sRotationTranslation(rtshapeRotation, rtshapeTranslation) * RMat44.sScale(scale);
+		RMat44 calcTransform = RMat44.RotationTranslation(rotation, translation) * Mat44.RotationTranslation(rtshapeRotation, rtshapeTranslation) * RMat44.Scale(scale);
 		CHECK_APPROX_EQUAL(calcTransform, ts.GetWorldTransform());
 
 		// Check that all corner points are in the bounding box
@@ -87,8 +87,8 @@ public class TransformedShapeTests
 		CHECK_APPROX_EQUAL(worldSpaceNormal, expectedNormal);
 
 		// Reset the transform to identity and check that it worked
-		ts.SetWorldTransform(RMat44.sIdentity());
-		CHECK_APPROX_EQUAL(ts.GetWorldTransform(), RMat44.sIdentity());
+		ts.SetWorldTransform(RMat44.Identity());
+		CHECK_APPROX_EQUAL(ts.GetWorldTransform(), RMat44.Identity());
 
 		// Set the calculated world transform again to see if getting/setting a transform is symmetric
 		ts.SetWorldTransform(calcTransform);

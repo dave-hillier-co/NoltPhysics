@@ -94,9 +94,9 @@ public class PhysicsDeterminismTests
 		for (int x = 0; x < 5; ++x)
 			for (int z = 0; z < 5; ++z)
 			{
-				Body body = context.CreateBox(new RVec3((float)x, 5.0f, (float)z), Quat.sRandom(random), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sReplicate(0.1f));
+				Body body = context.CreateBox(new RVec3((float)x, 5.0f, (float)z), Quat.Random(random), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(0.1f));
 				body.SetRestitution(restitution.Invoke(random));
-				body.SetLinearVelocity(Vec3.sRandom(random));
+				body.SetLinearVelocity(Vec3.Random(random));
 			}
 	}
 
@@ -122,9 +122,9 @@ public class PhysicsDeterminismTests
 		for (int x = 0; x < 5; ++x)
 			for (int z = 0; z < 5; ++z)
 			{
-				Body body = context.CreateBox(new RVec3((float)x, 5.0f, (float)z), Quat.sRandom(random), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.sReplicate(0.1f));
+				Body body = context.CreateBox(new RVec3((float)x, 5.0f, (float)z), Quat.Random(random), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.Replicate(0.1f));
 				body.SetRestitution(restitution.Invoke(random));
-				body.SetLinearVelocity(Vec3.sRandom(random) - new Vec3(0, -5.0f, 0));
+				body.SetLinearVelocity(Vec3.Random(random) - new Vec3(0, -5.0f, 0));
 			}
 	}
 
@@ -162,9 +162,9 @@ public class PhysicsDeterminismTests
 			for (int z = 0; z < NumPerAxis; ++z)
 			{
 				RVec3 bodyPos = new((float)x, 5.0f, 0.2f * (float)z);
-				Body body = context.CreateBox(bodyPos, Quat.sRandom(random), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sReplicate(0.1f));
+				Body body = context.CreateBox(bodyPos, Quat.Random(random), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(0.1f));
 				body.SetRestitution(restitution.Invoke(random));
-				body.SetLinearVelocity(Vec3.sRandom(random));
+				body.SetLinearVelocity(Vec3.Random(random));
 				body.SetCollisionGroup(new CollisionGroup(groupFilter, (uint32)x, (uint32)z));
 
 				// Constrain the body to the previous body
@@ -172,8 +172,8 @@ public class PhysicsDeterminismTests
 				{
 					SwingTwistConstraintSettings st = new();
 					st.mPosition1 = st.mPosition2 = bodyPos - new Vec3(0, 0, 0.1f);
-					st.mTwistAxis1 = st.mTwistAxis2 = Vec3.sAxisZ();
-					st.mPlaneAxis1 = st.mPlaneAxis2 = Vec3.sAxisX();
+					st.mTwistAxis1 = st.mTwistAxis2 = Vec3.AxisZ();
+					st.mPlaneAxis1 = st.mPlaneAxis2 = Vec3.AxisX();
 					st.mNormalHalfConeAngle = DegreesToRadians(45.0f);
 					st.mPlaneHalfConeAngle = DegreesToRadians(30.0f);
 					st.mTwistMinAngle = DegreesToRadians(-15.0f);

@@ -34,8 +34,8 @@ public class Vec4Tests
 	public void TestVec4LoadStoreFloat4()
 	{
 		Float4 f4 = new(1, 2, 3, 4);
-		CHECK(Vec4.sLoadFloat4(f4) == new Vec4(1, 2, 3, 4));
-		CHECK(Vec4.sLoadFloat4Aligned(f4) == new Vec4(1, 2, 3, 4));
+		CHECK(Vec4.LoadFloat4(f4) == new Vec4(1, 2, 3, 4));
+		CHECK(Vec4.LoadFloat4Aligned(f4) == new Vec4(1, 2, 3, 4));
 
 		Float4 f4Out;
 		new Vec4(1, 2, 3, 4).StoreFloat4(out f4Out);
@@ -45,7 +45,7 @@ public class Vec4Tests
 		CHECK(f4Out[3] == 4);
 
 		Span<float> sf = [0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 4, 0];
-		CHECK(Vec4.sGatherFloat4(sf, new UVec4(1, 3, 8, 9), 2 * 4) == new Vec4(1, 2, 3, 4));
+		CHECK(Vec4.GatherFloat4(sf, new UVec4(1, 3, 8, 9), 2 * 4) == new Vec4(1, 2, 3, 4));
 	}
 
 	[Fact]
@@ -58,7 +58,7 @@ public class Vec4Tests
 	[Fact]
 	public void TestVec4Zero()
 	{
-		Vec4 v = Vec4.sZero();
+		Vec4 v = Vec4.Zero();
 
 		CHECK(v.GetX() == 0);
 		CHECK(v.GetY() == 0);
@@ -69,7 +69,7 @@ public class Vec4Tests
 	[Fact]
 	public void TestVec4NaN()
 	{
-		Vec4 v = Vec4.sNaN();
+		Vec4 v = Vec4.NaN();
 
 		CHECK(float.IsNaN(v.GetX()));
 		CHECK(float.IsNaN(v.GetY()));
@@ -88,7 +88,7 @@ public class Vec4Tests
 	}
 
 	[Fact]
-	public void TestVec4Replicate() => CHECK(Vec4.sReplicate(2) == new Vec4(2, 2, 2, 2));
+	public void TestVec4Replicate() => CHECK(Vec4.Replicate(2) == new Vec4(2, 2, 2, 2));
 
 	[Fact]
 	public void TestVec4MinMax()
@@ -98,8 +98,8 @@ public class Vec4Tests
 		Vec4 v3 = new(5, 7, 2, 4);
 		Vec4 v4 = new(7, 5, 4, 2);
 
-		CHECK(Vec4.sMin(v1, v2) == new Vec4(1, 2, 3, 4));
-		CHECK(Vec4.sMax(v1, v2) == new Vec4(5, 6, 7, 8));
+		CHECK(Vec4.Min(v1, v2) == new Vec4(1, 2, 3, 4));
+		CHECK(Vec4.Max(v1, v2) == new Vec4(5, 6, 7, 8));
 
 		CHECK(v1.ReduceMin() == 1);
 		CHECK(v1.ReduceMax() == 8);
@@ -152,29 +152,29 @@ public class Vec4Tests
 		Vec4 v2 = new(5, 6, 7, 8);
 		Vec4 v = new(-1, 3, 9, -11);
 
-		CHECK(Vec4.sClamp(v, v1, v2) == new Vec4(1, 3, 7, 4));
+		CHECK(Vec4.Clamp(v, v1, v2) == new Vec4(1, 3, 7, 4));
 	}
 
 	[Fact]
 	public void TestVec4Comparisons()
 	{
 		CHECK(Vec4.sEquals(new Vec4(1, 2, 3, 4), new Vec4(2, 1, 3, 4)) == new UVec4(0, 0, 0xffffffffU, 0xffffffffU));
-		CHECK(Vec4.sLess(new Vec4(1, 2, 3, 4), new Vec4(2, 1, 3, 4)) == new UVec4(0xffffffffU, 0, 0, 0));
-		CHECK(Vec4.sLessOrEqual(new Vec4(1, 2, 3, 4), new Vec4(2, 1, 3, 4)) == new UVec4(0xffffffffU, 0, 0xffffffffU, 0xffffffffU));
-		CHECK(Vec4.sGreater(new Vec4(1, 2, 3, 4), new Vec4(2, 1, 3, 4)) == new UVec4(0, 0xffffffffU, 0, 0));
-		CHECK(Vec4.sGreaterOrEqual(new Vec4(1, 2, 3, 4), new Vec4(2, 1, 3, 4)) == new UVec4(0, 0xffffffffU, 0xffffffffU, 0xffffffffU));
+		CHECK(Vec4.Less(new Vec4(1, 2, 3, 4), new Vec4(2, 1, 3, 4)) == new UVec4(0xffffffffU, 0, 0, 0));
+		CHECK(Vec4.LessOrEqual(new Vec4(1, 2, 3, 4), new Vec4(2, 1, 3, 4)) == new UVec4(0xffffffffU, 0, 0xffffffffU, 0xffffffffU));
+		CHECK(Vec4.Greater(new Vec4(1, 2, 3, 4), new Vec4(2, 1, 3, 4)) == new UVec4(0, 0xffffffffU, 0, 0));
+		CHECK(Vec4.GreaterOrEqual(new Vec4(1, 2, 3, 4), new Vec4(2, 1, 3, 4)) == new UVec4(0, 0xffffffffU, 0xffffffffU, 0xffffffffU));
 	}
 
 	[Fact]
-	public void TestVec4FMA() => CHECK(Vec4.sFusedMultiplyAdd(new Vec4(1, 2, 3, 4), new Vec4(5, 6, 7, 8), new Vec4(9, 10, 11, 12)) == new Vec4(1 * 5 + 9, 2 * 6 + 10, 3 * 7 + 11, 4 * 8 + 12));
+	public void TestVec4FMA() => CHECK(Vec4.FusedMultiplyAdd(new Vec4(1, 2, 3, 4), new Vec4(5, 6, 7, 8), new Vec4(9, 10, 11, 12)) == new Vec4(1 * 5 + 9, 2 * 6 + 10, 3 * 7 + 11, 4 * 8 + 12));
 
 	[Fact]
 	public void TestVec4Select()
 	{
-		CHECK(Vec4.sSelect(new Vec4(1, 2, 3, 4), new Vec4(5, 6, 7, 8), new UVec4(0x80000000U, 0, 0x80000000U, 0)) == new Vec4(5, 2, 7, 4));
-		CHECK(Vec4.sSelect(new Vec4(1, 2, 3, 4), new Vec4(5, 6, 7, 8), new UVec4(0, 0x80000000U, 0, 0x80000000U)) == new Vec4(1, 6, 3, 8));
-		CHECK(Vec4.sSelect(new Vec4(1, 2, 3, 4), new Vec4(5, 6, 7, 8), new UVec4(0xffffffffU, 0x7fffffffU, 0xffffffffU, 0x7fffffffU)) == new Vec4(5, 2, 7, 4));
-		CHECK(Vec4.sSelect(new Vec4(1, 2, 3, 4), new Vec4(5, 6, 7, 8), new UVec4(0x7fffffffU, 0xffffffffU, 0x7fffffffU, 0xffffffffU)) == new Vec4(1, 6, 3, 8));
+		CHECK(Vec4.Select(new Vec4(1, 2, 3, 4), new Vec4(5, 6, 7, 8), new UVec4(0x80000000U, 0, 0x80000000U, 0)) == new Vec4(5, 2, 7, 4));
+		CHECK(Vec4.Select(new Vec4(1, 2, 3, 4), new Vec4(5, 6, 7, 8), new UVec4(0, 0x80000000U, 0, 0x80000000U)) == new Vec4(1, 6, 3, 8));
+		CHECK(Vec4.Select(new Vec4(1, 2, 3, 4), new Vec4(5, 6, 7, 8), new UVec4(0xffffffffU, 0x7fffffffU, 0xffffffffU, 0x7fffffffU)) == new Vec4(5, 2, 7, 4));
+		CHECK(Vec4.Select(new Vec4(1, 2, 3, 4), new Vec4(5, 6, 7, 8), new UVec4(0x7fffffffU, 0xffffffffU, 0x7fffffffU, 0xffffffffU)) == new Vec4(1, 6, 3, 8));
 	}
 
 	[Fact]
@@ -184,9 +184,9 @@ public class Vec4Tests
 		Vec4 v1 = new UVec4(0b0011, 0b00110, 0b001100, 0b0011000).ReinterpretAsFloat();
 		Vec4 v2 = new UVec4(0b0101, 0b01010, 0b010100, 0b0101000).ReinterpretAsFloat();
 
-		CHECK(Vec4.sOr(v1, v2) == new UVec4(0b0111, 0b01110, 0b011100, 0b0111000).ReinterpretAsFloat());
-		CHECK(Vec4.sXor(v1, v2) == new UVec4(0b0110, 0b01100, 0b011000, 0b0110000).ReinterpretAsFloat());
-		CHECK(Vec4.sAnd(v1, v2) == new UVec4(0b0001, 0b00010, 0b000100, 0b0001000).ReinterpretAsFloat());
+		CHECK(Vec4.Or(v1, v2) == new UVec4(0b0111, 0b01110, 0b011100, 0b0111000).ReinterpretAsFloat());
+		CHECK(Vec4.Xor(v1, v2) == new UVec4(0b0110, 0b01100, 0b011000, 0b0110000).ReinterpretAsFloat());
+		CHECK(Vec4.And(v1, v2) == new UVec4(0b0001, 0b00010, 0b000100, 0b0001000).ReinterpretAsFloat());
 	}
 
 	[Fact]
@@ -207,8 +207,8 @@ public class Vec4Tests
 	{
 		CHECK(-new Vec4(1, 2, 3, 4) == new Vec4(-1, -2, -3, -4));
 
-		Vec4 negZero = -Vec4.sZero();
-		CHECK(negZero == Vec4.sZero());
+		Vec4 negZero = -Vec4.Zero();
+		CHECK(negZero == Vec4.Zero());
 
 #if JPH_CROSS_PLATFORM_DETERMINISTIC
 		// When cross platform deterministic, we want to make sure that -0 is represented as 0
@@ -247,15 +247,15 @@ public class Vec4Tests
 	{
 		Vec4 v = new(1, 2, 3, 4);
 
-		CHECK(v.SplatX() == Vec4.sReplicate(1));
-		CHECK(v.SplatY() == Vec4.sReplicate(2));
-		CHECK(v.SplatZ() == Vec4.sReplicate(3));
-		CHECK(v.SplatW() == Vec4.sReplicate(4));
+		CHECK(v.SplatX() == Vec4.Replicate(1));
+		CHECK(v.SplatY() == Vec4.Replicate(2));
+		CHECK(v.SplatZ() == Vec4.Replicate(3));
+		CHECK(v.SplatW() == Vec4.Replicate(4));
 
-		CHECK(v.SplatX3() == Vec3.sReplicate(1));
-		CHECK(v.SplatY3() == Vec3.sReplicate(2));
-		CHECK(v.SplatZ3() == Vec3.sReplicate(3));
-		CHECK(v.SplatW3() == Vec3.sReplicate(4));
+		CHECK(v.SplatX3() == Vec3.Replicate(1));
+		CHECK(v.SplatY3() == Vec3.Replicate(2));
+		CHECK(v.SplatZ3() == Vec3.Replicate(3));
+		CHECK(v.SplatW3() == Vec3.Replicate(4));
 
 		CHECK(v.Swizzle(SWIZZLE_X, SWIZZLE_X, SWIZZLE_X, SWIZZLE_X) == new Vec4(1, 1, 1, 1));
 		CHECK(v.Swizzle(SWIZZLE_X, SWIZZLE_X, SWIZZLE_X, SWIZZLE_Y) == new Vec4(1, 1, 1, 2));
@@ -530,25 +530,25 @@ public class Vec4Tests
 	public void TestVec4Dot()
 	{
 		CHECK(new Vec4(1, 2, 3, 4).Dot(new Vec4(5, 6, 7, 8)) == (float)(1 * 5 + 2 * 6 + 3 * 7 + 4 * 8));
-		CHECK(new Vec4(1, 2, 3, 4).DotV(new Vec4(5, 6, 7, 8)) == Vec4.sReplicate(1 * 5 + 2 * 6 + 3 * 7 + 4 * 8));
+		CHECK(new Vec4(1, 2, 3, 4).DotV(new Vec4(5, 6, 7, 8)) == Vec4.Replicate(1 * 5 + 2 * 6 + 3 * 7 + 4 * 8));
 #if JPH_CROSS_PLATFORM_DETERMINISTIC
 		// Test handling of -0.0f
-		CHECK(BitCast<uint32, float>(new Vec4(-0.0f, -0.0f, -0.0f, -0.0f).Dot(Vec4.sReplicate(1.0f))) == 0x80000000u);
-		CHECK(BitCast<uint32, float>(new Vec4(-0.0f, -0.0f, -0.0f, 0.0f).Dot(Vec4.sReplicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(-0.0f, -0.0f, 0.0f, -0.0f).Dot(Vec4.sReplicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(-0.0f, -0.0f, 0.0f, 0.0f).Dot(Vec4.sReplicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(-0.0f, 0.0f, -0.0f, -0.0f).Dot(Vec4.sReplicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(-0.0f, 0.0f, -0.0f, 0.0f).Dot(Vec4.sReplicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(-0.0f, 0.0f, 0.0f, -0.0f).Dot(Vec4.sReplicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(-0.0f, 0.0f, 0.0f, 0.0f).Dot(Vec4.sReplicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(0.0f, -0.0f, -0.0f, -0.0f).Dot(Vec4.sReplicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(0.0f, -0.0f, -0.0f, 0.0f).Dot(Vec4.sReplicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(0.0f, -0.0f, 0.0f, -0.0f).Dot(Vec4.sReplicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(0.0f, -0.0f, 0.0f, 0.0f).Dot(Vec4.sReplicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(0.0f, 0.0f, -0.0f, -0.0f).Dot(Vec4.sReplicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(0.0f, 0.0f, -0.0f, 0.0f).Dot(Vec4.sReplicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(0.0f, 0.0f, 0.0f, -0.0f).Dot(Vec4.sReplicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(0.0f, 0.0f, 0.0f, 0.0f).Dot(Vec4.sReplicate(1.0f))) == 0);
+		CHECK(BitCast<uint32, float>(new Vec4(-0.0f, -0.0f, -0.0f, -0.0f).Dot(Vec4.Replicate(1.0f))) == 0x80000000u);
+		CHECK(BitCast<uint32, float>(new Vec4(-0.0f, -0.0f, -0.0f, 0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint32, float>(new Vec4(-0.0f, -0.0f, 0.0f, -0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint32, float>(new Vec4(-0.0f, -0.0f, 0.0f, 0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint32, float>(new Vec4(-0.0f, 0.0f, -0.0f, -0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint32, float>(new Vec4(-0.0f, 0.0f, -0.0f, 0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint32, float>(new Vec4(-0.0f, 0.0f, 0.0f, -0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint32, float>(new Vec4(-0.0f, 0.0f, 0.0f, 0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint32, float>(new Vec4(0.0f, -0.0f, -0.0f, -0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint32, float>(new Vec4(0.0f, -0.0f, -0.0f, 0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint32, float>(new Vec4(0.0f, -0.0f, 0.0f, -0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint32, float>(new Vec4(0.0f, -0.0f, 0.0f, 0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint32, float>(new Vec4(0.0f, 0.0f, -0.0f, -0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint32, float>(new Vec4(0.0f, 0.0f, -0.0f, 0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint32, float>(new Vec4(0.0f, 0.0f, 0.0f, -0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint32, float>(new Vec4(0.0f, 0.0f, 0.0f, 0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
 #endif
 	}
 
@@ -620,8 +620,8 @@ public class Vec4Tests
 									Vec4 v2 = v1;
 									UVec4 idx1 = new((uint32)(i + 4), (uint32)(j + 4), (uint32)(k + 4), (uint32)(l + 4));
 									UVec4 idx2 = idx1;
-									Vec4.sSort4(ref v1, ref idx1);
-									Vec4.sSort4Reverse(ref v2, ref idx2);
+									Vec4.Sort4(ref v1, ref idx1);
+									Vec4.Sort4Reverse(ref v2, ref idx2);
 									for (int m = 0; m < 4; ++m)
 									{
 										CHECK(v1[(uint)m] == (float)m);
@@ -646,7 +646,7 @@ public class Vec4Tests
 		for (float x = -100.0f * JPH_PI; x < 100.0f * JPH_PI; x += 1.0e-3f)
 		{
 			// Create a vector with intermediate values
-			Vec4 xv = Vec4.sReplicate(x) + new Vec4(0.0e-4f, 2.5e-4f, 5.0e-4f, 7.5e-4f);
+			Vec4 xv = Vec4.Replicate(x) + new Vec4(0.0e-4f, 2.5e-4f, 5.0e-4f, 7.5e-4f);
 
 			// Calculate sin and cos
 			xv.SinCos(out vs, out vc);
@@ -673,16 +673,16 @@ public class Vec4Tests
 	public void TestVec4Tan()
 	{
 		// Check edge cases
-		CHECK(Vec4.sReplicate(0.0f).Tan() == Vec4.sZero());
-		CHECK(Vec4.sReplicate(0.5f * JPH_PI - 1.0e-6f).Tan().GetX() > 1.0e6f);
-		CHECK(Vec4.sReplicate(0.5f * JPH_PI + 1.0e-6f).Tan().GetX() < -1.0e6f);
+		CHECK(Vec4.Replicate(0.0f).Tan() == Vec4.Zero());
+		CHECK(Vec4.Replicate(0.5f * JPH_PI - 1.0e-6f).Tan().GetX() > 1.0e6f);
+		CHECK(Vec4.Replicate(0.5f * JPH_PI + 1.0e-6f).Tan().GetX() < -1.0e6f);
 
 		double mt = 0.0;
 
 		for (float x = -100.0f * JPH_PI; x < 100.0f * JPH_PI; x += 1.0e-3f)
 		{
 			// Create a vector with intermediate values
-			Vec4 xv = Vec4.sReplicate(x) + new Vec4(0.0e-4f, 2.5e-4f, 5.0e-4f, 7.5e-4f);
+			Vec4 xv = Vec4.Replicate(x) + new Vec4(0.0e-4f, 2.5e-4f, 5.0e-4f, 7.5e-4f);
 
 			// Calculate tan
 			Vec4 vt = xv.Tan();
@@ -703,16 +703,16 @@ public class Vec4Tests
 	public void TestVec4ASin()
 	{
 		// Check edge cases
-		CHECK(Vec4.sReplicate(0.0f).ASin() == Vec4.sZero());
-		CHECK(Vec4.sOne().ASin() == Vec4.sReplicate(0.5f * JPH_PI));
-		CHECK(Vec4.sReplicate(-1.0f).ASin() == Vec4.sReplicate(-0.5f * JPH_PI));
+		CHECK(Vec4.Replicate(0.0f).ASin() == Vec4.Zero());
+		CHECK(Vec4.One().ASin() == Vec4.Replicate(0.5f * JPH_PI));
+		CHECK(Vec4.Replicate(-1.0f).ASin() == Vec4.Replicate(-0.5f * JPH_PI));
 
 		double ma = 0.0;
 
 		for (float x = -1.0f; x <= 1.0f; x += 1.0e-3f)
 		{
 			// Create a vector with intermediate values
-			Vec4 xv = Vec4.sMin(Vec4.sReplicate(x) + new Vec4(0.0e-4f, 2.5e-4f, 5.0e-4f, 7.5e-4f), Vec4.sOne());
+			Vec4 xv = Vec4.Min(Vec4.Replicate(x) + new Vec4(0.0e-4f, 2.5e-4f, 5.0e-4f, 7.5e-4f), Vec4.One());
 
 			// Calculate asin
 			Vec4 va = xv.ASin();
@@ -729,24 +729,24 @@ public class Vec4Tests
 		CHECK(ma < 2.0e-7);
 
 		// Check that inputs are clamped as promised
-		CHECK(Vec4.sReplicate(-1.1f).ASin() == Vec4.sReplicate(-0.5f * JPH_PI));
-		CHECK(Vec4.sReplicate(1.1f).ASin() == Vec4.sReplicate(0.5f * JPH_PI));
+		CHECK(Vec4.Replicate(-1.1f).ASin() == Vec4.Replicate(-0.5f * JPH_PI));
+		CHECK(Vec4.Replicate(1.1f).ASin() == Vec4.Replicate(0.5f * JPH_PI));
 	}
 
 	[Fact]
 	public void TestVec4ACos()
 	{
 		// Check edge cases
-		CHECK(Vec4.sReplicate(0.0f).ACos() == Vec4.sReplicate(0.5f * JPH_PI));
-		CHECK(Vec4.sOne().ACos() == Vec4.sZero());
-		CHECK(Vec4.sReplicate(-1.0f).ACos() == Vec4.sReplicate(JPH_PI));
+		CHECK(Vec4.Replicate(0.0f).ACos() == Vec4.Replicate(0.5f * JPH_PI));
+		CHECK(Vec4.One().ACos() == Vec4.Zero());
+		CHECK(Vec4.Replicate(-1.0f).ACos() == Vec4.Replicate(JPH_PI));
 
 		double ma = 0.0;
 
 		for (float x = -1.0f; x <= 1.0f; x += 1.0e-3f)
 		{
 			// Create a vector with intermediate values
-			Vec4 xv = Vec4.sMin(Vec4.sReplicate(x) + new Vec4(0.0e-4f, 2.5e-4f, 5.0e-4f, 7.5e-4f), Vec4.sOne());
+			Vec4 xv = Vec4.Min(Vec4.Replicate(x) + new Vec4(0.0e-4f, 2.5e-4f, 5.0e-4f, 7.5e-4f), Vec4.One());
 
 			// Calculate acos
 			Vec4 va = xv.ACos();
@@ -763,24 +763,24 @@ public class Vec4Tests
 		CHECK(ma < 3.5e-7);
 
 		// Check that inputs are clamped as promised
-		CHECK(Vec4.sReplicate(-1.1f).ACos() == Vec4.sReplicate(JPH_PI));
-		CHECK(Vec4.sReplicate(1.1f).ACos() == Vec4.sZero());
+		CHECK(Vec4.Replicate(-1.1f).ACos() == Vec4.Replicate(JPH_PI));
+		CHECK(Vec4.Replicate(1.1f).ACos() == Vec4.Zero());
 	}
 
 	[Fact]
 	public void TestVec4ATan()
 	{
 		// Check edge cases
-		CHECK(Vec4.sReplicate(0.0f).ATan() == Vec4.sZero());
-		CHECK(Vec4.sReplicate(FLT_MAX).ATan() == Vec4.sReplicate(0.5f * JPH_PI));
-		CHECK(Vec4.sReplicate(-FLT_MAX).ATan() == Vec4.sReplicate(-0.5f * JPH_PI));
+		CHECK(Vec4.Replicate(0.0f).ATan() == Vec4.Zero());
+		CHECK(Vec4.Replicate(FLT_MAX).ATan() == Vec4.Replicate(0.5f * JPH_PI));
+		CHECK(Vec4.Replicate(-FLT_MAX).ATan() == Vec4.Replicate(-0.5f * JPH_PI));
 
 		double ma = 0.0;
 
 		for (float x = -100.0f; x < 100.0f; x += 1.0e-3f)
 		{
 			// Create a vector with intermediate values
-			Vec4 xv = Vec4.sReplicate(x) + new Vec4(0.0e-4f, 2.5e-4f, 5.0e-4f, 7.5e-4f);
+			Vec4 xv = Vec4.Replicate(x) + new Vec4(0.0e-4f, 2.5e-4f, 5.0e-4f, 7.5e-4f);
 
 			// Calculate atan
 			Vec4 va = xv.ATan();
@@ -803,29 +803,29 @@ public class Vec4Tests
 		double ma = 0.0;
 
 		// Test the axis
-		CHECK(Vec4.sATan2(Vec4.sZero(), Vec4.sReplicate(10.0f)) == Vec4.sZero());
-		CHECK(Vec4.sATan2(Vec4.sZero(), Vec4.sReplicate(-10.0f)) == Vec4.sReplicate(JPH_PI));
-		CHECK(Vec4.sATan2(Vec4.sReplicate(10.0f), Vec4.sZero()) == Vec4.sReplicate(0.5f * JPH_PI));
-		CHECK(Vec4.sATan2(Vec4.sReplicate(-10.0f), Vec4.sZero()) == Vec4.sReplicate(-0.5f * JPH_PI));
+		CHECK(Vec4.ATan2(Vec4.Zero(), Vec4.Replicate(10.0f)) == Vec4.Zero());
+		CHECK(Vec4.ATan2(Vec4.Zero(), Vec4.Replicate(-10.0f)) == Vec4.Replicate(JPH_PI));
+		CHECK(Vec4.ATan2(Vec4.Replicate(10.0f), Vec4.Zero()) == Vec4.Replicate(0.5f * JPH_PI));
+		CHECK(Vec4.ATan2(Vec4.Replicate(-10.0f), Vec4.Zero()) == Vec4.Replicate(-0.5f * JPH_PI));
 
 		// Test the 4 quadrants
-		CHECK(Vec4.sATan2(Vec4.sReplicate(10.0f), Vec4.sReplicate(10.0f)) == Vec4.sReplicate(0.25f * JPH_PI));
-		CHECK(Vec4.sATan2(Vec4.sReplicate(10.0f), Vec4.sReplicate(-10.0f)) == Vec4.sReplicate(0.75f * JPH_PI));
-		CHECK(Vec4.sATan2(Vec4.sReplicate(-10.0f), Vec4.sReplicate(-10.0f)) == Vec4.sReplicate(-0.75f * JPH_PI));
-		CHECK(Vec4.sATan2(Vec4.sReplicate(-10.0f), Vec4.sReplicate(10.0f)) == Vec4.sReplicate(-0.25f * JPH_PI));
+		CHECK(Vec4.ATan2(Vec4.Replicate(10.0f), Vec4.Replicate(10.0f)) == Vec4.Replicate(0.25f * JPH_PI));
+		CHECK(Vec4.ATan2(Vec4.Replicate(10.0f), Vec4.Replicate(-10.0f)) == Vec4.Replicate(0.75f * JPH_PI));
+		CHECK(Vec4.ATan2(Vec4.Replicate(-10.0f), Vec4.Replicate(-10.0f)) == Vec4.Replicate(-0.75f * JPH_PI));
+		CHECK(Vec4.ATan2(Vec4.Replicate(-10.0f), Vec4.Replicate(10.0f)) == Vec4.Replicate(-0.25f * JPH_PI));
 
 		for (float y = -5.0f; y < 5.0f; y += 1.0e-2f)
 		{
 			// Create a vector with intermediate values
-			Vec4 yv = Vec4.sReplicate(y) + new Vec4(0.0e-3f, 2.5e-3f, 5.0e-3f, 7.5e-3f);
+			Vec4 yv = Vec4.Replicate(y) + new Vec4(0.0e-3f, 2.5e-3f, 5.0e-3f, 7.5e-3f);
 
 			for (float x = -5.0f; x < 5.0f; x += 1.0e-2f)
 			{
 				// Create a vector with intermediate values
-				Vec4 xv = Vec4.sReplicate(x) + new Vec4(0.0e-3f, 2.5e-3f, 5.0e-3f, 7.5e-3f);
+				Vec4 xv = Vec4.Replicate(x) + new Vec4(0.0e-3f, 2.5e-3f, 5.0e-3f, 7.5e-3f);
 
 				// Calculate atan
-				Vec4 va = Vec4.sATan2(yv, xv);
+				Vec4 va = Vec4.ATan2(yv, xv);
 
 				for (int i = 0; i < 4; ++i)
 				{
@@ -851,14 +851,14 @@ public class Vec4Tests
 	public void TestVec4CompressUnitVector()
 	{
 		// We want these to be preserved exactly
-		CHECK(Vec4.sDecompressUnitVector(new Vec4(1, 0, 0, 0).CompressUnitVector()) == new Vec4(1, 0, 0, 0));
-		CHECK(Vec4.sDecompressUnitVector(new Vec4(0, 1, 0, 0).CompressUnitVector()) == new Vec4(0, 1, 0, 0));
-		CHECK(Vec4.sDecompressUnitVector(new Vec4(0, 0, 1, 0).CompressUnitVector()) == new Vec4(0, 0, 1, 0));
-		CHECK(Vec4.sDecompressUnitVector(new Vec4(0, 0, 0, 1).CompressUnitVector()) == new Vec4(0, 0, 0, 1));
-		CHECK(Vec4.sDecompressUnitVector(new Vec4(-1, 0, 0, 0).CompressUnitVector()) == new Vec4(-1, 0, 0, 0));
-		CHECK(Vec4.sDecompressUnitVector(new Vec4(0, -1, 0, 0).CompressUnitVector()) == new Vec4(0, -1, 0, 0));
-		CHECK(Vec4.sDecompressUnitVector(new Vec4(0, 0, -1, 0).CompressUnitVector()) == new Vec4(0, 0, -1, 0));
-		CHECK(Vec4.sDecompressUnitVector(new Vec4(0, 0, 0, -1).CompressUnitVector()) == new Vec4(0, 0, 0, -1));
+		CHECK(Vec4.DecompressUnitVector(new Vec4(1, 0, 0, 0).CompressUnitVector()) == new Vec4(1, 0, 0, 0));
+		CHECK(Vec4.DecompressUnitVector(new Vec4(0, 1, 0, 0).CompressUnitVector()) == new Vec4(0, 1, 0, 0));
+		CHECK(Vec4.DecompressUnitVector(new Vec4(0, 0, 1, 0).CompressUnitVector()) == new Vec4(0, 0, 1, 0));
+		CHECK(Vec4.DecompressUnitVector(new Vec4(0, 0, 0, 1).CompressUnitVector()) == new Vec4(0, 0, 0, 1));
+		CHECK(Vec4.DecompressUnitVector(new Vec4(-1, 0, 0, 0).CompressUnitVector()) == new Vec4(-1, 0, 0, 0));
+		CHECK(Vec4.DecompressUnitVector(new Vec4(0, -1, 0, 0).CompressUnitVector()) == new Vec4(0, -1, 0, 0));
+		CHECK(Vec4.DecompressUnitVector(new Vec4(0, 0, -1, 0).CompressUnitVector()) == new Vec4(0, 0, -1, 0));
+		CHECK(Vec4.DecompressUnitVector(new Vec4(0, 0, 0, -1).CompressUnitVector()) == new Vec4(0, 0, 0, -1));
 
 		UnitTestRandom random = new();
 		for (int i = 0; i < 1000; ++i)
@@ -866,7 +866,7 @@ public class Vec4Tests
 			var scale = new UniformRealDistribution<float>(-1.0f, 1.0f);
 			Vec4 v = new Vec4(scale.Invoke(random), scale.Invoke(random), scale.Invoke(random), scale.Invoke(random)).Normalized();
 			uint32 compressed = v.CompressUnitVector();
-			Vec4 decompressed = Vec4.sDecompressUnitVector(compressed);
+			Vec4 decompressed = Vec4.DecompressUnitVector(compressed);
 			float diff = (decompressed - v).Length();
 			CHECK(diff < 5.0e-3f);
 		}
@@ -876,7 +876,7 @@ public class Vec4Tests
 	public void TestDifferenceOfProducts()
 	{
 		Vec4 a = new(33962.035f, 33962.0351f, 33962.0352f, 33962.0353f), b = new(-30438.8f, -30438.801f, -30438.802f, -30438.803f), c = new(41563.4f, 41563.401f, 41563.402f, 41563.403f), d = new(-24871.969f, -24871.970f, -24871.971f, -24871.972f);
-		Vec4 result = Vec4.sDifferenceOfProducts(a, b, c, d);
+		Vec4 result = Vec4.DifferenceOfProducts(a, b, c, d);
 		Span<double> expected = [
 			(double)a.GetX() * (double)b.GetX() - (double)c.GetX() * (double)d.GetX(),
 			(double)a.GetY() * (double)b.GetY() - (double)c.GetY() * (double)d.GetY(),

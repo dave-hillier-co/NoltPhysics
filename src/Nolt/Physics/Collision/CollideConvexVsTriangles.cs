@@ -43,7 +43,7 @@ public struct CollideConvexVsTriangles
 
 		// Calculate bounds
 		_boundsOf1 = shape1.GetLocalBounds().Scaled(scale1);
-		_boundsOf1.ExpandBy(Vec3.sReplicate(collideShapeSettings.mMaxSeparationDistance));
+		_boundsOf1.ExpandBy(Vec3.Replicate(collideShapeSettings.mMaxSeparationDistance));
 		_boundsOf1InSpaceOf2 = _boundsOf1.Transformed(transform1To2);	// Convert bounding box of 1 into space of 2
 
 		// Determine if shape 2 is inside out or not
@@ -75,7 +75,7 @@ public struct CollideConvexVsTriangles
 			return;
 
 		// Get bounding box for triangle
-		AABox triangleBbox = AABox.sFromTwoPoints(v0, v1);
+		AABox triangleBbox = AABox.FromTwoPoints(v0, v1);
 		triangleBbox.Encapsulate(v2);
 
 		// Get intersection between triangle and shape box, if there is none, we're done
@@ -90,7 +90,7 @@ public struct CollideConvexVsTriangles
 		// and the penetration axis is the shortest distance along to push B out of collision, we use the inverse of the triangle normal as an initial penetration axis. This has been seen
 		// to improve performance by approx. 5% over using a fixed axis like (1, 0, 0).
 		bool triangleDegenerate = triangleNormal.IsNearZero();
-		Vec3 penetrationAxis = triangleDegenerate ? Vec3.sAxisY() : -triangleNormal;
+		Vec3 penetrationAxis = triangleDegenerate ? Vec3.AxisY() : -triangleNormal;
 		Vec3 point1, point2;
 		System.Runtime.CompilerServices.Unsafe.SkipInit(out EPAPenetrationDepth penDepth); penDepth.Init(); // Port: the source leaves the GJK simplex arrays uninitialised, a constructed struct zeroes them (228 bytes) per call
 		EPAPenetrationDepth.EStatus status;
@@ -155,7 +155,7 @@ public struct CollideConvexVsTriangles
 		Vec3 penetrationAxisWorld = _transform1.Multiply3x3(penetrationAxis);
 
 		// Create collision result
-		CollideShapeResult result = new(point1, point2, penetrationAxisWorld, penetrationDepth, _subShapeID1, subShapeID2, TransformedShape.sGetBodyID(_collector.GetContext()));
+		CollideShapeResult result = new(point1, point2, penetrationAxisWorld, penetrationDepth, _subShapeID1, subShapeID2, TransformedShape.GetBodyID(_collector.GetContext()));
 
 		// Gather faces
 		if (_collideShapeSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)
@@ -230,12 +230,12 @@ public struct CollideConvexVsTriangles
 	/// <summary>
 	/// Buffer that holds the support function data excluding convex radius
 	/// </summary>
-	internal ConvexShape.SupportBuffer _bufferExCvxRadius = ConvexShape.SupportBuffer.sFromThreadPool(); // Port: storage from this thread's pool, released in Dispose
+	internal ConvexShape.SupportBuffer _bufferExCvxRadius = ConvexShape.SupportBuffer.FromThreadPool(); // Port: storage from this thread's pool, released in Dispose
 
 	/// <summary>
 	/// Buffer that holds the support function data including convex radius
 	/// </summary>
-	internal ConvexShape.SupportBuffer _bufferIncCvxRadius = ConvexShape.SupportBuffer.sFromThreadPool(); // Port: storage from this thread's pool, released in Dispose
+	internal ConvexShape.SupportBuffer _bufferIncCvxRadius = ConvexShape.SupportBuffer.FromThreadPool(); // Port: storage from this thread's pool, released in Dispose
 
 	/// <summary>Port: the end of this object's scope in the source, where its SupportBuffer members go out of scope. Returns their storage to the thread's pool; the Support objects must not be used after this.</summary>
 	public void Dispose()

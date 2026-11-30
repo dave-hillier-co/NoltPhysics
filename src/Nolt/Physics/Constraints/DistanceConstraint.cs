@@ -43,13 +43,13 @@ public sealed class DistanceConstraintSettings : TwoBodyConstraintSettings
 	/// Note that this constraint can be used as a cheap PointConstraint by setting mPoint1 = mPoint2 (but this removes only 1 degree of freedom instead of 3).
 	/// </summary>
 	[Serialize(1)]
-	public RVec3 mPoint1 = RVec3.sZero();
+	public RVec3 mPoint1 = RVec3.Zero();
 
 	/// <summary>
 	/// Body 2 constraint reference frame (space determined by mSpace)
 	/// </summary>
 	[Serialize(2)]
-	public RVec3 mPoint2 = RVec3.sZero();
+	public RVec3 mPoint2 = RVec3.Zero();
 
 	/// <summary>
 	/// Ability to override the distance range at which the two points are kept apart. If the value is negative, it will be replaced by the distance between mPoint1 and mPoint2 (works only if mSpace is world space).
@@ -125,7 +125,7 @@ public sealed class DistanceConstraint : TwoBodyConstraint
 		SetDistance(minDistance, maxDistance);
 
 		// Most likely gravity is going to tear us apart (this is only used when the distance between the points = 0)
-		_worldSpaceNormal = Vec3.sAxisY();
+		_worldSpaceNormal = Vec3.AxisY();
 
 		// Store spring settings
 		SetLimitsSpringSettings(settings.mLimitsSpringSettings);
@@ -241,9 +241,9 @@ public sealed class DistanceConstraint : TwoBodyConstraint
 	}
 
 	// See: TwoBodyConstraint
-	public override Mat44 GetConstraintToBody1Matrix() => Mat44.sTranslation(_localSpacePosition1);
+	public override Mat44 GetConstraintToBody1Matrix() => Mat44.Translation(_localSpacePosition1);
 
-	public override Mat44 GetConstraintToBody2Matrix() => Mat44.sTranslation(_localSpacePosition2); // Note: Incorrect rotation as we don't track the original rotation difference, should not matter though as the constraint is not limiting rotation.
+	public override Mat44 GetConstraintToBody2Matrix() => Mat44.Translation(_localSpacePosition2); // Note: Incorrect rotation as we don't track the original rotation difference, should not matter though as the constraint is not limiting rotation.
 
 	/// <summary>
 	/// Update the minimum and maximum distance for the constraint

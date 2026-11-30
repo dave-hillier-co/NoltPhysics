@@ -121,7 +121,7 @@ public class ConstraintManager
 	/// <summary>
 	/// Link bodies to form islands
 	/// </summary>
-	public static void sBuildIslands(Span<Constraint> activeConstraints, ref IslandBuilder builder, BodyManager bodyManager)
+	public static void BuildIslands(Span<Constraint> activeConstraints, ref IslandBuilder builder, BodyManager bodyManager)
 	{
 		for (uint32 constraintIdx = 0; constraintIdx < (uint32)activeConstraints.Length; ++constraintIdx)
 		{
@@ -133,12 +133,12 @@ public class ConstraintManager
 	/// <summary>
 	/// In order to have a deterministic simulation, we need to sort the constraints of an island before solving them
 	/// </summary>
-	public static void sSortConstraints(Span<Constraint> activeConstraints, Span<uint> constraintIdxBegin) => QuickSort(constraintIdxBegin, 0, constraintIdxBegin.Length, new SortConstraints_Less(activeConstraints));
+	public static void SortConstraints(Span<Constraint> activeConstraints, Span<uint> constraintIdxBegin) => QuickSort(constraintIdxBegin, 0, constraintIdxBegin.Length, new SortConstraints_Less(activeConstraints));
 
 	/// <summary>
 	/// Prior to solving the velocity constraints, you must call SetupVelocityConstraints once to precalculate values that are independent of velocity
 	/// </summary>
-	public static void sSetupVelocityConstraints(Span<Constraint> activeConstraints, float deltaTime)
+	public static void SetupVelocityConstraints(Span<Constraint> activeConstraints, float deltaTime)
 	{
 		for (int c = 0, cEnd = activeConstraints.Length; c < cEnd; ++c)
 			activeConstraints[c].SetupVelocityConstraint(deltaTime);
@@ -147,7 +147,7 @@ public class ConstraintManager
 	/// <summary>
 	/// Apply last frame's impulses, must be called prior to SolveVelocityConstraints
 	/// </summary>
-	public static void sWarmStartVelocityConstraints<ConstraintCallback>(Span<Constraint> activeConstraints, ReadOnlySpan<uint> constraintIdxBegin, float warmStartImpulseRatio, ref ConstraintCallback callback)
+	public static void WarmStartVelocityConstraints<ConstraintCallback>(Span<Constraint> activeConstraints, ReadOnlySpan<uint> constraintIdxBegin, float warmStartImpulseRatio, ref ConstraintCallback callback)
 		where ConstraintCallback : struct, IConstraintCallback
 	{
 		for (int constraintIdx = 0, constraintIdxEnd = constraintIdxBegin.Length; constraintIdx < constraintIdxEnd; ++constraintIdx)
@@ -162,7 +162,7 @@ public class ConstraintManager
 	/// <summary>
 	/// This function is called multiple times to iteratively come to a solution that meets all velocity constraints
 	/// </summary>
-	public static bool sSolveVelocityConstraints(Span<Constraint> activeConstraints, ReadOnlySpan<uint> constraintIdxBegin, float deltaTime)
+	public static bool SolveVelocityConstraints(Span<Constraint> activeConstraints, ReadOnlySpan<uint> constraintIdxBegin, float deltaTime)
 	{
 		bool anyImpulseApplied = false;
 
@@ -178,7 +178,7 @@ public class ConstraintManager
 	/// <summary>
 	/// This function is called multiple times to iteratively come to a solution that meets all position constraints
 	/// </summary>
-	public static bool sSolvePositionConstraints(Span<Constraint> activeConstraints, ReadOnlySpan<uint> constraintIdxBegin, float deltaTime, float baumgarte)
+	public static bool SolvePositionConstraints(Span<Constraint> activeConstraints, ReadOnlySpan<uint> constraintIdxBegin, float deltaTime, float baumgarte)
 	{
 		bool anyImpulseApplied = false;
 
@@ -330,7 +330,7 @@ public class ConstraintManager
 
 	public void UnlockAllConstraints()
 	{
-		PhysicsLock.sUnlock(_constraintsMutex
+		PhysicsLock.Unlock(_constraintsMutex
 #if JPH_ENABLE_ASSERTS
 			, _lockContext, EPhysicsLockTypes.ConstraintsList
 #endif

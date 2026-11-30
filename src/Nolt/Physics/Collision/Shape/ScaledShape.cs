@@ -214,7 +214,7 @@ public sealed class ScaledShape : DecoratedShape
 	}
 
 	// See Shape::TransformShape
-	public override void TransformShape(Mat44Arg centerOfMassTransform, TransformedShapeCollector collector) => mInnerShape.TransformShape(centerOfMassTransform * Mat44.sScale(_scale), collector);
+	public override void TransformShape(Mat44Arg centerOfMassTransform, TransformedShapeCollector collector) => mInnerShape.TransformShape(centerOfMassTransform * Mat44.Scale(_scale), collector);
 
 	// See Shape::GetTrianglesStart
 	public override void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale) => JPH.Assert(false, "Cannot call on non-leaf shapes, use CollectTransformedShapes to collect the leaves first!");
@@ -247,18 +247,18 @@ public sealed class ScaledShape : DecoratedShape
 	public override Vec3 MakeScaleValid(Vec3Arg scale) => mInnerShape.MakeScaleValid(_scale * scale) / _scale;
 
 	// Register shape functions with the registry
-	public static unsafe void sRegister()
+	public static unsafe void Register()
 	{
-		ref ShapeFunctions f = ref ShapeFunctions.sGet(EShapeSubType.Scaled);
+		ref ShapeFunctions f = ref ShapeFunctions.Get(EShapeSubType.Scaled);
 		f.mConstruct = () => new ScaledShape();
 		f.mColor = Color.Yellow;
 
 		foreach (EShapeSubType s in AllSubShapeTypes)
 		{
-			CollisionDispatch.sRegisterCollideShape(EShapeSubType.Scaled, s, &sCollideScaledVsShape);
-			CollisionDispatch.sRegisterCollideShape(s, EShapeSubType.Scaled, &sCollideShapeVsScaled);
-			CollisionDispatch.sRegisterCastShape(EShapeSubType.Scaled, s, &sCastScaledVsShape);
-			CollisionDispatch.sRegisterCastShape(s, EShapeSubType.Scaled, &sCastShapeVsScaled);
+			CollisionDispatch.RegisterCollideShape(EShapeSubType.Scaled, s, &CollideScaledVsShape);
+			CollisionDispatch.RegisterCollideShape(s, EShapeSubType.Scaled, &CollideShapeVsScaled);
+			CollisionDispatch.RegisterCastShape(EShapeSubType.Scaled, s, &CastScaledVsShape);
+			CollisionDispatch.RegisterCastShape(s, EShapeSubType.Scaled, &CastShapeVsScaled);
 		}
 	}
 
@@ -271,37 +271,37 @@ public sealed class ScaledShape : DecoratedShape
 	}
 
 	// Helper functions called by CollisionDispatch
-	private static void sCollideScaledVsShape(Shape inShape1, Shape shape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
+	private static void CollideScaledVsShape(Shape inShape1, Shape shape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		JPH.Assert(inShape1.GetSubType() == EShapeSubType.Scaled);
-		ScaledShape shape1 = JPH.sStaticCast<ScaledShape>(inShape1);
+		ScaledShape shape1 = JPH.StaticCast<ScaledShape>(inShape1);
 
-		CollisionDispatch.sCollideShapeVsShape(shape1.GetInnerShape(), shape2, scale1 * shape1.GetScale(), scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
+		CollisionDispatch.CollideShapeVsShape(shape1.GetInnerShape(), shape2, scale1 * shape1.GetScale(), scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
 	}
 
-	private static void sCollideShapeVsScaled(Shape shape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
+	private static void CollideShapeVsScaled(Shape shape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		JPH.Assert(inShape2.GetSubType() == EShapeSubType.Scaled);
-		ScaledShape shape2 = JPH.sStaticCast<ScaledShape>(inShape2);
+		ScaledShape shape2 = JPH.StaticCast<ScaledShape>(inShape2);
 
-		CollisionDispatch.sCollideShapeVsShape(shape1, shape2.GetInnerShape(), scale1, scale2 * shape2.GetScale(), centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
+		CollisionDispatch.CollideShapeVsShape(shape1, shape2.GetInnerShape(), scale1, scale2 * shape2.GetScale(), centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
 	}
 
-	private static void sCastScaledVsShape(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
+	private static void CastScaledVsShape(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
 		JPH.Assert(shapeCast.mShape.GetSubType() == EShapeSubType.Scaled);
-		ScaledShape shape = JPH.sStaticCast<ScaledShape>(shapeCast.mShape);
+		ScaledShape shape = JPH.StaticCast<ScaledShape>(shapeCast.mShape);
 
 		ShapeCast scaledCast = new(shape.GetInnerShape(), shapeCast.mScale * shape.GetScale(), shapeCast.mCenterOfMassStart, shapeCast.mDirection);
-		CollisionDispatch.sCastShapeVsShapeLocalSpace(scaledCast, shapeCastSettings, inShape, scale, shapeFilter, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collector);
+		CollisionDispatch.CastShapeVsShapeLocalSpace(scaledCast, shapeCastSettings, inShape, scale, shapeFilter, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collector);
 	}
 
-	private static void sCastShapeVsScaled(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
+	private static void CastShapeVsScaled(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
 		JPH.Assert(inShape.GetSubType() == EShapeSubType.Scaled);
-		ScaledShape shape = JPH.sStaticCast<ScaledShape>(inShape);
+		ScaledShape shape = JPH.StaticCast<ScaledShape>(inShape);
 
-		CollisionDispatch.sCastShapeVsShapeLocalSpace(shapeCast, shapeCastSettings, shape.mInnerShape, scale * shape._scale, shapeFilter, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collector);
+		CollisionDispatch.CastShapeVsShapeLocalSpace(shapeCast, shapeCastSettings, shape.mInnerShape, scale * shape._scale, shapeFilter, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collector);
 	}
 
 	private Vec3 _scale = new(1, 1, 1);

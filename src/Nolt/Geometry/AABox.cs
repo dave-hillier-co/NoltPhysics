@@ -14,8 +14,8 @@ public struct AABox : ISupport
 	/// </summary>
 	public AABox()
 	{
-		mMin = Vec3.sReplicate(FLT_MAX);
-		mMax = Vec3.sReplicate(-FLT_MAX);
+		mMin = Vec3.Replicate(FLT_MAX);
+		mMax = Vec3.Replicate(-FLT_MAX);
 	}
 
 	public AABox(Vec3Arg min, Vec3Arg max)
@@ -32,22 +32,22 @@ public struct AABox : ISupport
 
 	public AABox(Vec3Arg center, float radius)
 	{
-		mMin = center - Vec3.sReplicate(radius);
-		mMax = center + Vec3.sReplicate(radius);
+		mMin = center - Vec3.Replicate(radius);
+		mMax = center + Vec3.Replicate(radius);
 	}
 
 	/// <summary>
 	/// Create box from 2 points
 	/// </summary>
-	public static AABox sFromTwoPoints(Vec3Arg p1, Vec3Arg p2) => new AABox(Vec3.sMin(p1, p2), Vec3.sMax(p1, p2));
+	public static AABox FromTwoPoints(Vec3Arg p1, Vec3Arg p2) => new AABox(Vec3.Min(p1, p2), Vec3.Max(p1, p2));
 
 	/// <summary>
 	/// Create box from indexed triangle
 	/// </summary>
-	public static AABox sFromTriangle(VertexList vertices, in IndexedTriangle triangle)
+	public static AABox FromTriangle(VertexList vertices, in IndexedTriangle triangle)
 	{
-		AABox box = sFromTwoPoints(Vec3.sLoadFloat3Unsafe(vertices[(int)triangle.mIdx[0]]), Vec3.sLoadFloat3Unsafe(vertices[(int)triangle.mIdx[1]]));
-		box.Encapsulate(Vec3.sLoadFloat3Unsafe(vertices[(int)triangle.mIdx[2]]));
+		AABox box = FromTwoPoints(Vec3.LoadFloat3Unsafe(vertices[(int)triangle.mIdx[0]]), Vec3.LoadFloat3Unsafe(vertices[(int)triangle.mIdx[1]]));
+		box.Encapsulate(Vec3.LoadFloat3Unsafe(vertices[(int)triangle.mIdx[2]]));
 		return box;
 	}
 
@@ -55,7 +55,7 @@ public struct AABox : ISupport
 	/// Get bounding box of size FLT_MAX
 	/// </summary>
 	// Max half extent of AABox is 0.5 * FLT_MAX so that GetSize() remains finite
-	public static AABox sBiggest() => new AABox(Vec3.sReplicate(-0.5f * FLT_MAX), Vec3.sReplicate(0.5f * FLT_MAX));
+	public static AABox Biggest() => new AABox(Vec3.Replicate(-0.5f * FLT_MAX), Vec3.Replicate(0.5f * FLT_MAX));
 
 	/// <summary>
 	/// Comparison operators
@@ -73,8 +73,8 @@ public struct AABox : ISupport
 	/// </summary>
 	public void SetEmpty()
 	{
-		mMin = Vec3.sReplicate(FLT_MAX);
-		mMax = Vec3.sReplicate(-FLT_MAX);
+		mMin = Vec3.Replicate(FLT_MAX);
+		mMax = Vec3.Replicate(-FLT_MAX);
 	}
 
 	/// <summary>
@@ -87,8 +87,8 @@ public struct AABox : ISupport
 	/// </summary>
 	public void Encapsulate(Vec3Arg pos)
 	{
-		mMin = Vec3.sMin(mMin, pos);
-		mMax = Vec3.sMax(mMax, pos);
+		mMin = Vec3.Min(mMin, pos);
+		mMax = Vec3.Max(mMax, pos);
 	}
 
 	/// <summary>
@@ -96,8 +96,8 @@ public struct AABox : ISupport
 	/// </summary>
 	public void Encapsulate(in AABox rhs)
 	{
-		mMin = Vec3.sMin(mMin, rhs.mMin);
-		mMax = Vec3.sMax(mMax, rhs.mMax);
+		mMin = Vec3.Min(mMin, rhs.mMin);
+		mMax = Vec3.Max(mMax, rhs.mMax);
 	}
 
 	/// <summary>
@@ -105,11 +105,11 @@ public struct AABox : ISupport
 	/// </summary>
 	public void Encapsulate(in Triangle rhs)
 	{
-		Vec3 v = Vec3.sLoadFloat3Unsafe(rhs.mV[0]);
+		Vec3 v = Vec3.LoadFloat3Unsafe(rhs.mV[0]);
 		Encapsulate(v);
-		v = Vec3.sLoadFloat3Unsafe(rhs.mV[1]);
+		v = Vec3.LoadFloat3Unsafe(rhs.mV[1]);
 		Encapsulate(v);
-		v = Vec3.sLoadFloat3Unsafe(rhs.mV[2]);
+		v = Vec3.LoadFloat3Unsafe(rhs.mV[2]);
 		Encapsulate(v);
 	}
 
@@ -119,21 +119,21 @@ public struct AABox : ISupport
 	public void Encapsulate(VertexList vertices, in IndexedTriangle triangle)
 	{
 		foreach (uint32 idx in triangle.mIdx)
-			Encapsulate(Vec3.sLoadFloat3Unsafe(vertices[(int)idx]));
+			Encapsulate(Vec3.LoadFloat3Unsafe(vertices[(int)idx]));
 	}
 
 	/// <summary>
 	/// Intersect this bounding box with inOther, returns the intersection
 	/// </summary>
-	public readonly AABox Intersect(in AABox other) => new AABox(Vec3.sMax(mMin, other.mMin), Vec3.sMin(mMax, other.mMax));
+	public readonly AABox Intersect(in AABox other) => new AABox(Vec3.Max(mMin, other.mMin), Vec3.Min(mMax, other.mMax));
 
 	/// <summary>
 	/// Make sure that each edge of the bounding box has a minimal length
 	/// </summary>
 	public void EnsureMinimalEdgeLength(float minEdgeLength)
 	{
-		Vec3 minLength = Vec3.sReplicate(minEdgeLength);
-		mMax = Vec3.sSelect(mMax, mMin + minLength, Vec3.sLess(mMax - mMin, minLength));
+		Vec3 minLength = Vec3.Replicate(minEdgeLength);
+		mMax = Vec3.Select(mMax, mMin + minLength, Vec3.Less(mMax - mMin, minLength));
 	}
 
 	/// <summary>
@@ -181,12 +181,12 @@ public struct AABox : ISupport
 	/// <summary>
 	/// Check if this box contains another box
 	/// </summary>
-	public readonly bool Contains(in AABox other) => UVec4.sAnd(Vec3.sLessOrEqual(mMin, other.mMin), Vec3.sGreaterOrEqual(mMax, other.mMax)).TestAllXYZTrue();
+	public readonly bool Contains(in AABox other) => UVec4.And(Vec3.LessOrEqual(mMin, other.mMin), Vec3.GreaterOrEqual(mMax, other.mMax)).TestAllXYZTrue();
 
 	/// <summary>
 	/// Check if this box contains a point
 	/// </summary>
-	public readonly bool Contains(Vec3Arg other) => UVec4.sAnd(Vec3.sLessOrEqual(mMin, other), Vec3.sGreaterOrEqual(mMax, other)).TestAllXYZTrue();
+	public readonly bool Contains(Vec3Arg other) => UVec4.And(Vec3.LessOrEqual(mMin, other), Vec3.GreaterOrEqual(mMax, other)).TestAllXYZTrue();
 
 	/// <summary>
 	/// Check if this box contains a point
@@ -197,7 +197,7 @@ public struct AABox : ISupport
 	/// Check if this box overlaps with another box
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)] // Perf: JPH_INLINE-sized, a call in the per-triangle early out of the mesh and height field visitors
-	public readonly bool Overlaps(in AABox other) => !UVec4.sOr(Vec3.sGreater(mMin, other.mMax), Vec3.sLess(mMax, other.mMin)).TestAnyXYZTrue();
+	public readonly bool Overlaps(in AABox other) => !UVec4.Or(Vec3.Greater(mMin, other.mMax), Vec3.Less(mMax, other.mMin)).TestAnyXYZTrue();
 
 	/// <summary>
 	/// Check if this box overlaps with a plane
@@ -244,22 +244,22 @@ public struct AABox : ISupport
 			Vec3 col = matrix.GetColumn3(0);
 			Vec3 a = col * mMin.GetX();
 			Vec3 b = col * mMax.GetX();
-			newMin += Vec3.sMin(a, b);
-			newMax += Vec3.sMax(a, b);
+			newMin += Vec3.Min(a, b);
+			newMax += Vec3.Max(a, b);
 		}
 		{
 			Vec3 col = matrix.GetColumn3(1);
 			Vec3 a = col * mMin.GetY();
 			Vec3 b = col * mMax.GetY();
-			newMin += Vec3.sMin(a, b);
-			newMax += Vec3.sMax(a, b);
+			newMin += Vec3.Min(a, b);
+			newMax += Vec3.Max(a, b);
 		}
 		{
 			Vec3 col = matrix.GetColumn3(2);
 			Vec3 a = col * mMin.GetZ();
 			Vec3 b = col * mMax.GetZ();
-			newMin += Vec3.sMin(a, b);
-			newMax += Vec3.sMax(a, b);
+			newMin += Vec3.Min(a, b);
+			newMax += Vec3.Max(a, b);
 		}
 
 		// Return the new bounding box
@@ -279,12 +279,12 @@ public struct AABox : ISupport
 	/// <summary>
 	/// Scale this bounding box, can handle non-uniform and negative scaling
 	/// </summary>
-	public readonly AABox Scaled(Vec3Arg scale) => AABox.sFromTwoPoints(mMin * scale, mMax * scale);
+	public readonly AABox Scaled(Vec3Arg scale) => AABox.FromTwoPoints(mMin * scale, mMax * scale);
 
 	/// <summary>
 	/// Calculate the support vector for this convex shape.
 	/// </summary>
-	public readonly Vec3 GetSupport(Vec3Arg direction) => Vec3.sSelect(mMax, mMin, Vec3.sLess(direction, Vec3.sZero()));
+	public readonly Vec3 GetSupport(Vec3Arg direction) => Vec3.Select(mMax, mMin, Vec3.Less(direction, Vec3.Zero()));
 
 	/// <summary>
 	/// Get the vertices of the face that faces inDirection the most
@@ -354,7 +354,7 @@ public struct AABox : ISupport
 	/// <summary>
 	/// Get the closest point on or in this box to inPoint
 	/// </summary>
-	public readonly Vec3 GetClosestPoint(Vec3Arg point) => Vec3.sMin(Vec3.sMax(point, mMin), mMax);
+	public readonly Vec3 GetClosestPoint(Vec3Arg point) => Vec3.Min(Vec3.Max(point, mMin), mMax);
 
 	/// <summary>
 	/// Get the squared distance between inPoint and this box (will be 0 if in Point is inside the box)

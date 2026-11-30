@@ -37,17 +37,17 @@ public sealed class ConeConstraintSettings : TwoBodyConstraintSettings
 	/// Body 1 constraint reference frame (space determined by mSpace)
 	/// </summary>
 	[Serialize(1)]
-	public RVec3 mPoint1 = RVec3.sZero();
+	public RVec3 mPoint1 = RVec3.Zero();
 	[Serialize(2)]
-	public Vec3 mTwistAxis1 = Vec3.sAxisX();
+	public Vec3 mTwistAxis1 = Vec3.AxisX();
 
 	/// <summary>
 	/// Body 2 constraint reference frame (space determined by mSpace)
 	/// </summary>
 	[Serialize(3)]
-	public RVec3 mPoint2 = RVec3.sZero();
+	public RVec3 mPoint2 = RVec3.Zero();
 	[Serialize(4)]
-	public Vec3 mTwistAxis2 = Vec3.sAxisX();
+	public Vec3 mTwistAxis2 = Vec3.AxisX();
 
 	/// <summary>
 	/// Half of maximum angle between twist axis of body 1 and 2
@@ -171,8 +171,8 @@ public sealed class ConeConstraint : TwoBodyConstraint
 
 	public override void SetupVelocityConstraint(float deltaTime)
 	{
-		Mat44 rotation1 = Mat44.sRotation(mBody1.GetRotation());
-		Mat44 rotation2 = Mat44.sRotation(mBody2.GetRotation());
+		Mat44 rotation1 = Mat44.Rotation(mBody1.GetRotation());
+		Mat44 rotation2 = Mat44.Rotation(mBody2.GetRotation());
 		_pointConstraintPart.CalculateConstraintProperties(mBody1, rotation1, _localSpacePosition1, mBody2, rotation2, _localSpacePosition2);
 		CalculateRotationConstraintProperties(rotation1, rotation2);
 	}
@@ -203,11 +203,11 @@ public sealed class ConeConstraint : TwoBodyConstraint
 
 	public override bool SolvePositionConstraint(float deltaTime, float baumgarte)
 	{
-		_pointConstraintPart.CalculateConstraintProperties(mBody1, Mat44.sRotation(mBody1.GetRotation()), _localSpacePosition1, mBody2, Mat44.sRotation(mBody2.GetRotation()), _localSpacePosition2);
+		_pointConstraintPart.CalculateConstraintProperties(mBody1, Mat44.Rotation(mBody1.GetRotation()), _localSpacePosition1, mBody2, Mat44.Rotation(mBody2.GetRotation()), _localSpacePosition2);
 		bool pos = _pointConstraintPart.SolvePositionConstraint(mBody1, mBody2, baumgarte);
 
 		bool rot = false;
-		CalculateRotationConstraintProperties(Mat44.sRotation(mBody1.GetRotation()), Mat44.sRotation(mBody2.GetRotation()));
+		CalculateRotationConstraintProperties(Mat44.Rotation(mBody1.GetRotation()), Mat44.Rotation(mBody2.GetRotation()));
 		if (_angleConstraintPart.IsActive())
 			rot = _angleConstraintPart.SolvePositionConstraint(mBody1, mBody2, _cosTheta - _cosHalfConeAngle, baumgarte);
 

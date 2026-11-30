@@ -154,9 +154,9 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 		{
 			// Quantize the triangle in the same way as EncodingContext::Finalize does
 			Span<UVec4> quantizedVertex = stackalloc UVec4[3];
-			Vec3 compressScale = Vec3.sReplicate(COMPONENT_MASK) / Vec3.sMax(_bounds.GetSize(), Vec3.sReplicate(1.0e-20f));
+			Vec3 compressScale = Vec3.Replicate(COMPONENT_MASK) / Vec3.Max(_bounds.GetSize(), Vec3.Replicate(1.0e-20f));
 			for (int i = 0; i < 3; ++i)
-				quantizedVertex[i] = ((new Vec3(_vertices[(int)triangle.mIdx[i]]) - _bounds.mMin) * compressScale + Vec3.sReplicate(0.5f)).ToInt();
+				quantizedVertex[i] = ((new Vec3(_vertices[(int)triangle.mIdx[i]]) - _bounds.mMin) * compressScale + Vec3.Replicate(0.5f)).ToInt();
 			return quantizedVertex[0] == quantizedVertex[1] || quantizedVertex[1] == quantizedVertex[2] || quantizedVertex[0] == quantizedVertex[2];
 		}
 
@@ -344,10 +344,10 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 			// Compress vertices
 			Span<VertexData> vertices = buffer.Allocate<VertexData>((nuint)_vertices.Count);
 			int vertexIdx = 0;
-			Vec3 compressScale = Vec3.sReplicate(COMPONENT_MASK) / Vec3.sMax(bounds.GetSize(), Vec3.sReplicate(1.0e-20f));
+			Vec3 compressScale = Vec3.Replicate(COMPONENT_MASK) / Vec3.Max(bounds.GetSize(), Vec3.Replicate(1.0e-20f));
 			foreach (uint32 v in _vertices)
 			{
-				UVec4 c = ((new Vec3(inVertices[(int)v]) - bounds.mMin) * compressScale + Vec3.sReplicate(0.5f)).ToInt();
+				UVec4 c = ((new Vec3(inVertices[(int)v]) - bounds.mMin) * compressScale + Vec3.Replicate(0.5f)).ToInt();
 				JPH.Assert(c.GetX() <= COMPONENT_MASK);
 				JPH.Assert(c.GetY() <= COMPONENT_MASK);
 				JPH.Assert(c.GetZ() <= COMPONENT_MASK);
@@ -358,7 +358,7 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 
 			// Store decompression information
 			bounds.mMin.StoreFloat3(out header.mOffset);
-			(bounds.GetSize() / Vec3.sReplicate(COMPONENT_MASK)).StoreFloat3(out header.mScale);
+			(bounds.GetSize() / Vec3.Replicate(COMPONENT_MASK)).StoreFloat3(out header.mScale);
 		}
 
 		// using VertexMap = Array<uint32>;
@@ -384,18 +384,18 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 		private readonly void Unpack(VertexData* vertices, UVec4Arg index, out Vec4 x, out Vec4 y, out Vec4 z)
 		{
 			// Get compressed data
-			UVec4 c1 = UVec4.sGatherInt4((uint32*)&vertices->mVertexXY, index, 8);
-			UVec4 c2 = UVec4.sGatherInt4((uint32*)&vertices->mVertexZY, index, 8);
+			UVec4 c1 = UVec4.GatherInt4((uint32*)&vertices->mVertexXY, index, 8);
+			UVec4 c2 = UVec4.GatherInt4((uint32*)&vertices->mVertexZY, index, 8);
 
 			// Unpack the x y and z component
-			UVec4 xc = UVec4.sAnd(c1, UVec4.sReplicate(COMPONENT_MASK));
-			UVec4 yc = UVec4.sOr(c1.LogicalShiftRight(COMPONENT_Y1), c2.LogicalShiftRight(COMPONENT_Y2).LogicalShiftLeft(COMPONENT_Y1_BITS));
-			UVec4 zc = UVec4.sAnd(c2, UVec4.sReplicate(COMPONENT_MASK));
+			UVec4 xc = UVec4.And(c1, UVec4.Replicate(COMPONENT_MASK));
+			UVec4 yc = UVec4.Or(c1.LogicalShiftRight(COMPONENT_Y1), c2.LogicalShiftRight(COMPONENT_Y2).LogicalShiftLeft(COMPONENT_Y1_BITS));
+			UVec4 zc = UVec4.And(c2, UVec4.Replicate(COMPONENT_MASK));
 
 			// Convert to float
-			x = Vec4.sFusedMultiplyAdd(xc.ToFloat(), _scaleX, _offsetX);
-			y = Vec4.sFusedMultiplyAdd(yc.ToFloat(), _scaleY, _offsetY);
-			z = Vec4.sFusedMultiplyAdd(zc.ToFloat(), _scaleZ, _offsetZ);
+			x = Vec4.FusedMultiplyAdd(xc.ToFloat(), _scaleX, _offsetX);
+			y = Vec4.FusedMultiplyAdd(yc.ToFloat(), _scaleY, _offsetY);
+			z = Vec4.FusedMultiplyAdd(zc.ToFloat(), _scaleZ, _offsetZ);
 		}
 
 		/// <summary>Private helper function to unpack 4 triangles from a triangle block</summary>
@@ -403,7 +403,7 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 		private readonly void Unpack(TriangleBlock* block, VertexData* vertices, out Vec4 x1, out Vec4 y1, out Vec4 z1, out Vec4 x2, out Vec4 y2, out Vec4 z2, out Vec4 x3, out Vec4 y3, out Vec4 z3)
 		{
 			// Get the indices for the three vertices (reads 4 bytes extra, but these are the flags so that's ok)
-			UVec4 indices = UVec4.sLoadInt4(new ReadOnlySpan<uint32>((uint32*)&block->mIndices, 4));
+			UVec4 indices = UVec4.LoadInt4(new ReadOnlySpan<uint32>((uint32*)&block->mIndices, 4));
 			UVec4 iv1 = indices.Expand4Byte0();
 			UVec4 iv2 = indices.Expand4Byte4();
 			UVec4 iv3 = indices.Expand4Byte8();
@@ -419,12 +419,12 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
 		public DecodingContext(in TriangleHeader header)
 		{
-			_offsetX = Vec4.sReplicate(header.mOffset.x);
-			_offsetY = Vec4.sReplicate(header.mOffset.y);
-			_offsetZ = Vec4.sReplicate(header.mOffset.z);
-			_scaleX = Vec4.sReplicate(header.mScale.x);
-			_scaleY = Vec4.sReplicate(header.mScale.y);
-			_scaleZ = Vec4.sReplicate(header.mScale.z);
+			_offsetX = Vec4.Replicate(header.mOffset.x);
+			_offsetY = Vec4.Replicate(header.mOffset.y);
+			_offsetZ = Vec4.Replicate(header.mOffset.z);
+			_scaleX = Vec4.Replicate(header.mScale.x);
+			_scaleY = Vec4.Replicate(header.mScale.y);
+			_scaleZ = Vec4.Replicate(header.mScale.z);
 		}
 
 		/// <summary>Unpacks triangles in the format t1v1,t1v2,t1v3, t2v1,t2v2,t2v3, ...</summary>
@@ -455,10 +455,10 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 					// Transpose it so we get normal vectors
 					// Port: the three transposes stay in registers (Mat44.sTranspose4) and the loop over the 4 columns is
 					// unrolled, so no Mat44 is zeroed on the stack and read back with a variable index
-					Vec4 zero = Vec4.sZero();
-					Mat44.sTranspose4(v1x, v1y, v1z, zero, out Vec4 a0, out Vec4 a1, out Vec4 a2, out Vec4 a3);
-					Mat44.sTranspose4(v2x, v2y, v2z, zero, out Vec4 b0, out Vec4 b1, out Vec4 b2, out Vec4 b3);
-					Mat44.sTranspose4(v3x, v3y, v3z, zero, out Vec4 c0, out Vec4 c1, out Vec4 c2, out Vec4 c3);
+					Vec4 zero = Vec4.Zero();
+					Mat44.Transpose4(v1x, v1y, v1z, zero, out Vec4 a0, out Vec4 a1, out Vec4 a2, out Vec4 a3);
+					Mat44.Transpose4(v2x, v2y, v2z, zero, out Vec4 b0, out Vec4 b1, out Vec4 b2, out Vec4 b3);
+					Mat44.Transpose4(v3x, v3y, v3z, zero, out Vec4 c0, out Vec4 c1, out Vec4 c2, out Vec4 c3);
 
 					// Store triangle data (for (i = 0; i < 4 && triangles_left > 0; ++i, --triangles_left) unrolled)
 					if (trianglesLeft > 0)
@@ -508,10 +508,10 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 				TriangleBlock* t = header->GetTriangleBlock();
 				TriangleBlock* end = t + ((numTriangles + 3) >> 2);
 
-				Vec4 closest = Vec4.sReplicate(inClosest);
-				UVec4 closestTriangleIdx = UVec4.sZero();
+				Vec4 closest = Vec4.Replicate(inClosest);
+				UVec4 closestTriangleIdx = UVec4.Zero();
 
-				UVec4 startTriangleIdx = UVec4.sZero();
+				UVec4 startTriangleIdx = UVec4.Zero();
 				do
 				{
 					// Unpack the vertices for 4 triangles
@@ -522,21 +522,21 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 					Vec4 distance = RayTriangle4(rayOrigin, rayDirection, v1x, v1y, v1z, v2x, v2y, v2z, v3x, v3y, v3z);
 
 					// Update closest with the smaller values
-					UVec4 smaller = Vec4.sLess(distance, closest);
-					closest = Vec4.sSelect(closest, distance, smaller);
+					UVec4 smaller = Vec4.Less(distance, closest);
+					closest = Vec4.Select(closest, distance, smaller);
 
 					// Update triangle index with the smallest values
 					UVec4 triangleIdx = startTriangleIdx + new UVec4(0, 1, 2, 3);
-					closestTriangleIdx = UVec4.sSelect(closestTriangleIdx, triangleIdx, smaller);
+					closestTriangleIdx = UVec4.Select(closestTriangleIdx, triangleIdx, smaller);
 
 					// Next block
 					++t;
-					startTriangleIdx += UVec4.sReplicate(4);
+					startTriangleIdx += UVec4.Replicate(4);
 				}
 				while (t < end);
 
 				// Get the smallest component
-				Vec4.sSort4(ref closest, ref closestTriangleIdx);
+				Vec4.Sort4(ref closest, ref closestTriangleIdx);
 				closestTriangleIndex = closestTriangleIdx.GetX();
 				return closest.GetX();
 			}
@@ -562,17 +562,17 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 				UVec4 c2 = new(v1.mVertexZY, v2.mVertexZY, v3.mVertexZY, 0);
 
 				// Unpack the x y and z component
-				UVec4 xc = UVec4.sAnd(c1, UVec4.sReplicate(COMPONENT_MASK));
-				UVec4 yc = UVec4.sOr(c1.LogicalShiftRight(COMPONENT_Y1), c2.LogicalShiftRight(COMPONENT_Y2).LogicalShiftLeft(COMPONENT_Y1_BITS));
-				UVec4 zc = UVec4.sAnd(c2, UVec4.sReplicate(COMPONENT_MASK));
+				UVec4 xc = UVec4.And(c1, UVec4.Replicate(COMPONENT_MASK));
+				UVec4 yc = UVec4.Or(c1.LogicalShiftRight(COMPONENT_Y1), c2.LogicalShiftRight(COMPONENT_Y2).LogicalShiftLeft(COMPONENT_Y1_BITS));
+				UVec4 zc = UVec4.And(c2, UVec4.Replicate(COMPONENT_MASK));
 
 				// Convert to float
-				Vec4 vx = Vec4.sFusedMultiplyAdd(xc.ToFloat(), _scaleX, _offsetX);
-				Vec4 vy = Vec4.sFusedMultiplyAdd(yc.ToFloat(), _scaleY, _offsetY);
-				Vec4 vz = Vec4.sFusedMultiplyAdd(zc.ToFloat(), _scaleZ, _offsetZ);
+				Vec4 vx = Vec4.FusedMultiplyAdd(xc.ToFloat(), _scaleX, _offsetX);
+				Vec4 vy = Vec4.FusedMultiplyAdd(yc.ToFloat(), _scaleY, _offsetY);
+				Vec4 vz = Vec4.FusedMultiplyAdd(zc.ToFloat(), _scaleZ, _offsetZ);
 
 				// Transpose it so we get normal vectors
-				Mat44 trans = new Mat44(vx, vy, vz, Vec4.sZero()).Transposed();
+				Mat44 trans = new Mat44(vx, vy, vz, Vec4.Zero()).Transposed();
 				outV1 = trans.GetAxisX();
 				outV2 = trans.GetAxisY();
 				outV3 = trans.GetAxisZ();
@@ -593,7 +593,7 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 
 		/// <summary>Get flags for entire triangle block</summary>
 		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-		public static void sGetFlags(ReadOnlySpan<byte> triangleStart, uint32 numTriangles, Span<uint8> triangleFlags)
+		public static void GetFlags(ReadOnlySpan<byte> triangleStart, uint32 numTriangles, Span<uint8> triangleFlags)
 		{
 			fixed (byte* inTriangleStartPtr = triangleStart)
 			{
@@ -617,7 +617,7 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 
 		/// <summary>Get flags for a particular triangle</summary>
 		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-		public static uint8 sGetFlags(ReadOnlySpan<byte> triangleStart, int triangleIndex)
+		public static uint8 GetFlags(ReadOnlySpan<byte> triangleStart, int triangleIndex)
 		{
 			fixed (byte* inTriangleStartPtr = triangleStart)
 			{
@@ -632,7 +632,7 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 		public readonly void Unpack(ReadOnlySpan<byte> triangleStart, uint32 numTriangles, Span<Vec3> triangles, Span<uint8> triangleFlags)
 		{
 			Unpack(triangleStart, numTriangles, triangles);
-			sGetFlags(triangleStart, numTriangles, triangleFlags);
+			GetFlags(triangleStart, numTriangles, triangleFlags);
 		}
 
 		private Vec4 _offsetX;

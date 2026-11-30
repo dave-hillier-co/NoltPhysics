@@ -198,7 +198,7 @@ public class MotorcycleController : WheeledVehicleController
 		if (mEnableLeanController)
 		{
 			// Calculate the target lean vector, this is in the direction of the total applied impulse by the ground on the wheels
-			Vec3 targetLean = Vec3.sZero();
+			Vec3 targetLean = Vec3.Zero();
 			foreach (Wheel w in _constraint.GetWheels())
 				if (w.HasContact())
 					targetLean += w.GetContactNormal() * w.GetSuspensionLambda() + w.GetContactLateral() * w.GetLateralLambda();
@@ -218,7 +218,7 @@ public class MotorcycleController : WheeledVehicleController
 			adjustedWorldUp = adjustedWorldUp.NormalizedOr(worldUp);
 			float wAngle = -Sign(mTargetLean.Cross(adjustedWorldUp).Dot(forward)) * ACos(mTargetLean.Dot(adjustedWorldUp));
 			if (MathF.Abs(wAngle) > mMaxLeanAngle)
-				mTargetLean = Quat.sRotation(forward, Sign(wAngle) * mMaxLeanAngle) * adjustedWorldUp;
+				mTargetLean = Quat.Rotation(forward, Sign(wAngle) * mMaxLeanAngle) * adjustedWorldUp;
 
 			// Integrate the delta angle
 			Vec3 up = body.GetRotation() * _constraint.GetLocalUp();
@@ -323,7 +323,7 @@ public class MotorcycleController : WheeledVehicleController
 
 				// Calculate delta angular velocity due to angular impulse
 				Vec3 dw = mp.GetAngularVelocity() - oldW;
-				Vec3 linearAcceleration = Vec3.sZero();
+				Vec3 linearAcceleration = Vec3.Zero();
 				float totalLambda = 0.0f;
 				foreach (Wheel wBase in _constraint.GetWheels())
 				{
@@ -395,7 +395,7 @@ public class MotorcycleController : WheeledVehicleController
 	protected float mLeanSmoothingFactor;
 
 	// Run-time calculated target lean vector
-	protected Vec3 mTargetLean = Vec3.sZero();
+	protected Vec3 mTargetLean = Vec3.Zero();
 
 	// Integrated error for the lean spring
 	protected float mLeanSpringIntegratedDeltaAngle = 0.0f;

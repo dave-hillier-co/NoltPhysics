@@ -117,13 +117,13 @@ public struct SkeletonPose
 	/// <summary>Draw current pose, with the default offset of RMat44::sIdentity()</summary>
 	public readonly void Draw(in DrawSettings drawSettings, DebugRenderer renderer)
 	{
-		Draw(drawSettings, renderer, RMat44.sIdentity());
+		Draw(drawSettings, renderer, RMat44.Identity());
 	}
 
 	/// <summary>Draw current pose</summary>
 	public readonly void Draw(in DrawSettings drawSettings, DebugRenderer renderer, RMat44Arg inOffset)
 	{
-		RMat44 offset = inOffset * RMat44.sTranslation(_rootOffset);
+		RMat44 offset = inOffset * RMat44.Translation(_rootOffset);
 
 		List<Skeleton.Joint> joints = _skeleton.GetJoints();
 
@@ -151,7 +151,7 @@ public struct SkeletonPose
 	private Skeleton _skeleton;
 
 	/// <summary>Extra offset applied to the root (and therefore also to all of its children)</summary>
-	private RVec3 _rootOffset = RVec3.sZero();
+	private RVec3 _rootOffset = RVec3.Zero();
 
 	/// <summary>Local joint orientations (local to parent Joint)</summary>
 	private readonly List<SkeletalAnimation.JointState> _joints = new();

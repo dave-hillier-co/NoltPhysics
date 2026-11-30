@@ -11,7 +11,7 @@ namespace Nolt;
 
 public static partial class PortRTTI
 {
-	private static void sDeclareLibraryTypes()
+	private static void DeclareLibraryTypes()
 	{
 		// Classes and structs, with their base classes and the types their attributes hold
 		Declare<AABox>();

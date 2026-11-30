@@ -28,8 +28,8 @@ public struct BodyAccess
 	{
 		public Grant(EAccess inVelocity, EAccess inPosition)
 		{
-			ref EAccess velocity = ref sVelocityAccess();
-			ref EAccess position = ref sPositionAccess();
+			ref EAccess velocity = ref VelocityAccess();
+			ref EAccess position = ref PositionAccess();
 
 			JPH.Assert(velocity == EAccess.ReadWrite);
 			JPH.Assert(position == EAccess.ReadWrite);
@@ -40,15 +40,15 @@ public struct BodyAccess
 
 		public readonly void Dispose()
 		{
-			sVelocityAccess() = EAccess.ReadWrite;
-			sPositionAccess() = EAccess.ReadWrite;
+			VelocityAccess() = EAccess.ReadWrite;
+			PositionAccess() = EAccess.ReadWrite;
 		}
 	}
 
 	/// <summary>
 	/// Check if we have permission
 	/// </summary>
-	public static bool sCheckRights(EAccess rights, EAccess desiredRights) => ((uint8)rights & (uint8)desiredRights) == (uint8)desiredRights;
+	public static bool CheckRights(EAccess rights, EAccess desiredRights) => ((uint8)rights & (uint8)desiredRights) == (uint8)desiredRights;
 
 	[ThreadStatic]
 	private static bool t_velocityAccess_sInitialised;
@@ -59,7 +59,7 @@ public struct BodyAccess
 	/// <summary>
 	/// Access to read/write velocities
 	/// </summary>
-	public static ref EAccess sVelocityAccess()
+	public static ref EAccess VelocityAccess()
 	{
 		if (!t_velocityAccess_sInitialised)
 		{
@@ -78,7 +78,7 @@ public struct BodyAccess
 	/// <summary>
 	/// Access to read/write positions
 	/// </summary>
-	public static ref EAccess sPositionAccess()
+	public static ref EAccess PositionAccess()
 	{
 		if (!t_positionAccess_sInitialised)
 		{

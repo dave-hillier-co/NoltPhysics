@@ -143,13 +143,13 @@ public class JobSystemThreadPoolTests
 				batch[i] = system.CreateJob("Batch", Color.Green, () => Interlocked.Increment(ref batchRan), 1);
 				batch[i].AddDependency(2);
 			}
-			JobSystem.JobHandle.sRemoveDependencies(batch, 2);
+			JobSystem.JobHandle.RemoveDependencies(batch, 2);
 			Thread.Sleep(5);
 			Xunit.Assert.Equal(0, Volatile.Read(ref batchRan));
 
 			JobSystem.Barrier barrier = system.CreateBarrier();
 			barrier.AddJobs(batch);
-			JobSystem.JobHandle.sRemoveDependencies(batch);
+			JobSystem.JobHandle.RemoveDependencies(batch);
 			system.WaitForJobs(barrier);
 			system.DestroyBarrier(barrier);
 			Xunit.Assert.Equal(batch.Length, Volatile.Read(ref batchRan));

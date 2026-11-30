@@ -43,13 +43,13 @@ public sealed class GearConstraintSettings : TwoBodyConstraintSettings
 	/// Body 1 constraint reference frame (space determined by mSpace).
 	/// </summary>
 	[Serialize(1)]
-	public Vec3 mHingeAxis1 = Vec3.sAxisX();
+	public Vec3 mHingeAxis1 = Vec3.AxisX();
 
 	/// <summary>
 	/// Body 2 constraint reference frame (space determined by mSpace)
 	/// </summary>
 	[Serialize(2)]
-	public Vec3 mHingeAxis2 = Vec3.sAxisX();
+	public Vec3 mHingeAxis2 = Vec3.AxisX();
 
 	/// <summary>
 	/// Ratio between both gears, see SetRatio.
@@ -103,8 +103,8 @@ public sealed class GearConstraint : TwoBodyConstraint
 	public override void SetupVelocityConstraint(float deltaTime)
 	{
 		// Calculate constraint properties that are constant while bodies don't move
-		Mat44 rotation1 = Mat44.sRotation(mBody1.GetRotation());
-		Mat44 rotation2 = Mat44.sRotation(mBody2.GetRotation());
+		Mat44 rotation1 = Mat44.Rotation(mBody1.GetRotation());
+		Mat44 rotation2 = Mat44.Rotation(mBody2.GetRotation());
 		CalculateConstraintProperties(rotation1, rotation2);
 	}
 
@@ -147,8 +147,8 @@ public sealed class GearConstraint : TwoBodyConstraint
 		if (error == 0.0f)
 			return false;
 
-		Mat44 rotation1 = Mat44.sRotation(mBody1.GetRotation());
-		Mat44 rotation2 = Mat44.sRotation(mBody2.GetRotation());
+		Mat44 rotation1 = Mat44.Rotation(mBody1.GetRotation());
+		Mat44 rotation2 = Mat44.Rotation(mBody2.GetRotation());
 		CalculateConstraintProperties(rotation1, rotation2);
 		return _gearConstraintPart.SolvePositionConstraint(mBody1, mBody2, error, baumgarte);
 	}

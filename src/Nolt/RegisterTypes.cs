@@ -52,35 +52,35 @@ public static partial class JPH
 		JPH.Assert(Factory.Instance != null, "Need to create a factory first!");
 
 		// Initialize dispatcher
-		CollisionDispatch.sInit();
+		CollisionDispatch.Init();
 
 		// Register base classes first so that we can specialize them later
-		CompoundShape.sRegister();
-		ConvexShape.sRegister();
+		CompoundShape.Register();
+		ConvexShape.Register();
 
 		// Register compounds before others so that we can specialize them later (register them in reverse order of collision complexity)
-		MutableCompoundShape.sRegister();
-		StaticCompoundShape.sRegister();
+		MutableCompoundShape.Register();
+		StaticCompoundShape.Register();
 
 		// Leaf classes
-		TriangleShape.sRegister();
-		PlaneShape.sRegister();
-		SphereShape.sRegister();
-		BoxShape.sRegister();
-		CapsuleShape.sRegister();
-		TaperedCapsuleShape.sRegister();
-		CylinderShape.sRegister();
-		TaperedCylinderShape.sRegister();
-		MeshShape.sRegister();
-		ConvexHullShape.sRegister();
-		HeightFieldShape.sRegister();
-		SoftBodyShape.sRegister();
+		TriangleShape.Register();
+		PlaneShape.Register();
+		SphereShape.Register();
+		BoxShape.Register();
+		CapsuleShape.Register();
+		TaperedCapsuleShape.Register();
+		CylinderShape.Register();
+		TaperedCylinderShape.Register();
+		MeshShape.Register();
+		ConvexHullShape.Register();
+		HeightFieldShape.Register();
+		SoftBodyShape.Register();
 
 		// Register these last because their collision functions are simple so we want to execute them first (register them in reverse order of collision complexity)
-		RotatedTranslatedShape.sRegister();
-		OffsetCenterOfMassShape.sRegister();
-		ScaledShape.sRegister();
-		EmptyShape.sRegister();
+		RotatedTranslatedShape.Register();
+		OffsetCenterOfMassShape.Register();
+		ScaledShape.Register();
+		EmptyShape.Register();
 
 		// Create list of all types
 		System.Type[] types = {

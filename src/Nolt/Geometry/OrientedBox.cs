@@ -64,7 +64,7 @@ public struct OrientedBox
 	private static bool sOverlaps(Mat44Arg rot, Vec3Arg halfExtentsA, Vec3Arg halfExtentsB, float inEpsilon)
 	{
 		// Add in an epsilon term to counteract arithmetic errors when two edges are parallel and their cross product is (near) null (see text for details)
-		Vec3 epsilon = Vec3.sReplicate(inEpsilon);
+		Vec3 epsilon = Vec3.Replicate(inEpsilon);
 
 		// Columns of the rotation (B's axes in A's space) and their absolute values
 		Vec3 c0 = rot.GetAxisX(), c1 = rot.GetAxisY(), c2 = rot.GetAxisZ();
@@ -75,7 +75,7 @@ public struct OrientedBox
 
 		// Test axes L = A0, L = A1, L = A2
 		Vec3 rb = absC0 * bx + absC1 * by + absC2 * bz;
-		UVec4 separated = Vec3.sLess(halfExtentsA + rb, t.Abs());
+		UVec4 separated = Vec3.Less(halfExtentsA + rb, t.Abs());
 		if (separated.TestAnyXYZTrue())
 			return false;
 
@@ -90,25 +90,25 @@ public struct OrientedBox
 		// Test axes L = B0, L = B1, L = B2
 		Vec3 ra = absR0 * ax + absR1 * ay + absR2 * az;
 		Vec3 dist = r0 * tx + r1 * ty + r2 * tz;
-		separated = Vec3.sLess(ra + halfExtentsB, dist.Abs());
+		separated = Vec3.Less(ra + halfExtentsB, dist.Abs());
 		if (separated.TestAnyXYZTrue())
 			return false;
 
 		// Radius of B projected on axis L = Ai x Bj, first calculated for all i per j and then transposed to get all j per i
-		Mat44 rbCrossT = new(new Vec4(absC2 * by + absC1 * bz), new Vec4(absC2 * bx + absC0 * bz), new Vec4(absC1 * bx + absC0 * by), Vec4.sZero());
+		Mat44 rbCrossT = new(new Vec4(absC2 * by + absC1 * bz), new Vec4(absC2 * bx + absC0 * bz), new Vec4(absC1 * bx + absC0 * by), Vec4.Zero());
 		Mat44 rbCross = rbCrossT.Transposed3x3();
 
 		// Test axes L = A0 x B0, L = A0 x B1, L = A0 x B2
 		ra = absR2 * ay + absR1 * az;
-		separated = Vec3.sLess(ra + rbCross.GetAxisX(), (r1 * tz - r2 * ty).Abs());
+		separated = Vec3.Less(ra + rbCross.GetAxisX(), (r1 * tz - r2 * ty).Abs());
 
 		// Test axes L = A1 x B0, L = A1 x B1, L = A1 x B2
 		ra = absR2 * ax + absR0 * az;
-		separated = UVec4.sOr(separated, Vec3.sLess(ra + rbCross.GetAxisY(), (r2 * tx - r0 * tz).Abs()));
+		separated = UVec4.Or(separated, Vec3.Less(ra + rbCross.GetAxisY(), (r2 * tx - r0 * tz).Abs()));
 
 		// Test axes L = A2 x B0, L = A2 x B1, L = A2 x B2
 		ra = absR1 * ax + absR0 * ay;
-		separated = UVec4.sOr(separated, Vec3.sLess(ra + rbCross.GetAxisZ(), (r0 * ty - r1 * tx).Abs()));
+		separated = UVec4.Or(separated, Vec3.Less(ra + rbCross.GetAxisZ(), (r0 * ty - r1 * tx).Abs()));
 
 		// If no separating axis is found, the boxes must be intersecting
 		return !separated.TestAnyXYZTrue();

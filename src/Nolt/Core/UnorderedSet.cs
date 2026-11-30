@@ -12,7 +12,7 @@ public readonly struct UnorderedSetDetail<Key> : IHashTableDetail<Key, Key>
 	/// <summary>
 	/// The key is the key, just return it
 	/// </summary>
-	public static ref readonly Key sGetKey(in Key key) => ref key;
+	public static ref readonly Key GetKey(in Key key) => ref key;
 }
 
 /// <summary>

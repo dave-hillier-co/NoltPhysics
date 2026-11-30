@@ -243,7 +243,7 @@ public sealed class PlaneShape : Shape
 		{
 			// Hit at fraction 0
 			RayCastResult hit = new();
-			hit.mBodyID = TransformedShape.sGetBodyID(collector.GetContext());
+			hit.mBodyID = TransformedShape.GetBodyID(collector.GetContext());
 			hit.mFraction = 0.0f;
 			hit.mSubShapeID2 = subShapeIDCreator.GetID();
 			collector.AddHit(hit);
@@ -258,7 +258,7 @@ public sealed class PlaneShape : Shape
 			if (fraction >= 0.0f && fraction < collector.GetEarlyOutFraction())
 			{
 				RayCastResult hit = new();
-				hit.mBodyID = TransformedShape.sGetBodyID(collector.GetContext());
+				hit.mBodyID = TransformedShape.GetBodyID(collector.GetContext());
 				hit.mFraction = fraction;
 				hit.mSubShapeID2 = subShapeIDCreator.GetID();
 				collector.AddHit(hit);
@@ -276,7 +276,7 @@ public sealed class PlaneShape : Shape
 
 		// Check if the point is inside the plane
 		if (_plane.SignedDistance(point) < 0.0f)
-			collector.AddHit(new CollidePointResult { mBodyID = TransformedShape.sGetBodyID(collector.GetContext()), mSubShapeID2 = subShapeIDCreator.GetID() });
+			collector.AddHit(new CollidePointResult { mBodyID = TransformedShape.GetBodyID(collector.GetContext()), mSubShapeID2 = subShapeIDCreator.GetID() });
 	}
 
 	// See: Shape::CollideSoftBodyVertices
@@ -316,7 +316,7 @@ public sealed class PlaneShape : Shape
 		}
 
 		// Transform them to world space
-		Mat44 com = Mat44.sRotationTranslation(rotation, positionCOM).PreScaled(scale);
+		Mat44 com = Mat44.RotationTranslation(rotation, positionCOM).PreScaled(scale);
 		for (uint i = 0; i < 4; ++i)
 			(com * vertices[(int)i]).StoreFloat3(out context.mVertices[(int)i]);
 	}
@@ -402,19 +402,19 @@ public sealed class PlaneShape : Shape
 	public PhysicsMaterial? GetMaterial() => _material ?? PhysicsMaterialRefC.Default;
 
 	// Register shape functions with the registry
-	public static unsafe void sRegister()
+	public static unsafe void Register()
 	{
-		ref ShapeFunctions f = ref ShapeFunctions.sGet(EShapeSubType.Plane);
+		ref ShapeFunctions f = ref ShapeFunctions.Get(EShapeSubType.Plane);
 		f.mConstruct = () => new PlaneShape();
 		f.mColor = Color.DarkRed;
 
 		foreach (EShapeSubType s in ConvexSubShapeTypes)
 		{
-			CollisionDispatch.sRegisterCollideShape(s, EShapeSubType.Plane, &sCollideConvexVsPlane);
-			CollisionDispatch.sRegisterCastShape(s, EShapeSubType.Plane, &sCastConvexVsPlane);
+			CollisionDispatch.RegisterCollideShape(s, EShapeSubType.Plane, &CollideConvexVsPlane);
+			CollisionDispatch.RegisterCastShape(s, EShapeSubType.Plane, &CastConvexVsPlane);
 
-			CollisionDispatch.sRegisterCastShape(EShapeSubType.Plane, s, &CollisionDispatch.sReversedCastShape);
-			CollisionDispatch.sRegisterCollideShape(EShapeSubType.Plane, s, &CollisionDispatch.sReversedCollideShape);
+			CollisionDispatch.RegisterCastShape(EShapeSubType.Plane, s, &CollisionDispatch.ReversedCastShape);
+			CollisionDispatch.RegisterCollideShape(EShapeSubType.Plane, s, &CollisionDispatch.ReversedCollideShape);
 		}
 	}
 
@@ -452,7 +452,7 @@ public sealed class PlaneShape : Shape
 		// Create orthogonal basis
 		Vec3 normal = _plane.GetNormal();
 		Vec3 perp1, perp2;
-		sPlaneGetOrthogonalBasis(normal, out perp1, out perp2);
+		PlaneGetOrthogonalBasis(normal, out perp1, out perp2);
 
 		// Scale basis
 		perp1 *= _halfExtent;
@@ -484,13 +484,13 @@ public sealed class PlaneShape : Shape
 	}
 
 	// Helper functions called by CollisionDispatch
-	private static void sCollideConvexVsPlane(Shape inShape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
+	private static void CollideConvexVsPlane(Shape inShape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		// Get the shapes
 		JPH.Assert(inShape1.GetType() == EShapeType.Convex);
 		JPH.Assert(inShape2.GetType() == EShapeType.Plane);
-		ConvexShape shape1 = JPH.sStaticCast<ConvexShape>(inShape1);
-		PlaneShape shape2 = JPH.sStaticCast<PlaneShape>(inShape2);
+		ConvexShape shape1 = JPH.StaticCast<ConvexShape>(inShape1);
+		PlaneShape shape2 = JPH.StaticCast<PlaneShape>(inShape2);
 
 		// Transform the plane to the space of the convex shape
 		Plane scaledPlane = shape2._plane.Scaled(scale2);
@@ -514,7 +514,7 @@ public sealed class PlaneShape : Shape
 			Vec3 penetrationAxisWorld = centerOfMassTransform1.Multiply3x3(-normal);
 
 			// Create collision result
-			CollideShapeResult result = new(point1, point2, penetrationAxisWorld, penetrationDepth, subShapeIDCreator1.GetID(), subShapeIDCreator2.GetID(), TransformedShape.sGetBodyID(collector.GetContext()));
+			CollideShapeResult result = new(point1, point2, penetrationAxisWorld, penetrationDepth, subShapeIDCreator1.GetID(), subShapeIDCreator2.GetID(), TransformedShape.GetBodyID(collector.GetContext()));
 
 			// Gather faces
 			if (collideShapeSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)
@@ -533,13 +533,13 @@ public sealed class PlaneShape : Shape
 	}
 
 	// Helper functions called by CollisionDispatch
-	private static void sCastConvexVsPlane(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape shape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
+	private static void CastConvexVsPlane(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape shape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
 		// Get the shapes
 		JPH.Assert(shapeCast.mShape.GetType() == EShapeType.Convex);
 		JPH.Assert(shape.GetType() == EShapeType.Plane);
-		ConvexShape convexShape = JPH.sStaticCast<ConvexShape>(shapeCast.mShape);
-		PlaneShape planeShape = JPH.sStaticCast<PlaneShape>(shape);
+		ConvexShape convexShape = JPH.StaticCast<ConvexShape>(shapeCast.mShape);
+		PlaneShape planeShape = JPH.StaticCast<PlaneShape>(shape);
 
 		// Shape cast is provided relative to COM of inShape, so all we need to do is transform our plane with inScale
 		Plane plane = planeShape._plane.Scaled(scale);
@@ -604,7 +604,7 @@ public sealed class PlaneShape : Shape
 		// Create cast result
 		Vec3 penetrationAxisWorld = comHit.Multiply3x3(-normal);
 		bool backFacing = dot > 0.0f;
-		ShapeCastResult result = new(fraction, point1, point2, penetrationAxisWorld, backFacing, subShapeIDCreator1.GetID(), subShapeIDCreator2.GetID(), TransformedShape.sGetBodyID(collector.GetContext()));
+		ShapeCastResult result = new(fraction, point1, point2, penetrationAxisWorld, backFacing, subShapeIDCreator1.GetID(), subShapeIDCreator2.GetID(), TransformedShape.GetBodyID(collector.GetContext()));
 
 		// Gather faces
 		if (shapeCastSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)
@@ -628,9 +628,9 @@ public sealed class PlaneShape : Shape
 	private AABox _localBounds = new();
 
 	// Static helper functions private to this file
-	private static void sPlaneGetOrthogonalBasis(Vec3Arg normal, out Vec3 perp1, out Vec3 perp2)
+	private static void PlaneGetOrthogonalBasis(Vec3Arg normal, out Vec3 perp1, out Vec3 perp2)
 	{
-		perp1 = normal.Cross(Vec3.sAxisY()).NormalizedOr(Vec3.sAxisX());
+		perp1 = normal.Cross(Vec3.AxisY()).NormalizedOr(Vec3.AxisX());
 		perp2 = perp1.Cross(normal).Normalized();
 		perp1 = normal.Cross(perp2);
 	}
@@ -645,7 +645,7 @@ public sealed class PlaneShape : Shape
 		// Create orthogonal basis for the plane
 		Vec3 normal = worldPlane.GetNormal();
 		Vec3 perp1, perp2;
-		sPlaneGetOrthogonalBasis(normal, out perp1, out perp2);
+		PlaneGetOrthogonalBasis(normal, out perp1, out perp2);
 
 		// Base the size of the face on the bounding box of the shape, ensuring that it is large enough to cover the entire shape
 		float size = shape.GetLocalBounds().GetSize().Length();

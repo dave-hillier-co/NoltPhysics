@@ -134,7 +134,7 @@ public struct CollideSettingsBase
 	/// <summary>
 	/// When mActiveEdgeMode is CollideOnlyWithActive a movement direction can be provided. When hitting an inactive edge, the system will select the triangle normal as penetration depth only if it impedes the movement less than with the calculated penetration depth.
 	/// </summary>
-	public Vec3 mActiveEdgeMovementDirection = Vec3.sZero();
+	public Vec3 mActiveEdgeMovementDirection = Vec3.Zero();
 }
 
 /// <summary>
@@ -167,7 +167,7 @@ public struct CollideShapeSettings
 	/// <summary>
 	/// When mActiveEdgeMode is CollideOnlyWithActive a movement direction can be provided. When hitting an inactive edge, the system will select the triangle normal as penetration depth only if it impedes the movement less than with the calculated penetration depth.
 	/// </summary>
-	public Vec3 mActiveEdgeMovementDirection = Vec3.sZero();
+	public Vec3 mActiveEdgeMovementDirection = Vec3.Zero();
 
 	// Members of CollideShapeSettings
 

@@ -7,24 +7,24 @@ namespace Nolt;
 public static partial class JPH
 {
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private static Float3 sIndexifyGetFloat3(TriangleList triangles, uint32 vertexIndex) => triangles[(int)(vertexIndex / 3)].mV[(int)(vertexIndex % 3)];
+	private static Float3 IndexifyGetFloat3(TriangleList triangles, uint32 vertexIndex) => triangles[(int)(vertexIndex / 3)].mV[(int)(vertexIndex % 3)];
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private static Vec3 sIndexifyGetVec3(TriangleList triangles, uint32 vertexIndex) => Vec3.sLoadFloat3Unsafe(sIndexifyGetFloat3(triangles, vertexIndex));
+	private static Vec3 IndexifyGetVec3(TriangleList triangles, uint32 vertexIndex) => Vec3.LoadFloat3Unsafe(IndexifyGetFloat3(triangles, vertexIndex));
 
-	private static void sIndexifyVerticesBruteForce(TriangleList triangles, ReadOnlySpan<uint32> vertexIndices, ref List<uint32> weldedVertices, float vertexWeldDistance)
+	private static void IndexifyVerticesBruteForce(TriangleList triangles, ReadOnlySpan<uint32> vertexIndices, ref List<uint32> weldedVertices, float vertexWeldDistance)
 	{
 		float weldDistSq = Square(vertexWeldDistance);
 
 		// Compare every vertex
 		for (int v1Idx = 0; v1Idx < vertexIndices.Length; ++v1Idx)
 		{
-			Vec3 v1 = sIndexifyGetVec3(triangles, vertexIndices[v1Idx]);
+			Vec3 v1 = IndexifyGetVec3(triangles, vertexIndices[v1Idx]);
 
 			// with every other vertex...
 			for (int v2Idx = v1Idx + 1; v2Idx < vertexIndices.Length; ++v2Idx)
 			{
-				Vec3 v2 = sIndexifyGetVec3(triangles, vertexIndices[v2Idx]);
+				Vec3 v2 = IndexifyGetVec3(triangles, vertexIndices[v2Idx]);
 
 				// If they're weldable
 				if ((v2 - v1).LengthSq() <= weldDistSq)
@@ -63,20 +63,20 @@ public static partial class JPH
 		}
 	}
 
-	private static void sIndexifyVerticesRecursively(TriangleList triangles, Span<uint32> vertexIndices, Span<uint32> ioScratch, ref List<uint32> weldedVertices, float vertexWeldDistance, uint maxRecursion)
+	private static void IndexifyVerticesRecursively(TriangleList triangles, Span<uint32> vertexIndices, Span<uint32> ioScratch, ref List<uint32> weldedVertices, float vertexWeldDistance, uint maxRecursion)
 	{
 		// Check if we have few enough vertices to do a brute force search
 		// Or if we've recursed too deep (this means we chipped off a few vertices each iteration because all points are very close)
 		if (vertexIndices.Length <= 8 || maxRecursion == 0)
 		{
-			sIndexifyVerticesBruteForce(triangles, vertexIndices, ref weldedVertices, vertexWeldDistance);
+			IndexifyVerticesBruteForce(triangles, vertexIndices, ref weldedVertices, vertexWeldDistance);
 			return;
 		}
 
 		// Calculate bounds
 		AABox bounds = new();
 		for (int v = 0; v < vertexIndices.Length; ++v)
-			bounds.Encapsulate(sIndexifyGetVec3(triangles, vertexIndices[v]));
+			bounds.Encapsulate(IndexifyGetVec3(triangles, vertexIndices[v]));
 
 		// Determine split plane
 		int splitAxis = bounds.GetExtent().GetHighestComponentIndex();
@@ -88,7 +88,7 @@ public static partial class JPH
 		while (vRead < vEnd)
 		{
 			// Calculate distance to plane
-			float distanceToSplitPlane = sIndexifyGetFloat3(triangles, vertexIndices[vRead])[splitAxis] - splitValue;
+			float distanceToSplitPlane = IndexifyGetFloat3(triangles, vertexIndices[vRead])[splitAxis] - splitValue;
 			if (distanceToSplitPlane < -vertexWeldDistance)
 			{
 				// Vertex is on the right side
@@ -113,7 +113,7 @@ public static partial class JPH
 		uint numVerticesOnBothSides = (uint)scratch;
 		if (numVerticesOnBothSides == (uint)vertexIndices.Length)
 		{
-			sIndexifyVerticesBruteForce(triangles, vertexIndices, ref weldedVertices, vertexWeldDistance);
+			IndexifyVerticesBruteForce(triangles, vertexIndices, ref weldedVertices, vertexWeldDistance);
 			return;
 		}
 
@@ -125,8 +125,8 @@ public static partial class JPH
 
 		// Recurse
 		uint max_recursion = maxRecursion - 1;
-		sIndexifyVerticesRecursively(triangles, vertexIndices.Slice(0, (int)(numVerticesLeft + numVerticesOnBothSides)), ioScratch, ref weldedVertices, vertexWeldDistance, max_recursion);
-		sIndexifyVerticesRecursively(triangles, vertexIndices.Slice((int)numVerticesLeft, (int)(numVerticesRight + numVerticesOnBothSides)), ioScratch, ref weldedVertices, vertexWeldDistance, max_recursion);
+		IndexifyVerticesRecursively(triangles, vertexIndices.Slice(0, (int)(numVerticesLeft + numVerticesOnBothSides)), ioScratch, ref weldedVertices, vertexWeldDistance, max_recursion);
+		IndexifyVerticesRecursively(triangles, vertexIndices.Slice((int)numVerticesLeft, (int)(numVerticesRight + numVerticesOnBothSides)), ioScratch, ref weldedVertices, vertexWeldDistance, max_recursion);
 	}
 
 	/// <summary>
@@ -157,7 +157,7 @@ public static partial class JPH
 			scratch.Resize((int)numVertices);
 
 			// Recursively split the vertices
-			sIndexifyVerticesRecursively(inTriangles, CollectionsMarshal.AsSpan(vertexIndices), CollectionsMarshal.AsSpan(scratch), ref weldedVertices, vertexWeldDistance, 32);
+			IndexifyVerticesRecursively(inTriangles, CollectionsMarshal.AsSpan(vertexIndices), CollectionsMarshal.AsSpan(scratch), ref weldedVertices, vertexWeldDistance, 32);
 		}
 
 		// Do a pass to complete the welding, linking each vertex to the vertex it is welded to
@@ -179,7 +179,7 @@ public static partial class JPH
 			{
 				// New vertex
 				weldedVertices[(int)i] = (uint32)vertices.Count;
-				vertices.Add(sIndexifyGetFloat3(inTriangles, i));
+				vertices.Add(IndexifyGetFloat3(inTriangles, i));
 			}
 			else
 			{

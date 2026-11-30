@@ -19,29 +19,29 @@ namespace Nolt;
 public class PhysicsSystem : IDisposable
 {
 	// Colors used for the jobs of the update (file-local statics of the source .cpp)
-	private static readonly Color ColorUpdateBroadPhaseFinalize = Color.sGetDistinctColor(1);
-	private static readonly Color ColorUpdateBroadPhasePrepare = Color.sGetDistinctColor(2);
-	private static readonly Color ColorFindCollisions = Color.sGetDistinctColor(3);
-	private static readonly Color ColorApplyGravity = Color.sGetDistinctColor(4);
-	private static readonly Color ColorSetupVelocityConstraints = Color.sGetDistinctColor(5);
-	private static readonly Color ColorBuildIslandsFromConstraints = Color.sGetDistinctColor(6);
-	private static readonly Color ColorDetermineActiveConstraints = Color.sGetDistinctColor(7);
-	private static readonly Color ColorFinalizeIslands = Color.sGetDistinctColor(8);
-	private static readonly Color ColorContactRemovedCallbacks = Color.sGetDistinctColor(9);
-	private static readonly Color ColorBodySetIslandIndex = Color.sGetDistinctColor(10);
-	private static readonly Color ColorStartNextStep = Color.sGetDistinctColor(11);
-	private static readonly Color ColorSolveVelocityConstraints = Color.sGetDistinctColor(12);
-	private static readonly Color ColorPreIntegrateVelocity = Color.sGetDistinctColor(13);
-	private static readonly Color ColorIntegrateVelocity = Color.sGetDistinctColor(14);
-	private static readonly Color ColorPostIntegrateVelocity = Color.sGetDistinctColor(15);
-	private static readonly Color ColorResolveCCDContacts = Color.sGetDistinctColor(16);
-	private static readonly Color ColorSolvePositionConstraints = Color.sGetDistinctColor(17);
-	private static readonly Color ColorFindCCDContacts = Color.sGetDistinctColor(18);
-	private static readonly Color ColorStepListeners = Color.sGetDistinctColor(19);
-	private static readonly Color ColorSoftBodyPrepare = Color.sGetDistinctColor(20);
-	private static readonly Color ColorSoftBodyCollide = Color.sGetDistinctColor(21);
-	private static readonly Color ColorSoftBodySimulate = Color.sGetDistinctColor(22);
-	private static readonly Color ColorSoftBodyFinalize = Color.sGetDistinctColor(23);
+	private static readonly Color ColorUpdateBroadPhaseFinalize = Color.GetDistinctColor(1);
+	private static readonly Color ColorUpdateBroadPhasePrepare = Color.GetDistinctColor(2);
+	private static readonly Color ColorFindCollisions = Color.GetDistinctColor(3);
+	private static readonly Color ColorApplyGravity = Color.GetDistinctColor(4);
+	private static readonly Color ColorSetupVelocityConstraints = Color.GetDistinctColor(5);
+	private static readonly Color ColorBuildIslandsFromConstraints = Color.GetDistinctColor(6);
+	private static readonly Color ColorDetermineActiveConstraints = Color.GetDistinctColor(7);
+	private static readonly Color ColorFinalizeIslands = Color.GetDistinctColor(8);
+	private static readonly Color ColorContactRemovedCallbacks = Color.GetDistinctColor(9);
+	private static readonly Color ColorBodySetIslandIndex = Color.GetDistinctColor(10);
+	private static readonly Color ColorStartNextStep = Color.GetDistinctColor(11);
+	private static readonly Color ColorSolveVelocityConstraints = Color.GetDistinctColor(12);
+	private static readonly Color ColorPreIntegrateVelocity = Color.GetDistinctColor(13);
+	private static readonly Color ColorIntegrateVelocity = Color.GetDistinctColor(14);
+	private static readonly Color ColorPostIntegrateVelocity = Color.GetDistinctColor(15);
+	private static readonly Color ColorResolveCCDContacts = Color.GetDistinctColor(16);
+	private static readonly Color ColorSolvePositionConstraints = Color.GetDistinctColor(17);
+	private static readonly Color ColorFindCCDContacts = Color.GetDistinctColor(18);
+	private static readonly Color ColorStepListeners = Color.GetDistinctColor(19);
+	private static readonly Color ColorSoftBodyPrepare = Color.GetDistinctColor(20);
+	private static readonly Color ColorSoftBodyCollide = Color.GetDistinctColor(21);
+	private static readonly Color ColorSoftBodySimulate = Color.GetDistinctColor(22);
+	private static readonly Color ColorSoftBodyFinalize = Color.GetDistinctColor(23);
 
 	// #define BROAD_PHASE BroadPhaseBruteForce
 	// #define BROAD_PHASE BroadPhaseQuadTree (expanded inline at its use)
@@ -189,14 +189,14 @@ public class PhysicsSystem : IDisposable
 	public void SetSimCollideBodyVsBody(SimCollideBodyVsBody bodyVsBody)
 	{
 		_simCollideBodyVsBody = bodyVsBody;
-		_simCollideBodyVsBodyIsDefault = bodyVsBody == sDefaultSimCollideBodyVsBody; // Port: see ProcessBodyPair
+		_simCollideBodyVsBodyIsDefault = bodyVsBody == DefaultSimCollideBodyVsBody; // Port: see ProcessBodyPair
 	}
 	public SimCollideBodyVsBody GetSimCollideBodyVsBody() => _simCollideBodyVsBody;
 
 	/// <summary>
 	/// Advanced use only: Default function that is used to collide two bodies during simulation.
 	/// </summary>
-	public static void sDefaultSimCollideBodyVsBody(Body body1, Body body2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, ref CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
+	public static void DefaultSimCollideBodyVsBody(Body body1, Body body2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, ref CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		SubShapeIDCreator part1 = new(), part2 = new();
 
@@ -204,13 +204,13 @@ public class PhysicsSystem : IDisposable
 		{
 			// Collide with enhanced internal edge removal
 			collideShapeSettings.mActiveEdgeMode = EActiveEdgeMode.CollideWithAll;
-			InternalEdgeRemovingCollector.sCollideShapeVsShape(body1.GetShape(), body2.GetShape(), Vec3.sOne(), Vec3.sOne(), centerOfMassTransform1, centerOfMassTransform2, part1, part2, collideShapeSettings, ref collector, shapeFilter
+			InternalEdgeRemovingCollector.CollideShapeVsShape(body1.GetShape(), body2.GetShape(), Vec3.One(), Vec3.One(), centerOfMassTransform1, centerOfMassTransform2, part1, part2, collideShapeSettings, ref collector, shapeFilter
 			);
 		}
 		else
 		{
 			// Regular collide
-			CollisionDispatch.sCollideShapeVsShape(body1.GetShape(), body2.GetShape(), Vec3.sOne(), Vec3.sOne(), centerOfMassTransform1, centerOfMassTransform2, part1, part2, collideShapeSettings, collector, shapeFilter);
+			CollisionDispatch.CollideShapeVsShape(body1.GetShape(), body2.GetShape(), Vec3.One(), Vec3.One(), centerOfMassTransform1, centerOfMassTransform2, part1, part2, collideShapeSettings, collector, shapeFilter);
 		}
 	}
 
@@ -496,7 +496,7 @@ public class PhysicsSystem : IDisposable
 						ref PhysicsUpdateContext.Step step = ref CollectionsMarshal.AsSpan(context.mSteps)[stepIndex];
 						context.mPhysicsSystem.JobApplyGravity(context, ref step);
 
-						JobHandle.sRemoveDependencies(ref step.mFindCollisions);
+						JobHandle.RemoveDependencies(ref step.mFindCollisions);
 					},
 					step.mApplyGravity.AsSpan(),
 					(uint)(numStepListenerJobs > 0 ? numStepListenerJobs : previousStepDependencyCount)); // depends on: step listeners (or previous step if no step listeners)
@@ -508,7 +508,7 @@ public class PhysicsSystem : IDisposable
 						ref PhysicsUpdateContext.Step step = ref CollectionsMarshal.AsSpan(context.mSteps)[stepIndex];
 						context.mPhysicsSystem.JobSetupVelocityConstraints(context.mStepDeltaTime, ref step);
 
-						JobHandle.sRemoveDependencies(ref step.mSolveVelocityConstraints);
+						JobHandle.RemoveDependencies(ref step.mSolveVelocityConstraints);
 					},
 					step.mSetupVelocityConstraints.AsSpan(),
 					(uint)(numDetermineActiveConstraintsJobs + 1)); // depends on: determine active constraints, finish building jobs
@@ -533,8 +533,8 @@ public class PhysicsSystem : IDisposable
 						step.mBuildIslandsFromConstraints.RemoveDependency();
 
 						// Kick these jobs last as they will use up all CPU cores leaving no space for the previous job, we prefer setup velocity constraints to finish first so we kick it first
-						JobHandle.sRemoveDependencies(ref step.mSetupVelocityConstraints);
-						JobHandle.sRemoveDependencies(ref step.mFindCollisions);
+						JobHandle.RemoveDependencies(ref step.mSetupVelocityConstraints);
+						JobHandle.RemoveDependencies(ref step.mFindCollisions);
 					},
 					step.mDetermineActiveConstraints.AsSpan(),
 					(uint)(numStepListenerJobs > 0 ? numStepListenerJobs : previousStepDependencyCount)); // depends on: step listeners (or previous step if no step listeners)
@@ -548,8 +548,8 @@ public class PhysicsSystem : IDisposable
 						context.mPhysicsSystem.JobStepListeners(ref step);
 
 						// Kick apply gravity and determine active constraint jobs
-						JobHandle.sRemoveDependencies(ref step.mApplyGravity);
-						JobHandle.sRemoveDependencies(ref step.mDetermineActiveConstraints);
+						JobHandle.RemoveDependencies(ref step.mApplyGravity);
+						JobHandle.RemoveDependencies(ref step.mDetermineActiveConstraints);
 					},
 					step.mStepListeners.AsSpan(),
 					(uint)previousStepDependencyCount);
@@ -567,7 +567,7 @@ public class PhysicsSystem : IDisposable
 
 						context.mPhysicsSystem.JobFinalizeIslands(context);
 
-						JobHandle.sRemoveDependencies(ref step.mSolveVelocityConstraints);
+						JobHandle.RemoveDependencies(ref step.mSolveVelocityConstraints);
 						step.mBodySetIslandIndex.RemoveDependency();
 					}, (uint)(numFindCollisionsJobs + 2)); // depends on: find collisions, build islands from constraints, finish building jobs
 
@@ -592,7 +592,7 @@ public class PhysicsSystem : IDisposable
 						ref PhysicsUpdateContext.Step step = ref CollectionsMarshal.AsSpan(context.mSteps)[stepIndex];
 						context.mPhysicsSystem.JobBodySetIslandIndex();
 
-						JobHandle.sRemoveDependencies(ref step.mSolvePositionConstraints);
+						JobHandle.RemoveDependencies(ref step.mSolvePositionConstraints);
 					}, 2); // depends on: finalize islands, finish building jobs
 
 				// Job to start the next collision step
@@ -629,13 +629,13 @@ public class PhysicsSystem : IDisposable
 							if (nextStep.mStepListeners.Count == 0)
 							{
 								// Kick the gravity and active constraints jobs immediately
-								JobHandle.sRemoveDependencies(ref nextStep.mApplyGravity);
-								JobHandle.sRemoveDependencies(ref nextStep.mDetermineActiveConstraints);
+								JobHandle.RemoveDependencies(ref nextStep.mApplyGravity);
+								JobHandle.RemoveDependencies(ref nextStep.mDetermineActiveConstraints);
 							}
 							else
 							{
 								// Kick the step listeners job first
-								JobHandle.sRemoveDependencies(ref nextStep.mStepListeners);
+								JobHandle.RemoveDependencies(ref nextStep.mStepListeners);
 							}
 						}, 3); // depends on: update soft bodies, contact removed callbacks, finish building the previous step
 				}
@@ -653,8 +653,8 @@ public class PhysicsSystem : IDisposable
 					(uint)(numSetupVelocityConstraintsJobs + 2)); // depends on: finalize islands, setup velocity constraints, finish building jobs.
 
 				// We prefer setup velocity constraints to finish first so we kick it first
-				JobHandle.sRemoveDependencies(ref step.mSetupVelocityConstraints);
-				JobHandle.sRemoveDependencies(ref step.mFindCollisions);
+				JobHandle.RemoveDependencies(ref step.mSetupVelocityConstraints);
+				JobHandle.RemoveDependencies(ref step.mFindCollisions);
 
 				// Finalize islands is a dependency on find collisions so it can go last
 				step.mFinalizeIslands.RemoveDependency();
@@ -665,12 +665,12 @@ public class PhysicsSystem : IDisposable
 						ref PhysicsUpdateContext.Step step = ref CollectionsMarshal.AsSpan(context.mSteps)[stepIndex];
 						context.mPhysicsSystem.JobPreIntegrateVelocity(context, ref step);
 
-						JobHandle.sRemoveDependencies(ref step.mIntegrateVelocity);
+						JobHandle.RemoveDependencies(ref step.mIntegrateVelocity);
 					}, (uint)(2 + maxConcurrency)); // depends on: broadphase update finalize, solve velocity constraints, finish building jobs.
 
 				// Unblock previous jobs
 				step.mUpdateBroadphaseFinalize.RemoveDependency();
-				JobHandle.sRemoveDependencies(ref step.mSolveVelocityConstraints);
+				JobHandle.RemoveDependencies(ref step.mSolveVelocityConstraints);
 
 				// This job will update the positions of all active bodies
 				step.mIntegrateVelocity.resize(numIntegrateVelocityJobs);
@@ -697,7 +697,7 @@ public class PhysicsSystem : IDisposable
 					}, (uint)(numIntegrateVelocityJobs + 1)); // depends on: integrate velocity, finish building jobs
 
 				// Unblock previous jobs
-				JobHandle.sRemoveDependencies(ref step.mIntegrateVelocity);
+				JobHandle.RemoveDependencies(ref step.mIntegrateVelocity);
 
 				// This job will update the positions and velocities for all bodies that need continuous collision detection
 				step.mResolveCCDContacts = jobSystem.CreateJob("ResolveCCDContacts", ColorResolveCCDContacts, () =>
@@ -705,7 +705,7 @@ public class PhysicsSystem : IDisposable
 						ref PhysicsUpdateContext.Step step = ref CollectionsMarshal.AsSpan(context.mSteps)[stepIndex];
 						context.mPhysicsSystem.JobResolveCCDContacts(context, ref step);
 
-						JobHandle.sRemoveDependencies(ref step.mSolvePositionConstraints);
+						JobHandle.RemoveDependencies(ref step.mSolvePositionConstraints);
 					}, 2); // depends on: integrate velocities, detect ccd contacts (added dynamically), finish building jobs.
 
 				// Unblock previous job
@@ -737,7 +737,7 @@ public class PhysicsSystem : IDisposable
 					}, (uint)maxConcurrency); // depends on: solve position constraints.
 
 				// Unblock previous jobs
-				JobHandle.sRemoveDependencies(ref step.mSolvePositionConstraints);
+				JobHandle.RemoveDependencies(ref step.mSolvePositionConstraints);
 			}
 		}
 
@@ -890,7 +890,7 @@ public class PhysicsSystem : IDisposable
 			{
 				List<BodyID> bodies = new();
 				foreach (Body? b in _bodyManager.GetBodies())
-					if (BodyManager.sIsValidBodyPointer(b) && b.IsInBroadPhase())
+					if (BodyManager.IsValidBodyPointer(b) && b.IsInBroadPhase())
 						bodies.Add(b.GetID());
 				if (bodies.Count != 0)
 					_broadPhase.NotifyBodiesAABBChanged(CollectionsMarshal.AsSpan(bodies));
@@ -1061,7 +1061,7 @@ public class PhysicsSystem : IDisposable
 	// using CCDBody = PhysicsUpdateContext::Step::CCDBody;
 
 	// Not in the source: the source holds a pointer to a Step. A Step is a struct kind that lives in PhysicsUpdateContext.mSteps and cannot be held by a lambda or a class, so those hold the context and this index and bind the Step again with CollectionsMarshal.AsSpan(context.mSteps)[index]
-	private static int sGetStepIndex(PhysicsUpdateContext context, ref PhysicsUpdateContext.Step step)
+	private static int GetStepIndex(PhysicsUpdateContext context, ref PhysicsUpdateContext.Step step)
 	{
 		int index = (int)(Unsafe.ByteOffset(ref MemoryMarshal.GetReference(CollectionsMarshal.AsSpan(context.mSteps)), ref step) / Unsafe.SizeOf<PhysicsUpdateContext.Step>());
 		JPH.Assert(index >= 0 && index < context.mSteps.Count);
@@ -1201,7 +1201,7 @@ public class PhysicsSystem : IDisposable
 			if (constraintIdx >= numConstraints)
 				break;
 
-			ConstraintManager.sSetupVelocityConstraints(new Span<Constraint>(step.mContext.mActiveConstraints, (int)constraintIdx, (int)((numConstraints - constraintIdx) < (uint32)SetupVelocityConstraintsBatchSize ? (numConstraints - constraintIdx) : (uint32)SetupVelocityConstraintsBatchSize)), deltaTime);
+			ConstraintManager.SetupVelocityConstraints(new Span<Constraint>(step.mContext.mActiveConstraints, (int)constraintIdx, (int)((numConstraints - constraintIdx) < (uint32)SetupVelocityConstraintsBatchSize ? (numConstraints - constraintIdx) : (uint32)SetupVelocityConstraintsBatchSize)), deltaTime);
 		}
 	}
 
@@ -1219,11 +1219,11 @@ public class PhysicsSystem : IDisposable
 		_islandBuilder.PrepareNonContactConstraints(Volatile.Read(ref step.mNumActiveConstraints), context.mTempAllocator);
 
 		// Build the islands
-		ConstraintManager.sBuildIslands(new Span<Constraint>(step.mContext.mActiveConstraints, 0, (int)(uint32)Volatile.Read(ref step.mNumActiveConstraints)), ref _islandBuilder, _bodyManager);
+		ConstraintManager.BuildIslands(new Span<Constraint>(step.mContext.mActiveConstraints, 0, (int)(uint32)Volatile.Read(ref step.mNumActiveConstraints)), ref _islandBuilder, _bodyManager);
 	}
 
 
-	private static void sFinalizeContactAllocator(ref PhysicsUpdateContext.Step step, ContactConstraintManager.ContactAllocator allocator)
+	private static void FinalizeContactAllocator(ref PhysicsUpdateContext.Step step, ContactConstraintManager.ContactAllocator allocator)
 	{
 		// Atomically accumulate the number of found manifolds and body pairs
 		Interlocked.Add(ref step.mNumBodyPairs, allocator.mNumBodyPairs);
@@ -1326,7 +1326,7 @@ public class PhysicsSystem : IDisposable
 				if (PortAtomic.CompareExchange(ref step.mActiveBodyReadIdx, ref activeBodiesReadIdx, activeBodiesReadIdxEnd))
 				{
 					// Port: the source constructs this callback on the stack for every batch; its arguments do not change within the job, so one object serves all batches of this job
-					addPair ??= new JobFindCollisions_MyBodyPairCallback(step.mContext, sGetStepIndex(step.mContext, ref step), contactAllocator, jobIndex);
+					addPair ??= new JobFindCollisions_MyBodyPairCallback(step.mContext, GetStepIndex(step.mContext, ref step), contactAllocator, jobIndex);
 
 					// Copy active bodies to temporary array, broadphase will reorder them
 					uint32 batchSize = activeBodiesReadIdxEnd - activeBodiesReadIdx;
@@ -1364,7 +1364,7 @@ public class PhysicsSystem : IDisposable
 						if (readQueueIdx == firstReadQueueIdx)
 						{
 							// Collect information from the contact allocator and accumulate it in the step.
-							sFinalizeContactAllocator(ref step, contactAllocator);
+							FinalizeContactAllocator(ref step, contactAllocator);
 
 							// Mark this job as inactive
 							Interlocked.And(ref step.mActiveFindCollisionJobs, ~(uint32)(1 << jobIndex));
@@ -1462,13 +1462,13 @@ public class PhysicsSystem : IDisposable
 						{
 							// Iteration 0 is used to warm start the batch (we added 1 to the number of iterations in LargeIslandSplitter::SplitIsland)
 							DummyCalculateSolverSteps dummy = new();
-							ConstraintManager.sWarmStartVelocityConstraints(activeConstraints, constraints, warmStartImpulseRatio, ref dummy);
+							ConstraintManager.WarmStartVelocityConstraints(activeConstraints, constraints, warmStartImpulseRatio, ref dummy);
 							_contactManager.WarmStartVelocityConstraints(contacts, warmStartImpulseRatio, ref dummy);
 						}
 						else
 						{
 							// Solve velocity constraints
-							ConstraintManager.sSolveVelocityConstraints(activeConstraints, constraints, deltaTime);
+							ConstraintManager.SolveVelocityConstraints(activeConstraints, constraints, deltaTime);
 							_contactManager.SolveVelocityConstraints(contacts);
 						}
 
@@ -1537,7 +1537,7 @@ public class PhysicsSystem : IDisposable
 				_contactManager.ConstraintIdxToConstraintOffset(contacts);
 
 				// Sort constraints to give a deterministic simulation
-				ConstraintManager.sSortConstraints(activeConstraints, constraints);
+				ConstraintManager.SortConstraints(activeConstraints, constraints);
 
 				// Sort contacts to give a deterministic simulation
 				_contactManager.SortContacts(contacts);
@@ -1549,7 +1549,7 @@ public class PhysicsSystem : IDisposable
 				{
 
 					// We didn't create a split, just run the solver now for this entire island. Begin by warm starting.
-					ConstraintManager.sWarmStartVelocityConstraints(activeConstraints, constraints, warmStartImpulseRatio, ref stepsCalculator);
+					ConstraintManager.WarmStartVelocityConstraints(activeConstraints, constraints, warmStartImpulseRatio, ref stepsCalculator);
 					_contactManager.WarmStartVelocityConstraints(contacts, warmStartImpulseRatio, ref stepsCalculator);
 					stepsCalculator.Finalize();
 
@@ -1559,7 +1559,7 @@ public class PhysicsSystem : IDisposable
 					// Solve velocity constraints
 					for (uint velocityStep = 0; velocityStep < stepsCalculator.GetNumVelocitySteps(); ++velocityStep)
 					{
-						bool appliedImpulse = ConstraintManager.sSolveVelocityConstraints(activeConstraints, constraints, deltaTime);
+						bool appliedImpulse = ConstraintManager.SolveVelocityConstraints(activeConstraints, constraints, deltaTime);
 						appliedImpulse |= _contactManager.SolveVelocityConstraints(contacts);
 						if (!appliedImpulse)
 							break;
@@ -1724,7 +1724,7 @@ public class PhysicsSystem : IDisposable
 			step.mResolveCCDContacts.AddDependency(numContinuousCollisionJobs);
 			step.mContactRemovedCallbacks.AddDependency(numContinuousCollisionJobs - 1); // Already had 1 dependency
 			// ioStep is a ref parameter and cannot be captured by the lambda below, so the lambda binds it again from its index in the context
-			int stepIndex = sGetStepIndex(context, ref step);
+			int stepIndex = GetStepIndex(context, ref step);
 			for (int i = 0; i < numContinuousCollisionJobs; ++i)
 			{
 				JobHandle job = context.mJobSystem.CreateJob("FindCCDContacts", ColorFindCCDContacts, () =>
@@ -1741,18 +1741,18 @@ public class PhysicsSystem : IDisposable
 	}
 
 	// Helper function to calculate the motion of a body during this CCD step
-	private static Vec3 sCalculateBodyMotion(Body body, float deltaTime)
+	private static Vec3 CalculateBodyMotion(Body body, float deltaTime)
 	{
 		// If the body is linear casting, the body has not yet moved so we need to calculate its motion
 		if (body.IsDynamic() && body.GetMotionProperties().GetMotionQuality() == EMotionQuality.LinearCast)
 			return deltaTime * body.GetLinearVelocity();
 
 		// Body has already moved, so we don't need to correct for anything
-		return Vec3.sZero();
+		return Vec3.Zero();
 	}
 
 	// Helper function that finds the CCD body corresponding to a body (if it exists)
-	private static unsafe PhysicsUpdateContext.Step.CCDBody* sGetCCDBody(Body body, ref PhysicsUpdateContext.Step step)
+	private static unsafe PhysicsUpdateContext.Step.CCDBody* GetCCDBody(Body body, ref PhysicsUpdateContext.Step step)
 	{
 		// Only rigid bodies can have a CCD body
 		if (!body.IsRigidBody())
@@ -1895,7 +1895,7 @@ public class PhysicsSystem : IDisposable
 						*_result = result;
 
 						// Result was assuming body 2 is not moving, but it is, so we need to correct for it
-						Vec3 movement2 = fraction * sCalculateBodyMotion(body2, _deltaTime);
+						Vec3 movement2 = fraction * CalculateBodyMotion(body2, _deltaTime);
 						if (!movement2.IsNearZero())
 						{
 							_result->mContactPointOn1 += movement2;
@@ -1971,7 +1971,7 @@ public class PhysicsSystem : IDisposable
 			// Avoid treating duplicates, if both bodies are doing CCD then only consider collision if body ID < other body ID
 			Body body2 = mBodyManager.GetBody(result.mBodyID);
 			ref PhysicsUpdateContext.Step step = ref CollectionsMarshal.AsSpan(mContext.mSteps)[mStepIndex];
-			PhysicsUpdateContext.Step.CCDBody* ccdBody2 = sGetCCDBody(body2, ref step);
+			PhysicsUpdateContext.Step.CCDBody* ccdBody2 = GetCCDBody(body2, ref step);
 			if (ccdBody2 != null && mCCDBody->mBodyID1 > ccdBody2->mBodyID1)
 				return;
 
@@ -1984,7 +1984,7 @@ public class PhysicsSystem : IDisposable
 				return;
 
 			// Get relative movement of these two bodies
-			Vec3 direction = mShapeCast.mDirection - sCalculateBodyMotion(body2, mDeltaTime);
+			Vec3 direction = mShapeCast.mDirection - CalculateBodyMotion(body2, mDeltaTime);
 
 			// Test if the remaining movement is less than our movement threshold
 			if (direction.LengthSq() < mCCDBody->mLinearCastThresholdSq)
@@ -2055,7 +2055,7 @@ public class PhysicsSystem : IDisposable
 		JobFindCCDContacts_CCDNarrowPhaseCollector? npCollector = null;
 		SimShapeFilterWrapper? shapeFilter = null;
 		JobFindCCDContacts_CCDBroadPhaseCollector? bpCollector = null;
-		int stepIndex = sGetStepIndex(context, ref step);
+		int stepIndex = GetStepIndex(context, ref step);
 
 		for (;;)
 		{
@@ -2075,9 +2075,9 @@ public class PhysicsSystem : IDisposable
 			if (DrawMotionQualityLinearCast)
 			{
 				RMat44 com = body.GetCenterOfMassTransform();
-				body.GetShape().Draw(DebugRenderer.Instance, com, Vec3.sOne(), Color.Green, false, true);
+				body.GetShape().Draw(DebugRenderer.Instance, com, Vec3.One(), Color.Green, false, true);
 				DebugRenderer.Instance.DrawArrow(com.GetTranslation(), com.GetTranslation() + ccdBody->mDeltaPosition, Color.Green, 0.1f);
-				body.GetShape().Draw(DebugRenderer.Instance, com.PostTranslated(ccdBody->mDeltaPosition), Vec3.sOne(), Color.Red, false, true);
+				body.GetShape().Draw(DebugRenderer.Instance, com.PostTranslated(ccdBody->mDeltaPosition), Vec3.One(), Color.Red, false, true);
 			}
 		#endif // JPH_DEBUG_RENDERER
 
@@ -2095,7 +2095,7 @@ public class PhysicsSystem : IDisposable
 
 
 			// Check if we collide with any other body. Note that we use the non-locking interface as we know the broadphase cannot be modified at this point.
-			RShapeCast shapeCast = new(body.GetShape(), Vec3.sOne(), body.GetCenterOfMassTransform(), ccdBody->mDeltaPosition);
+			RShapeCast shapeCast = new(body.GetShape(), Vec3.One(), body.GetCenterOfMassTransform(), ccdBody->mDeltaPosition);
 			if (bpCollector == null)
 				bpCollector = new JobFindCCDContacts_CCDBroadPhaseCollector(ccdBody, body, shapeCast, &settings, shapeFilter, npCollector, _bodyManager, context, stepIndex, context.mStepDeltaTime);
 			else
@@ -2143,7 +2143,7 @@ public class PhysicsSystem : IDisposable
 					// Calculate the average position from the manifold (this will result in the same impulse applied as when we apply impulses to all contact points)
 					if (manifold.mRelativeContactPointsOn2.size() > 1)
 					{
-						Vec3 averageContactPoint = Vec3.sZero();
+						Vec3 averageContactPoint = Vec3.Zero();
 						foreach (Vec3 v in manifold.mRelativeContactPointsOn2.AsSpan())
 							averageContactPoint += v;
 						averageContactPoint /= (float)manifold.mRelativeContactPointsOn2.size();
@@ -2156,16 +2156,16 @@ public class PhysicsSystem : IDisposable
 		}
 
 		// Collect information from the contact allocator and accumulate it in the step.
-		sFinalizeContactAllocator(ref step, contactAllocator);
+		FinalizeContactAllocator(ref step, contactAllocator);
 	}
 
 	// Function-local static of JobResolveCCDContacts (using DispatchFunc = void (*)(Body &, float, Mat44Arg, Vec3Arg, Body &, Vec3Arg, Vec3Arg, float, Vec3Arg, const ContactSettings &);)
 	private delegate void JobResolveCCDContacts_DispatchFunc(Body body1, float invM1, Mat44Arg invI1, Vec3Arg r1PlusU, Body body2, Vec3Arg r2, Vec3Arg contactNormal, float normalVelocityBias, Vec3Arg frictionDirection, in ContactSettings contactSettings);
 
 	private static readonly JobResolveCCDContacts_DispatchFunc[] JobResolveCCDContacts_table = [
-		(Body body1, float invM1, Mat44Arg invI1, Vec3Arg r1PlusU, Body body2, Vec3Arg r2, Vec3Arg contactNormal, float normalVelocityBias, Vec3Arg frictionDirection, in ContactSettings contactSettings) => sSolveCCDContact(body1, invM1, invI1, r1PlusU, body2, r2, contactNormal, normalVelocityBias, frictionDirection, contactSettings, EMotionType.Static),
-		(Body body1, float invM1, Mat44Arg invI1, Vec3Arg r1PlusU, Body body2, Vec3Arg r2, Vec3Arg contactNormal, float normalVelocityBias, Vec3Arg frictionDirection, in ContactSettings contactSettings) => sSolveCCDContact(body1, invM1, invI1, r1PlusU, body2, r2, contactNormal, normalVelocityBias, frictionDirection, contactSettings, EMotionType.Kinematic),
-		(Body body1, float invM1, Mat44Arg invI1, Vec3Arg r1PlusU, Body body2, Vec3Arg r2, Vec3Arg contactNormal, float normalVelocityBias, Vec3Arg frictionDirection, in ContactSettings contactSettings) => sSolveCCDContact(body1, invM1, invI1, r1PlusU, body2, r2, contactNormal, normalVelocityBias, frictionDirection, contactSettings, EMotionType.Dynamic)
+		(Body body1, float invM1, Mat44Arg invI1, Vec3Arg r1PlusU, Body body2, Vec3Arg r2, Vec3Arg contactNormal, float normalVelocityBias, Vec3Arg frictionDirection, in ContactSettings contactSettings) => SolveCCDContact(body1, invM1, invI1, r1PlusU, body2, r2, contactNormal, normalVelocityBias, frictionDirection, contactSettings, EMotionType.Static),
+		(Body body1, float invM1, Mat44Arg invI1, Vec3Arg r1PlusU, Body body2, Vec3Arg r2, Vec3Arg contactNormal, float normalVelocityBias, Vec3Arg frictionDirection, in ContactSettings contactSettings) => SolveCCDContact(body1, invM1, invI1, r1PlusU, body2, r2, contactNormal, normalVelocityBias, frictionDirection, contactSettings, EMotionType.Kinematic),
+		(Body body1, float invM1, Mat44Arg invI1, Vec3Arg r1PlusU, Body body2, Vec3Arg r2, Vec3Arg contactNormal, float normalVelocityBias, Vec3Arg frictionDirection, in ContactSettings contactSettings) => SolveCCDContact(body1, invM1, invI1, r1PlusU, body2, r2, contactNormal, normalVelocityBias, frictionDirection, contactSettings, EMotionType.Dynamic)
 	];
 
 	private const int JobResolveCCDContacts_cBodiesBatch = 64;
@@ -2222,7 +2222,7 @@ public class PhysicsSystem : IDisposable
 						Body body2 = _bodyManager.GetBody(ccdBody->mBodyID2);
 
 						// Determine if the other body has a CCD body
-						PhysicsUpdateContext.Step.CCDBody* ccdBody2 = sGetCCDBody(body2, ref step);
+						PhysicsUpdateContext.Step.CCDBody* ccdBody2 = GetCCDBody(body2, ref step);
 						if (ccdBody2 != null)
 						{
 							JPH.Assert(ccdBody2->mBodyID2 != ccdBody->mBodyID1, "If we collided with another body, that other body should have ignored collisions with us!");
@@ -2335,7 +2335,7 @@ public class PhysicsSystem : IDisposable
 								{
 									BodyID bodyId = ccdBody->mBodyID1;
 									Vec3 localNormal = invBody2Transform.Multiply3x3(ccdBody->mContactNormal);
-									Plane contactPlane = Plane.sFromPointAndNormal(localContact, localNormal);
+									Plane contactPlane = Plane.FromPointAndNormal(localContact, localNormal);
 									vtx0.MarkCCDContact(bodyId, contactPlane);
 									vtx1.MarkCCDContact(bodyId, contactPlane);
 									vtx2.MarkCCDContact(bodyId, contactPlane);
@@ -2360,11 +2360,11 @@ public class PhysicsSystem : IDisposable
 							{
 								// Draw the collision location
 								RMat44 collisionTransform = body1.GetCenterOfMassTransform().PostTranslated(ccdBody->mFraction * ccdBody->mDeltaPosition);
-								body1.GetShape().Draw(DebugRenderer.Instance, collisionTransform, Vec3.sOne(), Color.Yellow, false, true);
+								body1.GetShape().Draw(DebugRenderer.Instance, collisionTransform, Vec3.One(), Color.Yellow, false, true);
 
 								// Draw the collision location + slop
 								RMat44 collisionTransformPlusSlop = body1.GetCenterOfMassTransform().PostTranslated(ccdBody->mFractionPlusSlop * ccdBody->mDeltaPosition);
-								body1.GetShape().Draw(DebugRenderer.Instance, collisionTransformPlusSlop, Vec3.sOne(), Color.Orange, false, true);
+								body1.GetShape().Draw(DebugRenderer.Instance, collisionTransformPlusSlop, Vec3.One(), Color.Orange, false, true);
 
 								// Draw contact normal
 								DebugRenderer.Instance.DrawArrow(ccdBody->mContactPointOn2, ccdBody->mContactPointOn2 - ccdBody->mContactNormal, Color.Yellow, 0.1f);
@@ -2454,7 +2454,7 @@ public class PhysicsSystem : IDisposable
 							Span<uint32> contacts = new(contactsBegin, (int)(contactsEnd - contactsBegin));
 
 							// Solve the batch
-							ConstraintManager.sSolvePositionConstraints(activeConstraints, constraints, deltaTime, baumgarte);
+							ConstraintManager.SolvePositionConstraints(activeConstraints, constraints, deltaTime, baumgarte);
 							_contactManager.SolvePositionConstraints(contacts);
 
 							// Mark the batch as processed
@@ -2514,7 +2514,7 @@ public class PhysicsSystem : IDisposable
 						uint numPositionSteps = _islandBuilder.GetNumPositionSteps(islandIdx);
 						for (uint positionStep = 0; positionStep < numPositionSteps; ++positionStep)
 						{
-							bool appliedImpulse = ConstraintManager.sSolvePositionConstraints(activeConstraints, constraints, deltaTime, baumgarte);
+							bool appliedImpulse = ConstraintManager.SolvePositionConstraints(activeConstraints, constraints, deltaTime, baumgarte);
 							appliedImpulse |= _contactManager.SolvePositionConstraints(contacts);
 							if (!appliedImpulse)
 								break;
@@ -2590,7 +2590,7 @@ public class PhysicsSystem : IDisposable
 		int numSoftBodyJobs = context.GetMaxConcurrency();
 
 		// ioStep is a ref parameter and cannot be captured by the lambdas below, so each lambda binds it again from its index in the context
-		int stepIndex = sGetStepIndex(context, ref step);
+		int stepIndex = GetStepIndex(context, ref step);
 
 		// Create finalize job
 		step.mSoftBodyFinalize = context.mJobSystem.CreateJob("SoftBodyFinalize", ColorSoftBodyFinalize, () =>
@@ -2796,7 +2796,7 @@ public class PhysicsSystem : IDisposable
 				// Start the job
 				// ioStep is a ref parameter and cannot be captured by the lambda below, so the lambda binds it again from its index in the context
 				PhysicsUpdateContext stepContext = step.mContext;
-				int stepIndex = sGetStepIndex(stepContext, ref step);
+				int stepIndex = GetStepIndex(stepContext, ref step);
 				JobHandle job = step.mContext.mJobSystem.CreateJob("FindCollisions", ColorFindCollisions, () =>
 					{
 						ref PhysicsUpdateContext.Step ioStep = ref CollectionsMarshal.AsSpan(stepContext.mSteps)[stepIndex];
@@ -2972,13 +2972,13 @@ public class PhysicsSystem : IDisposable
 					// Replace the manifold
 					// Perf: every field of the aggregate is assigned in place; the contact point arrays are set to size 0 without clearing
 					// their (unmanaged) storage, as the C++ { } does. A temporary would be zeroed and copied (2 KB each way).
-					sInitManifold(ref mManifolds[manifold], mBody1.GetCenterOfMassPosition(), worldSpaceNormal, result.mPenetrationDepth, result.mSubShapeID1, result.mSubShapeID2);
+					InitManifold(ref mManifolds[manifold], mBody1.GetCenterOfMassPosition(), worldSpaceNormal, result.mPenetrationDepth, result.mSubShapeID1, result.mSubShapeID2);
 				}
 				else
 				{
 					// Not full, create new manifold
 					// Perf: constructed in place in the new slot, see sInitManifold
-					sInitManifold(ref mManifolds.emplace_back_uninitialized(), mBody1.GetCenterOfMassPosition(), worldSpaceNormal, result.mPenetrationDepth, result.mSubShapeID1, result.mSubShapeID2);
+					InitManifold(ref mManifolds.emplace_back_uninitialized(), mBody1.GetCenterOfMassPosition(), worldSpaceNormal, result.mPenetrationDepth, result.mSubShapeID1, result.mSubShapeID2);
 					manifold = (int)mManifolds.size() - 1;
 				}
 			}
@@ -3002,7 +3002,7 @@ public class PhysicsSystem : IDisposable
 
 		// Perf: assigns every field of { { inBaseOffset, inNormal, inPenetrationDepth, inSubShapeID1, inSubShapeID2, { }, { } }, inNormal }
 		// in place. MyManifold is unmanaged and every field is written, only the contact point storage above size 0 stays uninitialised.
-		private static void sInitManifold(ref ProcessBodyPair_MyManifold manifold, RVec3 baseOffset, Vec3 normal, float penetrationDepth, SubShapeID subShapeID1, SubShapeID subShapeID2)
+		private static void InitManifold(ref ProcessBodyPair_MyManifold manifold, RVec3 baseOffset, Vec3 normal, float penetrationDepth, SubShapeID subShapeID1, SubShapeID subShapeID2)
 		{
 			manifold.mBaseOffset = baseOffset;
 			manifold.mWorldSpaceNormal = normal;
@@ -3249,7 +3249,7 @@ public class PhysicsSystem : IDisposable
 
 			// Get transforms relative to body1
 			RVec3 offset = body1.GetCenterOfMassPosition();
-			Mat44 transform1 = Mat44.sRotation(body1.GetRotation());
+			Mat44 transform1 = Mat44.Rotation(body1.GetRotation());
 			Mat44 transform2 = body2.GetCenterOfMassTransform().PostTranslated(-offset).ToMat44();
 
 			if (_physicsSettings.mUseManifoldReduction				// Check global flag
@@ -3263,7 +3263,7 @@ public class PhysicsSystem : IDisposable
 				// Perform collision detection between the two shapes
 				// Perf: the C++ std::function holds the default function and the call is cheap; a C# delegate to a static method goes through a thunk, so call the default directly
 				if (_simCollideBodyVsBodyIsDefault)
-					sDefaultSimCollideBodyVsBody(body1, body2, transform1, transform2, ref settings, collector, shapeFilter.GetFilter());
+					DefaultSimCollideBodyVsBody(body1, body2, transform1, transform2, ref settings, collector, shapeFilter.GetFilter());
 				else
 					_simCollideBodyVsBody(body1, body2, transform1, transform2, ref settings, collector, shapeFilter.GetFilter());
 
@@ -3304,7 +3304,7 @@ public class PhysicsSystem : IDisposable
 				// Perform collision detection between the two shapes
 				// Perf: the C++ std::function holds the default function and the call is cheap; a C# delegate to a static method goes through a thunk, so call the default directly
 				if (_simCollideBodyVsBodyIsDefault)
-					sDefaultSimCollideBodyVsBody(body1, body2, transform1, transform2, ref settings, collector, shapeFilter.GetFilter());
+					DefaultSimCollideBodyVsBody(body1, body2, transform1, transform2, ref settings, collector, shapeFilter.GetFilter());
 				else
 					_simCollideBodyVsBody(body1, body2, transform1, transform2, ref settings, collector, shapeFilter.GetFilter());
 			}
@@ -3424,7 +3424,7 @@ public class PhysicsSystem : IDisposable
 	/// <summary>
 	/// Helper function that solves the velocity of a CCD contact
 	/// </summary>
-	private static void sSolveCCDContact(Body body1, float invM1, Mat44Arg invI1, Vec3Arg r1PlusU, Body body2, Vec3Arg r2, Vec3Arg contactNormal, float normalVelocityBias, Vec3Arg frictionDirection, in ContactSettings contactSettings, EMotionType Type2)
+	private static void SolveCCDContact(Body body1, float invM1, Mat44Arg invI1, Vec3Arg r1PlusU, Body body2, Vec3Arg r2, Vec3Arg contactNormal, float normalVelocityBias, Vec3Arg frictionDirection, in ContactSettings contactSettings, EMotionType Type2)
 	{
 		MotionProperties bodyMp = body1.GetMotionProperties();
 
@@ -3439,7 +3439,7 @@ public class PhysicsSystem : IDisposable
 		else
 		{
 			invM2 = 0.0f;
-			invI2 = Mat44.sZero();
+			invI2 = Mat44.Zero();
 		}
 
 		// Get velocities
@@ -3454,8 +3454,8 @@ public class PhysicsSystem : IDisposable
 		}
 		else
 		{
-			linearVelocity2 = Vec3.sZero();
-			angularVelocity2 = Vec3.sZero();
+			linearVelocity2 = Vec3.Zero();
+			angularVelocity2 = Vec3.Zero();
 		}
 
 		// Solve contact constraint
@@ -3583,7 +3583,7 @@ public class PhysicsSystem : IDisposable
 	/// <summary>
 	/// The collision function that is used to collide two shapes during simulation
 	/// </summary>
-	private SimCollideBodyVsBody _simCollideBodyVsBody = sDefaultSimCollideBodyVsBody;
+	private SimCollideBodyVsBody _simCollideBodyVsBody = DefaultSimCollideBodyVsBody;
 	private bool _simCollideBodyVsBodyIsDefault = true;
 
 	/// <summary>

@@ -65,8 +65,8 @@ public struct AngleConstraintPart
 		JPH.Assert(worldSpaceAxis.IsNormalized(1.0e-4f));
 
 		// Calculate properties used below
-		_invI1_Axis = body1.IsDynamic() ? body1.GetMotionProperties().MultiplyWorldSpaceInverseInertiaByVector(body1.GetRotation(), worldSpaceAxis) : Vec3.sZero();
-		_invI2_Axis = body2.IsDynamic() ? body2.GetMotionProperties().MultiplyWorldSpaceInverseInertiaByVector(body2.GetRotation(), worldSpaceAxis) : Vec3.sZero();
+		_invI1_Axis = body1.IsDynamic() ? body1.GetMotionProperties().MultiplyWorldSpaceInverseInertiaByVector(body1.GetRotation(), worldSpaceAxis) : Vec3.Zero();
+		_invI2_Axis = body2.IsDynamic() ? body2.GetMotionProperties().MultiplyWorldSpaceInverseInertiaByVector(body2.GetRotation(), worldSpaceAxis) : Vec3.Zero();
 
 		// Calculate inverse effective mass: K = J M^-1 J^T
 		return worldSpaceAxis.Dot(_invI1_Axis + _invI2_Axis);

@@ -381,7 +381,7 @@ public class BodyCreationSettings
 	/// <summary>
 	/// Restore body creation settings, its shape, materials and group filter. Pass in an empty map in ioShapeMap / ioMaterialMap / ioGroupFilterMap or reuse the same map while reading multiple shapes from the same stream in order to restore duplicates.
 	/// </summary>
-	public static Result<BodyCreationSettings> sRestoreWithChildren(StreamIn stream, ref List<Shape> shapeMap, ref List<PhysicsMaterial> materialMap, ref List<GroupFilter> groupFilterMap)
+	public static Result<BodyCreationSettings> RestoreWithChildren(StreamIn stream, ref List<Shape> shapeMap, ref List<PhysicsMaterial> materialMap, ref List<GroupFilter> groupFilterMap)
 	{
 		Result<BodyCreationSettings> result = new();
 
@@ -395,7 +395,7 @@ public class BodyCreationSettings
 		}
 
 		// Read shape
-		Result<Shape> shapeResult = Shape.sRestoreWithChildren(stream, ref shapeMap, ref materialMap);
+		Result<Shape> shapeResult = Shape.RestoreWithChildren(stream, ref shapeMap, ref materialMap);
 		if (shapeResult.HasError())
 		{
 			result.SetError(shapeResult.GetError());
@@ -422,25 +422,25 @@ public class BodyCreationSettings
 	/// Position of the body (not of the center of mass)
 	/// </summary>
 	[Serialize(0)]
-	public RVec3 mPosition = RVec3.sZero();
+	public RVec3 mPosition = RVec3.Zero();
 
 	/// <summary>
 	/// Rotation of the body
 	/// </summary>
 	[Serialize(1)]
-	public Quat mRotation = Quat.sIdentity();
+	public Quat mRotation = Quat.Identity();
 
 	/// <summary>
 	/// World space linear velocity of the center of mass (m/s)
 	/// </summary>
 	[Serialize(2)]
-	public Vec3 mLinearVelocity = Vec3.sZero();
+	public Vec3 mLinearVelocity = Vec3.Zero();
 
 	/// <summary>
 	/// World space angular velocity (rad/s)
 	/// </summary>
 	[Serialize(3)]
-	public Vec3 mAngularVelocity = Vec3.sZero();
+	public Vec3 mAngularVelocity = Vec3.Zero();
 
 	/// <summary>
 	/// User data value (can be used by application)

@@ -286,10 +286,10 @@ public static partial class ClosestPoint
 		{
 			Vec3 ba = inA - b;
 			Vec3 bc = inC - b;
-			swapAc = Vec4.sLess(bc.DotV4(bc), ba.DotV4(ba));
+			swapAc = Vec4.Less(bc.DotV4(bc), ba.DotV4(ba));
 		}
-		Vec3 a = Vec3.sSelect(inA, inC, swapAc);
-		Vec3 c = Vec3.sSelect(inC, inA, swapAc);
+		Vec3 a = Vec3.Select(inA, inC, swapAc);
+		Vec3 c = Vec3.Select(inC, inA, swapAc);
 
 		// Calculate normal
 		Vec3 ab = b - a;
@@ -429,9 +429,9 @@ public static partial class ClosestPoint
 		int signBits = signd.GetSignBits();
 		return signBits switch
 		{
-			0 => Vec4.sGreaterOrEqual(signp, Vec4.sReplicate(-FLT_EPSILON)), // All positive
-			0xf => Vec4.sLessOrEqual(signp, Vec4.sReplicate(FLT_EPSILON)), // All negative
-			_ => UVec4.sReplicate(0xffffffff), // Mixed signs, degenerate tetrahedron
+			0 => Vec4.GreaterOrEqual(signp, Vec4.Replicate(-FLT_EPSILON)), // All positive
+			0xf => Vec4.LessOrEqual(signp, Vec4.Replicate(FLT_EPSILON)), // All negative
+			_ => UVec4.Replicate(0xffffffff), // Mixed signs, degenerate tetrahedron
 		};
 	}
 
@@ -447,7 +447,7 @@ public static partial class ClosestPoint
 
 		// Start out assuming point inside all halfspaces, so closest to itself
 		uint32 closestSet = 0b1111;
-		Vec3 closestPoint = Vec3.sZero();
+		Vec3 closestPoint = Vec3.Zero();
 		float bestDistSq = FLT_MAX;
 
 		// Determine for each of the faces of the tetrahedron if the origin is in front of the plane

@@ -22,7 +22,7 @@ public static partial class ScaleHelpers
 	/// <summary>
 	/// Test if a scale is identity
 	/// </summary>
-	public static bool IsNotScaled(Vec3Arg scale) => scale.IsClose(Vec3.sOne(), ScaleToleranceSq);
+	public static bool IsNotScaled(Vec3Arg scale) => scale.IsClose(Vec3.One(), ScaleToleranceSq);
 
 	/// <summary>
 	/// Test if a scale is uniform
@@ -44,22 +44,22 @@ public static partial class ScaleHelpers
 	/// Test if a scale flips an object inside out (which requires flipping all normals and polygon windings)
 	/// </summary>
 	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-	public static bool IsInsideOut(Vec3Arg scale) => (CountBits((uint)(Vec3.sLess(scale, Vec3.sZero()).GetTrues() & 0x7)) & 1) != 0;
+	public static bool IsInsideOut(Vec3Arg scale) => (CountBits((uint)(Vec3.Less(scale, Vec3.Zero()).GetTrues() & 0x7)) & 1) != 0;
 
 	/// <summary>
 	/// Test if any of the components of the scale have a value below cMinScale
 	/// </summary>
-	public static bool IsZeroScale(Vec3Arg scale) => Vec3.sLess(scale.Abs(), Vec3.sReplicate(MinScale)).TestAnyXYZTrue();
+	public static bool IsZeroScale(Vec3Arg scale) => Vec3.Less(scale.Abs(), Vec3.Replicate(MinScale)).TestAnyXYZTrue();
 
 	/// <summary>
 	/// Ensure that the scale for each component is at least cMinScale
 	/// </summary>
-	public static Vec3 MakeNonZeroScale(Vec3Arg scale) => scale.GetSign() * Vec3.sMax(scale.Abs(), Vec3.sReplicate(MinScale));
+	public static Vec3 MakeNonZeroScale(Vec3Arg scale) => scale.GetSign() * Vec3.Max(scale.Abs(), Vec3.Replicate(MinScale));
 
 	/// <summary>
 	/// Get the average scale if inScale, used to make the scale uniform when a shape doesn't support non-uniform scale
 	/// </summary>
-	public static Vec3 MakeUniformScale(Vec3Arg scale) => Vec3.sReplicate((scale.GetX() + scale.GetY() + scale.GetZ()) / 3.0f);
+	public static Vec3 MakeUniformScale(Vec3Arg scale) => Vec3.Replicate((scale.GetX() + scale.GetY() + scale.GetZ()) / 3.0f);
 
 	/// <summary>
 	/// Average the scale in XZ, used to make the scale uniform when a shape doesn't support non-uniform scale in the XZ plane
@@ -78,18 +78,18 @@ public static partial class ScaleHelpers
 		// when we pass the scale to the child it needs to be local to the child, so we want T = mRotation * Mat44::sScale(ChildScale).
 		// Solving for ChildScale: ChildScale = mRotation^-1 * Mat44::sScale(inScale) * mRotation = mRotation^T * Mat44::sScale(inScale) * mRotation
 		// If any of the off diagonal elements are non-zero, it means the scale / rotation is not compatible.
-		Mat44 r = Mat44.sRotation(rotation);
+		Mat44 r = Mat44.Rotation(rotation);
 		Mat44 childScale = r.Multiply3x3LeftTransposed(r.PostScaled(scale));
 
 		// Get the columns, but zero the diagonal
-		Vec4 zero = Vec4.sZero();
-		Vec4 c0 = Vec4.sSelect(childScale.GetColumn4(0), zero, new UVec4(0xffffffff, 0, 0, 0)).Abs();
-		Vec4 c1 = Vec4.sSelect(childScale.GetColumn4(1), zero, new UVec4(0, 0xffffffff, 0, 0)).Abs();
-		Vec4 c2 = Vec4.sSelect(childScale.GetColumn4(2), zero, new UVec4(0, 0, 0xffffffff, 0)).Abs();
+		Vec4 zero = Vec4.Zero();
+		Vec4 c0 = Vec4.Select(childScale.GetColumn4(0), zero, new UVec4(0xffffffff, 0, 0, 0)).Abs();
+		Vec4 c1 = Vec4.Select(childScale.GetColumn4(1), zero, new UVec4(0, 0xffffffff, 0, 0)).Abs();
+		Vec4 c2 = Vec4.Select(childScale.GetColumn4(2), zero, new UVec4(0, 0, 0xffffffff, 0)).Abs();
 
 		// Check if all elements are less than epsilon
-		Vec4 epsilon = Vec4.sReplicate(1.0e-6f);
-		return UVec4.sAnd(UVec4.sAnd(Vec4.sLess(c0, epsilon), Vec4.sLess(c1, epsilon)), Vec4.sLess(c2, epsilon)).TestAllTrue();
+		Vec4 epsilon = Vec4.Replicate(1.0e-6f);
+		return UVec4.And(UVec4.And(Vec4.Less(c0, epsilon), Vec4.Less(c1, epsilon)), Vec4.Less(c2, epsilon)).TestAllTrue();
 	}
 
 	/// <summary>
@@ -101,7 +101,7 @@ public static partial class ScaleHelpers
 	public static Vec3 RotateScale(QuatArg rotation, Vec3Arg scale)
 	{
 		// Get the diagonal of mRotation^T * Mat44::sScale(inScale) * mRotation (see comment at CanScaleBeRotated)
-		Mat44 r = Mat44.sRotation(rotation);
+		Mat44 r = Mat44.Rotation(rotation);
 		return r.Multiply3x3LeftTransposed(r.PostScaled(scale)).GetDiagonal3();
 	}
 }

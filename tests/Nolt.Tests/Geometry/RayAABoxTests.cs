@@ -9,14 +9,14 @@ public class RayAABoxTests
 	[Fact]
 	public void TestRayAABox()
 	{
-		AABox box = new(Vec3.sReplicate(-1.0f), Vec3.sOne());
+		AABox box = new(Vec3.Replicate(-1.0f), Vec3.One());
 
 		for (int axis = 0; axis < 3; ++axis)
 		{
 			{
 				// Ray starting in the center of the box, pointing high
-				Vec3 origin = Vec3.sZero();
-				Vec3 direction = Vec3.sZero();
+				Vec3 origin = Vec3.Zero();
+				Vec3 direction = Vec3.Zero();
 				direction.SetComponent((uint)axis,1.0f);
 				float fraction = RayAABox(origin, new RayInvDirection(direction), box.mMin, box.mMax);
 				CHECK_APPROX_EQUAL(-1.0f, fraction, 1.0e-6f);
@@ -24,8 +24,8 @@ public class RayAABoxTests
 
 			{
 				// Ray starting in the center of the box, pointing low
-				Vec3 origin = Vec3.sZero();
-				Vec3 direction = Vec3.sZero();
+				Vec3 origin = Vec3.Zero();
+				Vec3 direction = Vec3.Zero();
 				direction.SetComponent((uint)axis,-1.0f);
 				float fraction = RayAABox(origin, new RayInvDirection(direction), box.mMin, box.mMax);
 				CHECK_APPROX_EQUAL(-1.0f, fraction, 1.0e-6f);
@@ -33,9 +33,9 @@ public class RayAABoxTests
 
 			{
 				// Ray starting high, pointing to low
-				Vec3 origin = Vec3.sZero();
+				Vec3 origin = Vec3.Zero();
 				origin.SetComponent((uint)axis,1.1f);
-				Vec3 direction = Vec3.sZero();
+				Vec3 direction = Vec3.Zero();
 				direction.SetComponent((uint)axis,-1.0f);
 				float fraction = RayAABox(origin, new RayInvDirection(direction), box.mMin, box.mMax);
 				CHECK_APPROX_EQUAL(0.1f, fraction, 1.0e-6f);
@@ -43,9 +43,9 @@ public class RayAABoxTests
 
 			{
 				// Ray starting high, pointing to high
-				Vec3 origin = Vec3.sZero();
+				Vec3 origin = Vec3.Zero();
 				origin.SetComponent((uint)axis,1.1f);
-				Vec3 direction = Vec3.sZero();
+				Vec3 direction = Vec3.Zero();
 				direction.SetComponent((uint)axis,1.0f);
 				float fraction = RayAABox(origin, new RayInvDirection(direction), box.mMin, box.mMax);
 				CHECK(fraction == FLT_MAX);
@@ -53,9 +53,9 @@ public class RayAABoxTests
 
 			{
 				// Ray starting low, pointing to high
-				Vec3 origin = Vec3.sZero();
+				Vec3 origin = Vec3.Zero();
 				origin.SetComponent((uint)axis,-1.1f);
-				Vec3 direction = Vec3.sZero();
+				Vec3 direction = Vec3.Zero();
 				direction.SetComponent((uint)axis,1.0f);
 				float fraction = RayAABox(origin, new RayInvDirection(direction), box.mMin, box.mMax);
 				CHECK_APPROX_EQUAL(0.1f, fraction, 1.0e-6f);
@@ -63,9 +63,9 @@ public class RayAABoxTests
 
 			{
 				// Ray starting low, pointing to low
-				Vec3 origin = Vec3.sZero();
+				Vec3 origin = Vec3.Zero();
 				origin.SetComponent((uint)axis,-1.1f);
-				Vec3 direction = Vec3.sZero();
+				Vec3 direction = Vec3.Zero();
 				direction.SetComponent((uint)axis,-1.0f);
 				float fraction = RayAABox(origin, new RayInvDirection(direction), box.mMin, box.mMax);
 				CHECK(fraction == FLT_MAX);

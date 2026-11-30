@@ -61,40 +61,40 @@ public struct DMat44
 	/// Zero matrix
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DMat44 sZero() => new DMat44(Vec4.sZero(), Vec4.sZero(), Vec4.sZero(), DVec3.sZero());
+	public static DMat44 Zero() => new DMat44(Vec4.Zero(), Vec4.Zero(), Vec4.Zero(), DVec3.Zero());
 
 	/// <summary>
 	/// Identity matrix
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DMat44 sIdentity() => new DMat44(new Vec4(1, 0, 0, 0), new Vec4(0, 1, 0, 0), new Vec4(0, 0, 1, 0), DVec3.sZero());
+	public static DMat44 Identity() => new DMat44(new Vec4(1, 0, 0, 0), new Vec4(0, 1, 0, 0), new Vec4(0, 0, 1, 0), DVec3.Zero());
 
 	/// <summary>
 	/// Rotate from quaternion
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DMat44 sRotation(QuatArg quat) => new DMat44(Mat44.sRotation(quat), DVec3.sZero());
+	public static DMat44 Rotation(QuatArg quat) => new DMat44(Mat44.Rotation(quat), DVec3.Zero());
 
 	/// <summary>
 	/// Get matrix that translates
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DMat44 sTranslation(in DVec3Arg v) => new DMat44(new Vec4(1, 0, 0, 0), new Vec4(0, 1, 0, 0), new Vec4(0, 0, 1, 0), v);
+	public static DMat44 Translation(in DVec3Arg v) => new DMat44(new Vec4(1, 0, 0, 0), new Vec4(0, 1, 0, 0), new Vec4(0, 0, 1, 0), v);
 
 	/// <summary>
 	/// Get matrix that rotates and translates
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DMat44 sRotationTranslation(QuatArg r, in DVec3Arg t) => new DMat44(Mat44.sRotation(r), t);
+	public static DMat44 RotationTranslation(QuatArg r, in DVec3Arg t) => new DMat44(Mat44.Rotation(r), t);
 
 	/// <summary>
 	/// Get inverse matrix of sRotationTranslation
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DMat44 sInverseRotationTranslation(QuatArg r, in DVec3Arg t)
+	public static DMat44 InverseRotationTranslation(QuatArg r, in DVec3Arg t)
 	{
-		Mat44 m = Mat44.sRotation(r.Conjugated());
-		DMat44 dm = new(m, DVec3.sZero());
+		Mat44 m = Mat44.Rotation(r.Conjugated());
+		DMat44 dm = new(m, DVec3.Zero());
 		dm.SetTranslation(-dm.Multiply3x3(t));
 		return dm;
 	}
@@ -103,7 +103,7 @@ public struct DMat44
 	/// Get matrix that scales (produces a matrix with (inV, 1) on its diagonal)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DMat44 sScale(Vec3Arg v) => new DMat44(Mat44.sScale(v), DVec3.sZero());
+	public static DMat44 Scale(Vec3Arg v) => new DMat44(Mat44.Scale(v), DVec3.Zero());
 
 	/// <summary>
 	/// Convert to Mat44 rounding to nearest
@@ -247,7 +247,7 @@ public struct DMat44
 			Vector128<float> t = Sse.Multiply(lhs._col[0].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0)));
 			t = Sse.Add(t, Sse.Multiply(lhs._col[1].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 1))));
 			t = Sse.Add(t, Sse.Multiply(lhs._col[2].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))));
-			return DVec3.sFixW(Avx.Add(lhs._col3.mValue, Avx.ConvertToVector256Double(t)));
+			return DVec3.FixW(Avx.Add(lhs._col3.mValue, Avx.ConvertToVector256Double(t)));
 		}
 #elif JPH_USE_SSE
 		{
@@ -265,7 +265,7 @@ public struct DMat44
 			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(lhs._col[2].mValue, v.mValue, 2));
 			Vector128<double> low = AdvSimd.Arm64.Add(lhs._col3.mValue.GetLower(), AdvSimd.Arm64.ConvertToDouble(t.GetLower()));
 			Vector128<double> high = AdvSimd.Arm64.Add(lhs._col3.mValue.GetUpper(), AdvSimd.Arm64.ConvertToDoubleUpper(t));
-			return DVec3.sFixW(Vector256.Create(low, high));
+			return DVec3.FixW(Vector256.Create(low, high));
 		}
 #else
 		{
@@ -288,7 +288,7 @@ public struct DMat44
 			Vector256<double> t = Avx.Add(lhs._col3.mValue, Avx.Multiply(Avx.ConvertToVector256Double(lhs._col[0].mValue), Vector256.Create(v.mValue.GetElement(0))));
 			t = Avx.Add(t, Avx.Multiply(Avx.ConvertToVector256Double(lhs._col[1].mValue), Vector256.Create(v.mValue.GetElement(1))));
 			t = Avx.Add(t, Avx.Multiply(Avx.ConvertToVector256Double(lhs._col[2].mValue), Vector256.Create(v.mValue.GetElement(2))));
-			return DVec3.sFixW(t);
+			return DVec3.FixW(t);
 		}
 #elif JPH_USE_SSE
 		{
@@ -320,7 +320,7 @@ public struct DMat44
 			Vector128<double> tHigh = AdvSimd.Arm64.Add(lhs._col3.mValue.GetUpper(), AdvSimd.Arm64.Multiply(AdvSimd.Arm64.ConvertToDoubleUpper(col0), xxxx));
 			tHigh = AdvSimd.Arm64.Add(tHigh, AdvSimd.Arm64.Multiply(AdvSimd.Arm64.ConvertToDoubleUpper(col1), yyyy));
 			tHigh = AdvSimd.Arm64.Add(tHigh, AdvSimd.Arm64.Multiply(AdvSimd.Arm64.ConvertToDoubleUpper(col2), zzzz));
-			return DVec3.sFixW(Vector256.Create(tLow, tHigh));
+			return DVec3.FixW(Vector256.Create(tLow, tHigh));
 		}
 #else
 		{
@@ -349,7 +349,7 @@ public struct DMat44
 			Vector256<double> t = Avx.Multiply(Avx.ConvertToVector256Double(_col[0].mValue), Vector256.Create(v.mValue.GetElement(0)));
 			t = Avx.Add(t, Avx.Multiply(Avx.ConvertToVector256Double(_col[1].mValue), Vector256.Create(v.mValue.GetElement(1))));
 			t = Avx.Add(t, Avx.Multiply(Avx.ConvertToVector256Double(_col[2].mValue), Vector256.Create(v.mValue.GetElement(2))));
-			return DVec3.sFixW(t);
+			return DVec3.FixW(t);
 		}
 #elif JPH_USE_SSE
 		{
@@ -381,7 +381,7 @@ public struct DMat44
 			Vector128<double> tHigh = AdvSimd.Arm64.Multiply(AdvSimd.Arm64.ConvertToDoubleUpper(col0), xxxx);
 			tHigh = AdvSimd.Arm64.Add(tHigh, AdvSimd.Arm64.Multiply(AdvSimd.Arm64.ConvertToDoubleUpper(col1), yyyy));
 			tHigh = AdvSimd.Arm64.Add(tHigh, AdvSimd.Arm64.Multiply(AdvSimd.Arm64.ConvertToDoubleUpper(col2), zzzz));
-			return DVec3.sFixW(Vector256.Create(tLow, tHigh));
+			return DVec3.FixW(Vector256.Create(tLow, tHigh));
 		}
 #else
 		{

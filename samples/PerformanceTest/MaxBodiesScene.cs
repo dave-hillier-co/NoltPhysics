@@ -36,8 +36,8 @@ public class MaxBodiesScene : PerformanceTestScene
 		BodyIDVector bodyIds = new();
 		bodyIds.EnsureCapacity((int)numBodies);
 		uint numPerAxis = (uint)MathF.Pow((float)numBodies, 1.0f / 3.0f) + 1;
-		Vec3 halfExtent = Vec3.sReplicate(0.5f);
-		BodyCreationSettings bcs = new(new BoxShape(halfExtent), RVec3.sZero(), Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
+		Vec3 halfExtent = Vec3.Replicate(0.5f);
+		BodyCreationSettings bcs = new(new BoxShape(halfExtent), RVec3.Zero(), Quat.Identity(), EMotionType.Dynamic, Layers.MOVING);
 		bcs.mOverrideMassProperties = EOverrideMassProperties.MassAndInertiaProvided;
 		bcs.mMassPropertiesOverride.SetMassAndInertiaOfSolidBox(2.0f * halfExtent, 1000.0f);
 		for (uint z = 0; z < numPerAxis && bodyIds.Count < numBodies; ++z)

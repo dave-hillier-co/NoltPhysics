@@ -98,7 +98,7 @@ public class RagdollScene : PerformanceTestScene
 					ref SkeletalAnimation.JointState root = ref poseCopy.GetJoint(0);
 					root.mTranslation = new Vec3(0, _verticalSeparation * (i + 1), 0);
 					float angle = 2.0f * JPH_PI * (float)i / (float)_pileSize;
-					root.mRotation = Quat.sRotation(Vec3.sAxisY(), angle) * root.mRotation;
+					root.mRotation = Quat.Rotation(Vec3.AxisY(), angle) * root.mRotation;
 					poseCopy.CalculateJointMatrices();
 
 					// Drive to pose

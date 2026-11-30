@@ -42,7 +42,7 @@ public class PhysicsMaterial : SerializableObject, IBinarySaveable<PhysicsMateri
 	/// <summary>
 	/// Creates a PhysicsMaterial of the correct type and restores its contents from the binary stream inStream.
 	/// </summary>
-	public static Result<PhysicsMaterial> sRestoreFromBinaryState(StreamIn stream) => StreamUtils.RestoreObject<PhysicsMaterial>(stream, (PhysicsMaterial material, StreamIn s) => material.RestoreBinaryState(s));
+	public static Result<PhysicsMaterial> RestoreFromBinaryState(StreamIn stream) => StreamUtils.RestoreObject<PhysicsMaterial>(stream, (PhysicsMaterial material, StreamIn s) => material.RestoreBinaryState(s));
 
 	/// <summary>
 	/// This function should not be called directly, it is used by sRestoreFromBinaryState.

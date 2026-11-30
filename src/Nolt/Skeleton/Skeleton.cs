@@ -114,7 +114,7 @@ public class Skeleton
 	/// <summary>
 	/// Restore the state of this object from inStream.
 	/// </summary>
-	public static Result<Skeleton> sRestoreFromBinaryState(StreamIn stream)
+	public static Result<Skeleton> RestoreFromBinaryState(StreamIn stream)
 	{
 		Skeleton skeleton = new();
 

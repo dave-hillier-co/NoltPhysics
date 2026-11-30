@@ -575,8 +575,8 @@ public class BodyInterface
 		}
 		else
 		{
-			position = RVec3.sZero();
-			rotation = Quat.sIdentity();
+			position = RVec3.Zero();
+			rotation = Quat.Identity();
 		}
 	}
 
@@ -609,7 +609,7 @@ public class BodyInterface
 		if (@lock.Succeeded())
 			return @lock.GetBody().GetPosition();
 		else
-			return RVec3.sZero();
+			return RVec3.Zero();
 	}
 
 	/// <summary>
@@ -621,7 +621,7 @@ public class BodyInterface
 		if (@lock.Succeeded())
 			return @lock.GetBody().GetCenterOfMassPosition();
 		else
-			return RVec3.sZero();
+			return RVec3.Zero();
 	}
 
 	public void SetRotation(in BodyID bodyID, QuatArg rotation, EActivation activationMode)
@@ -653,7 +653,7 @@ public class BodyInterface
 		if (@lock.Succeeded())
 			return @lock.GetBody().GetRotation();
 		else
-			return Quat.sIdentity();
+			return Quat.Identity();
 	}
 
 	/// <summary>
@@ -665,7 +665,7 @@ public class BodyInterface
 		if (@lock.Succeeded())
 			return @lock.GetBody().GetWorldTransform();
 		else
-			return RMat44.sIdentity();
+			return RMat44.Identity();
 	}
 
 	/// <summary>
@@ -677,7 +677,7 @@ public class BodyInterface
 		if (@lock.Succeeded())
 			return @lock.GetBody().GetCenterOfMassTransform();
 		else
-			return RMat44.sIdentity();
+			return RMat44.Identity();
 	}
 	/// <summary>
 	/// @}
@@ -735,7 +735,7 @@ public class BodyInterface
 			}
 		}
 
-		linearVelocity = angularVelocity = Vec3.sZero();
+		linearVelocity = angularVelocity = Vec3.Zero();
 	}
 
 	/// <summary>
@@ -770,7 +770,7 @@ public class BodyInterface
 				return body.GetLinearVelocity();
 		}
 
-		return Vec3.sZero();
+		return Vec3.Zero();
 	}
 
 	/// <summary>
@@ -844,7 +844,7 @@ public class BodyInterface
 				return body.GetAngularVelocity();
 		}
 
-		return Vec3.sZero();
+		return Vec3.Zero();
 	}
 
 	/// <summary>
@@ -860,7 +860,7 @@ public class BodyInterface
 				return body.GetPointVelocity(point);
 		}
 
-		return Vec3.sZero();
+		return Vec3.Zero();
 	}
 
 	/// <summary>
@@ -1168,7 +1168,7 @@ public class BodyInterface
 		if (@lock.Succeeded())
 			return @lock.GetBody().GetInverseInertia();
 		else
-			return Mat44.sIdentity();
+			return Mat44.Identity();
 	}
 
 	/// <summary>

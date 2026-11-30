@@ -90,7 +90,7 @@ public static partial class JPH
 
 	// Port: the source does static_cast<const T *>(p), an unchecked downcast; a C# cast is a checked type test (a CheckCastClass call). Unsafe.As is the unchecked cast, the Assert keeps the check in assert builds
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static T sStaticCast<T>(object inObject) where T : class
+	public static T StaticCast<T>(object inObject) where T : class
 	{
 		Assert(inObject is T);
 		return Unsafe.As<T>(inObject);

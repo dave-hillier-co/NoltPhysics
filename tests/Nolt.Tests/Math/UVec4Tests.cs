@@ -43,9 +43,9 @@ public class UVec4Tests
 	public void TestUVec4LoadStoreInt4()
 	{
 		Span<uint32> i4 = [1, 2, 3, 4];
-		CHECK(UVec4.sLoadInt(i4[0]) == new UVec4(1, 0, 0, 0));
-		CHECK(UVec4.sLoadInt4(i4) == new UVec4(1, 2, 3, 4));
-		CHECK(UVec4.sLoadInt4Aligned(i4) == new UVec4(1, 2, 3, 4));
+		CHECK(UVec4.LoadInt(i4[0]) == new UVec4(1, 0, 0, 0));
+		CHECK(UVec4.LoadInt4(i4) == new UVec4(1, 2, 3, 4));
+		CHECK(UVec4.LoadInt4Aligned(i4) == new UVec4(1, 2, 3, 4));
 
 		Span<uint32> i4Out1 = stackalloc uint32[4];
 		new UVec4(1, 2, 3, 4).StoreInt4(i4Out1);
@@ -62,13 +62,13 @@ public class UVec4Tests
 		CHECK(i4Out2[3] == 4);
 
 		Span<uint32> si = [0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 4, 0];
-		CHECK(UVec4.sGatherInt4(si, new UVec4(1, 3, 8, 9), 2 * 4) == new UVec4(1, 2, 3, 4));
+		CHECK(UVec4.GatherInt4(si, new UVec4(1, 3, 8, 9), 2 * 4) == new UVec4(1, 2, 3, 4));
 	}
 
 	[Fact]
 	public void TestUVec4Zero()
 	{
-		UVec4 v = UVec4.sZero();
+		UVec4 v = UVec4.Zero();
 
 		CHECK(v.GetX() == 0);
 		CHECK(v.GetY() == 0);
@@ -77,7 +77,7 @@ public class UVec4Tests
 	}
 
 	[Fact]
-	public void TestUVec4Replicate() => CHECK(UVec4.sReplicate(2) == new UVec4(2, 2, 2, 2));
+	public void TestUVec4Replicate() => CHECK(UVec4.Replicate(2) == new UVec4(2, 2, 2, 2));
 
 	[Fact]
 	public void TestUVec4MinMax()
@@ -85,8 +85,8 @@ public class UVec4Tests
 		UVec4 v1 = new(1, 6, 3, 8);
 		UVec4 v2 = new(5, 2, 7, 4);
 
-		CHECK(UVec4.sMin(v1, v2) == new UVec4(1, 2, 3, 4));
-		CHECK(UVec4.sMax(v1, v2) == new UVec4(5, 6, 7, 8));
+		CHECK(UVec4.Min(v1, v2) == new UVec4(1, 2, 3, 4));
+		CHECK(UVec4.Max(v1, v2) == new UVec4(5, 6, 7, 8));
 	}
 
 	[Fact]
@@ -200,10 +200,10 @@ public class UVec4Tests
 	[Fact]
 	public void TestUVec4Select()
 	{
-		CHECK(UVec4.sSelect(new UVec4(1, 2, 3, 4), new UVec4(5, 6, 7, 8), new UVec4(0x80000000U, 0, 0x80000000U, 0)) == new UVec4(5, 2, 7, 4));
-		CHECK(UVec4.sSelect(new UVec4(1, 2, 3, 4), new UVec4(5, 6, 7, 8), new UVec4(0, 0x80000000U, 0, 0x80000000U)) == new UVec4(1, 6, 3, 8));
-		CHECK(UVec4.sSelect(new UVec4(1, 2, 3, 4), new UVec4(5, 6, 7, 8), new UVec4(0xffffffffU, 0x7fffffffU, 0xffffffffU, 0x7fffffffU)) == new UVec4(5, 2, 7, 4));
-		CHECK(UVec4.sSelect(new UVec4(1, 2, 3, 4), new UVec4(5, 6, 7, 8), new UVec4(0x7fffffffU, 0xffffffffU, 0x7fffffffU, 0xffffffffU)) == new UVec4(1, 6, 3, 8));
+		CHECK(UVec4.Select(new UVec4(1, 2, 3, 4), new UVec4(5, 6, 7, 8), new UVec4(0x80000000U, 0, 0x80000000U, 0)) == new UVec4(5, 2, 7, 4));
+		CHECK(UVec4.Select(new UVec4(1, 2, 3, 4), new UVec4(5, 6, 7, 8), new UVec4(0, 0x80000000U, 0, 0x80000000U)) == new UVec4(1, 6, 3, 8));
+		CHECK(UVec4.Select(new UVec4(1, 2, 3, 4), new UVec4(5, 6, 7, 8), new UVec4(0xffffffffU, 0x7fffffffU, 0xffffffffU, 0x7fffffffU)) == new UVec4(5, 2, 7, 4));
+		CHECK(UVec4.Select(new UVec4(1, 2, 3, 4), new UVec4(5, 6, 7, 8), new UVec4(0x7fffffffU, 0xffffffffU, 0x7fffffffU, 0xffffffffU)) == new UVec4(1, 6, 3, 8));
 	}
 
 	[Fact]
@@ -213,12 +213,12 @@ public class UVec4Tests
 		UVec4 v1 = new(0b0011, 0b00110, 0b001100, 0b0011000);
 		UVec4 v2 = new(0b0101, 0b01010, 0b010100, 0b0101000);
 
-		CHECK(UVec4.sOr(v1, v2) == new UVec4(0b0111, 0b01110, 0b011100, 0b0111000));
-		CHECK(UVec4.sXor(v1, v2) == new UVec4(0b0110, 0b01100, 0b011000, 0b0110000));
-		CHECK(UVec4.sAnd(v1, v2) == new UVec4(0b0001, 0b00010, 0b000100, 0b0001000));
+		CHECK(UVec4.Or(v1, v2) == new UVec4(0b0111, 0b01110, 0b011100, 0b0111000));
+		CHECK(UVec4.Xor(v1, v2) == new UVec4(0b0110, 0b01100, 0b011000, 0b0110000));
+		CHECK(UVec4.And(v1, v2) == new UVec4(0b0001, 0b00010, 0b000100, 0b0001000));
 
-		CHECK(UVec4.sNot(v1) == new UVec4(0xfffffffcU, 0xfffffff9U, 0xfffffff3U, 0xffffffe7U));
-		CHECK(UVec4.sNot(v2) == new UVec4(0xfffffffaU, 0xfffffff5U, 0xffffffebU, 0xffffffd7U));
+		CHECK(UVec4.Not(v1) == new UVec4(0xfffffffcU, 0xfffffff9U, 0xfffffff3U, 0xffffffe7U));
+		CHECK(UVec4.Not(v2) == new UVec4(0xfffffffaU, 0xfffffff5U, 0xffffffebU, 0xffffffd7U));
 
 		CHECK(new UVec4(0x80000000U, 0x40000000U, 0x20000000U, 0x10000000U).LogicalShiftRight(1) == new UVec4(0x40000000U, 0x20000000U, 0x10000000U, 0x08000000U));
 		CHECK(new UVec4(0x80000000U, 0x40000000U, 0x20000000U, 0x10000000U).ArithmeticShiftRight(1) == new UVec4(0xC0000000U, 0x20000000U, 0x10000000U, 0x08000000U));
@@ -246,10 +246,10 @@ public class UVec4Tests
 	{
 		UVec4 v = new(1, 2, 3, 4);
 
-		CHECK(v.SplatX() == UVec4.sReplicate(1));
-		CHECK(v.SplatY() == UVec4.sReplicate(2));
-		CHECK(v.SplatZ() == UVec4.sReplicate(3));
-		CHECK(v.SplatW() == UVec4.sReplicate(4));
+		CHECK(v.SplatX() == UVec4.Replicate(1));
+		CHECK(v.SplatY() == UVec4.Replicate(2));
+		CHECK(v.SplatZ() == UVec4.Replicate(3));
+		CHECK(v.SplatW() == UVec4.Replicate(4));
 
 		CHECK(v.Swizzle(SWIZZLE_X, SWIZZLE_X, SWIZZLE_X, SWIZZLE_X) == new UVec4(1, 1, 1, 1));
 		CHECK(v.Swizzle(SWIZZLE_X, SWIZZLE_X, SWIZZLE_X, SWIZZLE_Y) == new UVec4(1, 1, 1, 2));
@@ -516,7 +516,7 @@ public class UVec4Tests
 	public void TestUVec4Dot()
 	{
 		CHECK(new UVec4(1, 2, 3, 4).Dot(new UVec4(5, 6, 7, 8)) == 1 * 5 + 2 * 6 + 3 * 7 + 4 * 8);
-		CHECK(new UVec4(1, 2, 3, 4).DotV(new UVec4(5, 6, 7, 8)) == UVec4.sReplicate(1 * 5 + 2 * 6 + 3 * 7 + 4 * 8));
+		CHECK(new UVec4(1, 2, 3, 4).DotV(new UVec4(5, 6, 7, 8)) == UVec4.Replicate(1 * 5 + 2 * 6 + 3 * 7 + 4 * 8));
 	}
 
 	[Fact]
@@ -530,7 +530,7 @@ public class UVec4Tests
 	public void TestUVec4ExtractUInt16()
 	{
 		Span<uint32> data = [0x0b020a01, 0x0d040c03, 0x0b060a05, 0x0d080c07];
-		UVec4 vector = UVec4.sLoadInt4(data);
+		UVec4 vector = UVec4.LoadInt4(data);
 
 		CHECK(vector.Expand4Uint16Lo() == new UVec4(0x0a01, 0x0b02, 0x0c03, 0x0d04));
 		CHECK(vector.Expand4Uint16Hi() == new UVec4(0x0a05, 0x0b06, 0x0c07, 0x0d08));
@@ -540,7 +540,7 @@ public class UVec4Tests
 	public void TestUVec4ExtractBytes()
 	{
 		Span<uint32> data = [0x14131211, 0x24232221, 0x34333231, 0x44434241];
-		UVec4 vector = UVec4.sLoadInt4(data);
+		UVec4 vector = UVec4.LoadInt4(data);
 
 		CHECK(vector.Expand4Byte0()  == new UVec4(0x11, 0x12, 0x13, 0x14));
 		CHECK(vector.Expand4Byte4()  == new UVec4(0x21, 0x22, 0x23, 0x24));
@@ -563,22 +563,22 @@ public class UVec4Tests
 	[Fact]
 	public void TestUVec4Sort4True()
 	{
-		CHECK(UVec4.sSort4True(new UVec4(0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U), new UVec4(1, 2, 3, 4)) == new UVec4(4, 4, 4, 4));
-		CHECK(UVec4.sSort4True(new UVec4(0xffffffffU, 0x00000000U, 0x00000000U, 0x00000000U), new UVec4(1, 2, 3, 4)) == new UVec4(1, 4, 4, 4));
-		CHECK(UVec4.sSort4True(new UVec4(0x00000000U, 0xffffffffU, 0x00000000U, 0x00000000U), new UVec4(1, 2, 3, 4)) == new UVec4(2, 4, 4, 4));
-		CHECK(UVec4.sSort4True(new UVec4(0xffffffffU, 0xffffffffU, 0x00000000U, 0x00000000U), new UVec4(1, 2, 3, 4)) == new UVec4(1, 2, 4, 4));
-		CHECK(UVec4.sSort4True(new UVec4(0x00000000U, 0x00000000U, 0xffffffffU, 0x00000000U), new UVec4(1, 2, 3, 4)) == new UVec4(3, 4, 4, 4));
-		CHECK(UVec4.sSort4True(new UVec4(0xffffffffU, 0x00000000U, 0xffffffffU, 0x00000000U), new UVec4(1, 2, 3, 4)) == new UVec4(1, 3, 4, 4));
-		CHECK(UVec4.sSort4True(new UVec4(0x00000000U, 0xffffffffU, 0xffffffffU, 0x00000000U), new UVec4(1, 2, 3, 4)) == new UVec4(2, 3, 4, 4));
-		CHECK(UVec4.sSort4True(new UVec4(0xffffffffU, 0xffffffffU, 0xffffffffU, 0x00000000U), new UVec4(1, 2, 3, 4)) == new UVec4(1, 2, 3, 4));
-		CHECK(UVec4.sSort4True(new UVec4(0x00000000U, 0x00000000U, 0x00000000U, 0xffffffffU), new UVec4(1, 2, 3, 4)) == new UVec4(4, 4, 4, 4));
-		CHECK(UVec4.sSort4True(new UVec4(0xffffffffU, 0x00000000U, 0x00000000U, 0xffffffffU), new UVec4(1, 2, 3, 4)) == new UVec4(1, 4, 4, 4));
-		CHECK(UVec4.sSort4True(new UVec4(0x00000000U, 0xffffffffU, 0x00000000U, 0xffffffffU), new UVec4(1, 2, 3, 4)) == new UVec4(2, 4, 4, 4));
-		CHECK(UVec4.sSort4True(new UVec4(0xffffffffU, 0xffffffffU, 0x00000000U, 0xffffffffU), new UVec4(1, 2, 3, 4)) == new UVec4(1, 2, 4, 4));
-		CHECK(UVec4.sSort4True(new UVec4(0x00000000U, 0x00000000U, 0xffffffffU, 0xffffffffU), new UVec4(1, 2, 3, 4)) == new UVec4(3, 4, 4, 4));
-		CHECK(UVec4.sSort4True(new UVec4(0xffffffffU, 0x00000000U, 0xffffffffU, 0xffffffffU), new UVec4(1, 2, 3, 4)) == new UVec4(1, 3, 4, 4));
-		CHECK(UVec4.sSort4True(new UVec4(0x00000000U, 0xffffffffU, 0xffffffffU, 0xffffffffU), new UVec4(1, 2, 3, 4)) == new UVec4(2, 3, 4, 4));
-		CHECK(UVec4.sSort4True(new UVec4(0xffffffffU, 0xffffffffU, 0xffffffffU, 0xffffffffU), new UVec4(1, 2, 3, 4)) == new UVec4(1, 2, 3, 4));
+		CHECK(UVec4.Sort4True(new UVec4(0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U), new UVec4(1, 2, 3, 4)) == new UVec4(4, 4, 4, 4));
+		CHECK(UVec4.Sort4True(new UVec4(0xffffffffU, 0x00000000U, 0x00000000U, 0x00000000U), new UVec4(1, 2, 3, 4)) == new UVec4(1, 4, 4, 4));
+		CHECK(UVec4.Sort4True(new UVec4(0x00000000U, 0xffffffffU, 0x00000000U, 0x00000000U), new UVec4(1, 2, 3, 4)) == new UVec4(2, 4, 4, 4));
+		CHECK(UVec4.Sort4True(new UVec4(0xffffffffU, 0xffffffffU, 0x00000000U, 0x00000000U), new UVec4(1, 2, 3, 4)) == new UVec4(1, 2, 4, 4));
+		CHECK(UVec4.Sort4True(new UVec4(0x00000000U, 0x00000000U, 0xffffffffU, 0x00000000U), new UVec4(1, 2, 3, 4)) == new UVec4(3, 4, 4, 4));
+		CHECK(UVec4.Sort4True(new UVec4(0xffffffffU, 0x00000000U, 0xffffffffU, 0x00000000U), new UVec4(1, 2, 3, 4)) == new UVec4(1, 3, 4, 4));
+		CHECK(UVec4.Sort4True(new UVec4(0x00000000U, 0xffffffffU, 0xffffffffU, 0x00000000U), new UVec4(1, 2, 3, 4)) == new UVec4(2, 3, 4, 4));
+		CHECK(UVec4.Sort4True(new UVec4(0xffffffffU, 0xffffffffU, 0xffffffffU, 0x00000000U), new UVec4(1, 2, 3, 4)) == new UVec4(1, 2, 3, 4));
+		CHECK(UVec4.Sort4True(new UVec4(0x00000000U, 0x00000000U, 0x00000000U, 0xffffffffU), new UVec4(1, 2, 3, 4)) == new UVec4(4, 4, 4, 4));
+		CHECK(UVec4.Sort4True(new UVec4(0xffffffffU, 0x00000000U, 0x00000000U, 0xffffffffU), new UVec4(1, 2, 3, 4)) == new UVec4(1, 4, 4, 4));
+		CHECK(UVec4.Sort4True(new UVec4(0x00000000U, 0xffffffffU, 0x00000000U, 0xffffffffU), new UVec4(1, 2, 3, 4)) == new UVec4(2, 4, 4, 4));
+		CHECK(UVec4.Sort4True(new UVec4(0xffffffffU, 0xffffffffU, 0x00000000U, 0xffffffffU), new UVec4(1, 2, 3, 4)) == new UVec4(1, 2, 4, 4));
+		CHECK(UVec4.Sort4True(new UVec4(0x00000000U, 0x00000000U, 0xffffffffU, 0xffffffffU), new UVec4(1, 2, 3, 4)) == new UVec4(3, 4, 4, 4));
+		CHECK(UVec4.Sort4True(new UVec4(0xffffffffU, 0x00000000U, 0xffffffffU, 0xffffffffU), new UVec4(1, 2, 3, 4)) == new UVec4(1, 3, 4, 4));
+		CHECK(UVec4.Sort4True(new UVec4(0x00000000U, 0xffffffffU, 0xffffffffU, 0xffffffffU), new UVec4(1, 2, 3, 4)) == new UVec4(2, 3, 4, 4));
+		CHECK(UVec4.Sort4True(new UVec4(0xffffffffU, 0xffffffffU, 0xffffffffU, 0xffffffffU), new UVec4(1, 2, 3, 4)) == new UVec4(1, 2, 3, 4));
 	}
 
 	[Fact]

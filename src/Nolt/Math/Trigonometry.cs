@@ -18,7 +18,7 @@ public static partial class JPH
 	public static float Sin(float x)
 	{
 		Vec4 s, c;
-		Vec4.sReplicate(x).SinCos(out s, out c);
+		Vec4.Replicate(x).SinCos(out s, out c);
 		return s.GetX();
 	}
 
@@ -29,7 +29,7 @@ public static partial class JPH
 	public static float Cos(float x)
 	{
 		Vec4 s, c;
-		Vec4.sReplicate(x).SinCos(out s, out c);
+		Vec4.Replicate(x).SinCos(out s, out c);
 		return c.GetX();
 	}
 
@@ -37,21 +37,21 @@ public static partial class JPH
 	/// Tangent of x (input in radians)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static float Tan(float x) => Vec4.sReplicate(x).Tan().GetX();
+	public static float Tan(float x) => Vec4.Replicate(x).Tan().GetX();
 
 	/// <summary>
 	/// Arc sine of x (returns value in the range [-PI / 2, PI / 2])
 	/// Note that all input values will be clamped to the range [-1, 1] and this function will not return NaNs like std::asin
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static float ASin(float x) => Vec4.sReplicate(x).ASin().GetX();
+	public static float ASin(float x) => Vec4.Replicate(x).ASin().GetX();
 
 	/// <summary>
 	/// Arc cosine of x (returns value in the range [0, PI])
 	/// Note that all input values will be clamped to the range [-1, 1] and this function will not return NaNs like std::acos
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static float ACos(float x) => Vec4.sReplicate(x).ACos().GetX();
+	public static float ACos(float x) => Vec4.Replicate(x).ACos().GetX();
 
 	/// <summary>
 	/// An approximation of ACos, max error is 4.2e-3 over the entire range [-1, 1], is approximately 2.5x faster than ACos
@@ -80,11 +80,11 @@ public static partial class JPH
 	/// Arc tangent of x (returns value in the range [-PI / 2, PI / 2])
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static float ATan(float x) => Vec4.sReplicate(x).ATan().GetX();
+	public static float ATan(float x) => Vec4.Replicate(x).ATan().GetX();
 
 	/// <summary>
 	/// Arc tangent of y / x using the signs of the arguments to determine the correct quadrant (returns value in the range [-PI, PI])
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static float ATan2(float y, float x) => Vec4.sATan2(Vec4.sReplicate(y), Vec4.sReplicate(x)).GetX();
+	public static float ATan2(float y, float x) => Vec4.ATan2(Vec4.Replicate(y), Vec4.Replicate(x)).GetX();
 }

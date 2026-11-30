@@ -103,11 +103,11 @@ public unsafe class LargeIslandSplitter : IDisposable
 
 				// Next check if all items have been processed. Note that we do this after checking if the job can be started
 				// as mNumIterations is not initialized until the split is started.
-				if (sGetIteration(peekStatus) >= mNumIterations)
+				if (GetIteration(peekStatus) >= mNumIterations)
 					return EStatus.AllBatchesDone;
 
-				uint item = sGetItem(peekStatus);
-				uint peekSplitIndex = sGetSplit(peekStatus);
+				uint item = GetItem(peekStatus);
+				uint peekSplitIndex = GetSplit(peekStatus);
 				if (peekSplitIndex == NonParallelSplitIdx)
 				{
 					// Non parallel split needs to be taken as a single batch, only the thread that takes element 0 will do it
@@ -126,14 +126,14 @@ public unsafe class LargeIslandSplitter : IDisposable
 
 			// Then try to actually get the batch
 			uint64 status = Interlocked.Add(ref mStatus, BatchSize) - BatchSize;
-			int iteration = sGetIteration(status);
+			int iteration = GetIteration(status);
 			if (iteration >= mNumIterations)
 				return EStatus.AllBatchesDone;
 
-			uint splitIndex = sGetSplit(status);
+			uint splitIndex = GetSplit(status);
 			JPH.Assert(splitIndex < mNumSplits || splitIndex == NonParallelSplitIdx);
 			ref readonly Split split = ref mSplits[(int)splitIndex];
-			uint itemBegin = sGetItem(status);
+			uint itemBegin = GetItem(status);
 			if (splitIndex == NonParallelSplitIdx)
 			{
 				if (itemBegin == 0)
@@ -200,13 +200,13 @@ public unsafe class LargeIslandSplitter : IDisposable
 		{
 			// We fetched this batch, nobody should change the split and or iteration until we mark the last batch as processed so we can safely get the current status
 			uint64 status = Volatile.Read(ref mStatus);
-			uint splitIndex = sGetSplit(status);
+			uint splitIndex = GetSplit(status);
 			JPH.Assert(splitIndex < mNumSplits || splitIndex == NonParallelSplitIdx);
 			ref readonly Split split = ref mSplits[(int)splitIndex];
 			uint numItemsInSplit = split.GetNumItems();
 
 			// Determine if this is the last iteration before possibly incrementing it
-			int iteration = sGetIteration(status);
+			int iteration = GetIteration(status);
 			lastIteration = iteration == mNumIterations - 1;
 
 			// Add the number of items we processed to the total number of items processed
@@ -266,11 +266,11 @@ public unsafe class LargeIslandSplitter : IDisposable
 		public const uint64 StatusSplitShift = 32;
 		public const uint64 StatusItemMask = 0x00000000ffffffff;
 
-		public static int sGetIteration(uint64 status) => (int)((status & StatusIterationMask) >> (int)StatusIterationShift);
+		public static int GetIteration(uint64 status) => (int)((status & StatusIterationMask) >> (int)StatusIterationShift);
 
-		public static uint sGetSplit(uint64 status) => (uint)((status & StatusSplitMask) >> (int)StatusSplitShift);
+		public static uint GetSplit(uint64 status) => (uint)((status & StatusSplitMask) >> (int)StatusSplitShift);
 
-		public static uint sGetItem(uint64 status) => (uint)(status & StatusItemMask);
+		public static uint GetItem(uint64 status) => (uint)(status & StatusItemMask);
 
 		[System.Runtime.CompilerServices.InlineArray((int)NumSplits)]
 		public struct mSplits_Array

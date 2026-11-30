@@ -370,7 +370,7 @@ public class EPAConvexHullBuilder
 		// run allocates a fresh one) and empties it, which is the state the constructor gives (only elements below the size are read).
 		[ThreadStatic] private static Points? t_threadInstance;
 
-		public static Points sAcquire()
+		public static Points Acquire()
 		{
 			Points? points = t_threadInstance;
 			if (points == null)
@@ -415,7 +415,7 @@ public class EPAConvexHullBuilder
 		}
 
 		/// <summary>Function to sort triangles on closest distance to origin</summary>
-		public static bool sTriangleSorter(ref Triangle t1, ref Triangle t2) => t1.mClosestLenSq > t2.mClosestLenSq;
+		public static bool TriangleSorter(ref Triangle t1, ref Triangle t2) => t1.mClosestLenSq > t2.mClosestLenSq;
 
 		/// <summary>Port: sTriangleSorter on the keys the entries carry, as the comparer struct the heap functions take (contract Less)</summary>
 		private readonly struct TriangleSorter_Less : ILess<Entry>
@@ -478,7 +478,7 @@ public class EPAConvexHullBuilder
 	// gives: the factory has no triangles (Clear: blocks above the high water mark are never read), the queue is empty, mPositions set.
 	[ThreadStatic] private static EPAConvexHullBuilder? t_threadInstance;
 
-	public static EPAConvexHullBuilder sAcquire(Points positions)
+	public static EPAConvexHullBuilder Acquire(Points positions)
 	{
 		EPAConvexHullBuilder? builder = t_threadInstance;
 		if (builder == null)
@@ -536,9 +536,9 @@ public class EPAConvexHullBuilder
 		int t2 = CreateTriangle(idx1, idx3, idx2);
 
 		// Link triangles edges
-		sLinkTriangle(_factory, t1, 0, t2, 2);
-		sLinkTriangle(_factory, t1, 1, t2, 1);
-		sLinkTriangle(_factory, t1, 2, t2, 0);
+		LinkTriangle(_factory, t1, 0, t2, 2);
+		LinkTriangle(_factory, t1, 1, t2, 1);
+		LinkTriangle(_factory, t1, 2, t2, 0);
 
 		// Always add both triangles to the priority queue
 		_triangleQueue.push_back(t1);
@@ -624,8 +624,8 @@ public class EPAConvexHullBuilder
 		// Link edges
 		for (int i = 0; i < numEdges; ++i)
 		{
-			sLinkTriangle(_factory, triangles[i], 0, edges[i].mNeighbourTriangle, edges[i].mNeighbourEdge);
-			sLinkTriangle(_factory, triangles[i], 1, triangles[(i + 1) % numEdges], 2);
+			LinkTriangle(_factory, triangles[i], 0, edges[i].mNeighbourTriangle, edges[i].mNeighbourEdge);
+			LinkTriangle(_factory, triangles[i], 1, triangles[(i + 1) % numEdges], 2);
 		}
 
 
@@ -665,7 +665,7 @@ public class EPAConvexHullBuilder
 
 	/// <summary>Link triangle edge to other triangle edge</summary>
 	// Port: triangles are block indices, so the factory is needed to reach them
-	private static void sLinkTriangle(TriangleFactory factory, int inT1, int edge1, int inT2, int edge2)
+	private static void LinkTriangle(TriangleFactory factory, int inT1, int edge1, int inT2, int edge2)
 	{
 		JPH.Assert(edge1 >= 0 && edge1 < 3);
 		JPH.Assert(edge2 >= 0 && edge2 < 3);

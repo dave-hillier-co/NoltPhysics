@@ -100,7 +100,7 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 
 		// Write object header.
 		WriteDataType(EOSDataType.Object);
-		WriteName(OSType.sGetClassName(i.mRTTI));
+		WriteName(OSType.GetClassName(i.mRTTI));
 		WriteIdentifier(i.mIdentifier);
 
 		// Write attribute data
@@ -121,11 +121,11 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 		HintNextItem();
 		HintNextItem();
 
-		SerializableAttribute[] attributes = SerializableAttribute.sGetAttributes(inRTTI);
+		SerializableAttribute[] attributes = SerializableAttribute.GetAttributes(inRTTI);
 
 		// Write class header. E.g. in text mode: "class <name> <attr-count>"
 		WriteDataType(EOSDataType.Declare);
-		WriteName(OSType.sGetClassName(inRTTI));
+		WriteName(OSType.GetClassName(inRTTI));
 		WriteCount((uint32)attributes.Length);
 
 		// Write class attribute info
@@ -155,7 +155,7 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 
 		// Write attributes
 		HintIndentUp();
-		SerializableAttribute[] attributes = SerializableAttribute.sGetAttributes(rtti);
+		SerializableAttribute[] attributes = SerializableAttribute.GetAttributes(rtti);
 		for (int attrIndex = 0; attrIndex < attributes.Length; ++attrIndex)
 		{
 			// Get attribute

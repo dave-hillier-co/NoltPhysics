@@ -117,7 +117,7 @@ public sealed class ConvexHullShape : ConvexShape
 		// - Why the inertia tensor is the inertia tensor - Jonathan Blow (http://number-none.com/blow/inertia/deriving_i.html)
 		// - How to find the inertia tensor (or other mass properties) of a 3D solid body represented by a triangle mesh (Draft) - Jonathan Blow, Atman J Binstock (http://number-none.com/blow/inertia/bb_inertia.doc)
 		Mat44 covarianceCanonical = new(new Vec4(1.0f / 60.0f, 1.0f / 120.0f, 1.0f / 120.0f, 0), new Vec4(1.0f / 120.0f, 1.0f / 60.0f, 1.0f / 120.0f, 0), new Vec4(1.0f / 120.0f, 1.0f / 120.0f, 1.0f / 60.0f, 0), new Vec4(0, 0, 0, 1));
-		Mat44 covarianceMatrix = Mat44.sZero();
+		Mat44 covarianceMatrix = Mat44.Zero();
 		foreach (ConvexHullBuilder.Face f in builderFaces)
 		{
 			// Fourth point of the tetrahedron is at the center of mass, we subtract it from the other points so we get a tetrahedron with one vertex at zero
@@ -150,7 +150,7 @@ public sealed class ConvexHullShape : ConvexShape
 		}
 
 		// Calculate inertia matrix assuming density is 1, note that element (3, 3) is garbage
-		_inertia = Mat44.sIdentity() * (covarianceMatrix[0, 0] + covarianceMatrix[1, 1] + covarianceMatrix[2, 2]) - covarianceMatrix;
+		_inertia = Mat44.Identity() * (covarianceMatrix[0, 0] + covarianceMatrix[1, 1] + covarianceMatrix[2, 2]) - covarianceMatrix;
 
 		// Convert polygons from the builder to our internal representation
 		// using VtxMap = UnorderedMap<int, uint8>;
@@ -209,7 +209,7 @@ public sealed class ConvexHullShape : ConvexShape
 			_faces.Add(new Face { mFirstVertex = firstVertex, mNumVertices = numVertices });
 
 			// Add plane
-			Plane plane = Plane.sFromPointAndNormal(builderFace.mCentroid - _centerOfMass, builderFace.mNormal.Normalized());
+			Plane plane = Plane.FromPointAndNormal(builderFace.mCentroid - _centerOfMass, builderFace.mNormal.Normalized());
 			_planes.Add(plane);
 		}
 
@@ -360,13 +360,13 @@ public sealed class ConvexHullShape : ConvexShape
 						p3 = _planes[firstFace[2]];
 
 						// All 3 planes will be offset by the convex radius
-						offsetMask = Vec3.sReplicate(1);
+						offsetMask = Vec3.Replicate(1);
 					}
 					else
 					{
 						// Third plane has normal perpendicular to the other two planes and goes through the vertex position
 						JPH.Assert(point.mNumFacesForShrinking == 2);
-						p3 = Plane.sFromPointAndNormal(point.mPosition, p1.GetNormal().Cross(p2.GetNormal()));
+						p3 = Plane.FromPointAndNormal(point.mPosition, p1.GetNormal().Cross(p2.GetNormal()));
 
 						// Only the first and 2nd plane will be offset, the 3rd plane is only there to guide the intersection point
 						offsetMask = new Vec3(1, 1, 0);
@@ -597,11 +597,11 @@ public sealed class ConvexHullShape : ConvexShape
 						{
 							// Third plane has normal perpendicular to the other two planes and goes through the vertex position
 							JPH.Assert(point.mNumFacesForShrinking == 2);
-							p3 = Plane.sFromPointAndNormal(point.mPosition, p1.GetNormal().Cross(p2.GetNormal()));
+							p3 = Plane.FromPointAndNormal(point.mPosition, p1.GetNormal().Cross(p2.GetNormal()));
 						}
 
 						// Find intersection point between the three planes
-						if (!Plane.sIntersectPlanes(p1, p2, p3, out newPoint))
+						if (!Plane.IntersectPlanes(p1, p2, p3, out newPoint))
 						{
 							// Fallback: Just push point back using the first plane
 							newPoint = point.mPosition - p1.GetNormal() * _convexRadius;
@@ -649,8 +649,8 @@ public sealed class ConvexHullShape : ConvexShape
 						Vec3 n2 = (invScale * _planes[firstFace[1]].GetNormal()).Normalized();
 
 						// Get first two planes and offset inwards by convex radius
-						Plane p1 = Plane.sFromPointAndNormal(pos, n1).Offset(-convexRadius);
-						Plane p2 = Plane.sFromPointAndNormal(pos, n2).Offset(-convexRadius);
+						Plane p1 = Plane.FromPointAndNormal(pos, n1).Offset(-convexRadius);
+						Plane p2 = Plane.FromPointAndNormal(pos, n2).Offset(-convexRadius);
 						Plane p3;
 
 						if (point.mNumFacesForShrinking == 3)
@@ -659,17 +659,17 @@ public sealed class ConvexHullShape : ConvexShape
 							Vec3 n3 = (invScale * _planes[firstFace[2]].GetNormal()).Normalized();
 
 							// Get third plane and offset inwards by convex radius
-							p3 = Plane.sFromPointAndNormal(pos, n3).Offset(-convexRadius);
+							p3 = Plane.FromPointAndNormal(pos, n3).Offset(-convexRadius);
 						}
 						else
 						{
 							// Third plane has normal perpendicular to the other two planes and goes through the vertex position
 							JPH.Assert(point.mNumFacesForShrinking == 2);
-							p3 = Plane.sFromPointAndNormal(pos, n1.Cross(n2));
+							p3 = Plane.FromPointAndNormal(pos, n1.Cross(n2));
 						}
 
 						// Find intersection point between the three planes
-						if (!Plane.sIntersectPlanes(p1, p2, p3, out newPoint))
+						if (!Plane.IntersectPlanes(p1, p2, p3, out newPoint))
 						{
 							// Fallback: Just push point back using the first plane
 							newPoint = pos - n1 * convexRadius;
@@ -709,7 +709,7 @@ public sealed class ConvexHullShape : ConvexShape
 		Vec3[] positions = new Vec3[numPoints];
 		for (int p = 0; p < numPoints; ++p)
 			positions[p] = _points[p].mPosition;
-		PolyhedronSubmergedVolumeCalculator submergedVolCalc = new(centerOfMassTransform * Mat44.sScale(scale), positions, Unsafe.SizeOf<Vec3>(), surface, buffer
+		PolyhedronSubmergedVolumeCalculator submergedVolCalc = new(centerOfMassTransform * Mat44.Scale(scale), positions, Unsafe.SizeOf<Vec3>(), surface, buffer
 #if JPH_DEBUG_RENDERER
 			, baseOffset
 #endif
@@ -719,7 +719,7 @@ public sealed class ConvexHullShape : ConvexShape
 		{
 			// We're above the water
 			submergedVolume = 0.0f;
-			centerOfBuoyancy = Vec3.sZero();
+			centerOfBuoyancy = Vec3.Zero();
 		}
 		else if (submergedVolCalc.AreAllBelow())
 		{
@@ -840,7 +840,7 @@ public sealed class ConvexHullShape : ConvexShape
 		SupportBuffer buffer = new SupportBuffer();
 		HullNoConvex? support = _convexRadius > 0.0f ? (HullNoConvex)GetSupportFunction(ESupportMode.ExcludeConvexRadius, ref buffer, scale) : null;
 
-		RMat44 transform = centerOfMassTransform * Mat44.sScale(scale);
+		RMat44 transform = centerOfMassTransform * Mat44.Scale(scale);
 
 		for (int p = 0; p < (int)_points.Count; ++p)
 		{
@@ -893,7 +893,7 @@ public sealed class ConvexHullShape : ConvexShape
 		{
 			// Better hit than the current hit
 			RayCastResult hit = new();
-			hit.mBodyID = TransformedShape.sGetBodyID(collector.GetContext());
+			hit.mBodyID = TransformedShape.GetBodyID(collector.GetContext());
 			hit.mSubShapeID2 = subShapeIDCreator.GetID();
 
 			// Check front side hit
@@ -928,7 +928,7 @@ public sealed class ConvexHullShape : ConvexShape
 				return;
 
 		// Point is inside
-		collector.AddHit(new CollidePointResult { mBodyID = TransformedShape.sGetBodyID(collector.GetContext()), mSubShapeID2 = subShapeIDCreator.GetID() });
+		collector.AddHit(new CollidePointResult { mBodyID = TransformedShape.GetBodyID(collector.GetContext()), mSubShapeID2 = subShapeIDCreator.GetID() });
 	}
 
 	// See: Shape::CollideSoftBodyVertices
@@ -947,7 +947,7 @@ public sealed class ConvexHullShape : ConvexShape
 
 				// Find most facing plane
 				float maxDistance = -FLT_MAX;
-				Vec3 maxPlaneNormal = Vec3.sZero();
+				Vec3 maxPlaneNormal = Vec3.Zero();
 				uint maxPlaneIdx = 0;
 				if (isNotScaled)
 				{
@@ -1033,7 +1033,7 @@ public sealed class ConvexHullShape : ConvexShape
 				{
 					// Calculate contact plane
 					normal = normalLength > 1.0e-12f ? normal / normalLength : maxPlaneNormal;
-					Plane plane = Plane.sFromPointAndNormal(localPos + closestPoint, normal);
+					Plane plane = Plane.FromPointAndNormal(localPos + closestPoint, normal);
 
 					// Store collision
 					v.SetCollision(plane.GetTransformed(centerOfMassTransform), collidingShapeIndex);
@@ -1046,7 +1046,7 @@ public sealed class ConvexHullShape : ConvexShape
 		// static_assert(sizeof(CHSGetTrianglesContext) <= sizeof(GetTrianglesContext), "GetTrianglesContext too small");
 		// JPH_ASSERT(IsAligned(&ioContext, alignof(CHSGetTrianglesContext)));
 
-		context.mData = new CHSGetTrianglesContext(Mat44.sRotationTranslation(rotation, positionCOM) * Mat44.sScale(scale), ScaleHelpers.IsInsideOut(scale));
+		context.mData = new CHSGetTrianglesContext(Mat44.RotationTranslation(rotation, positionCOM) * Mat44.Scale(scale), ScaleHelpers.IsInsideOut(scale));
 
 	// See Shape::GetTrianglesNext
 	public override int GetTrianglesNext(ref GetTrianglesContext ioContext, int maxTrianglesRequested, Span<Float3> triangleVertices, Span<PhysicsMaterial> materials = default)
@@ -1199,9 +1199,9 @@ public sealed class ConvexHullShape : ConvexShape
 	}
 
 	// Register shape functions with the registry
-	public static void sRegister()
+	public static void Register()
 	{
-		ref ShapeFunctions f = ref ShapeFunctions.sGet(EShapeSubType.ConvexHull);
+		ref ShapeFunctions f = ref ShapeFunctions.Get(EShapeSubType.ConvexHull);
 		f.mConstruct = () => new ConvexHullShape();
 		f.mColor = Color.Green;
 	}

@@ -84,7 +84,7 @@ public sealed class SerializableAttribute
 		EOSClassMode mode = marked.GetCustomAttribute<SerializePointerAttribute>(false) != null ? EOSClassMode.Pointer
 			: marked.GetCustomAttribute<SerializeInstanceAttribute>(false) != null ? EOSClassMode.Instance
 			: EOSClassMode.Reference;
-		_type = OSType.sGet(field.FieldType, mode);
+		_type = OSType.Get(field.FieldType, mode);
 	}
 
 	/// <summary>
@@ -137,15 +137,15 @@ public sealed class SerializableAttribute
 	/// <summary>
 	/// RTTI::GetAttributeCount and RTTI::GetAttribute: the attributes of a class in the order the source writes them, attributes of base classes first
 	/// </summary>
-	public static SerializableAttribute[] sGetAttributes(System.Type rtti)
+	public static SerializableAttribute[] GetAttributes(System.Type rtti)
 	{
 		// A type that is not declared with PortRTTI has no attributes (and is not cached, it may be declared later)
 		if (!PortRTTI.IsDeclared(rtti))
 			return System.Array.Empty<SerializableAttribute>();
-		return s_attributes.GetOrAdd(rtti, sCollect);
+		return s_attributes.GetOrAdd(rtti, Collect);
 	}
 
-	private static SerializableAttribute[] sCollect(System.Type rtti)
+	private static SerializableAttribute[] Collect(System.Type rtti)
 	{
 		PortSerializableField[] fields = PortRTTI.GetAttributes(rtti);
 
@@ -163,7 +163,7 @@ public sealed class SerializableAttribute
 			fields = declared.ToArray();
 		}
 
-		fields = sOrderFlattenedFields(fields);
+		fields = OrderFlattenedFields(fields);
 
 		var result = new SerializableAttribute[fields.Length];
 		for (int i = 0; i < fields.Length; ++i)
@@ -174,7 +174,7 @@ public sealed class SerializableAttribute
 	// A struct that derives from another struct in the source repeats the members of its base, with the base's [Serialize] numbers.
 	// Within one declaring type, when numbers repeat, the fields are split into runs in declaration order (a run ends where the number
 	// does not increase past the run's largest), so the base's attributes stay in front of the struct's own, as JPH_ADD_BASE_CLASS puts them.
-	private static PortSerializableField[] sOrderFlattenedFields(PortSerializableField[] fields)
+	private static PortSerializableField[] OrderFlattenedFields(PortSerializableField[] fields)
 	{
 		var result = new List<PortSerializableField>(fields.Length);
 		int start = 0;

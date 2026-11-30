@@ -20,7 +20,7 @@ public struct GetTrianglesContextVertexList
 	/// </summary>
 	public GetTrianglesContextVertexList(Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale, Mat44Arg localTransform, ReadOnlySpan<Vec3> triangleVertices, PhysicsMaterial material)
 	{
-		_localToWorld = Mat44.sRotationTranslation(rotation, positionCOM) * Mat44.sScale(scale) * localTransform;
+		_localToWorld = Mat44.RotationTranslation(rotation, positionCOM) * Mat44.Scale(scale) * localTransform;
 		_triangleVertices = triangleVertices.ToArray();
 		_numTriangleVertices = (size_t)triangleVertices.Length;
 		_material = material;
@@ -76,31 +76,31 @@ public struct GetTrianglesContextVertexList
 	/// <summary>
 	/// Helper function that creates a vertex list of a half unit sphere (top part)
 	/// </summary>
-	public static void sCreateHalfUnitSphereTop<A>(ref A vertices, int detailLevel)
+	public static void CreateHalfUnitSphereTop<A>(ref A vertices, int detailLevel)
 		where A : IList<Vec3>, allows ref struct
 	{
-		sCreateUnitSphereHelper(ref vertices, Vec3.sAxisX(), Vec3.sAxisY(), Vec3.sAxisZ(), detailLevel);
-		sCreateUnitSphereHelper(ref vertices, Vec3.sAxisY(), -Vec3.sAxisX(), Vec3.sAxisZ(), detailLevel);
-		sCreateUnitSphereHelper(ref vertices, Vec3.sAxisY(), Vec3.sAxisX(), -Vec3.sAxisZ(), detailLevel);
-		sCreateUnitSphereHelper(ref vertices, -Vec3.sAxisX(), Vec3.sAxisY(), -Vec3.sAxisZ(), detailLevel);
+		CreateUnitSphereHelper(ref vertices, Vec3.AxisX(), Vec3.AxisY(), Vec3.AxisZ(), detailLevel);
+		CreateUnitSphereHelper(ref vertices, Vec3.AxisY(), -Vec3.AxisX(), Vec3.AxisZ(), detailLevel);
+		CreateUnitSphereHelper(ref vertices, Vec3.AxisY(), Vec3.AxisX(), -Vec3.AxisZ(), detailLevel);
+		CreateUnitSphereHelper(ref vertices, -Vec3.AxisX(), Vec3.AxisY(), -Vec3.AxisZ(), detailLevel);
 	}
 
 	/// <summary>
 	/// Helper function that creates a vertex list of a half unit sphere (bottom part)
 	/// </summary>
-	public static void sCreateHalfUnitSphereBottom<A>(ref A vertices, int detailLevel)
+	public static void CreateHalfUnitSphereBottom<A>(ref A vertices, int detailLevel)
 		where A : IList<Vec3>, allows ref struct
 	{
-		sCreateUnitSphereHelper(ref vertices, -Vec3.sAxisX(), -Vec3.sAxisY(), Vec3.sAxisZ(), detailLevel);
-		sCreateUnitSphereHelper(ref vertices, -Vec3.sAxisY(), Vec3.sAxisX(), Vec3.sAxisZ(), detailLevel);
-		sCreateUnitSphereHelper(ref vertices, Vec3.sAxisX(), -Vec3.sAxisY(), -Vec3.sAxisZ(), detailLevel);
-		sCreateUnitSphereHelper(ref vertices, -Vec3.sAxisY(), -Vec3.sAxisX(), -Vec3.sAxisZ(), detailLevel);
+		CreateUnitSphereHelper(ref vertices, -Vec3.AxisX(), -Vec3.AxisY(), Vec3.AxisZ(), detailLevel);
+		CreateUnitSphereHelper(ref vertices, -Vec3.AxisY(), Vec3.AxisX(), Vec3.AxisZ(), detailLevel);
+		CreateUnitSphereHelper(ref vertices, Vec3.AxisX(), -Vec3.AxisY(), -Vec3.AxisZ(), detailLevel);
+		CreateUnitSphereHelper(ref vertices, -Vec3.AxisY(), -Vec3.AxisX(), -Vec3.AxisZ(), detailLevel);
 	}
 
 	/// <summary>
 	/// Helper function that creates an open cylinder of half height 1 and radius 1
 	/// </summary>
-	public static void sCreateUnitOpenCylinder<A>(ref A vertices, int detailLevel)
+	public static void CreateUnitOpenCylinder<A>(ref A vertices, int detailLevel)
 		where A : IList<Vec3>, allows ref struct
 	{
 		Vec3 bottomOffset = new(0.0f, -2.0f, 0.0f);
@@ -128,7 +128,7 @@ public struct GetTrianglesContextVertexList
 	/// <summary>
 	/// Recursive helper function for creating a sphere
 	/// </summary>
-	private static void sCreateUnitSphereHelper<A>(ref A vertices, Vec3Arg v1, Vec3Arg v2, Vec3Arg v3, int level)
+	private static void CreateUnitSphereHelper<A>(ref A vertices, Vec3Arg v1, Vec3Arg v2, Vec3Arg v3, int level)
 		where A : IList<Vec3>, allows ref struct
 	{
 		Vec3 center1 = (v1 + v2).Normalized();
@@ -138,10 +138,10 @@ public struct GetTrianglesContextVertexList
 		if (level > 0)
 		{
 			int newLevel = level - 1;
-			sCreateUnitSphereHelper(ref vertices, v1, center1, center3, newLevel);
-			sCreateUnitSphereHelper(ref vertices, center1, center2, center3, newLevel);
-			sCreateUnitSphereHelper(ref vertices, center1, v2, center2, newLevel);
-			sCreateUnitSphereHelper(ref vertices, center3, center2, v3, newLevel);
+			CreateUnitSphereHelper(ref vertices, v1, center1, center3, newLevel);
+			CreateUnitSphereHelper(ref vertices, center1, center2, center3, newLevel);
+			CreateUnitSphereHelper(ref vertices, center1, v2, center2, newLevel);
+			CreateUnitSphereHelper(ref vertices, center3, center2, v3, newLevel);
 		}
 		else
 		{

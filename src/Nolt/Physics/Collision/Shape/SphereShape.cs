@@ -79,7 +79,7 @@ public sealed class SphereShape : ConvexShape
 	// See Shape::GetLocalBounds
 	public override AABox GetLocalBounds()
 	{
-		Vec3 halfExtent = Vec3.sReplicate(_radius);
+		Vec3 halfExtent = Vec3.Replicate(_radius);
 		return new AABox(-halfExtent, halfExtent);
 	}
 
@@ -87,7 +87,7 @@ public sealed class SphereShape : ConvexShape
 	public override AABox GetWorldSpaceBounds(Mat44Arg centerOfMassTransform, Vec3Arg scale)
 	{
 		float scaledRadius = GetScaledRadius(scale);
-		Vec3 halfExtent = Vec3.sReplicate(scaledRadius);
+		Vec3 halfExtent = Vec3.Replicate(scaledRadius);
 		AABox bounds = new(-halfExtent, halfExtent);
 		bounds.Translate(centerOfMassTransform.GetTranslation());
 		return bounds;
@@ -108,7 +108,7 @@ public sealed class SphereShape : ConvexShape
 
 		// Calculate inertia
 		float inertia = (2.0f / 5.0f) * p.mMass * r2;
-		p.mInertia = Mat44.sScale(inertia);
+		p.mInertia = Mat44.Scale(inertia);
 
 		return p;
 	}
@@ -119,7 +119,7 @@ public sealed class SphereShape : ConvexShape
 		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
 
 		float len = localSurfacePosition.Length();
-		return len != 0.0f ? localSurfacePosition / len : Vec3.sAxisY();
+		return len != 0.0f ? localSurfacePosition / len : Vec3.AxisY();
 	}
 
 	// See Shape::GetSupportingFace
@@ -162,7 +162,7 @@ public sealed class SphereShape : ConvexShape
 		{
 			// Above surface
 			submergedVolume = 0.0f;
-			centerOfBuoyancy = Vec3.sZero();
+			centerOfBuoyancy = Vec3.Zero();
 		}
 		else if (distanceToSurface <= -scaledRadius)
 		{
@@ -205,14 +205,14 @@ public sealed class SphereShape : ConvexShape
 	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale, ColorArg color, bool useMaterialColors, bool drawWireframe)
 	{
 		DebugRenderer.EDrawMode drawMode = drawWireframe ? DebugRenderer.EDrawMode.Wireframe : DebugRenderer.EDrawMode.Solid;
-		renderer.DrawUnitSphere(centerOfMassTransform * Mat44.sScale(_radius * scale.Abs().GetX()), useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.ECastShadow.On, drawMode);
+		renderer.DrawUnitSphere(centerOfMassTransform * Mat44.Scale(_radius * scale.Abs().GetX()), useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.ECastShadow.On, drawMode);
 	}
 #endif // JPH_DEBUG_RENDERER
 
 	// See Shape::CastRay
 	public override bool CastRay(in RayCast ray, in SubShapeIDCreator subShapeIDCreator, ref RayCastResult hit)
 	{
-		float fraction = RaySphere(ray.mOrigin, ray.mDirection, Vec3.sZero(), _radius);
+		float fraction = RaySphere(ray.mOrigin, ray.mDirection, Vec3.Zero(), _radius);
 		if (fraction < hit.mFraction)
 		{
 			hit.mFraction = fraction;
@@ -231,14 +231,14 @@ public sealed class SphereShape : ConvexShape
 			return;
 
 		float minFraction, maxFraction;
-		int numResults = RaySphere(ray.mOrigin, ray.mDirection, Vec3.sZero(), _radius, out minFraction, out maxFraction);
+		int numResults = RaySphere(ray.mOrigin, ray.mDirection, Vec3.Zero(), _radius, out minFraction, out maxFraction);
 		if (numResults > 0 // Ray should intersect
 			&& maxFraction >= 0.0f // End of ray should be inside sphere
 			&& minFraction < collector.GetEarlyOutFraction()) // Start of ray should be before early out fraction
 		{
 			// Better hit than the current hit
 			RayCastResult hit = new();
-			hit.mBodyID = TransformedShape.sGetBodyID(collector.GetContext());
+			hit.mBodyID = TransformedShape.GetBodyID(collector.GetContext());
 			hit.mSubShapeID2 = subShapeIDCreator.GetID();
 
 			// Check front side hit
@@ -269,7 +269,7 @@ public sealed class SphereShape : ConvexShape
 			return;
 
 		if (point.LengthSq() <= Square(_radius))
-			collector.AddHit(new CollidePointResult { mBodyID = TransformedShape.sGetBodyID(collector.GetContext()), mSubShapeID2 = subShapeIDCreator.GetID() });
+			collector.AddHit(new CollidePointResult { mBodyID = TransformedShape.GetBodyID(collector.GetContext()), mSubShapeID2 = subShapeIDCreator.GetID() });
 	}
 
 	// See: Shape::CollideSoftBodyVertices
@@ -288,11 +288,11 @@ public sealed class SphereShape : ConvexShape
 				if (v.UpdatePenetration(penetration))
 				{
 					// Calculate contact point and normal
-					Vec3 normal = distance > 0.0f ? delta / distance : Vec3.sAxisY();
+					Vec3 normal = distance > 0.0f ? delta / distance : Vec3.AxisY();
 					Vec3 point = center + radius * normal;
 
 					// Store collision
-					v.SetCollision(Plane.sFromPointAndNormal(point, normal), collidingShapeIndex);
+					v.SetCollision(Plane.FromPointAndNormal(point, normal), collidingShapeIndex);
 				}
 			}
 	}
@@ -301,7 +301,7 @@ public sealed class SphereShape : ConvexShape
 	public override void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale)
 	{
 		float scaledRadius = GetScaledRadius(scale);
-		context.mData = new GetTrianglesContextVertexList(positionCOM, rotation, Vec3.sOne(), Mat44.sScale(scaledRadius), UnitSphereTriangles.AsSpan(), GetMaterial());
+		context.mData = new GetTrianglesContextVertexList(positionCOM, rotation, Vec3.One(), Mat44.Scale(scaledRadius), UnitSphereTriangles.AsSpan(), GetMaterial());
 	}
 
 	// See Shape::GetTrianglesNext
@@ -333,9 +333,9 @@ public sealed class SphereShape : ConvexShape
 	}
 
 	// Register shape functions with the registry
-	public static void sRegister()
+	public static void Register()
 	{
-		ref ShapeFunctions f = ref ShapeFunctions.sGet(EShapeSubType.Sphere);
+		ref ShapeFunctions f = ref ShapeFunctions.Get(EShapeSubType.Sphere);
 		f.mConstruct = () => new SphereShape();
 		f.mColor = Color.Green;
 	}
@@ -370,7 +370,7 @@ public sealed class SphereShape : ConvexShape
 			return this;
 		}
 
-		public override Vec3 GetSupport(Vec3Arg direction) => Vec3.sZero();
+		public override Vec3 GetSupport(Vec3Arg direction) => Vec3.Zero();
 
 		public override float GetConvexRadius() => _radius;
 
@@ -392,7 +392,7 @@ public sealed class SphereShape : ConvexShape
 		public override Vec3 GetSupport(Vec3Arg direction)
 		{
 			float len = direction.Length();
-			return len > 0.0f ? (_radius / len) * direction : Vec3.sZero();
+			return len > 0.0f ? (_radius / len) * direction : Vec3.Zero();
 		}
 
 		public override float GetConvexRadius() => 0.0f;

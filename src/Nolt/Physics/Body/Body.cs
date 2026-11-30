@@ -179,8 +179,8 @@ public class Body : IDisposable
 			{
 			case EMotionType.Static:
 				// Stop the object
-				_motionProperties._linearVelocity = Vec3.sZero();
-				_motionProperties._angularVelocity = Vec3.sZero();
+				_motionProperties._linearVelocity = Vec3.Zero();
+				_motionProperties._angularVelocity = Vec3.Zero();
 				goto case EMotionType.Kinematic;
 
 			case EMotionType.Kinematic:
@@ -240,7 +240,7 @@ public class Body : IDisposable
 	public void SetRestitution(float restitution) => _restitution = restitution;
 
 	/// <summary>Get world space linear velocity of the center of mass (unit: m/s)</summary>
-	public Vec3 GetLinearVelocity() => !IsStatic() ? _motionProperties.GetLinearVelocity() : Vec3.sZero();
+	public Vec3 GetLinearVelocity() => !IsStatic() ? _motionProperties.GetLinearVelocity() : Vec3.Zero();
 
 	/// <summary>
 	/// Set world space linear velocity of the center of mass (unit: m/s).
@@ -265,7 +265,7 @@ public class Body : IDisposable
 	}
 
 	/// <summary>Get world space angular velocity of the center of mass (unit: rad/s)</summary>
-	public Vec3 GetAngularVelocity() => !IsStatic() ? _motionProperties.GetAngularVelocity() : Vec3.sZero();
+	public Vec3 GetAngularVelocity() => !IsStatic() ? _motionProperties.GetAngularVelocity() : Vec3.Zero();
 
 	/// <summary>
 	/// Set world space angular velocity of the center of mass (unit: rad/s).
@@ -290,13 +290,13 @@ public class Body : IDisposable
 	}
 
 	/// <summary>Velocity of point inPoint (in center of mass space, e.g. on the surface of the body) of the body (unit: m/s)</summary>
-	public Vec3 GetPointVelocityCOM(Vec3Arg pointRelativeToCOM) => !IsStatic() ? _motionProperties.GetPointVelocityCOM(pointRelativeToCOM) : Vec3.sZero();
+	public Vec3 GetPointVelocityCOM(Vec3Arg pointRelativeToCOM) => !IsStatic() ? _motionProperties.GetPointVelocityCOM(pointRelativeToCOM) : Vec3.Zero();
 
 	/// <summary>Velocity of point inPoint (in world space, e.g. on the surface of the body) of the body (unit: m/s)</summary>
 	public Vec3 GetPointVelocity(RVec3Arg point)
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sPositionAccess(), BodyAccess.EAccess.Read));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.EAccess.Read));
 #endif
 		return GetPointVelocityCOM((Vec3)(point - _position));
 	}
@@ -308,7 +308,7 @@ public class Body : IDisposable
 	public void AddForce(Vec3Arg force)
 	{
 		JPH.Assert(IsDynamic());
-		(Vec3.sLoadFloat3Unsafe(_motionProperties._force) + force).StoreFloat3(out _motionProperties._force);
+		(Vec3.LoadFloat3Unsafe(_motionProperties._force) + force).StoreFloat3(out _motionProperties._force);
 	}
 
 	/// <summary>
@@ -328,7 +328,7 @@ public class Body : IDisposable
 	public void AddTorque(Vec3Arg torque)
 	{
 		JPH.Assert(IsDynamic());
-		(Vec3.sLoadFloat3Unsafe(_motionProperties._torque) + torque).StoreFloat3(out _motionProperties._torque);
+		(Vec3.LoadFloat3Unsafe(_motionProperties._torque) + torque).StoreFloat3(out _motionProperties._torque);
 	}
 
 	// Get the total amount of force applied to the center of mass this time step (through AddForce calls). Note that it will reset to zero after PhysicsSystem::Update.
@@ -374,7 +374,7 @@ public class Body : IDisposable
 	{
 		JPH.Assert(IsDynamic());
 
-		return GetMotionProperties().GetInverseInertiaForRotation(Mat44.sRotation(_rotation));
+		return GetMotionProperties().GetInverseInertiaForRotation(Mat44.Rotation(_rotation));
 	}
 
 	/// <summary>
@@ -422,7 +422,7 @@ public class Body : IDisposable
 		JPH.Assert(IsRigidBody()); // Only valid for rigid bodies
 		JPH.Assert(!IsStatic());
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sPositionAccess(), BodyAccess.EAccess.Read));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.EAccess.Read));
 #endif
 
 		// Calculate center of mass at end situation
@@ -446,11 +446,11 @@ public class Body : IDisposable
 	public void GetSubmergedVolume(RVec3Arg surfacePosition, Vec3Arg surfaceNormal, out float totalVolume, out float submergedVolume, out Vec3 relativeCenterOfBuoyancy)
 	{
 		// For GetSubmergedVolume we transform the surface relative to the body position for increased precision
-		Mat44 rotation = Mat44.sRotation(_rotation);
-		Plane surfaceRelativeToBody = Plane.sFromPointAndNormal(surfacePosition - _position, surfaceNormal);
+		Mat44 rotation = Mat44.Rotation(_rotation);
+		Plane surfaceRelativeToBody = Plane.FromPointAndNormal(surfacePosition - _position, surfaceNormal);
 
 		// Calculate amount of volume that is submerged and what the center of buoyancy is
-		_shape.GetSubmergedVolume(rotation, Vec3.sOne(), surfaceRelativeToBody, out totalVolume, out submergedVolume, out relativeCenterOfBuoyancy
+		_shape.GetSubmergedVolume(rotation, Vec3.One(), surfaceRelativeToBody, out totalVolume, out submergedVolume, out relativeCenterOfBuoyancy
 #if JPH_DEBUG_RENDERER
 			, _position
 #endif
@@ -595,7 +595,7 @@ public class Body : IDisposable
 	public RVec3 GetPosition()
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sPositionAccess(), BodyAccess.EAccess.Read));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.EAccess.Read));
 #endif
 		return _position - _rotation * _shape.GetCenterOfMass();
 	}
@@ -604,7 +604,7 @@ public class Body : IDisposable
 	public Quat GetRotation()
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sPositionAccess(), BodyAccess.EAccess.Read));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.EAccess.Read));
 #endif
 		return _rotation;
 	}
@@ -613,17 +613,17 @@ public class Body : IDisposable
 	public RMat44 GetWorldTransform()
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sPositionAccess(), BodyAccess.EAccess.Read));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.EAccess.Read));
 #endif
 
-		return RMat44.sRotationTranslation(_rotation, _position).PreTranslated(-_shape.GetCenterOfMass());
+		return RMat44.RotationTranslation(_rotation, _position).PreTranslated(-_shape.GetCenterOfMass());
 	}
 
 	/// <summary>Gets the world space position of this body's center of mass</summary>
 	public RVec3 GetCenterOfMassPosition()
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sPositionAccess(), BodyAccess.EAccess.Read));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.EAccess.Read));
 #endif
 		return _position;
 	}
@@ -632,20 +632,20 @@ public class Body : IDisposable
 	public RMat44 GetCenterOfMassTransform()
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sPositionAccess(), BodyAccess.EAccess.Read));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.EAccess.Read));
 #endif
 
-		return RMat44.sRotationTranslation(_rotation, _position);
+		return RMat44.RotationTranslation(_rotation, _position);
 	}
 
 	/// <summary>Calculates the inverse of the transform for this body's center of mass</summary>
 	public RMat44 GetInverseCenterOfMassTransform()
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sPositionAccess(), BodyAccess.EAccess.Read));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.EAccess.Read));
 #endif
 
-		return RMat44.sInverseRotationTranslation(_rotation, _position);
+		return RMat44.InverseRotationTranslation(_rotation, _position);
 	}
 
 	/// <summary>Get world space bounding box</summary>
@@ -667,7 +667,7 @@ public class Body : IDisposable
 	/// </summary>
 	public void ValidateCachedBounds()
 	{
-		AABox actualBodyBounds = _shape.GetWorldSpaceBounds(GetCenterOfMassTransform(), Vec3.sOne());
+		AABox actualBodyBounds = _shape.GetWorldSpaceBounds(GetCenterOfMassTransform(), Vec3.One());
 		JPH.Assert(actualBodyBounds == _bounds, "Mismatch between cached bounding box and actual bounding box");
 	}
 
@@ -717,7 +717,7 @@ public class Body : IDisposable
 	public TransformedShape GetTransformedShape()
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sPositionAccess(), BodyAccess.EAccess.Read));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.EAccess.Read));
 #endif
 		return new TransformedShape(_position, _rotation, _shape, _id);
 	}
@@ -731,8 +731,8 @@ public class Body : IDisposable
 
 		result.mPosition = GetPosition();
 		result.mRotation = GetRotation();
-		result.mLinearVelocity = _motionProperties != null ? _motionProperties.GetLinearVelocity() : Vec3.sZero();
-		result.mAngularVelocity = _motionProperties != null ? _motionProperties.GetAngularVelocity() : Vec3.sZero();
+		result.mLinearVelocity = _motionProperties != null ? _motionProperties.GetLinearVelocity() : Vec3.Zero();
+		result.mAngularVelocity = _motionProperties != null ? _motionProperties.GetAngularVelocity() : Vec3.Zero();
 		result.mObjectLayer = GetObjectLayer();
 		result.mUserData = _userData;
 		result.mCollisionGroup = GetCollisionGroup();
@@ -776,14 +776,14 @@ public class Body : IDisposable
 			else
 			{
 				// Prevent division by zero
-				Vec3 diagonal = Vec3.sMax(invInertia.GetDiagonal3(), Vec3.sReplicate(FLT_MIN));
-				result.mMassPropertiesOverride.mInertia = Mat44.sScale(diagonal.Reciprocal());
+				Vec3 diagonal = Vec3.Max(invInertia.GetDiagonal3(), Vec3.Replicate(FLT_MIN));
+				result.mMassPropertiesOverride.mInertia = Mat44.Scale(diagonal.Reciprocal());
 			}
 		}
 		else
 		{
 			result.mMassPropertiesOverride.mMass = FLT_MAX;
-			result.mMassPropertiesOverride.mInertia = Mat44.sScale(Vec3.sReplicate(FLT_MAX));
+			result.mMassPropertiesOverride.mInertia = Mat44.Scale(Vec3.Replicate(FLT_MAX));
 		}
 
 		result.SetShape(GetShape());
@@ -881,8 +881,8 @@ public class Body : IDisposable
 		mp.SetAngularDamping(0);
 		mp.SetMaxLinearVelocity(softBodyCreationSettings.mMaxLinearVelocity);
 		mp.SetMaxAngularVelocity(FLT_MAX);
-		mp.SetLinearVelocity(Vec3.sZero());
-		mp.SetAngularVelocity(Vec3.sZero());
+		mp.SetLinearVelocity(Vec3.Zero());
+		mp.SetAngularVelocity(Vec3.Zero());
 		mp.SetGravityFactor(softBodyCreationSettings.mGravityFactor);
 		mp._motionQuality = EMotionQuality.Discrete;
 		mp._allowSleeping = softBodyCreationSettings.mAllowSleeping;
@@ -892,7 +892,7 @@ public class Body : IDisposable
 #endif
 		mp.Initialize(softBodyCreationSettings);
 
-		SetPositionAndRotationInternal(softBodyCreationSettings.mPosition, softBodyCreationSettings.mMakeRotationIdentity ? Quat.sIdentity() : softBodyCreationSettings.mRotation);
+		SetPositionAndRotationInternal(softBodyCreationSettings.mPosition, softBodyCreationSettings.mMakeRotationIdentity ? Quat.Identity() : softBodyCreationSettings.mRotation);
 	}
 
 	// static const EmptyShape sFixedToWorldShape; (from the .cpp; declared before sFixedToWorld so it is initialised first)
@@ -909,7 +909,7 @@ public class Body : IDisposable
 	/// It assumes that body 1 is dynamic and active and guarantees that it body 1 collides with body 2 that body 2 will not collide with body 1 in order to avoid finding duplicate collision pairs
 	/// </summary>
 	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)] // Perf: inline in the source, called per body pair of the broad phase walk
-	public static bool sFindCollidingPairsCanCollide(Body body1, Body body2)
+	public static bool FindCollidingPairsCanCollide(Body body1, Body body2)
 	{
 		// First body should never be a soft body
 		JPH.Assert(!body1.IsSoftBody());
@@ -965,7 +965,7 @@ public class Body : IDisposable
 	{
 		JPH.Assert(IsRigidBody());
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sPositionAccess(), BodyAccess.EAccess.ReadWrite));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.EAccess.ReadWrite));
 #endif
 		_position += _motionProperties.LockTranslation(linearVelocityTimesDeltaTime);
 		JPH.Assert(!_position.IsNaN());
@@ -976,7 +976,7 @@ public class Body : IDisposable
 	{
 		JPH.Assert(IsRigidBody());
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sPositionAccess(), BodyAccess.EAccess.ReadWrite));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.EAccess.ReadWrite));
 #endif
 		_position -= _motionProperties.LockTranslation(linearVelocityTimesDeltaTime);
 		JPH.Assert(!_position.IsNaN());
@@ -987,7 +987,7 @@ public class Body : IDisposable
 	{
 		JPH.Assert(IsRigidBody());
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sPositionAccess(), BodyAccess.EAccess.ReadWrite));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.EAccess.ReadWrite));
 #endif
 
 		// This used to use the equation: d/dt R(t) = 1/2 * w(t) * R(t) so that R(t + dt) = R(t) + 1/2 * w(t) * R(t) * dt
@@ -999,7 +999,7 @@ public class Body : IDisposable
 		float len = angularVelocityTimesDeltaTime.Length();
 		if (len > 1.0e-6f)
 		{
-			_rotation = (Quat.sRotation(angularVelocityTimesDeltaTime / len, len) * _rotation).Normalized();
+			_rotation = (Quat.Rotation(angularVelocityTimesDeltaTime / len, len) * _rotation).Normalized();
 			JPH.Assert(!_rotation.IsNaN());
 		}
 	}
@@ -1009,14 +1009,14 @@ public class Body : IDisposable
 	{
 		JPH.Assert(IsRigidBody());
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sPositionAccess(), BodyAccess.EAccess.ReadWrite));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.EAccess.ReadWrite));
 #endif
 
 		// See comment at Body::AddRotationStep
 		float len = angularVelocityTimesDeltaTime.Length();
 		if (len > 1.0e-6f)
 		{
-			_rotation = (Quat.sRotation(angularVelocityTimesDeltaTime / len, -len) * _rotation).Normalized();
+			_rotation = (Quat.Rotation(angularVelocityTimesDeltaTime / len, -len) * _rotation).Normalized();
 			JPH.Assert(!_rotation.IsNaN());
 		}
 	}
@@ -1028,7 +1028,7 @@ public class Body : IDisposable
 	{
 		JPH.Assert(IsRigidBody());
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sPositionAccess(), BodyAccess.EAccess.ReadWrite));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.EAccess.ReadWrite));
 #endif
 
 		// See comment at AddRotationStep
@@ -1039,8 +1039,8 @@ public class Body : IDisposable
 			Vec3 axis = angularVelocityTimesDeltaTime / len;
 			JPH.Assert(axis.IsNormalized());
 			Vec4 s, c;
-			Vec4.sReplicate(0.5f * len).SinCosInlined(out s, out c);
-			Quat rotation = new(Vec4.sSelect(new Vec4(axis) * s, c, new UVec4(0, 0, 0, 0xffffffffU)));
+			Vec4.Replicate(0.5f * len).SinCosInlined(out s, out c);
+			Quat rotation = new(Vec4.Select(new Vec4(axis) * s, c, new UVec4(0, 0, 0, 0xffffffffU)));
 			_rotation = (rotation * _rotation).Normalized();
 			JPH.Assert(!_rotation.IsNaN());
 		}
@@ -1053,7 +1053,7 @@ public class Body : IDisposable
 	{
 		JPH.Assert(IsRigidBody());
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sPositionAccess(), BodyAccess.EAccess.ReadWrite));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.EAccess.ReadWrite));
 #endif
 
 		// See comment at Body::AddRotationStep
@@ -1064,8 +1064,8 @@ public class Body : IDisposable
 			Vec3 axis = angularVelocityTimesDeltaTime / len;
 			JPH.Assert(axis.IsNormalized());
 			Vec4 s, c;
-			Vec4.sReplicate(0.5f * -len).SinCosInlined(out s, out c);
-			Quat rotation = new(Vec4.sSelect(new Vec4(axis) * s, c, new UVec4(0, 0, 0, 0xffffffffU)));
+			Vec4.Replicate(0.5f * -len).SinCosInlined(out s, out c);
+			Quat rotation = new(Vec4.Select(new Vec4(axis) * s, c, new UVec4(0, 0, 0, 0xffffffffU)));
 			_rotation = (rotation * _rotation).Normalized();
 			JPH.Assert(!_rotation.IsNaN());
 		}
@@ -1106,13 +1106,13 @@ public class Body : IDisposable
 	}
 
 	/// <summary>Updates world space bounding box (should only be called by the PhysicsSystem)</summary>
-	public void CalculateWorldSpaceBoundsInternal() => _bounds = _shape.GetWorldSpaceBounds(GetCenterOfMassTransform(), Vec3.sOne());
+	public void CalculateWorldSpaceBoundsInternal() => _bounds = _shape.GetWorldSpaceBounds(GetCenterOfMassTransform(), Vec3.One());
 
 	/// <summary>Function to update body's position (should only be called by the BodyInterface since it also requires updating the broadphase)</summary>
 	public void SetPositionAndRotationInternal(RVec3Arg position, QuatArg rotation, bool resetSleepTimer = true)
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sPositionAccess(), BodyAccess.EAccess.ReadWrite));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.EAccess.ReadWrite));
 #endif
 
 		_position = position + rotation * _shape.GetCenterOfMass();
@@ -1150,7 +1150,7 @@ public class Body : IDisposable
 	{
 		JPH.Assert(IsRigidBody()); // Only valid for rigid bodies
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sPositionAccess(), BodyAccess.EAccess.ReadWrite));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.EAccess.ReadWrite));
 #endif
 
 		// Get the old center of mass
@@ -1260,8 +1260,8 @@ public class Body : IDisposable
 	/// <summary>Alternative constructor that initializes all members</summary>
 	internal Body(bool initializeAll)
 	{
-		_position = Vec3.sZero();
-		_rotation = Quat.sIdentity();
+		_position = Vec3.Zero();
+		_rotation = Quat.Identity();
 		_shape = s_fixedToWorldShape; // Dummy shape
 		_friction = 0.0f;
 		_restitution = 0.0f;
@@ -1297,7 +1297,7 @@ public class Body : IDisposable
 	internal void GetSleepTestPoints(Span<RVec3> points)
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sPositionAccess(), BodyAccess.EAccess.Read));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.EAccess.Read));
 #endif
 
 		// Center of mass is the first position
@@ -1306,7 +1306,7 @@ public class Body : IDisposable
 		// The second and third position are on the largest axis of the bounding box
 		Vec3 extent = _shape.GetLocalBounds().GetExtent();
 		int lowestComponent = extent.GetLowestComponentIndex();
-		Mat44 rotation = Mat44.sRotation(_rotation);
+		Mat44 rotation = Mat44.Rotation(_rotation);
 		switch (lowestComponent)
 		{
 		case 0:

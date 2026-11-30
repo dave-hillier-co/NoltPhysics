@@ -149,7 +149,7 @@ public struct DVec3 : IHashable
 	/// Vector with all zeros
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sZero()
+	public static DVec3 Zero()
 	{
 #if JPH_USE_AVX
 		{
@@ -176,23 +176,23 @@ public struct DVec3 : IHashable
 	/// Vector with all ones
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sOne() => sReplicate(1.0);
+	public static DVec3 One() => Replicate(1.0);
 
 	/// <summary>
 	/// Vectors with the principal axis
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sAxisX() => new DVec3(1, 0, 0);
+	public static DVec3 AxisX() => new DVec3(1, 0, 0);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sAxisY() => new DVec3(0, 1, 0);
+	public static DVec3 AxisY() => new DVec3(0, 1, 0);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sAxisZ() => new DVec3(0, 0, 1);
+	public static DVec3 AxisZ() => new DVec3(0, 0, 1);
 
 	/// <summary>
 	/// Replicate inV across all components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sReplicate(double v)
+	public static DVec3 Replicate(double v)
 	{
 #if JPH_USE_AVX
 		{
@@ -219,13 +219,13 @@ public struct DVec3 : IHashable
 	/// Vector with all NaN's
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sNaN() => sReplicate(BitConverter.UInt64BitsToDouble(0x7FF8000000000000UL));
+	public static DVec3 NaN() => Replicate(BitConverter.UInt64BitsToDouble(0x7FF8000000000000UL));
 
 	/// <summary>
 	/// Load 3 doubles from memory (reads 64 bits extra which it doesn't use)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sLoadDouble3Unsafe(in Double3 inV)
+	public static DVec3 LoadDouble3Unsafe(in Double3 inV)
 	{
 		Vector256<double> v;
 #if JPH_USE_AVX
@@ -248,7 +248,7 @@ public struct DVec3 : IHashable
 			v = Vector256.Create(inV.x, inV.y, inV.z, 0.0);
 		}
 #endif
-		return sFixW(v);
+		return FixW(v);
 	}
 
 	/// <summary>
@@ -424,7 +424,7 @@ public struct DVec3 : IHashable
 	{
 		DVec3 toZero = PrepareRoundToZero();
 		DVec3 toInf = PrepareRoundToInf();
-		return (Vec3)DVec3.sSelect(toZero, toInf, DVec3.sLess(this, DVec3.sZero()));
+		return (Vec3)DVec3.Select(toZero, toInf, DVec3.Less(this, DVec3.Zero()));
 	}
 
 	/// <summary>
@@ -435,14 +435,14 @@ public struct DVec3 : IHashable
 	{
 		DVec3 toZero = PrepareRoundToZero();
 		DVec3 toInf = PrepareRoundToInf();
-		return (Vec3)DVec3.sSelect(toInf, toZero, DVec3.sLess(this, DVec3.sZero()));
+		return (Vec3)DVec3.Select(toInf, toZero, DVec3.Less(this, DVec3.Zero()));
 	}
 
 	/// <summary>
 	/// Return the minimum value of each of the components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sMin(DVec3Arg v1, DVec3Arg v2)
+	public static DVec3 Min(DVec3Arg v1, DVec3Arg v2)
 	{
 #if JPH_USE_AVX
 		{
@@ -469,7 +469,7 @@ public struct DVec3 : IHashable
 	/// Return the maximum of each of the components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sMax(DVec3Arg v1, DVec3Arg v2)
+	public static DVec3 Max(DVec3Arg v1, DVec3Arg v2)
 	{
 #if JPH_USE_AVX
 		{
@@ -496,7 +496,7 @@ public struct DVec3 : IHashable
 	/// Clamp a vector between min and max (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sClamp(DVec3Arg v, DVec3Arg min, DVec3Arg max) => sMax(sMin(v, max), min);
+	public static DVec3 Clamp(DVec3Arg v, DVec3Arg min, DVec3Arg max) => Max(Min(v, max), min);
 
 	/// <summary>
 	/// Equals (component wise)
@@ -529,7 +529,7 @@ public struct DVec3 : IHashable
 	/// Less than (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sLess(DVec3Arg v1, DVec3Arg v2)
+	public static DVec3 Less(DVec3Arg v1, DVec3Arg v2)
 	{
 #if JPH_USE_AVX
 		{
@@ -556,7 +556,7 @@ public struct DVec3 : IHashable
 	/// Less than or equal (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sLessOrEqual(DVec3Arg v1, DVec3Arg v2)
+	public static DVec3 LessOrEqual(DVec3Arg v1, DVec3Arg v2)
 	{
 #if JPH_USE_AVX
 		{
@@ -583,7 +583,7 @@ public struct DVec3 : IHashable
 	/// Greater than (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sGreater(DVec3Arg v1, DVec3Arg v2)
+	public static DVec3 Greater(DVec3Arg v1, DVec3Arg v2)
 	{
 #if JPH_USE_AVX
 		{
@@ -610,7 +610,7 @@ public struct DVec3 : IHashable
 	/// Greater than or equal (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sGreaterOrEqual(DVec3Arg v1, DVec3Arg v2)
+	public static DVec3 GreaterOrEqual(DVec3Arg v1, DVec3Arg v2)
 	{
 #if JPH_USE_AVX
 		{
@@ -637,7 +637,7 @@ public struct DVec3 : IHashable
 	/// Calculates inMul1 * inMul2 + inAdd
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sFusedMultiplyAdd(DVec3Arg mul1, DVec3Arg mul2, DVec3Arg add)
+	public static DVec3 FusedMultiplyAdd(DVec3Arg mul1, DVec3Arg mul2, DVec3Arg add)
 	{
 #if JPH_USE_FMADD
 #if JPH_USE_AVX
@@ -666,7 +666,7 @@ public struct DVec3 : IHashable
 	/// Component wise select, returns inNotSet when highest bit of inControl = 0 and inSet when highest bit of inControl = 1
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sSelect(DVec3Arg notSet, DVec3Arg set, DVec3Arg control)
+	public static DVec3 Select(DVec3Arg notSet, DVec3Arg set, DVec3Arg control)
 	{
 #if JPH_USE_AVX
 		{
@@ -675,13 +675,13 @@ public struct DVec3 : IHashable
 #elif JPH_USE_SSE4_1
 		{
 			Vector256<double> v = Vector256.Create(Sse41.BlendVariable(notSet.mValue.GetLower(), set.mValue.GetLower(), control.mValue.GetLower()), Sse41.BlendVariable(notSet.mValue.GetUpper(), set.mValue.GetUpper(), control.mValue.GetUpper()));
-			return sFixW(v);
+			return FixW(v);
 		}
 #elif JPH_USE_NEON
 		{
 			Vector256<double> v = Vector256.Create(AdvSimd.BitwiseSelect(AdvSimd.ShiftRightArithmetic(control.mValue.GetLower().AsInt64(), 63).AsUInt64().AsDouble(), set.mValue.GetLower(), notSet.mValue.GetLower()),
 												   AdvSimd.BitwiseSelect(AdvSimd.ShiftRightArithmetic(control.mValue.GetUpper().AsInt64(), 63).AsUInt64().AsDouble(), set.mValue.GetUpper(), notSet.mValue.GetUpper()));
-			return sFixW(v);
+			return FixW(v);
 		}
 #else
 		{
@@ -697,7 +697,7 @@ public struct DVec3 : IHashable
 	/// Logical or (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sOr(DVec3Arg v1, DVec3Arg v2)
+	public static DVec3 Or(DVec3Arg v1, DVec3Arg v2)
 	{
 #if JPH_USE_AVX
 		{
@@ -725,7 +725,7 @@ public struct DVec3 : IHashable
 	/// Logical xor (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sXor(DVec3Arg v1, DVec3Arg v2)
+	public static DVec3 Xor(DVec3Arg v1, DVec3Arg v2)
 	{
 #if JPH_USE_AVX
 		{
@@ -753,7 +753,7 @@ public struct DVec3 : IHashable
 	/// Logical and (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sAnd(DVec3Arg v1, DVec3Arg v2)
+	public static DVec3 And(DVec3Arg v1, DVec3Arg v2)
 	{
 #if JPH_USE_AVX
 		{
@@ -908,7 +908,7 @@ public struct DVec3 : IHashable
 	/// Set double component by index
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetComponent(uint coordinate, double value) { JPH.Assert(coordinate < 3); mValue = mValue.WithElement((int)coordinate, value); mValue = sFixW(mValue); } // Assure Z and W are the same
+	public void SetComponent(uint coordinate, double value) { JPH.Assert(coordinate < 3); mValue = mValue.WithElement((int)coordinate, value); mValue = FixW(mValue); } // Assure Z and W are the same
 
 	/// <summary>
 	/// Comparison
@@ -1294,7 +1294,7 @@ public struct DVec3 : IHashable
 	/// Reciprocal vector (1 / value) for each of the components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly DVec3 Reciprocal() => sOne() / mValue;
+	public readonly DVec3 Reciprocal() => One() / mValue;
 
 	/// <summary>
 	/// Cross product
@@ -1475,7 +1475,7 @@ public struct DVec3 : IHashable
 	/// Internal helper function that ensures that the Z component is replicated to the W component to prevent divisions by zero
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vector256<double> sFixW(Vector256<double> value) => value;
+	public static Vector256<double> FixW(Vector256<double> value) => value;
 
 	/// <summary>
 	/// Representations of true and false for boolean operations

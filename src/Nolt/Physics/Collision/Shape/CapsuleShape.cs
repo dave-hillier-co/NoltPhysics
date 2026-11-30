@@ -73,21 +73,21 @@ public sealed class CapsuleShape : ConvexShape
 	private static readonly StaticArray<Vec3, Storage_192<Vec3>> s_capsuleTopTriangles = new Func<StaticArray<Vec3, Storage_192<Vec3>>>(() =>
 	{
 		StaticArray<Vec3, Storage_192<Vec3>> verts = new();
-		GetTrianglesContextVertexList.sCreateHalfUnitSphereTop(ref verts, CapsuleDetailLevel);
+		GetTrianglesContextVertexList.CreateHalfUnitSphereTop(ref verts, CapsuleDetailLevel);
 		return verts;
 	})();
 
 	private static readonly StaticArray<Vec3, Storage_96<Vec3>> s_capsuleMiddleTriangles = new Func<StaticArray<Vec3, Storage_96<Vec3>>>(() =>
 	{
 		StaticArray<Vec3, Storage_96<Vec3>> verts = new();
-		GetTrianglesContextVertexList.sCreateUnitOpenCylinder(ref verts, CapsuleDetailLevel);
+		GetTrianglesContextVertexList.CreateUnitOpenCylinder(ref verts, CapsuleDetailLevel);
 		return verts;
 	})();
 
 	private static readonly StaticArray<Vec3, Storage_192<Vec3>> s_capsuleBottomTriangles = new Func<StaticArray<Vec3, Storage_192<Vec3>>>(() =>
 	{
 		StaticArray<Vec3, Storage_192<Vec3>> verts = new();
-		GetTrianglesContextVertexList.sCreateHalfUnitSphereBottom(ref verts, CapsuleDetailLevel);
+		GetTrianglesContextVertexList.CreateHalfUnitSphereBottom(ref verts, CapsuleDetailLevel);
 		return verts;
 	})();
 
@@ -142,7 +142,7 @@ public sealed class CapsuleShape : ConvexShape
 	// See Shape::GetLocalBounds
 	public override AABox GetLocalBounds()
 	{
-		Vec3 extent = Vec3.sReplicate(_radius) + new Vec3(0, _halfHeightOfCylinder, 0);
+		Vec3 extent = Vec3.Replicate(_radius) + new Vec3(0, _halfHeightOfCylinder, 0);
 		return new AABox(-extent, extent);
 	}
 
@@ -153,11 +153,11 @@ public sealed class CapsuleShape : ConvexShape
 
 		Vec3 absScale = inScale.Abs();
 		float scale = absScale.GetX();
-		Vec3 extent = Vec3.sReplicate(scale * _radius);
+		Vec3 extent = Vec3.Replicate(scale * _radius);
 		Vec3 height = new(0, scale * _halfHeightOfCylinder, 0);
 		Vec3 p1 = centerOfMassTransform * -height;
 		Vec3 p2 = centerOfMassTransform * height;
-		return new AABox(Vec3.sMin(p1, p2) - extent, Vec3.sMax(p1, p2) + extent);
+		return new AABox(Vec3.Min(p1, p2) - extent, Vec3.Max(p1, p2) + extent);
 	}
 	// using Shape::GetWorldSpaceBounds;
 
@@ -193,7 +193,7 @@ public sealed class CapsuleShape : ConvexShape
 		p.mMass = cylinderMass + hemisphereMass * 2.0f;
 
 		// Set inertia
-		p.mInertia = Mat44.sScale(new Vec3(inertiaXz, inertiaY, inertiaXz));
+		p.mInertia = Mat44.Scale(new Vec3(inertiaXz, inertiaY, inertiaXz));
 
 		return p;
 	}
@@ -208,7 +208,7 @@ public sealed class CapsuleShape : ConvexShape
 		else if (localSurfacePosition.GetY() < -_halfHeightOfCylinder)
 			return (localSurfacePosition - new Vec3(0, -_halfHeightOfCylinder, 0)).Normalized();
 		else
-			return new Vec3(localSurfacePosition.GetX(), 0, localSurfacePosition.GetZ()).NormalizedOr(Vec3.sAxisX());
+			return new Vec3(localSurfacePosition.GetX(), 0, localSurfacePosition.GetZ()).NormalizedOr(Vec3.AxisX());
 	}
 
 	// See Shape::GetSupportingFace
@@ -281,7 +281,7 @@ public sealed class CapsuleShape : ConvexShape
 	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale, ColorArg color, bool useMaterialColors, bool drawWireframe)
 	{
 		DebugRenderer.EDrawMode drawMode = drawWireframe ? DebugRenderer.EDrawMode.Wireframe : DebugRenderer.EDrawMode.Solid;
-		renderer.DrawCapsule(centerOfMassTransform * Mat44.sScale(scale.Abs().GetX()), _halfHeightOfCylinder, _radius, useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.ECastShadow.On, drawMode);
+		renderer.DrawCapsule(centerOfMassTransform * Mat44.Scale(scale.Abs().GetX()), _halfHeightOfCylinder, _radius, useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.ECastShadow.On, drawMode);
 	}
 #endif // JPH_DEBUG_RENDERER
 
@@ -324,7 +324,7 @@ public sealed class CapsuleShape : ConvexShape
 		bool inCylinder = deltaY <= 0.0f && xzSq <= radiusSq;
 
 		if (inSphere || inCylinder)
-			collector.AddHit(new CollidePointResult { mBodyID = TransformedShape.sGetBodyID(collector.GetContext()), mSubShapeID2 = subShapeIDCreator.GetID() });
+			collector.AddHit(new CollidePointResult { mBodyID = TransformedShape.GetBodyID(collector.GetContext()), mSubShapeID2 = subShapeIDCreator.GetID() });
 	}
 
 	// See: Shape::CollideSoftBodyVertices
@@ -354,11 +354,11 @@ public sealed class CapsuleShape : ConvexShape
 					if (v.UpdatePenetration(penetration))
 					{
 						// Calculate contact point and normal
-						normal = normalLength > 0.0f ? normal / normalLength : Vec3.sAxisX();
+						normal = normalLength > 0.0f ? normal / normalLength : Vec3.AxisX();
 						Vec3 point = radius * normal;
 
 						// Store collision
-						v.SetCollision(Plane.sFromPointAndNormal(point, normal).GetTransformed(centerOfMassTransform), collidingShapeIndex);
+						v.SetCollision(Plane.FromPointAndNormal(point, normal).GetTransformed(centerOfMassTransform), collidingShapeIndex);
 					}
 				}
 				else
@@ -375,7 +375,7 @@ public sealed class CapsuleShape : ConvexShape
 						Vec3 point = center + radius * normal;
 
 						// Store collision
-						v.SetCollision(Plane.sFromPointAndNormal(point, normal).GetTransformed(centerOfMassTransform), collidingShapeIndex);
+						v.SetCollision(Plane.FromPointAndNormal(point, normal).GetTransformed(centerOfMassTransform), collidingShapeIndex);
 					}
 				}
 			}
@@ -392,12 +392,12 @@ public sealed class CapsuleShape : ConvexShape
 		ioContext.mData = new GetTrianglesContextMultiVertexList(false, GetMaterial());
 		ref GetTrianglesContextMultiVertexList context = ref Unsafe.Unbox<GetTrianglesContextMultiVertexList>(ioContext.mData);
 
-		Mat44 worldMatrix = Mat44.sRotationTranslation(rotation, positionCOM) * Mat44.sScale(scale);
+		Mat44 worldMatrix = Mat44.RotationTranslation(rotation, positionCOM) * Mat44.Scale(scale);
 
 		Mat44 topMatrix = worldMatrix * new Mat44(new Vec4(_radius, 0, 0, 0), new Vec4(0, _radius, 0, 0), new Vec4(0, 0, _radius, 0), new Vec4(0, _halfHeightOfCylinder, 0, 1));
 		context.AddPart(topMatrix, s_capsuleTopTriangles.AsSpan());
 
-		Mat44 middleMatrix = worldMatrix * Mat44.sScale(new Vec3(_radius, _halfHeightOfCylinder, _radius));
+		Mat44 middleMatrix = worldMatrix * Mat44.Scale(new Vec3(_radius, _halfHeightOfCylinder, _radius));
 		context.AddPart(middleMatrix, s_capsuleMiddleTriangles.AsSpan());
 
 		Mat44 bottomMatrix = worldMatrix * new Mat44(new Vec4(_radius, 0, 0, 0), new Vec4(0, _radius, 0, 0), new Vec4(0, 0, _radius, 0), new Vec4(0, -_halfHeightOfCylinder, 0, 1));
@@ -434,9 +434,9 @@ public sealed class CapsuleShape : ConvexShape
 	}
 
 	// Register shape functions with the registry
-	public static void sRegister()
+	public static void Register()
 	{
-		ref ShapeFunctions f = ref ShapeFunctions.sGet(EShapeSubType.Capsule);
+		ref ShapeFunctions f = ref ShapeFunctions.Get(EShapeSubType.Capsule);
 		f.mConstruct = () => new CapsuleShape();
 		f.mColor = Color.Green;
 	}
@@ -514,7 +514,7 @@ public sealed class CapsuleShape : ConvexShape
 		public override Vec3 GetSupport(Vec3Arg direction)
 		{
 			float len = direction.Length();
-			Vec3 radius = len > 0.0f ? direction * (_radius / len) : Vec3.sZero();
+			Vec3 radius = len > 0.0f ? direction * (_radius / len) : Vec3.Zero();
 
 			if (direction.GetY() > 0)
 				return radius + _halfHeightOfCylinder;

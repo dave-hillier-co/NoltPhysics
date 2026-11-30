@@ -166,7 +166,7 @@ public readonly struct ShapeCast
 	/// <summary>
 	/// Construct a shape cast using a world transform for a shape instead of a center of mass transform
 	/// </summary>
-	public static ShapeCast sFromWorldTransform(Shape shape, Vec3Arg scale, Mat44Arg worldTransform, Vec3Arg direction) => new ShapeCast(shape, scale, worldTransform.PreTranslated(shape.GetCenterOfMass()), direction);
+	public static ShapeCast FromWorldTransform(Shape shape, Vec3Arg scale, Mat44Arg worldTransform, Vec3Arg direction) => new ShapeCast(shape, scale, worldTransform.PreTranslated(shape.GetCenterOfMass()), direction);
 
 	// 	/// <summary>
 	// 	/// Implicit conversion to the flattened base ShapeCastT, a copy of the repeated fields
@@ -256,7 +256,7 @@ public readonly struct RShapeCast
 	/// <summary>
 	/// Construct a shape cast using a world transform for a shape instead of a center of mass transform
 	/// </summary>
-	public static RShapeCast sFromWorldTransform(Shape shape, Vec3Arg scale, Mat44Arg worldTransform, Vec3Arg direction) => new RShapeCast(shape, scale, worldTransform.PreTranslated(shape.GetCenterOfMass()), direction);
+	public static RShapeCast FromWorldTransform(Shape shape, Vec3Arg scale, Mat44Arg worldTransform, Vec3Arg direction) => new RShapeCast(shape, scale, worldTransform.PreTranslated(shape.GetCenterOfMass()), direction);
 
 	// 	/// <summary>
 	// 	/// Implicit conversion to the flattened base ShapeCastT, a copy of the repeated fields
@@ -314,7 +314,7 @@ public struct ShapeCastSettings
 	/// <summary>
 	/// When mActiveEdgeMode is CollideOnlyWithActive a movement direction can be provided. When hitting an inactive edge, the system will select the triangle normal as penetration depth only if it impedes the movement less than with the calculated penetration depth.
 	/// </summary>
-	public Vec3 mActiveEdgeMovementDirection = Vec3.sZero();
+	public Vec3 mActiveEdgeMovementDirection = Vec3.Zero();
 
 	/// <summary>
 	/// Implicit conversion to the flattened base CollideSettingsBase, a copy of the repeated fields

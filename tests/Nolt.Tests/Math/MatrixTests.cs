@@ -11,9 +11,9 @@ public class MatrixTests
 	[Fact]
 	public void TestMatrixEquals()
 	{
-		Matrix_3_5 m1 = Matrix_3_5.sZero();
-		Matrix_3_5 m2 = Matrix_3_5.sZero();
-		Matrix_3_5 m3 = Matrix_3_5.sIdentity();
+		Matrix_3_5 m1 = Matrix_3_5.Zero();
+		Matrix_3_5 m2 = Matrix_3_5.Zero();
+		Matrix_3_5 m3 = Matrix_3_5.Identity();
 
 		CHECK(m1 == m2);
 		CHECK(!(m1 != m2));
@@ -24,7 +24,7 @@ public class MatrixTests
 	[Fact]
 	public void TestMatrixStream()
 	{
-		Matrix_3_5 m1 = Matrix_3_5.sIdentity();
+		Matrix_3_5 m1 = Matrix_3_5.Identity();
 
 		var ss = new StringWriter();
 		ss.Write(m1.ToString());
@@ -34,7 +34,7 @@ public class MatrixTests
 	[Fact]
 	public void TestMatrixZero()
 	{
-		Matrix_3_5 m = Matrix_3_5.sZero();
+		Matrix_3_5 m = Matrix_3_5.Zero();
 
 		for (uint r = 0; r < 3; ++r)
 			for (uint c = 0; c < 5; ++c)
@@ -44,7 +44,7 @@ public class MatrixTests
 	[Fact]
 	public void TestMatrixIdentity()
 	{
-		Matrix_3_5 m = Matrix_3_5.sIdentity();
+		Matrix_3_5 m = Matrix_3_5.Identity();
 
 		for (uint r = 0; r < 3; ++r)
 			for (uint c = 0; c < 5; ++c)
@@ -54,8 +54,8 @@ public class MatrixTests
 	[Fact]
 	public void TestMatrixMultiply()
 	{
-		Matrix_3_5 m1 = Matrix_3_5.sZero();
-		Matrix_5_4 m2 = Matrix_5_4.sZero();
+		Matrix_3_5 m1 = Matrix_3_5.Zero();
+		Matrix_5_4 m2 = Matrix_5_4.Zero();
 
 		for (uint r = 0; r < 3; ++r)
 			for (uint c = 0; c < 5; ++c)
@@ -84,7 +84,7 @@ public class MatrixTests
 	[Fact]
 	public void TestMatrixInversed()
 	{
-		Matrix_4_4 mat = Matrix_4_4.sZero();
+		Matrix_4_4 mat = Matrix_4_4.Zero();
 		mat[1, 0] = 4;
 		mat[3, 0] = 8;
 		mat[0, 1] = 2;
@@ -96,7 +96,7 @@ public class MatrixTests
 		Matrix_4_4 inverse = new();
 		CHECK(inverse.SetInversed(mat));
 		Matrix_4_4 identity = mat * inverse;
-		CHECK(identity == Matrix_4_4.sIdentity());
+		CHECK(identity == Matrix_4_4.Identity());
 
 		// Make non-invertible
 		mat[1, 0] = 0;
@@ -116,7 +116,7 @@ public class MatrixTests
 		Matrix_2_2 inverse = new();
 		CHECK(inverse.SetInversed(mat));
 		Matrix_2_2 identity = mat * inverse;
-		CHECK(identity == Matrix_2_2.sIdentity());
+		CHECK(identity == Matrix_2_2.Identity());
 
 		// Make non-invertible
 		mat[0, 0] = 0;

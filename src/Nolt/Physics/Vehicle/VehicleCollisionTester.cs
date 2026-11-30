@@ -91,7 +91,7 @@ public class VehicleCollisionTesterRay : VehicleCollisionTester
 	/// @param inUp World space up vector, used to avoid colliding with vertical walls.
 	/// @param inMaxSlopeAngle Max angle (rad) that is considered for colliding wheels. This is to avoid colliding with vertical walls.
 	/// </summary>
-	public VehicleCollisionTesterRay(ObjectLayer objectLayer) : this(objectLayer, Vec3.sAxisY(), DegreesToRadians(80.0f)) { }
+	public VehicleCollisionTesterRay(ObjectLayer objectLayer) : this(objectLayer, Vec3.AxisY(), DegreesToRadians(80.0f)) { }
 	public VehicleCollisionTesterRay(ObjectLayer objectLayer, Vec3Arg up) : this(objectLayer, up, DegreesToRadians(80.0f)) { }
 	public VehicleCollisionTesterRay(ObjectLayer objectLayer, Vec3Arg up, float maxSlopeAngle) : base(objectLayer) { _up = up; _cosMaxSlopeAngle = Cos(maxSlopeAngle); }
 
@@ -223,7 +223,7 @@ public class VehicleCollisionTesterCastSphere : VehicleCollisionTester
 	/// @param inRadius Radius of sphere
 	/// @param inMaxSlopeAngle Max angle (rad) that is considered for colliding wheels. This is to avoid colliding with vertical walls.
 	/// </summary>
-	public VehicleCollisionTesterCastSphere(ObjectLayer objectLayer, float radius) : this(objectLayer, radius, Vec3.sAxisY(), DegreesToRadians(80.0f)) { }
+	public VehicleCollisionTesterCastSphere(ObjectLayer objectLayer, float radius) : this(objectLayer, radius, Vec3.AxisY(), DegreesToRadians(80.0f)) { }
 	public VehicleCollisionTesterCastSphere(ObjectLayer objectLayer, float radius, Vec3Arg up) : this(objectLayer, radius, up, DegreesToRadians(80.0f)) { }
 	public VehicleCollisionTesterCastSphere(ObjectLayer objectLayer, float radius, Vec3Arg up, float maxSlopeAngle) : base(objectLayer) { _radius = radius; _up = up; _cosMaxSlopeAngle = Cos(maxSlopeAngle); }
 
@@ -305,7 +305,7 @@ public class VehicleCollisionTesterCastSphere : VehicleCollisionTester
 		WheelSettings wheelSettings = vehicleConstraint.GetWheel(wheelIndex).GetSettings();
 		float wheelRadius = wheelSettings.mRadius;
 		float shapeCastLength = wheelSettings.mSuspensionMaxLength + wheelRadius - _radius;
-		RShapeCast shapeCast = new(sphere, Vec3.sOne(), RMat44.sTranslation(origin), direction * shapeCastLength);
+		RShapeCast shapeCast = new(sphere, Vec3.One(), RMat44.Translation(origin), direction * shapeCastLength);
 
 		ShapeCastSettings settings = new();
 		settings.mUseShrunkenShapeAndConvexRadius = true;
@@ -433,14 +433,14 @@ public class VehicleCollisionTesterCastCylinder : VehicleCollisionTester
 		float maxSuspensionLength = wheelSettings.mSuspensionMaxLength;
 
 		// Get the wheel transform given that the cylinder rotates around the Y axis
-		RMat44 shapeCastStart = vehicleConstraint.GetWheelWorldTransform(wheelIndex, Vec3.sAxisY(), Vec3.sAxisX());
+		RMat44 shapeCastStart = vehicleConstraint.GetWheelWorldTransform(wheelIndex, Vec3.AxisY(), Vec3.AxisX());
 		shapeCastStart.SetTranslation(origin);
 
 		// Construct a cylinder with the dimensions of the wheel
 		float wheelHalfWidth = 0.5f * wheelSettings.mWidth;
 		CylinderShape cylinder = new(wheelHalfWidth, wheelSettings.mRadius, (wheelSettings.mRadius < wheelHalfWidth ? wheelSettings.mRadius : wheelHalfWidth) * _convexRadiusFraction);
 
-		RShapeCast shapeCast = new(cylinder, Vec3.sOne(), shapeCastStart, direction * maxSuspensionLength);
+		RShapeCast shapeCast = new(cylinder, Vec3.One(), shapeCastStart, direction * maxSuspensionLength);
 
 		ShapeCastSettings settings = new();
 		settings.mUseShrunkenShapeAndConvexRadius = true;
@@ -472,7 +472,7 @@ public class VehicleCollisionTesterCastCylinder : VehicleCollisionTester
 			float radius = wheelSettings.mRadius;
 
 			// Get the inverse local space contact normal for a cylinder pointing along Y
-			RMat44 wheelTransform = vehicleConstraint.GetWheelWorldTransform(wheelIndex, Vec3.sAxisY(), Vec3.sAxisX());
+			RMat44 wheelTransform = vehicleConstraint.GetWheelWorldTransform(wheelIndex, Vec3.AxisY(), Vec3.AxisX());
 			Vec3 inverseLocalNormal = -wheelTransform.Multiply3x3Transposed(contactNormal);
 
 			// Get the support point of this normal in local space of the cylinder
