@@ -371,6 +371,14 @@ public abstract class ConvexShape : Shape
 			return buffer;
 		}
 
+		/// <summary>Port: two buffers from this thread's pool for one thread-static lookup (the lookup costs a helper call chain under Native AOT on macOS). Call Release() on each where the C++ buffers go out of scope.</summary>
+		public static void sFromThreadPool(out SupportBuffer outBuffer1, out SupportBuffer outBuffer2)
+		{
+			SupportBufferStorage.sAcquirePair(out SupportBufferStorage storage1, out SupportBufferStorage storage2);
+			outBuffer1 = new SupportBuffer { mStorage = storage1, mFromThreadPool = true };
+			outBuffer2 = new SupportBuffer { mStorage = storage2, mFromThreadPool = true };
+		}
+
 		/// <summary>Port: the placement new of the source. Returns the object of type T that this buffer holds; the caller must Init it.</summary>
 		// Port: inlined so that T is exact at each call site; as shared generic code the TypeIndex<T> and new T() lookups go through the generic dictionary
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -439,6 +447,39 @@ public abstract class ConvexShape : Shape
 			SupportBufferStorage storage = new SupportBufferStorage();
 			storage.mInUse = true;
 			pool.Add(storage);
+			return storage;
+		}
+
+		// Port: two storages for one thread-static lookup
+		public static void sAcquirePair(out SupportBufferStorage outStorage1, out SupportBufferStorage outStorage2)
+		{
+			List<SupportBufferStorage> pool = sPool ??= new List<SupportBufferStorage>();
+			SupportBufferStorage first = null;
+			for (int i = 0; i < pool.Count; ++i)
+			{
+				SupportBufferStorage s = pool[i];
+				if (s.mInUse)
+					continue;
+				s.mInUse = true;
+				if (first == null)
+					first = s;
+				else
+				{
+					outStorage1 = first;
+					outStorage2 = s;
+					return;
+				}
+			}
+			outStorage1 = first ?? sNew(pool);
+			outStorage2 = sNew(pool);
+		}
+
+		[MethodImpl(MethodImplOptions.NoInlining)]
+		private static SupportBufferStorage sNew(List<SupportBufferStorage> inPool)
+		{
+			SupportBufferStorage storage = new SupportBufferStorage();
+			storage.mInUse = true;
+			inPool.Add(storage);
 			return storage;
 		}
 
@@ -725,32 +766,11 @@ public abstract class ConvexShape : Shape
 
 		Vec3 point1, point2;
 		System.Runtime.CompilerServices.Unsafe.SkipInit(out EPAPenetrationDepth pen_depth); pen_depth.Init(); // Port: the source leaves the GJK simplex arrays uninitialised, a constructed struct zeroes them (228 bytes) per call
-		EPAPenetrationDepth.EStatus status;
 
-		// Scope to limit lifetime of SupportBuffer
-		{
-			// Create support function
-			SupportBuffer buffer1_excl_cvx_radius = SupportBuffer.sFromThreadPool(), buffer2_excl_cvx_radius = SupportBuffer.sFromThreadPool();
-			try
-			{
-				Support shape1_excl_cvx_radius = shape1.GetSupportFunction(ConvexShape.ESupportMode.ExcludeConvexRadius, ref buffer1_excl_cvx_radius, inScale1);
-				Support shape2_excl_cvx_radius = shape2.GetSupportFunction(ConvexShape.ESupportMode.ExcludeConvexRadius, ref buffer2_excl_cvx_radius, inScale2);
-
-				// Transform shape 2 in the space of shape 1
-				// Port: SupportRef gives the GJK step an unshared instantiation, see SupportRef
-				SupportRef shape1_excl_cvx_radius_ref = new SupportRef(shape1_excl_cvx_radius);
-				TransformedConvexObject<SupportRef> transformed2_excl_cvx_radius = new TransformedConvexObject<SupportRef>(transform_2_to_1, new SupportRef(shape2_excl_cvx_radius));
-
-				// Perform GJK step
-				status = pen_depth.GetPenetrationDepthStepGJK(ref shape1_excl_cvx_radius_ref, shape1_excl_cvx_radius.GetConvexRadius() + max_separation_distance, ref transformed2_excl_cvx_radius, shape2_excl_cvx_radius.GetConvexRadius(), inCollideShapeSettings.mCollisionTolerance, ref penetration_axis, out point1, out point2);
-			}
-			finally
-			{
-				// Port: end of scope of the C++ buffers
-				buffer2_excl_cvx_radius.Release();
-				buffer1_excl_cvx_radius.Release();
-			}
-		}
+		// Perform GJK step
+		// Port: the GJK step and the EPA step are separate methods so that this one has no exception region and none of the support wrapper structs
+		// (which hold references, so RyuJIT zeroes them in the prolog), and the common case no longer pays for the EPA step's locals
+		EPAPenetrationDepth.EStatus status = sCollideConvexVsConvexGJK(shape1, shape2, inScale1, inScale2, transform_2_to_1, max_separation_distance, inCollideShapeSettings.mCollisionTolerance, ref pen_depth, ref penetration_axis, out point1, out point2);
 
 		// Check result of collision detection
 		switch (status)
@@ -771,29 +791,8 @@ public abstract class ConvexShape : Shape
 					// but we still inflate it enough to avoid the case where EPA misses the collision.
 					max_separation_distance = (1.0f < max_separation_distance ? 1.0f : max_separation_distance);
 
-					// Create support function
-					SupportBuffer buffer1_incl_cvx_radius = SupportBuffer.sFromThreadPool(), buffer2_incl_cvx_radius = SupportBuffer.sFromThreadPool();
-					try
-					{
-						Support shape1_incl_cvx_radius = shape1.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer1_incl_cvx_radius, inScale1);
-						Support shape2_incl_cvx_radius = shape2.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer2_incl_cvx_radius, inScale2);
-
-						// Add separation distance
-						AddConvexRadius<Support> shape1_add_max_separation_distance = new AddConvexRadius<Support>(shape1_incl_cvx_radius, max_separation_distance);
-
-						// Transform shape 2 in the space of shape 1
-						TransformedConvexObject<Support> transformed2_incl_cvx_radius = new TransformedConvexObject<Support>(transform_2_to_1, shape2_incl_cvx_radius);
-
-						// Perform EPA step
-						if (!pen_depth.GetPenetrationDepthStepEPA(ref shape1_add_max_separation_distance, ref transformed2_incl_cvx_radius, inCollideShapeSettings.mPenetrationTolerance, out penetration_axis, out point1, out point2))
-							return;
-					}
-					finally
-					{
-						// Port: end of scope of the C++ buffers (the case block)
-						buffer2_incl_cvx_radius.Release();
-						buffer1_incl_cvx_radius.Release();
-					}
+					if (!sCollideConvexVsConvexEPA(shape1, shape2, inScale1, inScale2, transform_2_to_1, max_separation_distance, inCollideShapeSettings.mPenetrationTolerance, ref pen_depth, out penetration_axis, out point1, out point2))
+						return;
 					break;
 				}
 		}
@@ -828,6 +827,58 @@ public abstract class ConvexShape : Shape
 
 		// Notify the collector
 		ioCollector.AddHit(result);
+	}
+
+	// Port: the GJK step of sCollideConvexVsConvex (the scope of the source's excluding-convex-radius support buffers), see there
+	[System.Runtime.CompilerServices.SkipLocalsInit]
+	private static EPAPenetrationDepth.EStatus sCollideConvexVsConvexGJK(ConvexShape shape1, ConvexShape shape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg transform_2_to_1, float max_separation_distance, float inCollisionTolerance, ref EPAPenetrationDepth pen_depth, ref Vec3 penetration_axis, out Vec3 point1, out Vec3 point2)
+	{
+		// Create support function
+		SupportBuffer.sFromThreadPool(out SupportBuffer buffer1_excl_cvx_radius, out SupportBuffer buffer2_excl_cvx_radius); // Port: both from one thread-static lookup
+		Support shape1_excl_cvx_radius = shape1.GetSupportFunction(ConvexShape.ESupportMode.ExcludeConvexRadius, ref buffer1_excl_cvx_radius, inScale1);
+		Support shape2_excl_cvx_radius = shape2.GetSupportFunction(ConvexShape.ESupportMode.ExcludeConvexRadius, ref buffer2_excl_cvx_radius, inScale2);
+
+		// Transform shape 2 in the space of shape 1
+		// Port: SupportRef gives the GJK step an unshared instantiation, see SupportRef
+		SupportRef shape1_excl_cvx_radius_ref = new SupportRef(shape1_excl_cvx_radius);
+		TransformedConvexObject<SupportRef> transformed2_excl_cvx_radius = new TransformedConvexObject<SupportRef>(transform_2_to_1, new SupportRef(shape2_excl_cvx_radius));
+
+		// Perform GJK step
+		EPAPenetrationDepth.EStatus status = pen_depth.GetPenetrationDepthStepGJK(ref shape1_excl_cvx_radius_ref, shape1_excl_cvx_radius.GetConvexRadius() + max_separation_distance, ref transformed2_excl_cvx_radius, shape2_excl_cvx_radius.GetConvexRadius(), inCollisionTolerance, ref penetration_axis, out point1, out point2);
+
+		// Port: end of scope of the C++ buffers. No try/finally: only an assert failure can throw here, and then the storage merely stays in use
+		buffer2_excl_cvx_radius.Release();
+		buffer1_excl_cvx_radius.Release();
+		return status;
+	}
+
+	// Port: the EPA step of sCollideConvexVsConvex (the Indeterminate case), kept out of line as it is rare and has an exception region
+	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+	[System.Runtime.CompilerServices.SkipLocalsInit]
+	private static bool sCollideConvexVsConvexEPA(ConvexShape shape1, ConvexShape shape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg transform_2_to_1, float max_separation_distance, float inPenetrationTolerance, ref EPAPenetrationDepth pen_depth, out Vec3 penetration_axis, out Vec3 point1, out Vec3 point2)
+	{
+		// Create support function
+		SupportBuffer buffer1_incl_cvx_radius = SupportBuffer.sFromThreadPool(), buffer2_incl_cvx_radius = SupportBuffer.sFromThreadPool();
+		try
+		{
+			Support shape1_incl_cvx_radius = shape1.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer1_incl_cvx_radius, inScale1);
+			Support shape2_incl_cvx_radius = shape2.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer2_incl_cvx_radius, inScale2);
+
+			// Add separation distance
+			AddConvexRadius<Support> shape1_add_max_separation_distance = new AddConvexRadius<Support>(shape1_incl_cvx_radius, max_separation_distance);
+
+			// Transform shape 2 in the space of shape 1
+			TransformedConvexObject<Support> transformed2_incl_cvx_radius = new TransformedConvexObject<Support>(transform_2_to_1, shape2_incl_cvx_radius);
+
+			// Perform EPA step
+			return pen_depth.GetPenetrationDepthStepEPA(ref shape1_add_max_separation_distance, ref transformed2_incl_cvx_radius, inPenetrationTolerance, out penetration_axis, out point1, out point2);
+		}
+		finally
+		{
+			// Port: end of scope of the C++ buffers (the case block)
+			buffer2_incl_cvx_radius.Release();
+			buffer1_incl_cvx_radius.Release();
+		}
 	}
 
 	private static void sCastConvexVsConvex(in ShapeCast inShapeCast, in ShapeCastSettings inShapeCastSettings, Shape inShape, Vec3Arg inScale, ShapeFilter inShapeFilter, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, CastShapeCollector ioCollector)

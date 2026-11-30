@@ -182,6 +182,44 @@ public struct EPAPenetrationDepth
 		return EStatus.Indeterminate;
 	}
 
+	// Port: GetPenetrationDepthStepGJK for a ConvexShape.Support vs a triangle, calling the GJK GetClosestPoints specialised for them
+	public EStatus GetPenetrationDepthStepGJK(ConvexShape.Support inAExcludingConvexRadius, float inConvexRadiusA, ref TriangleConvexSupport inBExcludingConvexRadius, float inConvexRadiusB, float inTolerance, ref Vec3 ioV, out Vec3 outPointA, out Vec3 outPointB)
+	{
+		outPointA = default;
+		outPointB = default;
+
+#if JPH_ENABLE_ASSERTS
+		mGJKTolerance = inTolerance;
+#endif
+
+		// Don't supply a zero ioV, we only want to get points on the hull of the Minkowsky sum and not internal points.
+		//
+		// Note that if the assert below triggers, it is very likely that you have a MeshShape that contains a degenerate triangle (e.g. a sliver).
+		// Go up a couple of levels in the call stack to see if we're indeed testing a triangle and if it is degenerate.
+		// If this is the case then fix the triangles you supply to the MeshShape.
+		JPH.Assert(!ioV.IsNearZero());
+
+		// Get closest points
+		float combined_radius = inConvexRadiusA + inConvexRadiusB;
+		float combined_radius_sq = combined_radius * combined_radius;
+		float closest_points_dist_sq = mGJK.GetClosestPoints(inAExcludingConvexRadius, ref inBExcludingConvexRadius, inTolerance, combined_radius_sq, ref ioV, out outPointA, out outPointB);
+		if (closest_points_dist_sq > combined_radius_sq)
+		{
+			// No collision
+			return EStatus.NotColliding;
+		}
+		if (closest_points_dist_sq > 0.0f)
+		{
+			// Collision within convex radius, adjust points for convex radius
+			float v_len = Sqrt(closest_points_dist_sq); // GetClosestPoints function returns |ioV|^2 when return value < FLT_MAX
+			outPointA += ioV * (inConvexRadiusA / v_len);
+			outPointB -= ioV * (inConvexRadiusB / v_len);
+			return EStatus.Colliding;
+		}
+
+		return EStatus.Indeterminate;
+	}
+
 	/// <summary>
 	/// Calculates penetration depth between two objects, second step (the EPA step)
 	///
