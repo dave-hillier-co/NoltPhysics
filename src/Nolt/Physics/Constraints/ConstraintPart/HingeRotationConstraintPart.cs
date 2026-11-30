@@ -73,7 +73,7 @@ public struct HingeRotationConstraintPart
 	/// <summary>
 	/// Calculate properties used during the functions below
 	/// </summary>
-	public void CalculateConstraintProperties(Body body1, Mat44Arg rotation1, Vec3Arg worldSpaceHingeAxis1, Body body2, Mat44Arg rotation2, Vec3Arg worldSpaceHingeAxis2)
+	public void CalculateConstraintProperties(Body body1, Mat44 rotation1, Vec3 worldSpaceHingeAxis1, Body body2, Mat44 rotation2, Vec3 worldSpaceHingeAxis2)
 	{
 		JPH.Assert(worldSpaceHingeAxis1.IsNormalized(1.0e-5f));
 		JPH.Assert(worldSpaceHingeAxis2.IsNormalized(1.0e-5f));

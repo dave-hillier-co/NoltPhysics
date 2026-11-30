@@ -8,7 +8,7 @@ namespace Nolt;
 /// How to treat active/inactive edges.
 /// An active edge is an edge that either has no neighbouring edge or if the angle between the two connecting faces is too large, see: ActiveEdges
 /// </summary>
-public enum ActiveEdgeMode : uint8
+public enum ActiveEdgeMode : byte
 {
 	/// <summary>
 	/// Do not collide with inactive edges. For physics simulation, this gives less ghost collisions.

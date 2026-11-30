@@ -25,7 +25,7 @@ public struct OSHandStruct
 	[System.Runtime.CompilerServices.InlineArray(3)]
 	public struct mIdx_Array
 	{
-		private uint32 _element0;
+		private uint _element0;
 	}
 
 	[Serialize(1)]
@@ -41,15 +41,15 @@ public class OSHandValueClass
 public class OSHandBase
 {
 	[Serialize(0)]
-	public uint8 mUInt8 = 0;
+	public byte mUInt8 = 0;
 	[Serialize(1)]
-	public uint16 mUInt16 = 0;
+	public ushort mUInt16 = 0;
 	[Serialize(2)]
 	public int mInt = 0;
 	[Serialize(3)]
-	public uint32 mUInt32 = 0;
+	public uint mUInt32 = 0;
 	[Serialize(4)]
-	public uint64 mUInt64 = 0;
+	public ulong mUInt64 = 0;
 	[Serialize(5)]
 	public float mFloat = 0;
 	[Serialize(6)]
@@ -123,7 +123,7 @@ public class OSHandDerived : OSHandBase
 public class OSHandSmall
 {
 	[Serialize(0)]
-	public uint32 mA = 0;
+	public uint mA = 0;
 	[Serialize(1)]
 	public string mName = "";
 	[Serialize(2)]
@@ -449,7 +449,7 @@ public class ObjectStreamHandTests
 		Xunit.Assert.Equal(SmallText, Encoding.ASCII.GetString(Write(CreateSmall(), ObjectStream.StreamType.Text)));
 	}
 
-	private static void Add(List<byte> bytes, uint32 value)
+	private static void Add(List<byte> bytes, uint value)
 	{
 		bytes.Add((byte)value);
 		bytes.Add((byte)(value >> 8));
@@ -459,7 +459,7 @@ public class ObjectStreamHandTests
 
 	private static void Add(List<byte> bytes, string inString)
 	{
-		Add(bytes, (uint32)inString.Length);
+		Add(bytes, (uint)inString.Length);
 		bytes.AddRange(Encoding.ASCII.GetBytes(inString));
 	}
 
@@ -661,8 +661,8 @@ public class ObjectStreamHandTests
 	public void FloatsRoundTripThroughText()
 	{
 		Register();
-		uint32[] bits = [0x00000001, 0x007fffff, 0x00800000, 0x3f800001, 0x7f7fffff, 0x80000000, 0xbf9d70a4, 0x3dcccccd, 0x4e6e6b28];
-		foreach (uint32 b in bits)
+		uint[] bits = [0x00000001, 0x007fffff, 0x00800000, 0x3f800001, 0x7f7fffff, 0x80000000, 0xbf9d70a4, 0x3dcccccd, 0x4e6e6b28];
+		foreach (uint b in bits)
 		{
 			OSHandBase o = new() { mFloat = BitConverter.UInt32BitsToSingle(b), mDouble = BitConverter.UInt32BitsToSingle(b) / 3.0 };
 			OSHandBase r = Read<OSHandBase>(Write(o, ObjectStream.StreamType.Text));

@@ -10,39 +10,39 @@ public class ConvexVsTrianglesTest
 
 	private interface ICollider<TSelf> where TSelf : ICollider<TSelf>
 	{
-		static abstract TSelf Create(SphereShape shape1, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg transform1, Mat44Arg transform2, in SubShapeID subShapeID1, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector);
-		void Collide(Vec3Arg v0, Vec3Arg v1, Vec3Arg v2, uint8 activeEdges, in SubShapeID subShapeID2);
+		static abstract TSelf Create(SphereShape shape1, Vec3 scale1, Vec3 scale2, Mat44 transform1, Mat44 transform2, in SubShapeID subShapeID1, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector);
+		void Collide(Vec3 v0, Vec3 v1, Vec3 v2, byte activeEdges, in SubShapeID subShapeID2);
 	}
 
 	private struct CollideConvexVsTriangles_Adapter : ICollider<CollideConvexVsTriangles_Adapter>
 	{
 		private CollideConvexVsTriangles _collider;
 
-		public static CollideConvexVsTriangles_Adapter Create(SphereShape shape1, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg transform1, Mat44Arg transform2, in SubShapeID subShapeID1, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector)
+		public static CollideConvexVsTriangles_Adapter Create(SphereShape shape1, Vec3 scale1, Vec3 scale2, Mat44 transform1, Mat44 transform2, in SubShapeID subShapeID1, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector)
 		{
 			CollideConvexVsTriangles_Adapter adapter = new();
 			adapter._collider = new CollideConvexVsTriangles(shape1, scale1, scale2, transform1, transform2, subShapeID1, collideShapeSettings, collector);
 			return adapter;
 		}
 
-		public void Collide(Vec3Arg v0, Vec3Arg v1, Vec3Arg v2, uint8 activeEdges, in SubShapeID subShapeID2) => _collider.Collide(v0, v1, v2, activeEdges, subShapeID2);
+		public void Collide(Vec3 v0, Vec3 v1, Vec3 v2, byte activeEdges, in SubShapeID subShapeID2) => _collider.Collide(v0, v1, v2, activeEdges, subShapeID2);
 	}
 
 	private struct CollideSphereVsTriangles_Adapter : ICollider<CollideSphereVsTriangles_Adapter>
 	{
 		private CollideSphereVsTriangles _collider;
 
-		public static CollideSphereVsTriangles_Adapter Create(SphereShape shape1, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg transform1, Mat44Arg transform2, in SubShapeID subShapeID1, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector)
+		public static CollideSphereVsTriangles_Adapter Create(SphereShape shape1, Vec3 scale1, Vec3 scale2, Mat44 transform1, Mat44 transform2, in SubShapeID subShapeID1, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector)
 		{
 			CollideSphereVsTriangles_Adapter adapter = new();
 			adapter._collider = new CollideSphereVsTriangles(shape1, scale1, scale2, transform1, transform2, subShapeID1, collideShapeSettings, collector);
 			return adapter;
 		}
 
-		public void Collide(Vec3Arg v0, Vec3Arg v1, Vec3Arg v2, uint8 activeEdges, in SubShapeID subShapeID2) => _collider.Collide(v0, v1, v2, activeEdges, subShapeID2);
+		public void Collide(Vec3 v0, Vec3 v1, Vec3 v2, byte activeEdges, in SubShapeID subShapeID2) => _collider.Collide(v0, v1, v2, activeEdges, subShapeID2);
 	}
 
-	private static void CheckCollisionNoHit<Collider>(in CollideShapeSettings settings, Vec3Arg center, float radius, uint8 activeEdges) where Collider : struct, ICollider<Collider>
+	private static void CheckCollisionNoHit<Collider>(in CollideShapeSettings settings, Vec3 center, float radius, byte activeEdges) where Collider : struct, ICollider<Collider>
 	{
 		// Our sphere
 		SphereShape sphere = new(radius);
@@ -89,7 +89,7 @@ public class ConvexVsTrianglesTest
 		}
 	}
 
-	private static void CheckCollision<Collider>(in CollideShapeSettings inSettings, Vec3Arg center, float radius, uint8 activeEdges, Vec3Arg expectedContactOn1, Vec3Arg expectedContactOn2, Vec3Arg expectedPenetrationAxis, float expectedPenetrationDepth) where Collider : struct, ICollider<Collider>
+	private static void CheckCollision<Collider>(in CollideShapeSettings inSettings, Vec3 center, float radius, byte activeEdges, Vec3 expectedContactOn1, Vec3 expectedContactOn2, Vec3 expectedPenetrationAxis, float expectedPenetrationDepth) where Collider : struct, ICollider<Collider>
 	{
 		// Our sphere
 		SphereShape sphere = new(radius);
@@ -208,7 +208,7 @@ public class ConvexVsTrianglesTest
 		const float SeparationDistance = 0.1f;
 
 		// Loop over all possible active edge combinations
-		for (uint8 activeEdges = 0; activeEdges <= 0b111; ++activeEdges)
+		for (byte activeEdges = 0; activeEdges <= 0b111; ++activeEdges)
 		{
 			// Create settings
 			CollideShapeSettings settings = new();

@@ -53,15 +53,15 @@ internal class TestSerializableBase
 	}
 
 	[Serialize(0)]
-	public uint8 mUInt8 = 0;
+	public byte mUInt8 = 0;
 	[Serialize(1)]
-	public uint16 mUInt16 = 0;
+	public ushort mUInt16 = 0;
 	[Serialize(2)]
 	public int mInt = 0;
 	[Serialize(3)]
-	public uint32 mUInt32 = 0;
+	public uint mUInt32 = 0;
 	[Serialize(4)]
-	public uint64 mUInt64 = 0;
+	public ulong mUInt64 = 0;
 	[Serialize(5)]
 	public float mFloat = 0;
 	[Serialize(6)]
@@ -104,7 +104,7 @@ internal class TestSerializableBase2
 	}
 
 	[Serialize(0)]
-	public uint32 mBase2 = 0;
+	public uint mBase2 = 0;
 }
 
 internal class TestSerializable : TestSerializableBase
@@ -132,7 +132,7 @@ internal class TestSerializable : TestSerializableBase
 
 	// Members of TestSerializableBase2 (second base of the source, flattened here; numbered first so the stream order is Base, Base2, own as JPH_ADD_BASE_CLASS gives it)
 	[Serialize(0)]
-	public uint32 mBase2 = 0;
+	public uint mBase2 = 0;
 
 	// Members of TestSerializable
 	[Serialize(1)]
@@ -236,10 +236,10 @@ public class ObjectStreamTest
 		CHECK(input.mIntVector.SequenceEqual(output.mIntVector));
 		CHECK(input.mBoolVector == output.mBoolVector);
 
-		for (uint32 i = 0; i < input.mFloatVector.Length; ++i)
+		for (uint i = 0; i < input.mFloatVector.Length; ++i)
 			CHECK(input.mFloatVector[i] == output.mFloatVector[i]);
 
-		for (uint32 i = 0; i < input.mArrayOfVector.Length; ++i)
+		for (uint i = 0; i < input.mArrayOfVector.Length; ++i)
 			CHECK(input.mArrayOfVector[i].SequenceEqual(output.mArrayOfVector[i]));
 
 		CHECK(input.mVectorOfVector.Count == output.mVectorOfVector.Count && input.mVectorOfVector.Zip(output.mVectorOfVector).All(p => p.First.SequenceEqual(p.Second)));

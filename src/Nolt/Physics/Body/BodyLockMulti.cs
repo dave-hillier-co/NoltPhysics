@@ -24,7 +24,7 @@ public interface IBodyLockMultiBase
 	static abstract bool Write { get; }
 
 	[UnscopedRef] ref BodyLockInterface mBodyLockInterface { get; }
-	[UnscopedRef] ref uint64 mMutexMask { get; }
+	[UnscopedRef] ref ulong mMutexMask { get; }
 	[UnscopedRef] ref ReadOnlySpan<BodyID> mBodyIDs { get; }
 	[UnscopedRef] ref int mNumBodyIDs { get; }
 }
@@ -104,13 +104,13 @@ public ref struct BodyLockMultiRead : IBodyLockMultiBase
 {
 	// Fields of BodyLockMultiBase
 	private BodyLockInterface _bodyLockInterface;
-	private uint64 _mutexMask;
+	private ulong _mutexMask;
 	private ReadOnlySpan<BodyID> _bodyIDs;
 	private int _numBodyIDs;
 
 	static bool IBodyLockMultiBase.Write => false;
 	[UnscopedRef] ref BodyLockInterface IBodyLockMultiBase.mBodyLockInterface => ref _bodyLockInterface;
-	[UnscopedRef] ref uint64 IBodyLockMultiBase.mMutexMask => ref _mutexMask;
+	[UnscopedRef] ref ulong IBodyLockMultiBase.mMutexMask => ref _mutexMask;
 	[UnscopedRef] ref ReadOnlySpan<BodyID> IBodyLockMultiBase.mBodyIDs => ref _bodyIDs;
 	[UnscopedRef] ref int IBodyLockMultiBase.mNumBodyIDs => ref _numBodyIDs;
 
@@ -150,13 +150,13 @@ public ref struct BodyLockMultiWrite : IBodyLockMultiBase
 {
 	// Fields of BodyLockMultiBase
 	private BodyLockInterface _bodyLockInterface;
-	private uint64 _mutexMask;
+	private ulong _mutexMask;
 	private ReadOnlySpan<BodyID> _bodyIDs;
 	private int _numBodyIDs;
 
 	static bool IBodyLockMultiBase.Write => true;
 	[UnscopedRef] ref BodyLockInterface IBodyLockMultiBase.mBodyLockInterface => ref _bodyLockInterface;
-	[UnscopedRef] ref uint64 IBodyLockMultiBase.mMutexMask => ref _mutexMask;
+	[UnscopedRef] ref ulong IBodyLockMultiBase.mMutexMask => ref _mutexMask;
 	[UnscopedRef] ref ReadOnlySpan<BodyID> IBodyLockMultiBase.mBodyIDs => ref _bodyIDs;
 	[UnscopedRef] ref int IBodyLockMultiBase.mNumBodyIDs => ref _numBodyIDs;
 

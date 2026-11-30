@@ -101,7 +101,7 @@ public struct AngularFrictionConstraintPart
 	}
 
 	/// See: AngleConstraintPart::CalculateConstraintProperties
-	public void CalculateConstraintProperties(Mat44Arg invI1, Mat44Arg invI2, Vec3Arg worldSpaceAxis, MotionType Type1, MotionType Type2, float bias = 0.0f)
+	public void CalculateConstraintProperties(Mat44 invI1, Mat44 invI2, Vec3 worldSpaceAxis, MotionType Type1, MotionType Type2, float bias = 0.0f)
 	{
 		JPH.Assert(worldSpaceAxis.IsNormalized(1.0e-4f));
 
@@ -147,7 +147,7 @@ public struct AngularFrictionConstraintPart
 	// Perf: inlined, as clang does: the caller passes its velocity locals by reference, and an out-of-line call makes them
 	// address-exposed, so the caller's whole solve loop reads and writes them through memory
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public bool SolveVelocityConstraint(ref Vec3 angularVelocity1, ref Vec3 angularVelocity2, Vec3Arg worldSpaceAxis, float minLambda, float maxLambda, MotionType Type1, MotionType Type2)
+	public bool SolveVelocityConstraint(ref Vec3 angularVelocity1, ref Vec3 angularVelocity2, Vec3 worldSpaceAxis, float minLambda, float maxLambda, MotionType Type1, MotionType Type2)
 	{
 		float jv = 0.0f;
 		if (Type1 != MotionType.Static && Type2 != MotionType.Static)

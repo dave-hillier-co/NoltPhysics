@@ -17,7 +17,7 @@ public class SkeletalAnimation
 		/// <summary>
 		/// Convert from a local space matrix
 		/// </summary>
-		public void FromMatrix(Mat44Arg matrix)
+		public void FromMatrix(Mat44 matrix)
 		{
 			mRotation = matrix.GetQuaternion();
 			mTranslation = matrix.GetTranslation();
@@ -55,7 +55,7 @@ public class SkeletalAnimation
 		/// <summary>
 		/// Convert from a local space matrix
 		/// </summary>
-		public void FromMatrix(Mat44Arg matrix)
+		public void FromMatrix(Mat44 matrix)
 		{
 			mRotation = matrix.GetQuaternion();
 			mTranslation = matrix.GetTranslation();
@@ -212,12 +212,12 @@ public class SkeletalAnimation
 	/// </summary>
 	public void SaveBinaryState(StreamOut stream)
 	{
-		stream.Write((uint32)_animatedJoints.Count);
+		stream.Write((uint)_animatedJoints.Count);
 		foreach (AnimatedJoint j in _animatedJoints)
 		{
 			// Write Joint name and number of keyframes
 			stream.Write(j.mJointName);
-			stream.Write((uint32)j.mKeyframes.Count);
+			stream.Write((uint)j.mKeyframes.Count);
 			foreach (Keyframe k in j.mKeyframes)
 			{
 				stream.Write(k.mTime);
@@ -242,7 +242,7 @@ public class SkeletalAnimation
 		SkeletalAnimation animation = new();
 
 		// Restore animated joints
-		uint32 len = 0;
+		uint len = 0;
 		stream.Read(ref len);
 		animation._animatedJoints.Resize((int)len);
 		foreach (ref AnimatedJoint j in CollectionsMarshal.AsSpan(animation._animatedJoints))

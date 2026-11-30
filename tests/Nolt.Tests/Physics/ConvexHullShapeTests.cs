@@ -7,7 +7,7 @@ namespace Nolt;
 public class ConvexHullShapeTests
 {
 	// Create a convex hull of a box centered around the origin
-	private static ConvexHullShape CreateBoxHull(Vec3Arg halfExtent, float convexRadius)
+	private static ConvexHullShape CreateBoxHull(Vec3 halfExtent, float convexRadius)
 	{
 		List<Vec3> points = new();
 		for (int i = 0; i < 8; ++i)
@@ -236,7 +236,7 @@ public class ConvexHullShapeTests
 		foreach (ConvexHullShape hull in new ConvexHullShape[] { CreateBoxHull(halfExtent, 0.0f), CreateSphereHull(2.0f) })
 		{
 			Shape.Stats stats = hull.GetStats();
-			CHECK(stats.mSizeBytes > (size_t)Unsafe.SizeOf<ConvexHullShape>());
+			CHECK(stats.mSizeBytes > (nuint)Unsafe.SizeOf<ConvexHullShape>());
 
 			foreach (Vec3 scale in new Vec3[] { Vec3.One(), new(2, 3, 0.5f), new(-2, 3, 0.5f) })
 			{

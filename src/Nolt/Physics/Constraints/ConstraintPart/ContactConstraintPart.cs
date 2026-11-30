@@ -119,7 +119,7 @@ public struct ContactConstraintPart
 	/// See AxisConstraintPart::ApplyVelocityStep
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private readonly bool ApplyVelocityStep(ref Vec3 linearVelocity1, ref Vec3 angularVelocity1, ref Vec3 linearVelocity2, ref Vec3 angularVelocity2, float invMass1, float invMass2, Vec3Arg worldSpaceAxis, float lambda, MotionType Type1, MotionType Type2)
+	private readonly bool ApplyVelocityStep(ref Vec3 linearVelocity1, ref Vec3 angularVelocity1, ref Vec3 linearVelocity2, ref Vec3 angularVelocity2, float invMass1, float invMass2, Vec3 worldSpaceAxis, float lambda, MotionType Type1, MotionType Type2)
 	{
 		if (lambda != 0.0f)
 		{
@@ -143,7 +143,7 @@ public struct ContactConstraintPart
 	/// See AxisConstraintPart::CalculateConstraintProperties
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void CalculateConstraintProperties(float invMass1, Mat44Arg invI1, Vec3Arg r1PlusU, float invMass2, Mat44Arg invI2, Vec3Arg r2, Vec3Arg worldSpaceAxis, MotionType Type1, MotionType Type2, float bias = 0.0f)
+	public void CalculateConstraintProperties(float invMass1, Mat44 invI1, Vec3 r1PlusU, float invMass2, Mat44 invI2, Vec3 r2, Vec3 worldSpaceAxis, MotionType Type1, MotionType Type2, float bias = 0.0f)
 	{
 		JPH.Assert(worldSpaceAxis.IsNormalized(1.0e-5f));
 
@@ -195,7 +195,7 @@ public struct ContactConstraintPart
 	/// See AxisConstraintPart::WarmStart
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public bool WarmStart(ref Vec3 linearVelocity1, ref Vec3 angularVelocity1, ref Vec3 linearVelocity2, ref Vec3 angularVelocity2, float invMass1, float invMass2, Vec3Arg worldSpaceAxis, float warmStartImpulseRatio, MotionType Type1, MotionType Type2)
+	public bool WarmStart(ref Vec3 linearVelocity1, ref Vec3 angularVelocity1, ref Vec3 linearVelocity2, ref Vec3 angularVelocity2, float invMass1, float invMass2, Vec3 worldSpaceAxis, float warmStartImpulseRatio, MotionType Type1, MotionType Type2)
 	{
 		_totalLambda *= warmStartImpulseRatio;
 
@@ -206,7 +206,7 @@ public struct ContactConstraintPart
 	/// Part 1 of AxisConstraint::SolveVelocityConstraint: get the total lambda
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly float SolveVelocityConstraintGetTotalLambda(Vec3Arg linearVelocity1, Vec3Arg angularVelocity1, Vec3Arg linearVelocity2, Vec3Arg angularVelocity2, Vec3Arg worldSpaceAxis, MotionType Type1, MotionType Type2)
+	public readonly float SolveVelocityConstraintGetTotalLambda(Vec3 linearVelocity1, Vec3 angularVelocity1, Vec3 linearVelocity2, Vec3 angularVelocity2, Vec3 worldSpaceAxis, MotionType Type1, MotionType Type2)
 	{
 		// Calculate jacobian multiplied by linear velocity
 		Vec3 acc = default;
@@ -239,7 +239,7 @@ public struct ContactConstraintPart
 	/// Part 2 of AxisConstraint::SolveVelocityConstraint: apply new lambda
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public bool SolveVelocityConstraintApplyLambda(ref Vec3 linearVelocity1, ref Vec3 angularVelocity1, ref Vec3 linearVelocity2, ref Vec3 angularVelocity2, float invMass1, float invMass2, Vec3Arg worldSpaceAxis, float totalLambda, MotionType Type1, MotionType Type2)
+	public bool SolveVelocityConstraintApplyLambda(ref Vec3 linearVelocity1, ref Vec3 angularVelocity1, ref Vec3 linearVelocity2, ref Vec3 angularVelocity2, float invMass1, float invMass2, Vec3 worldSpaceAxis, float totalLambda, MotionType Type1, MotionType Type2)
 	{
 		float deltaLambda = totalLambda - _totalLambda; // Calculate change in lambda
 		_totalLambda = totalLambda; // Store accumulated impulse
@@ -251,7 +251,7 @@ public struct ContactConstraintPart
 	/// See: AxisConstraintPart::SolveVelocityConstraint
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public bool SolveVelocityConstraint(ref Vec3 linearVelocity1, ref Vec3 angularVelocity1, ref Vec3 linearVelocity2, ref Vec3 angularVelocity2, float invMass1, float invMass2, Vec3Arg worldSpaceAxis, float minLambda, float maxLambda, MotionType Type1, MotionType Type2)
+	public bool SolveVelocityConstraint(ref Vec3 linearVelocity1, ref Vec3 angularVelocity1, ref Vec3 linearVelocity2, ref Vec3 angularVelocity2, float invMass1, float invMass2, Vec3 worldSpaceAxis, float minLambda, float maxLambda, MotionType Type1, MotionType Type2)
 	{
 		float totalLambda = SolveVelocityConstraintGetTotalLambda(linearVelocity1, angularVelocity1, linearVelocity2, angularVelocity2, worldSpaceAxis, Type1, Type2);
 
@@ -265,7 +265,7 @@ public struct ContactConstraintPart
 	/// See: AxisConstraintPart::SolvePositionConstraint
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool SolvePositionConstraint(Body body1, float invMass1, Body body2, float invMass2, Vec3Arg worldSpaceAxis, float c, float baumgarte, MotionType Type1, MotionType Type2)
+	public readonly bool SolvePositionConstraint(Body body1, float invMass1, Body body2, float invMass2, Vec3 worldSpaceAxis, float c, float baumgarte, MotionType Type1, MotionType Type2)
 	{
 		if (c != 0.0f)
 		{

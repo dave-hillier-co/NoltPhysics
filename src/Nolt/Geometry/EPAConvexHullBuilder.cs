@@ -215,7 +215,7 @@ public class EPAConvexHullBuilder
 		}
 
 		/// <summary>Check if triangle is facing inPosition</summary>
-		public readonly bool IsFacing(Vec3Arg position)
+		public readonly bool IsFacing(Vec3 position)
 		{
 			JPH.Assert(!mRemoved);
 			return mNormal.Dot(position - mCentroid) > 0.0f;
@@ -562,7 +562,7 @@ public class EPAConvexHullBuilder
 	/// Find the triangle on which inPosition is the furthest to the front
 	/// Note this function works as long as all points added have been added with AddPoint(..., FLT_MAX).
 	/// </summary>
-	public int FindFacingTriangle(Vec3Arg position, out float bestDistSq)
+	public int FindFacingTriangle(Vec3 position, out float bestDistSq)
 	{
 		int best = -1; // Port: -1 is the source's nullptr
 		float best_dist_sq = 0.0f;
@@ -743,7 +743,7 @@ public class EPAConvexHullBuilder
 	/// Given one triangle that faces inVertex, find the edges of the triangles that are not facing inVertex.
 	/// Will flag all those triangles for removal.
 	/// </summary>
-	private bool FindEdge(int facingTriangle, Vec3Arg vertex, ref StaticArray<Edge, Storage_128<Edge>> edges)
+	private bool FindEdge(int facingTriangle, Vec3 vertex, ref StaticArray<Edge, Storage_128<Edge>> edges)
 	{
 		// Assert that we were given an empty array
 		JPH.Assert(edges.empty());

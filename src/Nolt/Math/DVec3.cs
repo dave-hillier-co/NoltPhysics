@@ -43,7 +43,7 @@ public struct DVec3 : IHashable
 	// DVec3(const DVec3 &inRHS) = default;
 	// DVec3 &operator = (const DVec3 &inRHS) = default;
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public DVec3(Vec3Arg rhs)
+	public DVec3(Vec3 rhs)
 	{
 #if JPH_USE_AVX
 		{
@@ -69,7 +69,7 @@ public struct DVec3 : IHashable
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public DVec3(Vec4Arg rhs) :
+	public DVec3(Vec4 rhs) :
 		this(new Vec3(rhs))
 	{
 	}
@@ -318,20 +318,20 @@ public struct DVec3 : IHashable
 	public readonly DVec3 PrepareRoundToZero()
 	{
 		// Float has 23 bit mantissa, double 52 bit mantissa => we lose 29 bits when converting from double to float
-		const uint64 DoubleToFloatMantissaLoss = (1U << 29) - 1;
+		const ulong DoubleToFloatMantissaLoss = (1U << 29) - 1;
 
 #if JPH_USE_AVX
 		{
-			return Avx.And(mValue, Vector256.Create(unchecked((int64)~DoubleToFloatMantissaLoss)).AsDouble());
+			return Avx.And(mValue, Vector256.Create(unchecked((long)~DoubleToFloatMantissaLoss)).AsDouble());
 		}
 #elif JPH_USE_SSE
 		{
-			Vector128<double> mask = Vector128.Create(unchecked((int64)~DoubleToFloatMantissaLoss)).AsDouble();
+			Vector128<double> mask = Vector128.Create(unchecked((long)~DoubleToFloatMantissaLoss)).AsDouble();
 			return new DVec3(Vector256.Create(Sse2.And(mValue.GetLower(), mask), Sse2.And(mValue.GetUpper(), mask)));
 		}
 #elif JPH_USE_NEON
 		{
-			Vector128<uint64> mask = AdvSimd.Arm64.DuplicateToVector128(~DoubleToFloatMantissaLoss);
+			Vector128<ulong> mask = AdvSimd.Arm64.DuplicateToVector128(~DoubleToFloatMantissaLoss);
 			return new DVec3(Vector256.Create(AdvSimd.And(mValue.GetLower().AsUInt64(), mask).AsDouble(),
 											  AdvSimd.And(mValue.GetUpper().AsUInt64(), mask).AsDouble()));
 		}
@@ -353,14 +353,14 @@ public struct DVec3 : IHashable
 	public readonly DVec3 PrepareRoundToInf()
 	{
 		// Float has 23 bit mantissa, double 52 bit mantissa => we lose 29 bits when converting from double to float
-		const uint64 DoubleToFloatMantissaLoss = (1U << 29) - 1;
+		const ulong DoubleToFloatMantissaLoss = (1U << 29) - 1;
 
 		// Test in the integer domain, the masked value is a denormal which would compare equal to zero when flushing denormals to zero
 #if JPH_USE_AVX512
 		{
-			uint64 ux = BitConverter.DoubleToUInt64Bits(mValue.GetElement(0));
-			uint64 uy = BitConverter.DoubleToUInt64Bits(mValue.GetElement(1));
-			uint64 uz = BitConverter.DoubleToUInt64Bits(mValue.GetElement(2));
+			ulong ux = BitConverter.DoubleToUInt64Bits(mValue.GetElement(0));
+			ulong uy = BitConverter.DoubleToUInt64Bits(mValue.GetElement(1));
+			ulong uz = BitConverter.DoubleToUInt64Bits(mValue.GetElement(2));
 
 			double x = BitConverter.UInt64BitsToDouble((ux & DoubleToFloatMantissaLoss) == 0 ? ux : (ux | DoubleToFloatMantissaLoss));
 			double y = BitConverter.UInt64BitsToDouble((uy & DoubleToFloatMantissaLoss) == 0 ? uy : (uy | DoubleToFloatMantissaLoss));
@@ -370,7 +370,7 @@ public struct DVec3 : IHashable
 		}
 #elif JPH_USE_AVX
 		{
-			Vector256<int64> mantissaLoss = Vector256.Create((int64)DoubleToFloatMantissaLoss);
+			Vector256<long> mantissaLoss = Vector256.Create((long)DoubleToFloatMantissaLoss);
 			Vector256<double> valueAndMantissaLoss = Avx.And(mValue, mantissaLoss.AsDouble());
 			Vector256<double> one = Vector256.Create(1.0);
 			Vector256<double> lossOrOne = Avx.Or(valueAndMantissaLoss, one); // Add one to avoid comparing denormals, integer compare unavailable on AVX
@@ -380,32 +380,32 @@ public struct DVec3 : IHashable
 		}
 #elif JPH_USE_SSE4_1
 		{
-			Vector128<int64> mantissaLoss = Vector128.Create((int64)DoubleToFloatMantissaLoss);
-			Vector128<int64> zero = Vector128<int64>.Zero;
-			Vector128<int64> valueLow = mValue.GetLower().AsInt64();
-			Vector128<int64> valueHigh = mValue.GetUpper().AsInt64();
-			Vector128<int64> isZeroLow = Sse41.CompareEqual(Sse2.And(valueLow, mantissaLoss), zero);
-			Vector128<int64> isZeroHigh = Sse41.CompareEqual(Sse2.And(valueHigh, mantissaLoss), zero);
+			Vector128<long> mantissaLoss = Vector128.Create((long)DoubleToFloatMantissaLoss);
+			Vector128<long> zero = Vector128<long>.Zero;
+			Vector128<long> valueLow = mValue.GetLower().AsInt64();
+			Vector128<long> valueHigh = mValue.GetUpper().AsInt64();
+			Vector128<long> isZeroLow = Sse41.CompareEqual(Sse2.And(valueLow, mantissaLoss), zero);
+			Vector128<long> isZeroHigh = Sse41.CompareEqual(Sse2.And(valueHigh, mantissaLoss), zero);
 			valueLow = Sse2.Or(valueLow, Sse2.AndNot(isZeroLow, mantissaLoss));
 			valueHigh = Sse2.Or(valueHigh, Sse2.AndNot(isZeroHigh, mantissaLoss));
 			return new DVec3(Vector256.Create(valueLow.AsDouble(), valueHigh.AsDouble()));
 		}
 #elif JPH_USE_NEON
 		{
-			Vector128<uint64> mantissaLoss = AdvSimd.Arm64.DuplicateToVector128(DoubleToFloatMantissaLoss);
-			Vector128<uint64> valueLow = mValue.GetLower().AsUInt64();
-			Vector128<uint64> valueHigh = mValue.GetUpper().AsUInt64();
-			Vector128<uint64> hasLossLow = AdvSimd.Arm64.CompareTest(valueLow, mantissaLoss);
-			Vector128<uint64> hasLossHigh = AdvSimd.Arm64.CompareTest(valueHigh, mantissaLoss);
+			Vector128<ulong> mantissaLoss = AdvSimd.Arm64.DuplicateToVector128(DoubleToFloatMantissaLoss);
+			Vector128<ulong> valueLow = mValue.GetLower().AsUInt64();
+			Vector128<ulong> valueHigh = mValue.GetUpper().AsUInt64();
+			Vector128<ulong> hasLossLow = AdvSimd.Arm64.CompareTest(valueLow, mantissaLoss);
+			Vector128<ulong> hasLossHigh = AdvSimd.Arm64.CompareTest(valueHigh, mantissaLoss);
 			valueLow = AdvSimd.Or(valueLow, AdvSimd.And(hasLossLow, mantissaLoss));
 			valueHigh = AdvSimd.Or(valueHigh, AdvSimd.And(hasLossHigh, mantissaLoss));
 			return new DVec3(Vector256.Create(valueLow.AsDouble(), valueHigh.AsDouble()));
 		}
 #else
 		{
-			uint64 ux = BitConverter.DoubleToUInt64Bits(mValue.GetElement(0));
-			uint64 uy = BitConverter.DoubleToUInt64Bits(mValue.GetElement(1));
-			uint64 uz = BitConverter.DoubleToUInt64Bits(mValue.GetElement(2));
+			ulong ux = BitConverter.DoubleToUInt64Bits(mValue.GetElement(0));
+			ulong uy = BitConverter.DoubleToUInt64Bits(mValue.GetElement(1));
+			ulong uz = BitConverter.DoubleToUInt64Bits(mValue.GetElement(2));
 
 			double x = BitConverter.UInt64BitsToDouble((ux & DoubleToFloatMantissaLoss) == 0 ? ux : (ux | DoubleToFloatMantissaLoss));
 			double y = BitConverter.UInt64BitsToDouble((uy & DoubleToFloatMantissaLoss) == 0 ? uy : (uy | DoubleToFloatMantissaLoss));
@@ -442,7 +442,7 @@ public struct DVec3 : IHashable
 	/// Return the minimum value of each of the components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 Min(DVec3Arg v1, DVec3Arg v2)
+	public static DVec3 Min(DVec3 v1, DVec3 v2)
 	{
 #if JPH_USE_AVX
 		{
@@ -469,7 +469,7 @@ public struct DVec3 : IHashable
 	/// Return the maximum of each of the components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 Max(DVec3Arg v1, DVec3Arg v2)
+	public static DVec3 Max(DVec3 v1, DVec3 v2)
 	{
 #if JPH_USE_AVX
 		{
@@ -496,13 +496,13 @@ public struct DVec3 : IHashable
 	/// Clamp a vector between min and max (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 Clamp(DVec3Arg v, DVec3Arg min, DVec3Arg max) => Max(Min(v, max), min);
+	public static DVec3 Clamp(DVec3 v, DVec3 min, DVec3 max) => Max(Min(v, max), min);
 
 	/// <summary>
 	/// Equals (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sEquals(DVec3Arg v1, DVec3Arg v2)
+	public static DVec3 sEquals(DVec3 v1, DVec3 v2)
 	{
 #if JPH_USE_AVX
 		{
@@ -529,7 +529,7 @@ public struct DVec3 : IHashable
 	/// Less than (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 Less(DVec3Arg v1, DVec3Arg v2)
+	public static DVec3 Less(DVec3 v1, DVec3 v2)
 	{
 #if JPH_USE_AVX
 		{
@@ -556,7 +556,7 @@ public struct DVec3 : IHashable
 	/// Less than or equal (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 LessOrEqual(DVec3Arg v1, DVec3Arg v2)
+	public static DVec3 LessOrEqual(DVec3 v1, DVec3 v2)
 	{
 #if JPH_USE_AVX
 		{
@@ -583,7 +583,7 @@ public struct DVec3 : IHashable
 	/// Greater than (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 Greater(DVec3Arg v1, DVec3Arg v2)
+	public static DVec3 Greater(DVec3 v1, DVec3 v2)
 	{
 #if JPH_USE_AVX
 		{
@@ -610,7 +610,7 @@ public struct DVec3 : IHashable
 	/// Greater than or equal (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 GreaterOrEqual(DVec3Arg v1, DVec3Arg v2)
+	public static DVec3 GreaterOrEqual(DVec3 v1, DVec3 v2)
 	{
 #if JPH_USE_AVX
 		{
@@ -637,7 +637,7 @@ public struct DVec3 : IHashable
 	/// Calculates inMul1 * inMul2 + inAdd
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 FusedMultiplyAdd(DVec3Arg mul1, DVec3Arg mul2, DVec3Arg add)
+	public static DVec3 FusedMultiplyAdd(DVec3 mul1, DVec3 mul2, DVec3 add)
 	{
 #if JPH_USE_FMADD
 #if JPH_USE_AVX
@@ -666,7 +666,7 @@ public struct DVec3 : IHashable
 	/// Component wise select, returns inNotSet when highest bit of inControl = 0 and inSet when highest bit of inControl = 1
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 Select(DVec3Arg notSet, DVec3Arg set, DVec3Arg control)
+	public static DVec3 Select(DVec3 notSet, DVec3 set, DVec3 control)
 	{
 #if JPH_USE_AVX
 		{
@@ -687,7 +687,7 @@ public struct DVec3 : IHashable
 		{
 			DVec3 result = new DVec3();
 			for (int i = 0; i < 3; i++)
-				result.mValue = result.mValue.WithElement(i, (BitConverter.DoubleToUInt64Bits(control.mValue.GetElement(i)) & ((uint64)1 << 63)) != 0 ? set.mValue.GetElement(i) : notSet.mValue.GetElement(i));
+				result.mValue = result.mValue.WithElement(i, (BitConverter.DoubleToUInt64Bits(control.mValue.GetElement(i)) & ((ulong)1 << 63)) != 0 ? set.mValue.GetElement(i) : notSet.mValue.GetElement(i));
 			return result;
 		}
 #endif
@@ -697,7 +697,7 @@ public struct DVec3 : IHashable
 	/// Logical or (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 Or(DVec3Arg v1, DVec3Arg v2)
+	public static DVec3 Or(DVec3 v1, DVec3 v2)
 	{
 #if JPH_USE_AVX
 		{
@@ -725,7 +725,7 @@ public struct DVec3 : IHashable
 	/// Logical xor (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 Xor(DVec3Arg v1, DVec3Arg v2)
+	public static DVec3 Xor(DVec3 v1, DVec3 v2)
 	{
 #if JPH_USE_AVX
 		{
@@ -753,7 +753,7 @@ public struct DVec3 : IHashable
 	/// Logical and (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 And(DVec3Arg v1, DVec3Arg v2)
+	public static DVec3 And(DVec3 v1, DVec3 v2)
 	{
 #if JPH_USE_AVX
 		{
@@ -914,10 +914,10 @@ public struct DVec3 : IHashable
 	/// Comparison
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool operator ==(DVec3 lhs, DVec3Arg v2) => sEquals(lhs, v2).TestAllTrue();
+	public static bool operator ==(DVec3 lhs, DVec3 v2) => sEquals(lhs, v2).TestAllTrue();
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool operator !=(DVec3 lhs, DVec3Arg v2) => !(lhs == v2);
+	public static bool operator !=(DVec3 lhs, DVec3 v2) => !(lhs == v2);
 
 	public override readonly bool Equals(object? obj) => obj is DVec3 inOther && this == inOther;
 
@@ -927,7 +927,7 @@ public struct DVec3 : IHashable
 	/// Test if two vectors are close
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool IsClose(DVec3Arg v2, double maxDistSq = 1.0e-24) => (v2 - this).LengthSq() <= maxDistSq;
+	public readonly bool IsClose(DVec3 v2, double maxDistSq = 1.0e-24) => (v2 - this).LengthSq() <= maxDistSq;
 
 	/// <summary>
 	/// Test if vector is near zero
@@ -970,7 +970,7 @@ public struct DVec3 : IHashable
 	/// Multiply two double vectors (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 operator *(DVec3 lhs, DVec3Arg v2)
+	public static DVec3 operator *(DVec3 lhs, DVec3 v2)
 	{
 #if JPH_USE_AVX
 		{
@@ -1021,7 +1021,7 @@ public struct DVec3 : IHashable
 	/// Multiply vector with double
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 operator *(double v1, DVec3Arg v2)
+	public static DVec3 operator *(double v1, DVec3 v2)
 	{
 #if JPH_USE_AVX
 		{
@@ -1083,7 +1083,7 @@ public struct DVec3 : IHashable
 	/// Add two vectors (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 operator +(DVec3 lhs, Vec3Arg v2)
+	public static DVec3 operator +(DVec3 lhs, Vec3 v2)
 	{
 #if JPH_USE_AVX
 		{
@@ -1108,7 +1108,7 @@ public struct DVec3 : IHashable
 	/// Add two double vectors (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 operator +(DVec3 lhs, DVec3Arg v2)
+	public static DVec3 operator +(DVec3 lhs, DVec3 v2)
 	{
 #if JPH_USE_AVX
 		{
@@ -1182,7 +1182,7 @@ public struct DVec3 : IHashable
 	/// Subtract two vectors (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 operator -(DVec3 lhs, Vec3Arg v2)
+	public static DVec3 operator -(DVec3 lhs, Vec3 v2)
 	{
 #if JPH_USE_AVX
 		{
@@ -1207,7 +1207,7 @@ public struct DVec3 : IHashable
 	/// Subtract two double vectors (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 operator -(DVec3 lhs, DVec3Arg v2)
+	public static DVec3 operator -(DVec3 lhs, DVec3 v2)
 	{
 #if JPH_USE_AVX
 		{
@@ -1238,7 +1238,7 @@ public struct DVec3 : IHashable
 	/// Divide (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 operator /(DVec3 lhs, DVec3Arg v2)
+	public static DVec3 operator /(DVec3 lhs, DVec3 v2)
 	{
 		v2.CheckW();
 #if JPH_USE_AVX
@@ -1300,7 +1300,7 @@ public struct DVec3 : IHashable
 	/// Cross product
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly DVec3 Cross(DVec3Arg v2)
+	public readonly DVec3 Cross(DVec3 v2)
 	{
 #if JPH_USE_AVX2
 		{
@@ -1324,7 +1324,7 @@ public struct DVec3 : IHashable
 	/// Dot product
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly double Dot(DVec3Arg v2)
+	public readonly double Dot(DVec3 v2)
 	{
 #if JPH_USE_AVX
 		{
@@ -1429,8 +1429,8 @@ public struct DVec3 : IHashable
 		}
 #elif JPH_USE_NEON
 		{
-			Vector128<uint64> minusOne = AdvSimd.Arm64.DuplicateToVector128(-1.0f).AsUInt64();
-			Vector128<uint64> one = AdvSimd.Arm64.DuplicateToVector128(1.0f).AsUInt64();
+			Vector128<ulong> minusOne = AdvSimd.Arm64.DuplicateToVector128(-1.0f).AsUInt64();
+			Vector128<ulong> one = AdvSimd.Arm64.DuplicateToVector128(1.0f).AsUInt64();
 			return new DVec3(Vector256.Create(AdvSimd.Or(AdvSimd.And(mValue.GetLower().AsUInt64(), minusOne), one).AsDouble(),
 											  AdvSimd.Or(AdvSimd.And(mValue.GetUpper().AsUInt64(), minusOne), one).AsDouble()));
 		}
@@ -1480,7 +1480,7 @@ public struct DVec3 : IHashable
 	/// <summary>
 	/// Representations of true and false for boolean operations
 	/// </summary>
-	public static readonly double True = BitConverter.UInt64BitsToDouble(~(uint64)0);
+	public static readonly double True = BitConverter.UInt64BitsToDouble(~(ulong)0);
 	public const double False = 0.0;
 
 	// union { Type mValue; double mF64[4]; }
@@ -1490,5 +1490,5 @@ public struct DVec3 : IHashable
 	// static_assert(std::is_trivially_default_constructible<DVec3>() && std::is_trivially_copyable<DVec3>(), "Is supposed to be a trivial type!");
 
 	// Create a std::hash/JPH::Hash for DVec3
-	public readonly uint64 GetHash() => HashCombineArgs(GetX(), GetY(), GetZ());
+	public readonly ulong GetHash() => HashCombineArgs(GetX(), GetY(), GetZ());
 }

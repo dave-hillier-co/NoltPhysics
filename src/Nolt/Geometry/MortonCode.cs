@@ -10,10 +10,10 @@ public struct MortonCode
 	/// First converts a floating point value in the range [0, 1] to a 10 bit fixed point integer.
 	/// Then expands a 10-bit integer into 30 bits by inserting 2 zeros after each bit.
 	/// </summary>
-	public static uint32 ExpandBits(float inV)
+	public static uint ExpandBits(float inV)
 	{
 		JPH.Assert(inV >= 0.0f && inV <= 1.0f);
-		uint32 v = (uint32)(inV * 1023.0f + 0.5f);
+		uint v = (uint)(inV * 1023.0f + 0.5f);
 		JPH.Assert(v < 1024);
 		v = (v * 0x00010001u) & 0xFF0000FFu;
 		v = (v * 0x00000101u) & 0x0F00F00Fu;
@@ -25,7 +25,7 @@ public struct MortonCode
 	/// <summary>
 	/// Calculate the morton code for inVector, given that all vectors lie in inVectorBounds
 	/// </summary>
-	public static uint32 GetMortonCode(Vec3Arg vector, in AABox vectorBounds)
+	public static uint GetMortonCode(Vec3 vector, in AABox vectorBounds)
 	{
 		// Convert to 10 bit fixed point
 		Vec3 scaled = (vector - vectorBounds.mMin) / vectorBounds.GetSize();

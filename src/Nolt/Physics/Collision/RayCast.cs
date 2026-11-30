@@ -36,7 +36,7 @@ public struct RayCast
 	/// <summary>
 	/// Transform this ray using inTransform
 	/// </summary>
-	public readonly RayCast Transformed(Mat44Arg transform)
+	public readonly RayCast Transformed(Mat44 transform)
 	{
 		Vec3 rayOrigin = transform * mOrigin;
 		Vec3 rayDirection = transform * (mOrigin + mDirection) - rayOrigin;
@@ -46,7 +46,7 @@ public struct RayCast
 	/// <summary>
 	/// Translate ray using inTranslation
 	/// </summary>
-	public readonly RayCast Translated(Vec3Arg translation) => new RayCast(translation + mOrigin, mDirection);
+	public readonly RayCast Translated(Vec3 translation) => new RayCast(translation + mOrigin, mDirection);
 
 	/// <summary>
 	/// Get point with fraction inFraction on ray (0 = start of ray, 1 = end of ray)
@@ -66,7 +66,7 @@ public struct RayCast
 	// Members of RayCast
 
 	// using RayCastT<Vec3, Mat44, RayCast>::RayCastT;
-	public RayCast(Vec3Arg origin, Vec3Arg direction)
+	public RayCast(Vec3 origin, Vec3 direction)
 	{
 		mOrigin = origin;
 		mDirection = direction;
@@ -110,7 +110,7 @@ public struct RRayCast
 	// Members of RRayCast
 
 	// using RayCastT<RVec3, RMat44, RRayCast>::RayCastT;
-	public RRayCast(RVec3Arg origin, Vec3Arg direction)
+	public RRayCast(RVec3Arg origin, Vec3 direction)
 	{
 		mOrigin = origin;
 		mDirection = direction;

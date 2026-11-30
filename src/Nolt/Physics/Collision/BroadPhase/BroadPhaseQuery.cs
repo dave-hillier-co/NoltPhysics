@@ -30,12 +30,12 @@ public abstract class BroadPhaseQuery
 	/// <summary>
 	/// Get bodies intersecting with a sphere and any hits to ioCollector
 	/// </summary>
-	public abstract void CollideSphere(Vec3Arg center, float radius, CollideShapeBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter = null, ObjectLayerFilter objectLayerFilter = null);
+	public abstract void CollideSphere(Vec3 center, float radius, CollideShapeBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter = null, ObjectLayerFilter objectLayerFilter = null);
 
 	/// <summary>
 	/// Get bodies intersecting with a point and any hits to ioCollector
 	/// </summary>
-	public abstract void CollidePoint(Vec3Arg point, CollideShapeBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter = null, ObjectLayerFilter objectLayerFilter = null);
+	public abstract void CollidePoint(Vec3 point, CollideShapeBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter = null, ObjectLayerFilter objectLayerFilter = null);
 
 	/// <summary>
 	/// Get bodies intersecting with an oriented box and any hits to ioCollector

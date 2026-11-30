@@ -22,12 +22,12 @@ public struct Color
 	// Color(const Color &inRHS) = default;
 	// Color &operator = (const Color &inRHS) = default;
 
-	public Color(uint32 color)
+	public Color(uint color)
 	{
 		mU32 = color;
 	}
 
-	public Color(uint8 red, uint8 green, uint8 blue, uint8 alpha = 255)
+	public Color(byte red, byte green, byte blue, byte alpha = 255)
 	{
 		r = red;
 		g = green;
@@ -35,7 +35,7 @@ public struct Color
 		a = alpha;
 	}
 
-	public Color(ColorArg rhs, uint8 alpha)
+	public Color(Color rhs, byte alpha)
 	{
 		r = rhs.r;
 		g = rhs.g;
@@ -46,9 +46,9 @@ public struct Color
 	/// <summary>
 	/// Comparison
 	/// </summary>
-	public static bool operator ==(Color lhs, ColorArg rhs) => lhs.mU32 == rhs.mU32;
+	public static bool operator ==(Color lhs, Color rhs) => lhs.mU32 == rhs.mU32;
 
-	public static bool operator !=(Color lhs, ColorArg rhs) => lhs.mU32 != rhs.mU32;
+	public static bool operator !=(Color lhs, Color rhs) => lhs.mU32 != rhs.mU32;
 
 	public override readonly bool Equals(object? inObject) => inObject is Color other && this == other;
 
@@ -57,7 +57,7 @@ public struct Color
 	/// <summary>
 	/// Convert to uint32
 	/// </summary>
-	public readonly uint32 GetUInt32() => mU32;
+	public readonly uint GetUInt32() => mU32;
 
 	/// <summary>
 	/// Element access, 0 = red, 1 = green, 2 = blue, 3 = alpha
@@ -65,7 +65,7 @@ public struct Color
 	// inline uint8 operator () (uint inIdx) const { JPH_ASSERT(inIdx < 4); return (&r)[inIdx]; }
 	// Not declared: the ref-returning overload below is the only Invoke, as for operator [] (section 6)
 	[UnscopedRef]
-	public ref uint8 Invoke(uint idx)
+	public ref byte Invoke(uint idx)
 	{
 		JPH.Assert(idx < 4);
 		return ref Unsafe.Add(ref r, (int)idx);
@@ -74,12 +74,12 @@ public struct Color
 	/// <summary>
 	/// Multiply two colors
 	/// </summary>
-	public static Color operator *(Color lhs, in Color rhs) => new Color((uint8)(((uint32)lhs.r * rhs.r) >> 8), (uint8)(((uint32)lhs.g * rhs.g) >> 8), (uint8)(((uint32)lhs.b * rhs.b) >> 8), (uint8)(((uint32)lhs.a * rhs.a) >> 8));
+	public static Color operator *(Color lhs, in Color rhs) => new Color((byte)(((uint)lhs.r * rhs.r) >> 8), (byte)(((uint)lhs.g * rhs.g) >> 8), (byte)(((uint)lhs.b * rhs.b) >> 8), (byte)(((uint)lhs.a * rhs.a) >> 8));
 
 	/// <summary>
 	/// Multiply color with intensity in the range [0, 1]
 	/// </summary>
-	public static Color operator *(Color lhs, float intensity) => new Color((uint8)(lhs.r * intensity), (uint8)(lhs.g * intensity), (uint8)(lhs.b * intensity), lhs.a);
+	public static Color operator *(Color lhs, float intensity) => new Color((byte)(lhs.r * intensity), (byte)(lhs.g * intensity), (byte)(lhs.b * intensity), lhs.a);
 
 	/// <summary>
 	/// Convert to Vec4 with range [0, 1]
@@ -89,7 +89,7 @@ public struct Color
 	/// <summary>
 	/// Get grayscale intensity of color
 	/// </summary>
-	public readonly uint8 GetIntensity() => (uint8)(((uint32)r * 54 + (uint32)g * 183 + (uint32)b * 19) >> 8);
+	public readonly byte GetIntensity() => (byte)(((uint)r * 54 + (uint)g * 183 + (uint)b * 19) >> 8);
 
 	/// <summary>
 	/// Get a visually distinct color
@@ -110,9 +110,9 @@ public struct Color
 		if (value < 0.0f)
 			return Color.Green;
 		else if (value < 0.5f)
-			return new Color((uint8)(510.0f * value), 255, 0);
+			return new Color((byte)(510.0f * value), 255, 0);
 		else if (value < 1.0f)
-			return new Color(255, (uint8)(510.0f * (1.0f - value)), 0);
+			return new Color(255, (byte)(510.0f * (1.0f - value)), 0);
 		else
 			return Color.Red;
 	}
@@ -158,31 +158,31 @@ public struct Color
 	/// Combined value for red, green, blue and alpha
 	/// </summary>
 	[FieldOffset(0)]
-	public uint32 mU32;
+	public uint mU32;
 
 	/// <summary>
 	/// Red channel
 	/// </summary>
 	[FieldOffset(0)]
-	public uint8 r;
+	public byte r;
 
 	/// <summary>
 	/// Green channel
 	/// </summary>
 	[FieldOffset(1)]
-	public uint8 g;
+	public byte g;
 
 	/// <summary>
 	/// Blue channel
 	/// </summary>
 	[FieldOffset(2)]
-	public uint8 b;
+	public byte b;
 
 	/// <summary>
 	/// Alpha channel
 	/// </summary>
 	[FieldOffset(3)]
-	public uint8 a;
+	public byte a;
 }
 
 // static_assert(std::is_trivially_default_constructible<Color>() && std::is_trivially_copyable<Color>(), "Is supposed to be a trivial type!");

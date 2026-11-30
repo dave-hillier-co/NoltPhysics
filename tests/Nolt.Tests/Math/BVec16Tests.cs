@@ -42,7 +42,7 @@ public class BVec16Tests
 	[Fact]
 	public void TestBVec16LoadByte16()
 	{
-		uint8[] u16 = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 };
+		byte[] u16 = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 };
 		CHECK(BVec16.LoadByte16(u16) == new BVec16(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16));
 	}
 

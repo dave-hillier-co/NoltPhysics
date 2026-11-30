@@ -336,7 +336,7 @@ public class ConvexHullBuilder2D : IDisposable
 		/// <summary>
 		/// Check if this edge is facing inPosition
 		/// </summary>
-		public bool IsFacing(Vec3Arg position) => mNormal.Dot(position - mCenter) > 0.0f;
+		public bool IsFacing(Vec3 position) => mNormal.Dot(position - mCenter) > 0.0f;
 
 		/// <summary>
 		/// Normal of the edge (not normalized)

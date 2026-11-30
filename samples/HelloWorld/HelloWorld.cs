@@ -127,9 +127,9 @@ public class MyContactListener : ContactListener
 // An example activation listener
 public class MyBodyActivationListener : BodyActivationListener
 {
-	public override void OnBodyActivated(in BodyID bodyID, uint64 bodyUserData) => Console.WriteLine("A body got activated");
+	public override void OnBodyActivated(in BodyID bodyID, ulong bodyUserData) => Console.WriteLine("A body got activated");
 
-	public override void OnBodyDeactivated(in BodyID bodyID, uint64 bodyUserData) => Console.WriteLine("A body went to sleep");
+	public override void OnBodyDeactivated(in BodyID bodyID, ulong bodyUserData) => Console.WriteLine("A body went to sleep");
 }
 
 public static class Program

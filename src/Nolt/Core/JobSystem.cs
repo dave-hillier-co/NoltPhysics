@@ -211,13 +211,13 @@ public abstract class JobSystem
 	/// Create a new job, the job is started immediately if inNumDependencies == 0 otherwise it starts when
 	/// RemoveDependency causes the dependency counter to reach 0.
 	/// </summary>
-	public abstract JobHandle CreateJob(string name, ColorArg color, Action jobFunction, uint32 numDependencies = 0);
+	public abstract JobHandle CreateJob(string name, Color color, Action jobFunction, uint numDependencies = 0);
 
 	/// <summary>
 	/// Create a number of similar jobs, the jobs are started immediately if inNumDependencies == 0 otherwise they start when
 	/// RemoveDependency causes the dependency counter to reach 0.
 	/// </summary>
-	public abstract void CreateJobs(string name, ColorArg color, Action jobFunction, Span<JobHandle> jobs, uint32 numDependencies = 0);
+	public abstract void CreateJobs(string name, Color color, Action jobFunction, Span<JobHandle> jobs, uint numDependencies = 0);
 
 	/// <summary>
 	/// Create a new barrier, used to wait on jobs
@@ -242,7 +242,7 @@ public abstract class JobSystem
 		/// <summary>
 		/// Constructor
 		/// </summary>
-		public Job(string jobName, ColorArg color, JobSystem jobSystem, Action jobFunction, uint32 numDependencies)
+		public Job(string jobName, Color color, JobSystem jobSystem, Action jobFunction, uint numDependencies)
 		{
 			_jobFunction = jobFunction;
 			_jobSystem = jobSystem;

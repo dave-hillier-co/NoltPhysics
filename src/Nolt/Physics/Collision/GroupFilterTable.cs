@@ -37,7 +37,7 @@ public sealed class GroupFilterTable : GroupFilter
 	/// <summary>
 	/// Get which bit corresponds to the pair (inSubGroup1, inSubGroup2)
 	/// </summary>
-	private int GetBit(uint32 subGroup1, uint32 subGroup2)
+	private int GetBit(uint subGroup1, uint subGroup2)
 	{
 		JPH.Assert(subGroup1 != subGroup2);
 
@@ -66,7 +66,7 @@ public sealed class GroupFilterTable : GroupFilter
 
 		// By default everything collides
 		int tableSize = (int)(((numSubGroups * (numSubGroups - 1)) / 2 + 7) / 8);
-		_table.Resize(tableSize, (uint8)0xff);
+		_table.Resize(tableSize, (byte)0xff);
 	}
 
 	/// <summary>
@@ -75,31 +75,31 @@ public sealed class GroupFilterTable : GroupFilter
 	public GroupFilterTable(GroupFilterTable rhs)
 	{
 		_numSubGroups = rhs._numSubGroups;
-		_table = new List<uint8>(rhs._table);
+		_table = new List<byte>(rhs._table);
 	}
 
 	/// <summary>
 	/// Disable collision between two sub groups
 	/// </summary>
-	public void DisableCollision(uint32 subGroup1, uint32 subGroup2)
+	public void DisableCollision(uint subGroup1, uint subGroup2)
 	{
 		int bit = GetBit(subGroup1, subGroup2);
-		_table[bit >> 3] &= (uint8)(0xff ^ (1 << (bit & 0b111)));
+		_table[bit >> 3] &= (byte)(0xff ^ (1 << (bit & 0b111)));
 	}
 
 	/// <summary>
 	/// Enable collision between two sub groups
 	/// </summary>
-	public void EnableCollision(uint32 subGroup1, uint32 subGroup2)
+	public void EnableCollision(uint subGroup1, uint subGroup2)
 	{
 		int bit = GetBit(subGroup1, subGroup2);
-		_table[bit >> 3] |= (uint8)(1 << (bit & 0b111));
+		_table[bit >> 3] |= (byte)(1 << (bit & 0b111));
 	}
 
 	/// <summary>
 	/// Check if the collision between two subgroups is enabled
 	/// </summary>
-	public bool IsCollisionEnabled(uint32 subGroup1, uint32 subGroup2)
+	public bool IsCollisionEnabled(uint subGroup1, uint subGroup2)
 	{
 		// Test if the bit is set for this group pair
 		int bit = GetBit(subGroup1, subGroup2);
@@ -159,5 +159,5 @@ public sealed class GroupFilterTable : GroupFilter
 	/// The table of bits that indicates which pairs collide
 	/// </summary>
 	[Serialize(1, "mTable")]
-	private List<uint8> _table = new();
+	private List<byte> _table = new();
 }

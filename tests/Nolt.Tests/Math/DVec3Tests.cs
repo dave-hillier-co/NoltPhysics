@@ -185,8 +185,8 @@ public class DVec3Tests
 	[Fact]
 	public void TestDVec3Select()
 	{
-		double true2 = BitCast<double, uint64>((uint64)1 << 63);
-		double false2 = BitCast<double, uint64>(~(uint64)0 >> 1);
+		double true2 = BitCast<double, ulong>((ulong)1 << 63);
+		double false2 = BitCast<double, ulong>(~(ulong)0 >> 1);
 
 		CHECK(DVec3.Select(new DVec3(1, 2, 3), new DVec3(4, 5, 6), new DVec3(DVec3.True, DVec3.False, DVec3.True)) == new DVec3(4, 2, 6));
 		CHECK(DVec3.Select(new DVec3(1, 2, 3), new DVec3(4, 5, 6), new DVec3(DVec3.False, DVec3.True, DVec3.False)) == new DVec3(1, 5, 3));
@@ -198,12 +198,12 @@ public class DVec3Tests
 	public void TestDVec3BitOps()
 	{
 		// Test all bit permutations
-		DVec3 v1 = new(BitCast<double, uint64>(0b0011), BitCast<double, uint64>(0b00110), BitCast<double, uint64>(0b001100));
-		DVec3 v2 = new(BitCast<double, uint64>(0b0101), BitCast<double, uint64>(0b01010), BitCast<double, uint64>(0b010100));
+		DVec3 v1 = new(BitCast<double, ulong>(0b0011), BitCast<double, ulong>(0b00110), BitCast<double, ulong>(0b001100));
+		DVec3 v2 = new(BitCast<double, ulong>(0b0101), BitCast<double, ulong>(0b01010), BitCast<double, ulong>(0b010100));
 
-		CHECK(DVec3.Or(v1, v2) == new DVec3(BitCast<double, uint64>(0b0111), BitCast<double, uint64>(0b01110), BitCast<double, uint64>(0b011100)));
-		CHECK(DVec3.Xor(v1, v2) == new DVec3(BitCast<double, uint64>(0b0110), BitCast<double, uint64>(0b01100), BitCast<double, uint64>(0b011000)));
-		CHECK(DVec3.And(v1, v2) == new DVec3(BitCast<double, uint64>(0b0001), BitCast<double, uint64>(0b00010), BitCast<double, uint64>(0b000100)));
+		CHECK(DVec3.Or(v1, v2) == new DVec3(BitCast<double, ulong>(0b0111), BitCast<double, ulong>(0b01110), BitCast<double, ulong>(0b011100)));
+		CHECK(DVec3.Xor(v1, v2) == new DVec3(BitCast<double, ulong>(0b0110), BitCast<double, ulong>(0b01100), BitCast<double, ulong>(0b011000)));
+		CHECK(DVec3.And(v1, v2) == new DVec3(BitCast<double, ulong>(0b0001), BitCast<double, ulong>(0b00010), BitCast<double, ulong>(0b000100)));
 	}
 
 	[Fact]
@@ -229,9 +229,9 @@ public class DVec3Tests
 
 #if JPH_CROSS_PLATFORM_DETERMINISTIC
 		// When cross platform deterministic, we want to make sure that -0 is represented as 0
-		CHECK(BitCast<uint64, double>(negZero.GetX()) == 0);
-		CHECK(BitCast<uint64, double>(negZero.GetY()) == 0);
-		CHECK(BitCast<uint64, double>(negZero.GetZ()) == 0);
+		CHECK(BitCast<ulong, double>(negZero.GetX()) == 0);
+		CHECK(BitCast<ulong, double>(negZero.GetY()) == 0);
+		CHECK(BitCast<ulong, double>(negZero.GetZ()) == 0);
 #endif
 
 		CHECK(new DVec3(1, 2, 3) + new Vec3(4, 5, 6) == new DVec3(5, 7, 9));
@@ -326,9 +326,9 @@ public class DVec3Tests
 			DVec3 v = new(-0.0, -0.0, -0.0);
 			Double3 @out = new();
 			v.StoreDouble3(ref @out);
-			CHECK(BitCast<uint64, double>(@out.x) == BitCast<uint64, double>(v.GetX()));
-			CHECK(BitCast<uint64, double>(@out.y) == BitCast<uint64, double>(v.GetY()));
-			CHECK(BitCast<uint64, double>(@out.z) == BitCast<uint64, double>(v.GetZ()));
+			CHECK(BitCast<ulong, double>(@out.x) == BitCast<ulong, double>(v.GetX()));
+			CHECK(BitCast<ulong, double>(@out.y) == BitCast<ulong, double>(v.GetY()));
+			CHECK(BitCast<ulong, double>(@out.z) == BitCast<ulong, double>(v.GetZ()));
 		}
 	}
 
@@ -353,12 +353,12 @@ public class DVec3Tests
 	{
 		CHECK(new DVec3(1.2345, -6.7891, 0).GetSign() == new DVec3(1, -1, 1));
 		CHECK(new DVec3(0, 2.3456, -7.8912).GetSign() == new DVec3(1, 1, -1));
-		uint64 negZeroU64 = 0x8000000000000000ul; // -0.0
-		double negZero = BitCast<double, uint64>(negZeroU64);
+		ulong negZeroU64 = 0x8000000000000000ul; // -0.0
+		double negZero = BitCast<double, ulong>(negZeroU64);
 		CHECK(new DVec3(negZero, 0.0, negZero).GetSign() == new DVec3(-1, 1, -1));
 		CHECK(new DVec3(1.0, -1.0, 1.0).GetSign() == new DVec3(1, -1, 1));
-		uint64 denormalU64 = 0x0000000000000001ul; // DBL_TRUE_MIN
-		double denormal = BitCast<double, uint64>(denormalU64);
+		ulong denormalU64 = 0x0000000000000001ul; // DBL_TRUE_MIN
+		double denormal = BitCast<double, ulong>(denormalU64);
 		CHECK(new DVec3(denormal, -denormal, denormal).GetSign() == new DVec3(1, -1, 1));
 		CHECK(new DVec3(double.PositiveInfinity, -double.PositiveInfinity, double.PositiveInfinity).GetSign() == new DVec3(1, -1, 1));
 	}

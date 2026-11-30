@@ -42,26 +42,26 @@ public class UVec4Tests
 	[Fact]
 	public void TestUVec4LoadStoreInt4()
 	{
-		Span<uint32> i4 = [1, 2, 3, 4];
+		Span<uint> i4 = [1, 2, 3, 4];
 		CHECK(UVec4.LoadInt(i4[0]) == new UVec4(1, 0, 0, 0));
 		CHECK(UVec4.LoadInt4(i4) == new UVec4(1, 2, 3, 4));
 		CHECK(UVec4.LoadInt4Aligned(i4) == new UVec4(1, 2, 3, 4));
 
-		Span<uint32> i4Out1 = stackalloc uint32[4];
+		Span<uint> i4Out1 = stackalloc uint[4];
 		new UVec4(1, 2, 3, 4).StoreInt4(i4Out1);
 		CHECK(i4Out1[0] == 1);
 		CHECK(i4Out1[1] == 2);
 		CHECK(i4Out1[2] == 3);
 		CHECK(i4Out1[3] == 4);
 
-		Span<uint32> i4Out2 = stackalloc uint32[4];
+		Span<uint> i4Out2 = stackalloc uint[4];
 		new UVec4(1, 2, 3, 4).StoreInt4Aligned(i4Out2);
 		CHECK(i4Out2[0] == 1);
 		CHECK(i4Out2[1] == 2);
 		CHECK(i4Out2[2] == 3);
 		CHECK(i4Out2[3] == 4);
 
-		Span<uint32> si = [0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 4, 0];
+		Span<uint> si = [0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 4, 0];
 		CHECK(UVec4.GatherInt4(si, new UVec4(1, 3, 8, 9), 2 * 4) == new UVec4(1, 2, 3, 4));
 	}
 
@@ -529,7 +529,7 @@ public class UVec4Tests
 	[Fact]
 	public void TestUVec4ExtractUInt16()
 	{
-		Span<uint32> data = [0x0b020a01, 0x0d040c03, 0x0b060a05, 0x0d080c07];
+		Span<uint> data = [0x0b020a01, 0x0d040c03, 0x0b060a05, 0x0d080c07];
 		UVec4 vector = UVec4.LoadInt4(data);
 
 		CHECK(vector.Expand4Uint16Lo() == new UVec4(0x0a01, 0x0b02, 0x0c03, 0x0d04));
@@ -539,7 +539,7 @@ public class UVec4Tests
 	[Fact]
 	public void TestUVec4ExtractBytes()
 	{
-		Span<uint32> data = [0x14131211, 0x24232221, 0x34333231, 0x44434241];
+		Span<uint> data = [0x14131211, 0x24232221, 0x34333231, 0x44434241];
 		UVec4 vector = UVec4.LoadInt4(data);
 
 		CHECK(vector.Expand4Byte0()  == new UVec4(0x11, 0x12, 0x13, 0x14));

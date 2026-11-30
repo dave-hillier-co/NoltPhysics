@@ -7,7 +7,7 @@ namespace Nolt;
 public class ClosestPointTests
 {
 	// Test closest point from inPoint to triangle (inA, inB, inC)
-	private static void TestClosestPointToTriangle(Vec3Arg inA, Vec3Arg inB, Vec3Arg inC, Vec3Arg point, Vec3Arg expectedClosestPoint, uint32 expectedSet)
+	private static void TestClosestPointToTriangle(Vec3 inA, Vec3 inB, Vec3 inC, Vec3 point, Vec3 expectedClosestPoint, uint expectedSet)
 	{
 		// Make triangle relative to inPoint so we can get the closest point to the origin
 		Vec3 a = inA - point;
@@ -15,12 +15,12 @@ public class ClosestPointTests
 		Vec3 c = inC - point;
 
 		// Extract bits for A, B and C
-		uint32 expectedA = expectedSet & 1;
-		uint32 expectedB = (expectedSet & 2) >> 1;
-		uint32 expectedC = (expectedSet & 4) >> 2;
+		uint expectedA = expectedSet & 1;
+		uint expectedB = (expectedSet & 2) >> 1;
+		uint expectedC = (expectedSet & 4) >> 2;
 
 		// Test all permutations of ABC
-		uint32 set = 0;
+		uint set = 0;
 		Vec3 closestPoint = point + ClosestPoint.GetClosestPointOnTriangle(a, b, c, out set);
 		CHECK(set == expectedSet);
 		CHECK_APPROX_EQUAL(closestPoint, expectedClosestPoint, 2.0e-5f);

@@ -10,11 +10,11 @@ public class ObjectLayerPairFilterMaskTests
 	public void ObjectLayerPairFilterMaskTest()
 	{
 		// Some example layers
-		uint32 FilterDefault = 1; // Test the lowest bit
-		uint32 FilterStatic = 2;
-		uint32 FilterDebris = (uint32)1 << (16 / 2 - 1); // Test the highest bit
-		uint32 FilterSensor = (uint32)1 << (16 / 2 - 2);
-		uint32 FilterAll = FilterDefault | FilterStatic | FilterDebris | FilterSensor;
+		uint FilterDefault = 1; // Test the lowest bit
+		uint FilterStatic = 2;
+		uint FilterDebris = (uint)1 << (16 / 2 - 1); // Test the highest bit
+		uint FilterSensor = (uint)1 << (16 / 2 - 2);
+		uint FilterAll = FilterDefault | FilterStatic | FilterDebris | FilterSensor;
 
 		ObjectLayerPairFilterMask pairFilter = new();
 
@@ -77,11 +77,11 @@ public class ObjectLayerPairFilterMaskTests
 	public void ThreeFloorTest()
 	{
 		// Define the group bits
-		uint32 GROUP_STATIC = 1;
-		uint32 GROUP_FLOOR1 = 2;
-		uint32 GROUP_FLOOR2 = 4;
-		uint32 GROUP_FLOOR3 = 8;
-		uint32 GROUP_ALL = GROUP_STATIC | GROUP_FLOOR1 | GROUP_FLOOR2 | GROUP_FLOOR3;
+		uint GROUP_STATIC = 1;
+		uint GROUP_FLOOR1 = 2;
+		uint GROUP_FLOOR2 = 4;
+		uint GROUP_FLOOR3 = 8;
+		uint GROUP_ALL = GROUP_STATIC | GROUP_FLOOR1 | GROUP_FLOOR2 | GROUP_FLOOR3;
 
 		ObjectLayerPairFilterMask pairFilter = new();
 

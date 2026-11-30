@@ -136,7 +136,7 @@ public sealed class ConeConstraint : TwoBodyConstraint
 
 	public override ConstraintSubType GetSubType() => ConstraintSubType.Cone;
 
-	public override void NotifyShapeChanged(in BodyID bodyID, Vec3Arg deltaCOM)
+	public override void NotifyShapeChanged(in BodyID bodyID, Vec3 deltaCOM)
 	{
 		if (mBody1.GetID() == bodyID)
 			_localSpacePosition1 -= deltaCOM;
@@ -145,7 +145,7 @@ public sealed class ConeConstraint : TwoBodyConstraint
 	}
 
 	// Internal helper function to calculate the values below
-	private void CalculateRotationConstraintProperties(Mat44Arg rotation1, Mat44Arg rotation2)
+	private void CalculateRotationConstraintProperties(Mat44 rotation1, Mat44 rotation2)
 	{
 		// Rotation is along the cross product of both twist axis
 		Vec3 twist1 = rotation1.Multiply3x3(_localSpaceTwistAxis1);

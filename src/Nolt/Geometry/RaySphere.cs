@@ -15,7 +15,7 @@ public static partial class JPH
 	/// @param inSphereRadius Radius of the sphere
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static float RaySphere(Vec3Arg rayOrigin, Vec3Arg rayDirection, Vec3Arg sphereCenter, float sphereRadius)
+	public static float RaySphere(Vec3 rayOrigin, Vec3 rayDirection, Vec3 sphereCenter, float sphereRadius)
 	{
 		// Solve: |RayOrigin + fraction * RayDirection - SphereCenter|^2 = SphereRadius^2 for fraction
 		Vec3 centerOrigin = rayOrigin - sphereCenter;
@@ -55,7 +55,7 @@ public static partial class JPH
 	/// If 1 intersection is returned outMinFraction will be equal to outMaxFraction
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static int RaySphere(Vec3Arg rayOrigin, Vec3Arg rayDirection, Vec3Arg sphereCenter, float sphereRadius, out float minFraction, out float maxFraction)
+	public static int RaySphere(Vec3 rayOrigin, Vec3 rayDirection, Vec3 sphereCenter, float sphereRadius, out float minFraction, out float maxFraction)
 	{
 		minFraction = maxFraction = default;
 		// Solve: |RayOrigin + fraction * RayDirection - SphereCenter|^2 = SphereRadius^2 for fraction

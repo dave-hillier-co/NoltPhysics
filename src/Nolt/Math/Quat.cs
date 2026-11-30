@@ -51,7 +51,7 @@ public struct Quat
 		mValue = Vec4.LoadFloat4(v);
 	}
 
-	public Quat(Vec4Arg v)
+	public Quat(Vec4 v)
 	{
 		mValue = v;
 	}
@@ -63,12 +63,12 @@ public struct Quat
 	/// <summary>
 	/// Check if two quaternions are exactly equal
 	/// </summary>
-	public static bool operator ==(QuatArg lhs, QuatArg rhs) => lhs.mValue == rhs.mValue;
+	public static bool operator ==(Quat lhs, Quat rhs) => lhs.mValue == rhs.mValue;
 
 	/// <summary>
 	/// Check if two quaternions are different
 	/// </summary>
-	public static bool operator !=(QuatArg lhs, QuatArg rhs) => lhs.mValue != rhs.mValue;
+	public static bool operator !=(Quat lhs, Quat rhs) => lhs.mValue != rhs.mValue;
 
 	public override readonly bool Equals(object? obj) => obj is Quat q && this == q;
 
@@ -77,7 +77,7 @@ public struct Quat
 	/// <summary>
 	/// If this quaternion is close to inRHS. Note that q and -q represent the same rotation, this is not checked here.
 	/// </summary>
-	public readonly bool IsClose(QuatArg rhs, float maxDistSq = 1.0e-12f) => mValue.IsClose(rhs.mValue, maxDistSq);
+	public readonly bool IsClose(Quat rhs, float maxDistSq = 1.0e-12f) => mValue.IsClose(rhs.mValue, maxDistSq);
 
 	/// <summary>
 	/// If the length^2 of this quaternion is within the range [1 - inTolerance, 1 + inTolerance]
@@ -169,7 +169,7 @@ public struct Quat
 	/// Rotation from axis and angle
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Quat Rotation(Vec3Arg axis, float angle)
+	public static Quat Rotation(Vec3 axis, float angle)
 	{
 		// returns [inAxis * sin(0.5f * inAngle), cos(0.5f * inAngle)]
 		Assert(axis.IsNormalized());
@@ -228,7 +228,7 @@ public struct Quat
 	/// @see https://www.euclideanspace.com/maths/algebra/vectors/angleBetween/index.htm
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Quat FromTo(Vec3Arg from, Vec3Arg to)
+	public static Quat FromTo(Vec3 from, Vec3 to)
 	{
 		/*
 			Uses (inFrom = v1, inTo = v2):
@@ -299,7 +299,7 @@ public struct Quat
 	/// <summary>
 	/// Conversion from Euler angles. Rotation order is X then Y then Z (RotZ * RotY * RotX). Angles in radians.
 	/// </summary>
-	public static Quat EulerAngles(Vec3Arg angles)
+	public static Quat EulerAngles(Vec3 angles)
 	{
 		Vec4 half = new(0.5f * angles);
 		Vec4 s, c;
@@ -372,13 +372,13 @@ public struct Quat
 
 	// operator += (QuatArg inRHS), operator -= (QuatArg inRHS), operator *= (float inValue) and operator /= (float inValue) are derived by C# from the binary operators
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Quat operator -(QuatArg lhs) => new Quat(-lhs.mValue);
+	public static Quat operator -(Quat lhs) => new Quat(-lhs.mValue);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Quat operator +(QuatArg lhs, QuatArg rhs) => new Quat(lhs.mValue + rhs.mValue);
+	public static Quat operator +(Quat lhs, Quat rhs) => new Quat(lhs.mValue + rhs.mValue);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Quat operator -(QuatArg lhs, QuatArg rhs) => new Quat(lhs.mValue - rhs.mValue);
+	public static Quat operator -(Quat lhs, Quat rhs) => new Quat(lhs.mValue - rhs.mValue);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Quat operator *(QuatArg lhs, QuatArg rhs)
+	public static Quat operator *(Quat lhs, Quat rhs)
 	{
 #if JPH_USE_SSE
 		{
@@ -468,10 +468,10 @@ public struct Quat
 #endif
 	}
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Quat operator *(QuatArg lhs, float value) => new Quat(lhs.mValue * value);
-	public static Quat operator *(float value, QuatArg rhs) => new Quat(rhs.mValue * value);
+	public static Quat operator *(Quat lhs, float value) => new Quat(lhs.mValue * value);
+	public static Quat operator *(float value, Quat rhs) => new Quat(rhs.mValue * value);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Quat operator /(QuatArg lhs, float value) => new Quat(lhs.mValue / value);
+	public static Quat operator /(Quat lhs, float value) => new Quat(lhs.mValue / value);
 
 	// @}
 
@@ -479,7 +479,7 @@ public struct Quat
 	/// Rotate a vector by this quaternion
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 operator *(QuatArg lhs, Vec3Arg value)
+	public static Vec3 operator *(Quat lhs, Vec3 value)
 	{
 		// Rotating a vector by a quaternion is done by: p' = q * (p, 0) * q^-1 (q^-1 = conjugated(q) for a unit quaternion)
 		// Using Rodrigues formula: https://en.m.wikipedia.org/wiki/Euler%E2%80%93Rodrigues_formula
@@ -507,7 +507,7 @@ public struct Quat
 	/// Multiply a quaternion with imaginary components and no real component (x, y, z, 0) with a quaternion
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Quat MultiplyImaginary(Vec3Arg lhs, QuatArg rhs)
+	public static Quat MultiplyImaginary(Vec3 lhs, Quat rhs)
 	{
 #if JPH_USE_SSE
 		{
@@ -588,7 +588,7 @@ public struct Quat
 	/// Rotate a vector by the inverse of this quaternion
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec3 InverseRotate(Vec3Arg value)
+	public readonly Vec3 InverseRotate(Vec3 value)
 	{
 		Assert(IsNormalized());
 		Vec3 xyz = GetXYZ(); // Needs to be negated, but we do this in the equations below
@@ -639,7 +639,7 @@ public struct Quat
 	/// Dot product
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly float Dot(QuatArg rhs) => mValue.Dot(rhs.mValue);
+	public readonly float Dot(Quat rhs) => mValue.Dot(rhs.mValue);
 
 	/// <summary>
 	/// The conjugate [w, -x, -y, -z] is the same as the inverse for unit quaternions
@@ -669,7 +669,7 @@ public struct Quat
 	/// Get rotation angle around inAxis (uses Swing Twist Decomposition to get the twist quaternion and uses q(axis, angle) = [cos(angle / 2), axis * sin(angle / 2)])
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly float GetRotationAngle(Vec3Arg axis) => GetW() == 0.0f ? JPH_PI : 2.0f * ATan(GetXYZ().Dot(axis) / GetW());
+	public readonly float GetRotationAngle(Vec3 axis) => GetW() == 0.0f ? JPH_PI : 2.0f * ATan(GetXYZ().Dot(axis) / GetW());
 
 	/// <summary>
 	/// Swing Twist Decomposition: any quaternion can be split up as:
@@ -691,7 +691,7 @@ public struct Quat
 	/// Where \f$q_{twist}^*\f$ = complex conjugate of \f$q_{twist}\f$
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Quat GetTwist(Vec3Arg axis)
+	public readonly Quat GetTwist(Vec3 axis)
 	{
 		Quat twist = new(new Vec4(GetXYZ().Dot(axis) * axis, GetW()));
 		float twistLen = twist.LengthSq();
@@ -740,7 +740,7 @@ public struct Quat
 	/// @return (1 - inFraction) * this + fraction * inDestination
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Quat LERP(QuatArg destination, float fraction)
+	public readonly Quat LERP(Quat destination, float fraction)
 	{
 		float scale0 = 1.0f - fraction;
 		return new Quat(scale0 * mValue + fraction * destination.mValue);
@@ -754,7 +754,7 @@ public struct Quat
 	/// When fraction is between 0 and 1 an interpolation along the shortest path is returned.
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Quat SLERP(QuatArg destination, float fraction)
+	public readonly Quat SLERP(Quat destination, float fraction)
 	{
 		// Difference at which to LERP instead of SLERP
 		const float delta = 0.0001f;
@@ -823,13 +823,13 @@ public struct Quat
 	/// Compress a unit quaternion to a 32 bit value, precision is around 0.5 degree
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly uint32 CompressUnitQuat() => mValue.CompressUnitVector();
+	public readonly uint CompressUnitQuat() => mValue.CompressUnitVector();
 
 	/// <summary>
 	/// Decompress a unit quaternion from a 32 bit value
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Quat DecompressUnitQuat(uint32 value) => new Quat(Vec4.DecompressUnitVector(value));
+	public static Quat DecompressUnitQuat(uint value) => new Quat(Vec4.DecompressUnitVector(value));
 
 	/// <summary>
 	/// To String

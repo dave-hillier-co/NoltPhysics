@@ -14,7 +14,7 @@ public struct BodyAccess
 	/// <summary>
 	/// Access rules, used to detect race conditions during simulation
 	/// </summary>
-	public enum Access : uint8
+	public enum Access : byte
 	{
 		None		= 0,
 		Read		= 1,
@@ -48,7 +48,7 @@ public struct BodyAccess
 	/// <summary>
 	/// Check if we have permission
 	/// </summary>
-	public static bool CheckRights(Access rights, Access desiredRights) => ((uint8)rights & (uint8)desiredRights) == (uint8)desiredRights;
+	public static bool CheckRights(Access rights, Access desiredRights) => ((byte)rights & (byte)desiredRights) == (byte)desiredRights;
 
 	[ThreadStatic]
 	private static bool t_velocityAccess_sInitialised;

@@ -41,7 +41,7 @@ public struct PointConstraintPart
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private readonly bool ApplyVelocityStep(Body body1, Body body2, Vec3Arg lambda)
+	private readonly bool ApplyVelocityStep(Body body1, Body body2, Vec3 lambda)
 	{
 		// Apply impulse if delta is not zero
 		if (lambda != Vec3.Zero())
@@ -80,7 +80,7 @@ public struct PointConstraintPart
 	/// @param inR1 Local space vector from center of mass to constraint point for body 1
 	/// @param inR2 Local space vector from center of mass to constraint point for body 2
 	/// </summary>
-	public void CalculateConstraintProperties(Body body1, Mat44Arg rotation1, Vec3Arg r1, Body body2, Mat44Arg rotation2, Vec3Arg r2)
+	public void CalculateConstraintProperties(Body body1, Mat44 rotation1, Vec3 r1, Body body2, Mat44 rotation2, Vec3 r2)
 	{
 		// Positions where the point constraint acts on (middle point between center of masses) in world space
 		_r1 = rotation1.Multiply3x3(r1);

@@ -15,7 +15,7 @@ public static partial class JPH
 	/// @param inCylinderRadius Radius of the infinite cylinder
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static float RayCylinder(Vec3Arg rayOrigin, Vec3Arg rayDirection, float cylinderRadius)
+	public static float RayCylinder(Vec3 rayOrigin, Vec3 rayDirection, float cylinderRadius)
 	{
 		// Remove Y component of ray to see of ray intersects with infinite cylinder
 		UVec4 maskY = new(0, 0xffffffff, 0, 0);
@@ -58,7 +58,7 @@ public static partial class JPH
 	/// @param inCylinderHalfHeight Distance from the origin to the top (or bottom) of the cylinder
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static float RayCylinder(Vec3Arg rayOrigin, Vec3Arg rayDirection, float cylinderHalfHeight, float cylinderRadius)
+	public static float RayCylinder(Vec3 rayOrigin, Vec3 rayDirection, float cylinderHalfHeight, float cylinderRadius)
 	{
 		// Test infinite cylinder
 		float fraction = RayCylinder(rayOrigin, rayDirection, cylinderRadius);

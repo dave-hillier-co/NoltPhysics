@@ -134,7 +134,7 @@ public sealed class DistanceConstraint : TwoBodyConstraint
 	// Generic interface of a constraint
 	public override ConstraintSubType GetSubType() => ConstraintSubType.Distance;
 
-	public override void NotifyShapeChanged(in BodyID bodyID, Vec3Arg deltaCOM)
+	public override void NotifyShapeChanged(in BodyID bodyID, Vec3 deltaCOM)
 	{
 		if (mBody1.GetID() == bodyID)
 			_localSpacePosition1 -= deltaCOM;

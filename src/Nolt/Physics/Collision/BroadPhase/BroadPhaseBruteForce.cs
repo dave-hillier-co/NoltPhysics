@@ -15,8 +15,8 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 		BodyVector bodies = mBodyManager.GetBodies();
 
 		// Allocate space
-		uint32 idx = (uint32)_bodyIDs.Count;
-		_bodyIDs.Resize((int)(idx + (uint32)ioBodies.Length));
+		uint idx = (uint)_bodyIDs.Count;
+		_bodyIDs.Resize((int)(idx + (uint)ioBodies.Length));
 
 		// Add bodies
 		for (int b = 0, bEnd = ioBodies.Length; b < bEnd; ++b)
@@ -136,7 +136,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 		}
 	}
 
-	public override void CollideSphere(Vec3Arg center, float radius, CollideShapeBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter)
+	public override void CollideSphere(Vec3 center, float radius, CollideShapeBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter)
 	{
 		using var @lock = _mutex.ReadScope();
 
@@ -163,7 +163,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 		}
 	}
 
-	public override void CollidePoint(Vec3Arg point, CollideShapeBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter)
+	public override void CollidePoint(Vec3 point, CollideShapeBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter)
 	{
 		using var @lock = _mutex.ReadScope();
 
@@ -254,7 +254,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 		using var @lock = _mutex.ReadScope();
 
 		// Loop through all active bodies
-		size_t numBodies = (size_t)_bodyIDs.Count;
+		nuint numBodies = (nuint)_bodyIDs.Count;
 		for (int b1 = 0; b1 < activeBodies.Length; ++b1)
 		{
 			BodyID b1Id = activeBodies[b1];
@@ -266,7 +266,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 			bounds1.ExpandBy(Vec3.Replicate(speculativeContactDistance));
 
 			// For all other bodies
-			for (size_t b2 = 0; b2 < numBodies; ++b2)
+			for (nuint b2 = 0; b2 < numBodies; ++b2)
 			{
 				// Check if bodies can collide
 				BodyID b2Id = _bodyIDs[(int)b2];

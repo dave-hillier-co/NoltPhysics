@@ -57,19 +57,19 @@ public class ObjectStreamTextOut : ObjectStreamOut
 
 	public override void WriteName(string name) => WriteWord(name + " ");
 
-	public override void WriteIdentifier(uint32 identifier) => WriteWord(identifier.ToString("X8", CultureInfo.InvariantCulture));
+	public override void WriteIdentifier(uint identifier) => WriteWord(identifier.ToString("X8", CultureInfo.InvariantCulture));
 
-	public override void WriteCount(uint32 count) => WriteWord(count.ToString(CultureInfo.InvariantCulture));
+	public override void WriteCount(uint count) => WriteWord(count.ToString(CultureInfo.InvariantCulture));
 
-	public override void WritePrimitiveData(uint8 primitive) => WriteWord(primitive.ToString(CultureInfo.InvariantCulture));
+	public override void WritePrimitiveData(byte primitive) => WriteWord(primitive.ToString(CultureInfo.InvariantCulture));
 
-	public override void WritePrimitiveData(uint16 primitive) => WriteWord(primitive.ToString(CultureInfo.InvariantCulture));
+	public override void WritePrimitiveData(ushort primitive) => WriteWord(primitive.ToString(CultureInfo.InvariantCulture));
 
 	public override void WritePrimitiveData(int primitive) => WriteWord(primitive.ToString(CultureInfo.InvariantCulture));
 
-	public override void WritePrimitiveData(uint32 primitive) => WriteWord(primitive.ToString(CultureInfo.InvariantCulture));
+	public override void WritePrimitiveData(uint primitive) => WriteWord(primitive.ToString(CultureInfo.InvariantCulture));
 
-	public override void WritePrimitiveData(uint64 primitive) => WriteWord(primitive.ToString(CultureInfo.InvariantCulture));
+	public override void WritePrimitiveData(ulong primitive) => WriteWord(primitive.ToString(CultureInfo.InvariantCulture));
 
 	public override void WritePrimitiveData(float primitive) =>
 		// std::ostringstream with precision 9 and the default float field: printf's %.9g

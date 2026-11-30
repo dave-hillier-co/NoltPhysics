@@ -13,9 +13,9 @@ public class ObjectVsBroadPhaseLayerFilterTable : ObjectVsBroadPhaseLayerFilter
 	/// <summary>
 	/// Get which bit corresponds to the pair (inLayer1, inLayer2)
 	/// </summary>
-	private size_t GetBit(ObjectLayer layer1, BroadPhaseLayer layer2) =>
+	private nuint GetBit(ObjectLayer layer1, BroadPhaseLayer layer2) =>
 		// Calculate at which bit the entry for this pair resides
-		(size_t)layer1 * _numBroadPhaseLayers + (uint8)layer2;
+		(nuint)layer1 * _numBroadPhaseLayers + (byte)layer2;
 
 	/// <summary>
 	/// Construct the table
@@ -29,7 +29,7 @@ public class ObjectVsBroadPhaseLayerFilterTable : ObjectVsBroadPhaseLayerFilter
 		_numBroadPhaseLayers = numBroadPhaseLayers;
 
 		// Resize table and set all entries to false
-		_table.Resize((int)((numBroadPhaseLayers * numObjectLayers + 7) / 8), (uint8)0);
+		_table.Resize((int)((numBroadPhaseLayers * numObjectLayers + 7) / 8), (byte)0);
 
 		// Loop over all object layer pairs
 		for (ObjectLayer o1 = 0; o1 < numObjectLayers; ++o1)
@@ -37,13 +37,13 @@ public class ObjectVsBroadPhaseLayerFilterTable : ObjectVsBroadPhaseLayerFilter
 			{
 				// Get the broad phase layer for the second object layer
 				BroadPhaseLayer b2 = broadPhaseLayerInterface.GetBroadPhaseLayer(o2);
-				JPH.Assert((uint8)b2 < numBroadPhaseLayers);
+				JPH.Assert((byte)b2 < numBroadPhaseLayers);
 
 				// If the object layers collide then so should the object and broadphase layer
 				if (objectLayerPairFilter.ShouldCollide(o1, o2))
 				{
-					size_t bit = GetBit(o1, b2);
-					_table[(int)(bit >> 3)] |= (uint8)(1 << (int)(bit & 0b111));
+					nuint bit = GetBit(o1, b2);
+					_table[(int)(bit >> 3)] |= (byte)(1 << (int)(bit & 0b111));
 				}
 			}
 	}
@@ -53,7 +53,7 @@ public class ObjectVsBroadPhaseLayerFilterTable : ObjectVsBroadPhaseLayerFilter
 	/// </summary>
 	public override bool ShouldCollide(ObjectLayer layer1, BroadPhaseLayer layer2)
 	{
-		size_t bit = GetBit(layer1, layer2);
+		nuint bit = GetBit(layer1, layer2);
 		return (_table[(int)(bit >> 3)] & (1 << (int)(bit & 0b111))) != 0;
 	}
 
@@ -70,5 +70,5 @@ public class ObjectVsBroadPhaseLayerFilterTable : ObjectVsBroadPhaseLayerFilter
 	/// <summary>
 	/// The table of bits that indicates which layers collide
 	/// </summary>
-	private readonly List<uint8> _table = new();
+	private readonly List<byte> _table = new();
 }

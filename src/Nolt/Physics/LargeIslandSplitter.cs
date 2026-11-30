@@ -38,11 +38,11 @@ public unsafe class LargeIslandSplitter : IDisposable
 		public readonly uint GetNumConstraints() => mConstraintBufferEnd - mConstraintBufferBegin;
 		public readonly uint GetNumItems() => GetNumContacts() + GetNumConstraints();
 
-		public uint32 mContactBufferBegin; // Begin of the contact buffer (offset relative to mContactAndConstraintIndices)
-		public uint32 mContactBufferEnd; // End of the contact buffer
+		public uint mContactBufferBegin; // Begin of the contact buffer (offset relative to mContactAndConstraintIndices)
+		public uint mContactBufferEnd; // End of the contact buffer
 
-		public uint32 mConstraintBufferBegin; // Begin of the constraint buffer (offset relative to mContactAndConstraintIndices)
-		public uint32 mConstraintBufferEnd; // End of the constraint buffer
+		public uint mConstraintBufferBegin; // Begin of the constraint buffer (offset relative to mContactAndConstraintIndices)
+		public uint mConstraintBufferEnd; // End of the constraint buffer
 	}
 
 	/// <summary>
@@ -52,14 +52,14 @@ public unsafe class LargeIslandSplitter : IDisposable
 	{
 		public readonly uint GetNumSplits() => mNumSplits;
 
-		public readonly void GetConstraintsInSplit(uint splitIndex, out uint32 constraintsBegin, out uint32 constraintsEnd)
+		public readonly void GetConstraintsInSplit(uint splitIndex, out uint constraintsBegin, out uint constraintsEnd)
 		{
 			ref readonly Split split = ref mSplits[(int)splitIndex];
 			constraintsBegin = split.mConstraintBufferBegin;
 			constraintsEnd = split.mConstraintBufferEnd;
 		}
 
-		public readonly void GetContactsInSplit(uint splitIndex, out uint32 contactsBegin, out uint32 contactsEnd)
+		public readonly void GetContactsInSplit(uint splitIndex, out uint contactsBegin, out uint contactsEnd)
 		{
 			ref readonly Split split = ref mSplits[(int)splitIndex];
 			contactsBegin = split.mContactBufferBegin;
@@ -77,13 +77,13 @@ public unsafe class LargeIslandSplitter : IDisposable
 		public void StartFirstBatch()
 		{
 			uint splitIndex = mNumSplits > 0 ? 0 : NonParallelSplitIdx;
-			Volatile.Write(ref mStatus, (uint64)splitIndex << (int)StatusSplitShift);
+			Volatile.Write(ref mStatus, (ulong)splitIndex << (int)StatusSplitShift);
 		}
 
 		/// <summary>
 		/// Fetch the next batch to process
 		/// </summary>
-		public Status FetchNextBatch(out uint32 constraintsBegin, out uint32 constraintsEnd, out uint32 contactsBegin, out uint32 contactsEnd, out bool firstIteration)
+		public Status FetchNextBatch(out uint constraintsBegin, out uint constraintsEnd, out uint contactsBegin, out uint contactsEnd, out bool firstIteration)
 		{
 			constraintsBegin = default;
 			constraintsEnd = default;
@@ -94,7 +94,7 @@ public unsafe class LargeIslandSplitter : IDisposable
 			{
 				// First check if we can get a new batch (doing a read to avoid hammering an atomic with an atomic subtract)
 				// Note this also avoids overflowing the status counter if we're done but there's still one thread processing items
-				uint64 peekStatus = Volatile.Read(ref mStatus);
+				ulong peekStatus = Volatile.Read(ref mStatus);
 
 				// Check for special value that indicates that the splits are still being built
 				// (note we do not check for this condition again below as we reset all splits before kicking off jobs that fetch batches of work)
@@ -125,7 +125,7 @@ public unsafe class LargeIslandSplitter : IDisposable
 			}
 
 			// Then try to actually get the batch
-			uint64 status = Interlocked.Add(ref mStatus, BatchSize) - BatchSize;
+			ulong status = Interlocked.Add(ref mStatus, BatchSize) - BatchSize;
 			int iteration = GetIteration(status);
 			if (iteration >= mNumIterations)
 				return Status.AllBatchesDone;
@@ -199,7 +199,7 @@ public unsafe class LargeIslandSplitter : IDisposable
 		public void MarkBatchProcessed(uint numProcessed, out bool lastIteration, out bool finalBatch)
 		{
 			// We fetched this batch, nobody should change the split and or iteration until we mark the last batch as processed so we can safely get the current status
-			uint64 status = Volatile.Read(ref mStatus);
+			ulong status = Volatile.Read(ref mStatus);
 			uint splitIndex = GetSplit(status);
 			JPH.Assert(splitIndex < mNumSplits || splitIndex == NonParallelSplitIdx);
 			ref readonly Split split = ref mSplits[(int)splitIndex];
@@ -244,14 +244,14 @@ public unsafe class LargeIslandSplitter : IDisposable
 				while (iteration < mNumIterations
 					&& mSplits[(int)splitIndex].GetNumItems() == 0); // We don't support processing empty splits, skip to the next split in this case
 
-				Volatile.Write(ref mStatus, ((uint64)iteration << (int)StatusIterationShift) | ((uint64)splitIndex << (int)StatusSplitShift));
+				Volatile.Write(ref mStatus, ((ulong)iteration << (int)StatusIterationShift) | ((ulong)splitIndex << (int)StatusSplitShift));
 			}
 
 			// Track if this is the final batch
 			finalBatch = iteration >= mNumIterations;
 		}
 
-		public enum IterationStatus : uint64
+		public enum IterationStatus : ulong
 		{
 			StatusIterationMask = 0xffff000000000000,
 			StatusIterationShift = 48,
@@ -260,17 +260,17 @@ public unsafe class LargeIslandSplitter : IDisposable
 			StatusItemMask = 0x00000000ffffffff,
 		}
 
-		public const uint64 StatusIterationMask = 0xffff000000000000;
-		public const uint64 StatusIterationShift = 48;
-		public const uint64 StatusSplitMask = 0x0000ffff00000000;
-		public const uint64 StatusSplitShift = 32;
-		public const uint64 StatusItemMask = 0x00000000ffffffff;
+		public const ulong StatusIterationMask = 0xffff000000000000;
+		public const ulong StatusIterationShift = 48;
+		public const ulong StatusSplitMask = 0x0000ffff00000000;
+		public const ulong StatusSplitShift = 32;
+		public const ulong StatusItemMask = 0x00000000ffffffff;
 
-		public static int GetIteration(uint64 status) => (int)((status & StatusIterationMask) >> (int)StatusIterationShift);
+		public static int GetIteration(ulong status) => (int)((status & StatusIterationMask) >> (int)StatusIterationShift);
 
-		public static uint GetSplit(uint64 status) => (uint)((status & StatusSplitMask) >> (int)StatusSplitShift);
+		public static uint GetSplit(ulong status) => (uint)((status & StatusSplitMask) >> (int)StatusSplitShift);
 
-		public static uint GetItem(uint64 status) => (uint)(status & StatusItemMask);
+		public static uint GetItem(ulong status) => (uint)(status & StatusItemMask);
 
 		[System.Runtime.CompilerServices.InlineArray((int)NumSplits)]
 		public struct mSplits_Array
@@ -278,12 +278,12 @@ public unsafe class LargeIslandSplitter : IDisposable
 			private Split _element0;
 		}
 		public mSplits_Array mSplits; // Data per split
-		public uint32 mIslandIndex; // Index of the island that was split
+		public uint mIslandIndex; // Index of the island that was split
 		public uint mNumSplits; // Number of splits that were created (excluding the non-parallel split)
 		public int mNumIterations; // Number of iterations to do
 		public int mNumVelocitySteps; // Number of velocity steps to do (cached for 2nd sub step)
 		public int mNumPositionSteps; // Number of position steps to do
-		public uint64 mStatus; // Status of the split, see EIterationStatus
+		public ulong mStatus; // Status of the split, see EIterationStatus
 		public uint mItemsProcessed; // Number of items that have been marked as processed
 	}
 
@@ -324,20 +324,20 @@ public unsafe class LargeIslandSplitter : IDisposable
 	/// <summary>
 	/// Prepare the island splitter by allocating memory
 	/// </summary>
-	public void Prepare(IslandBuilder islandBuilder, uint32 numActiveBodies, TempAllocator tempAllocator)
+	public void Prepare(IslandBuilder islandBuilder, uint numActiveBodies, TempAllocator tempAllocator)
 	{
 		// Count the total number of constraints and contacts that we will be putting in splits
 		JPH.Assert(_numSplitIslands == 0);
 		JPH.Assert(_contactAndConstraintsSize == 0);
-		for (uint32 island = 0; island < islandBuilder.GetNumIslands(); ++island)
+		for (uint island = 0; island < islandBuilder.GetNumIslands(); ++island)
 		{
 			// Get the contacts in this island
-			uint32* contactsStart, contactsEnd;
+			uint* contactsStart, contactsEnd;
 			islandBuilder.GetContactsInIsland(island, out contactsStart, out contactsEnd);
 			uint numContactsInIsland = (uint)(contactsEnd - contactsStart);
 
 			// Get the constraints in this island
-			uint32* constraintsStart, constraintsEnd;
+			uint* constraintsStart, constraintsEnd;
 			islandBuilder.GetConstraintsInIsland(island, out constraintsStart, out constraintsEnd);
 			uint numConstraintsInIsland = (uint)(constraintsEnd - constraintsStart);
 
@@ -356,12 +356,12 @@ public unsafe class LargeIslandSplitter : IDisposable
 			_numActiveBodies = numActiveBodies;
 
 			// Allocate split mask buffer
-			_splitMasks = (uint32*)tempAllocator.Allocate(_numActiveBodies * 4);
+			_splitMasks = (uint*)tempAllocator.Allocate(_numActiveBodies * 4);
 
 			// Allocate contact and constraint buffer
 			uint contactAndConstraintIndicesSize = _contactAndConstraintsSize * 4;
-			_contactAndConstraintsSplitIdx = (uint32*)tempAllocator.Allocate(contactAndConstraintIndicesSize);
-			_contactAndConstraintIndices = (uint32*)tempAllocator.Allocate(contactAndConstraintIndicesSize);
+			_contactAndConstraintsSplitIdx = (uint*)tempAllocator.Allocate(contactAndConstraintIndicesSize);
+			_contactAndConstraintIndices = (uint*)tempAllocator.Allocate(contactAndConstraintIndicesSize);
 
 			// Allocate island split buffer
 			_splitIslands = (Splits*)tempAllocator.Allocate(_numSplitIslands * (uint)Unsafe.SizeOf<Splits>());
@@ -377,26 +377,26 @@ public unsafe class LargeIslandSplitter : IDisposable
 	/// </summary>
 	public uint AssignSplit(Body body1, Body body2)
 	{
-		uint32 idx1 = body1.GetIndexInActiveBodiesInternal();
-		uint32 idx2 = body2.GetIndexInActiveBodiesInternal();
+		uint idx1 = body1.GetIndexInActiveBodiesInternal();
+		uint idx2 = body2.GetIndexInActiveBodiesInternal();
 
 		// Test if either index is negative
 		if (idx1 == Body.InactiveIndex || !body1.IsDynamic())
 		{
 			// Body 1 is not active or a kinematic body, so we only need to set 1 body
 			JPH.Assert(idx2 < _numActiveBodies);
-			ref uint32 mask = ref _splitMasks[idx2];
-			uint split = NonParallelSplitIdx < CountTrailingZeros(~(uint32)mask) ? NonParallelSplitIdx : CountTrailingZeros(~(uint32)mask);
-			mask |= (uint32)(1U << (int)split);
+			ref uint mask = ref _splitMasks[idx2];
+			uint split = NonParallelSplitIdx < CountTrailingZeros(~(uint)mask) ? NonParallelSplitIdx : CountTrailingZeros(~(uint)mask);
+			mask |= (uint)(1U << (int)split);
 			return split;
 		}
 		else if (idx2 == Body.InactiveIndex || !body2.IsDynamic())
 		{
 			// Body 2 is not active or a kinematic body, so we only need to set 1 body
 			JPH.Assert(idx1 < _numActiveBodies);
-			ref uint32 mask = ref _splitMasks[idx1];
-			uint split = NonParallelSplitIdx < CountTrailingZeros(~(uint32)mask) ? NonParallelSplitIdx : CountTrailingZeros(~(uint32)mask);
-			mask |= (uint32)(1U << (int)split);
+			ref uint mask = ref _splitMasks[idx1];
+			uint split = NonParallelSplitIdx < CountTrailingZeros(~(uint)mask) ? NonParallelSplitIdx : CountTrailingZeros(~(uint)mask);
+			mask |= (uint)(1U << (int)split);
 			return split;
 		}
 		else
@@ -404,10 +404,10 @@ public unsafe class LargeIslandSplitter : IDisposable
 			// If both bodies are active, we need to set 2 bodies
 			JPH.Assert(idx1 < _numActiveBodies);
 			JPH.Assert(idx2 < _numActiveBodies);
-			ref uint32 mask1 = ref _splitMasks[idx1];
-			ref uint32 mask2 = ref _splitMasks[idx2];
-			uint split = NonParallelSplitIdx < CountTrailingZeros((~(uint32)mask1) & (~(uint32)mask2)) ? NonParallelSplitIdx : CountTrailingZeros((~(uint32)mask1) & (~(uint32)mask2));
-			uint32 mask = (uint32)(1U << (int)split);
+			ref uint mask1 = ref _splitMasks[idx1];
+			ref uint mask2 = ref _splitMasks[idx2];
+			uint split = NonParallelSplitIdx < CountTrailingZeros((~(uint)mask1) & (~(uint)mask2)) ? NonParallelSplitIdx : CountTrailingZeros((~(uint)mask1) & (~(uint)mask2));
+			uint mask = (uint)(1U << (int)split);
 			mask1 |= mask;
 			mask2 |= mask;
 			return split;
@@ -419,7 +419,7 @@ public unsafe class LargeIslandSplitter : IDisposable
 	/// </summary>
 	public uint AssignToNonParallelSplit(Body body)
 	{
-		uint32 idx = body.GetIndexInActiveBodiesInternal();
+		uint idx = body.GetIndexInActiveBodiesInternal();
 		if (idx != Body.InactiveIndex)
 		{
 			JPH.Assert(idx < _numActiveBodies);
@@ -432,15 +432,15 @@ public unsafe class LargeIslandSplitter : IDisposable
 	/// <summary>
 	/// Splits up an island, the created splits will be added to the list of batches and can be fetched with FetchNextBatch. Returns false if the island did not need splitting.
 	/// </summary>
-	public bool SplitIsland(uint32 islandIndex, IslandBuilder islandBuilder, BodyManager bodyManager, ContactConstraintManager contactManager, Span<Constraint> activeConstraints, ref CalculateSolverSteps stepsCalculator)
+	public bool SplitIsland(uint islandIndex, IslandBuilder islandBuilder, BodyManager bodyManager, ContactConstraintManager contactManager, Span<Constraint> activeConstraints, ref CalculateSolverSteps stepsCalculator)
 	{
 		// Get the contacts in this island
-		uint32* contactsStart, contactsEnd;
+		uint* contactsStart, contactsEnd;
 		islandBuilder.GetContactsInIsland(islandIndex, out contactsStart, out contactsEnd);
 		uint numContactsInIsland = (uint)(contactsEnd - contactsStart);
 
 		// Get the constraints in this island
-		uint32* constraintsStart, constraintsEnd;
+		uint* constraintsStart, constraintsEnd;
 		islandBuilder.GetConstraintsInIsland(islandIndex, out constraintsStart, out constraintsEnd);
 		uint numConstraintsInIsland = (uint)(constraintsEnd - constraintsStart);
 
@@ -466,12 +466,12 @@ public unsafe class LargeIslandSplitter : IDisposable
 
 		// Get space to store split indices
 		uint offset = Interlocked.Add(ref _contactAndConstraintsNextFree, islandSize) - islandSize;
-		uint32* contactSplitIdx = _contactAndConstraintsSplitIdx + offset;
-		uint32* constraintSplitIdx = contactSplitIdx + numContactsInIsland;
+		uint* contactSplitIdx = _contactAndConstraintsSplitIdx + offset;
+		uint* constraintSplitIdx = contactSplitIdx + numContactsInIsland;
 
 		// Assign the contacts to a split
-		uint32* curContactSplitIdx = contactSplitIdx;
-		for (uint32* c = contactsStart; c < contactsEnd; ++c)
+		uint* curContactSplitIdx = contactSplitIdx;
+		for (uint* c = contactsStart; c < contactsEnd; ++c)
 		{
 			Body body1, body2;
 			contactManager.GetAffectedBodies(*c, out body1, out body2);
@@ -486,8 +486,8 @@ public unsafe class LargeIslandSplitter : IDisposable
 		}
 
 		// Assign the constraints to a split
-		uint32* curConstraintSplitIdx = constraintSplitIdx;
-		for (uint32* c = constraintsStart; c < constraintsEnd; ++c)
+		uint* curConstraintSplitIdx = constraintSplitIdx;
+		for (uint* c = constraintsStart; c < constraintsEnd; ++c)
 		{
 			Constraint constraint = activeConstraints[(int)*c];
 			uint split = constraint.BuildIslandSplits(this);
@@ -512,8 +512,8 @@ public unsafe class LargeIslandSplitter : IDisposable
 		Volatile.Write(ref splits.mItemsProcessed, 0);
 
 		// Allocate space to store the sorted constraint and contact indices per split
-		uint32** constraintBufferCur = stackalloc uint32*[(int)NumSplits];
-		uint32** contactBufferCur = stackalloc uint32*[(int)NumSplits];
+		uint** constraintBufferCur = stackalloc uint*[(int)NumSplits];
+		uint** contactBufferCur = stackalloc uint*[(int)NumSplits];
 		for (uint s = 0; s < NumSplits; ++s)
 		{
 			// If this split doesn't contain enough constraints and contacts, we will combine it with the non parallel split
@@ -623,7 +623,7 @@ public unsafe class LargeIslandSplitter : IDisposable
 	/// <summary>
 	/// Fetch the next batch to process, returns a handle in outSplitIslandIndex that must be provided to MarkBatchProcessed when complete
 	/// </summary>
-	public Status FetchNextBatch(out uint splitIslandIndex, out uint32* constraintsBegin, out uint32* constraintsEnd, out uint32* contactsBegin, out uint32* contactsEnd, out bool firstIteration)
+	public Status FetchNextBatch(out uint splitIslandIndex, out uint* constraintsBegin, out uint* constraintsEnd, out uint* contactsBegin, out uint* contactsEnd, out bool firstIteration)
 	{
 		splitIslandIndex = default;
 		constraintsBegin = default;
@@ -637,7 +637,7 @@ public unsafe class LargeIslandSplitter : IDisposable
 		bool allDone = numSplitsCreated == _numSplitIslands;
 
 		// Loop over all split islands to find work
-		uint32 constraints_begin, constraints_end, contacts_begin, contacts_end;
+		uint constraints_begin, constraints_end, contacts_begin, contacts_end;
 		for (Splits* s = _splitIslands; s < _splitIslands + numSplitsCreated; ++s)
 			switch (s->FetchNextBatch(out constraints_begin, out constraints_end, out contacts_begin, out contacts_end, out firstIteration))
 			{
@@ -663,7 +663,7 @@ public unsafe class LargeIslandSplitter : IDisposable
 	/// <summary>
 	/// Mark a batch as processed
 	/// </summary>
-	public void MarkBatchProcessed(uint splitIslandIndex, uint32* constraintsBegin, uint32* constraintsEnd, uint32* contactsBegin, uint32* contactsEnd, out bool lastIteration, out bool finalBatch)
+	public void MarkBatchProcessed(uint splitIslandIndex, uint* constraintsBegin, uint* constraintsEnd, uint* contactsBegin, uint* contactsEnd, out bool lastIteration, out bool finalBatch)
 	{
 		uint numItemsProcessed = (uint)(constraintsEnd - constraintsBegin) + (uint)(contactsEnd - contactsBegin);
 
@@ -675,7 +675,7 @@ public unsafe class LargeIslandSplitter : IDisposable
 	/// <summary>
 	/// Get the island index of the island that was split for a particular split island index
 	/// </summary>
-	public uint32 GetIslandIndex(uint splitIslandIndex)
+	public uint GetIslandIndex(uint splitIslandIndex)
 	{
 		JPH.Assert(splitIslandIndex < _numSplitIslands);
 		return _splitIslands[splitIslandIndex].mIslandIndex;
@@ -741,12 +741,12 @@ public unsafe class LargeIslandSplitter : IDisposable
 	private const uint SplitCombineTreshold = 32; // If the number of constraints + contacts in a split is lower than this, we will merge this split into the 'non-parallel split'
 	private const uint BatchSize = 16; // Number of items to process in a constraint batch
 
-	private uint32 _numActiveBodies = 0; // Cached number of active bodies
+	private uint _numActiveBodies = 0; // Cached number of active bodies
 
-	private uint32* _splitMasks = null; // Bits that indicate for each body in the BodyManager::mActiveBodies list which split they already belong to
+	private uint* _splitMasks = null; // Bits that indicate for each body in the BodyManager::mActiveBodies list which split they already belong to
 
-	private uint32* _contactAndConstraintsSplitIdx = null; // Buffer to store the split index per constraint or contact
-	private uint32* _contactAndConstraintIndices = null; // Buffer to store the ordered constraint indices per split
+	private uint* _contactAndConstraintsSplitIdx = null; // Buffer to store the split index per constraint or contact
+	private uint* _contactAndConstraintIndices = null; // Buffer to store the ordered constraint indices per split
 	private uint _contactAndConstraintsSize = 0; // Total size of mContactAndConstraintsSplitIdx and mContactAndConstraintIndices
 	private uint _contactAndConstraintsNextFree = 0; // Next element that is free in both buffers
 

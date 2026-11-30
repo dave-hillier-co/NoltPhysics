@@ -150,7 +150,7 @@ public class UnorderedMapTest
 				map.erase(current);
 		}
 		CHECK(map.size() == 10);
-		uint32 buckets = map.bucket_count();
+		uint buckets = map.bucket_count();
 		map.ClearAndKeepMemory();
 		CHECK(map.empty());
 		CHECK(map.bucket_count() == buckets);
@@ -181,13 +181,13 @@ public class UnorderedMapTest
 	[Fact]
 	public void TestUnorderedMapStructKey()
 	{
-		UnorderedMap<BodyID, uint32> map = new();
+		UnorderedMap<BodyID, uint> map = new();
 		map[new BodyID()] = 7;
-		for (uint32 i = 0; i < 100; ++i)
+		for (uint i = 0; i < 100; ++i)
 			map[new BodyID(i, 1)] = i;
 		CHECK(map.size() == 101);
 		CHECK(map.find(new BodyID()).GetValue().Item2 == 7);
-		for (uint32 i = 0; i < 100; ++i)
+		for (uint i = 0; i < 100; ++i)
 			CHECK(map.find(new BodyID(i, 1)).GetValue().Item2 == i);
 		CHECK(map.find(new BodyID(100, 1)) == map.end());
 	}

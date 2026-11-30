@@ -76,14 +76,14 @@ public class LoggingContactListener : ContactListener
 
 	public void Clear() => _log.Clear();
 
-	public size_t GetEntryCount() => (size_t)_log.Count;
+	public nuint GetEntryCount() => (nuint)_log.Count;
 
-	public ref readonly LogEntry GetEntry(size_t idx) => ref CollectionsMarshal.AsSpan(_log)[(int)idx];
+	public ref readonly LogEntry GetEntry(nuint idx) => ref CollectionsMarshal.AsSpan(_log)[(int)idx];
 
 	// Find first event with a particular type and involving two particular bodies
 	public int Find(EType type, in BodyID body1, in BodyID body2)
 	{
-		for (size_t i = 0; i < (size_t)_log.Count; ++i)
+		for (nuint i = 0; i < (nuint)_log.Count; ++i)
 		{
 			ref readonly LogEntry e = ref CollectionsMarshal.AsSpan(_log)[(int)i];
 			if (e.mType == type && ((e.mBody1 == body1 && e.mBody2 == body2) || (e.mBody1 == body2 && e.mBody2 == body1)))
@@ -99,7 +99,7 @@ public class LoggingContactListener : ContactListener
 	// Find first event with a particular type and involving two particular bodies and sub shape IDs
 	public int Find(EType type, in BodyID body1, in SubShapeID subShapeID1, in BodyID body2, in SubShapeID subShapeID2)
 	{
-		for (size_t i = 0; i < (size_t)_log.Count; ++i)
+		for (nuint i = 0; i < (nuint)_log.Count; ++i)
 		{
 			ref readonly LogEntry e = ref CollectionsMarshal.AsSpan(_log)[(int)i];
 			if (e.mType == type

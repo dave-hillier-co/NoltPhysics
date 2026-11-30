@@ -15,7 +15,7 @@ public class ObjectLayerPairFilterTable : ObjectLayerPairFilter
 	/// <summary>
 	/// Get which bit corresponds to the pair (inLayer1, inLayer2)
 	/// </summary>
-	private size_t GetBit(ObjectLayer inLayer1, ObjectLayer inLayer2)
+	private nuint GetBit(ObjectLayer inLayer1, ObjectLayer inLayer2)
 	{
 		// We store the lower left half only, so swap the inputs when trying to access the top right half
 		if (inLayer1 > inLayer2)
@@ -26,8 +26,8 @@ public class ObjectLayerPairFilterTable : ObjectLayerPairFilter
 		// Calculate at which bit the entry for this pair resides
 		// We use the fact that a row always starts at inLayer2 * (inLayer2 + 1) / 2
 		// (this is the amount of bits needed to store a table of inLayer2 entries)
-		size_t layer1 = inLayer1;
-		size_t layer2 = inLayer2;
+		nuint layer1 = inLayer1;
+		nuint layer2 = inLayer2;
 		return (layer2 * (layer2 + 1)) / 2 + layer1;
 	}
 
@@ -42,7 +42,7 @@ public class ObjectLayerPairFilterTable : ObjectLayerPairFilter
 		// For the first layer we only need to store 1 bit, for the second 2 bits, for the third 3 bits, etc.
 		// We use the formula Sum_i=1^N i = N * (N + 1) / 2 to calculate the size of the table
 		int tableSize = (int)((numObjectLayers * (numObjectLayers + 1) / 2 + 7) / 8);
-		_table.Resize(tableSize, (uint8)0);
+		_table.Resize(tableSize, (byte)0);
 	}
 
 	/// <summary>
@@ -55,7 +55,7 @@ public class ObjectLayerPairFilterTable : ObjectLayerPairFilter
 	/// </summary>
 	public void DisableCollision(ObjectLayer layer1, ObjectLayer layer2)
 	{
-		size_t bit = GetBit(layer1, layer2);
+		nuint bit = GetBit(layer1, layer2);
 		_table[(int)(bit >> 3)] &= (byte)(0xff ^ (1 << (int)(bit & 0b111)));
 	}
 
@@ -64,7 +64,7 @@ public class ObjectLayerPairFilterTable : ObjectLayerPairFilter
 	/// </summary>
 	public void EnableCollision(ObjectLayer layer1, ObjectLayer layer2)
 	{
-		size_t bit = GetBit(layer1, layer2);
+		nuint bit = GetBit(layer1, layer2);
 		_table[(int)(bit >> 3)] |= (byte)(1 << (int)(bit & 0b111));
 	}
 
@@ -74,7 +74,7 @@ public class ObjectLayerPairFilterTable : ObjectLayerPairFilter
 	public override bool ShouldCollide(ObjectLayer object1, ObjectLayer object2)
 	{
 		// Test if the bit is set for this group pair
-		size_t bit = GetBit(object1, object2);
+		nuint bit = GetBit(object1, object2);
 		return (_table[(int)(bit >> 3)] & (1 << (int)(bit & 0b111))) != 0;
 	}
 
@@ -86,5 +86,5 @@ public class ObjectLayerPairFilterTable : ObjectLayerPairFilter
 	/// <summary>
 	/// The table of bits that indicates which layers collide
 	/// </summary>
-	private readonly List<uint8> _table = [];
+	private readonly List<byte> _table = [];
 }

@@ -16,7 +16,7 @@ public class PhysicsMaterialSimple : PhysicsMaterial
 	{
 	}
 
-	public PhysicsMaterialSimple(string name, ColorArg color)
+	public PhysicsMaterialSimple(string name, Color color)
 	{
 		_debugName = name;
 		_debugColor = color;

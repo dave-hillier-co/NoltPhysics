@@ -86,7 +86,7 @@ public class ActiveEdgesTest
 	}
 
 	// Collide our probe against the test shape and validate the hit results
-	private static void TestCollideShape(Shape probeShape, Shape testShape, Vec3Arg testShapeScale, in CollideShapeSettings settings, Vec3Arg probeShapePos, List<ExpectedHit> expectedHits)
+	private static void TestCollideShape(Shape probeShape, Shape testShape, Vec3 testShapeScale, in CollideShapeSettings settings, Vec3 probeShapePos, List<ExpectedHit> expectedHits)
 	{
 		AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
 		CollisionDispatch.CollideShapeVsShape(probeShape, testShape, Vec3.One(), testShapeScale, Mat44.Translation(probeShapePos), Mat44.Identity(), new SubShapeIDCreator(), new SubShapeIDCreator(), settings, collector);
@@ -95,7 +95,7 @@ public class ActiveEdgesTest
 	}
 
 	// Collide a probe shape against our test shape in various locations to verify active edge behavior
-	private static void TestCollideShape(ShapeSettings testShape, Vec3Arg testShapeScale, bool activeEdgesOnly)
+	private static void TestCollideShape(ShapeSettings testShape, Vec3 testShapeScale, bool activeEdgesOnly)
 	{
 		CollideShapeSettings settings = new();
 		settings.mActiveEdgeMode = activeEdgesOnly ? ActiveEdgeMode.CollideOnlyWithActive : ActiveEdgeMode.CollideWithAll;
@@ -146,7 +146,7 @@ public class ActiveEdgesTest
 	}
 
 	// Cast our probe against the test shape and validate the hit results
-	private static void TestCastShape(Shape probeShape, Shape testShape, Vec3Arg testShapeScale, in ShapeCastSettings settings, Vec3Arg probeShapePos, Vec3Arg probeShapeDirection, List<ExpectedHit> expectedHits)
+	private static void TestCastShape(Shape probeShape, Shape testShape, Vec3 testShapeScale, in ShapeCastSettings settings, Vec3 probeShapePos, Vec3 probeShapeDirection, List<ExpectedHit> expectedHits)
 	{
 		AllHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new();
 		ShapeCast shapeCast = new(probeShape, Vec3.One(), Mat44.Translation(probeShapePos), probeShapeDirection);
@@ -156,7 +156,7 @@ public class ActiveEdgesTest
 	}
 
 	// Cast a probe shape against our test shape in various locations to verify active edge behavior
-	private static void TestCastShape(ShapeSettings testShape, Vec3Arg testShapeScale, bool activeEdgesOnly)
+	private static void TestCastShape(ShapeSettings testShape, Vec3 testShapeScale, bool activeEdgesOnly)
 	{
 		ShapeCastSettings settings = new();
 		settings.mActiveEdgeMode = activeEdgesOnly ? ActiveEdgeMode.CollideOnlyWithActive : ActiveEdgeMode.CollideWithAll;

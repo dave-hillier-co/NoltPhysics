@@ -599,7 +599,7 @@ public class QuatTests
 		for (int i = 0; i < 1000; ++i)
 		{
 			Quat quat = Quat.Random(random);
-			uint32 compressed = quat.CompressUnitQuat();
+			uint compressed = quat.CompressUnitQuat();
 			Quat decompressed = Quat.DecompressUnitQuat(compressed);
 			Vec3 axis = new();
 			float angle;

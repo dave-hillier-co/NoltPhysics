@@ -74,7 +74,7 @@ public class SoftBodyTests
 	private static void CheckSettingsEqual(SoftBodySharedSettings lhs, SoftBodySharedSettings rhs)
 	{
 		CHECK(lhs.mVertices.Count == rhs.mVertices.Count);
-		for (size_t i = 0; i < (size_t)(rhs.mVertices.Count < lhs.mVertices.Count ? rhs.mVertices.Count : lhs.mVertices.Count); ++i)
+		for (nuint i = 0; i < (nuint)(rhs.mVertices.Count < lhs.mVertices.Count ? rhs.mVertices.Count : lhs.mVertices.Count); ++i)
 		{
 			CHECK(lhs.mVertices[(int)i].mPosition == rhs.mVertices[(int)i].mPosition);
 			CHECK(lhs.mVertices[(int)i].mVelocity == rhs.mVertices[(int)i].mVelocity);
@@ -82,7 +82,7 @@ public class SoftBodyTests
 		}
 
 		CHECK(lhs.mFaces.Count == rhs.mFaces.Count);
-		for (size_t i = 0; i < (size_t)(rhs.mFaces.Count < lhs.mFaces.Count ? rhs.mFaces.Count : lhs.mFaces.Count); ++i)
+		for (nuint i = 0; i < (nuint)(rhs.mFaces.Count < lhs.mFaces.Count ? rhs.mFaces.Count : lhs.mFaces.Count); ++i)
 		{
 			for (int j = 0; j < 3; ++j)
 				CHECK(lhs.mFaces[(int)i].mVertex[j] == rhs.mFaces[(int)i].mVertex[j]);
@@ -90,7 +90,7 @@ public class SoftBodyTests
 		}
 
 		CHECK(lhs.mEdgeConstraints.Count == rhs.mEdgeConstraints.Count);
-		for (size_t i = 0; i < (size_t)(rhs.mEdgeConstraints.Count < lhs.mEdgeConstraints.Count ? rhs.mEdgeConstraints.Count : lhs.mEdgeConstraints.Count); ++i)
+		for (nuint i = 0; i < (nuint)(rhs.mEdgeConstraints.Count < lhs.mEdgeConstraints.Count ? rhs.mEdgeConstraints.Count : lhs.mEdgeConstraints.Count); ++i)
 		{
 			ref readonly SoftBodySharedSettings.Edge l = ref CollectionsMarshal.AsSpan(lhs.mEdgeConstraints)[(int)i];
 			ref readonly SoftBodySharedSettings.Edge r = ref CollectionsMarshal.AsSpan(rhs.mEdgeConstraints)[(int)i];
@@ -98,7 +98,7 @@ public class SoftBodyTests
 		}
 
 		CHECK(lhs.mDihedralBendConstraints.Count == rhs.mDihedralBendConstraints.Count);
-		for (size_t i = 0; i < (size_t)(rhs.mDihedralBendConstraints.Count < lhs.mDihedralBendConstraints.Count ? rhs.mDihedralBendConstraints.Count : lhs.mDihedralBendConstraints.Count); ++i)
+		for (nuint i = 0; i < (nuint)(rhs.mDihedralBendConstraints.Count < lhs.mDihedralBendConstraints.Count ? rhs.mDihedralBendConstraints.Count : lhs.mDihedralBendConstraints.Count); ++i)
 		{
 			ref readonly SoftBodySharedSettings.DihedralBend l = ref CollectionsMarshal.AsSpan(lhs.mDihedralBendConstraints)[(int)i];
 			ref readonly SoftBodySharedSettings.DihedralBend r = ref CollectionsMarshal.AsSpan(rhs.mDihedralBendConstraints)[(int)i];
@@ -107,7 +107,7 @@ public class SoftBodyTests
 		}
 
 		CHECK(lhs.mVolumeConstraints.Count == rhs.mVolumeConstraints.Count);
-		for (size_t i = 0; i < (size_t)(rhs.mVolumeConstraints.Count < lhs.mVolumeConstraints.Count ? rhs.mVolumeConstraints.Count : lhs.mVolumeConstraints.Count); ++i)
+		for (nuint i = 0; i < (nuint)(rhs.mVolumeConstraints.Count < lhs.mVolumeConstraints.Count ? rhs.mVolumeConstraints.Count : lhs.mVolumeConstraints.Count); ++i)
 		{
 			ref readonly SoftBodySharedSettings.Volume l = ref CollectionsMarshal.AsSpan(lhs.mVolumeConstraints)[(int)i];
 			ref readonly SoftBodySharedSettings.Volume r = ref CollectionsMarshal.AsSpan(rhs.mVolumeConstraints)[(int)i];
@@ -116,7 +116,7 @@ public class SoftBodyTests
 		}
 
 		CHECK(lhs.mSkinnedConstraints.Count == rhs.mSkinnedConstraints.Count);
-		for (size_t i = 0; i < (size_t)(rhs.mSkinnedConstraints.Count < lhs.mSkinnedConstraints.Count ? rhs.mSkinnedConstraints.Count : lhs.mSkinnedConstraints.Count); ++i)
+		for (nuint i = 0; i < (nuint)(rhs.mSkinnedConstraints.Count < lhs.mSkinnedConstraints.Count ? rhs.mSkinnedConstraints.Count : lhs.mSkinnedConstraints.Count); ++i)
 		{
 			ref readonly SoftBodySharedSettings.Skinned l = ref CollectionsMarshal.AsSpan(lhs.mSkinnedConstraints)[(int)i];
 			ref readonly SoftBodySharedSettings.Skinned r = ref CollectionsMarshal.AsSpan(rhs.mSkinnedConstraints)[(int)i];
@@ -126,11 +126,11 @@ public class SoftBodyTests
 		}
 
 		CHECK(lhs.mInvBindMatrices.Count == rhs.mInvBindMatrices.Count);
-		for (size_t i = 0; i < (size_t)(rhs.mInvBindMatrices.Count < lhs.mInvBindMatrices.Count ? rhs.mInvBindMatrices.Count : lhs.mInvBindMatrices.Count); ++i)
+		for (nuint i = 0; i < (nuint)(rhs.mInvBindMatrices.Count < lhs.mInvBindMatrices.Count ? rhs.mInvBindMatrices.Count : lhs.mInvBindMatrices.Count); ++i)
 			CHECK((lhs.mInvBindMatrices[(int)i].mJointIndex == rhs.mInvBindMatrices[(int)i].mJointIndex && lhs.mInvBindMatrices[(int)i].mInvBind == rhs.mInvBindMatrices[(int)i].mInvBind));
 
 		CHECK(lhs.mLRAConstraints.Count == rhs.mLRAConstraints.Count);
-		for (size_t i = 0; i < (size_t)(rhs.mLRAConstraints.Count < lhs.mLRAConstraints.Count ? rhs.mLRAConstraints.Count : lhs.mLRAConstraints.Count); ++i)
+		for (nuint i = 0; i < (nuint)(rhs.mLRAConstraints.Count < lhs.mLRAConstraints.Count ? rhs.mLRAConstraints.Count : lhs.mLRAConstraints.Count); ++i)
 		{
 			ref readonly SoftBodySharedSettings.LRA l = ref CollectionsMarshal.AsSpan(lhs.mLRAConstraints)[(int)i];
 			ref readonly SoftBodySharedSettings.LRA r = ref CollectionsMarshal.AsSpan(rhs.mLRAConstraints)[(int)i];
@@ -138,7 +138,7 @@ public class SoftBodyTests
 		}
 
 		CHECK(lhs.mRodStretchShearConstraints.Count == rhs.mRodStretchShearConstraints.Count);
-		for (size_t i = 0; i < (size_t)(rhs.mRodStretchShearConstraints.Count < lhs.mRodStretchShearConstraints.Count ? rhs.mRodStretchShearConstraints.Count : lhs.mRodStretchShearConstraints.Count); ++i)
+		for (nuint i = 0; i < (nuint)(rhs.mRodStretchShearConstraints.Count < lhs.mRodStretchShearConstraints.Count ? rhs.mRodStretchShearConstraints.Count : lhs.mRodStretchShearConstraints.Count); ++i)
 		{
 			ref readonly SoftBodySharedSettings.RodStretchShear l = ref CollectionsMarshal.AsSpan(lhs.mRodStretchShearConstraints)[(int)i];
 			ref readonly SoftBodySharedSettings.RodStretchShear r = ref CollectionsMarshal.AsSpan(rhs.mRodStretchShearConstraints)[(int)i];
@@ -146,7 +146,7 @@ public class SoftBodyTests
 		}
 
 		CHECK(lhs.mRodBendTwistConstraints.Count == rhs.mRodBendTwistConstraints.Count);
-		for (size_t i = 0; i < (size_t)(rhs.mRodBendTwistConstraints.Count < lhs.mRodBendTwistConstraints.Count ? rhs.mRodBendTwistConstraints.Count : lhs.mRodBendTwistConstraints.Count); ++i)
+		for (nuint i = 0; i < (nuint)(rhs.mRodBendTwistConstraints.Count < lhs.mRodBendTwistConstraints.Count ? rhs.mRodBendTwistConstraints.Count : lhs.mRodBendTwistConstraints.Count); ++i)
 		{
 			ref readonly SoftBodySharedSettings.RodBendTwist l = ref CollectionsMarshal.AsSpan(lhs.mRodBendTwistConstraints)[(int)i];
 			ref readonly SoftBodySharedSettings.RodBendTwist r = ref CollectionsMarshal.AsSpan(rhs.mRodBendTwistConstraints)[(int)i];
@@ -611,7 +611,7 @@ public class SoftBodyTests
 			c.GetBodyInterface().AddBody(body.GetID(), Activation.Activate);
 			SoftBodyMotionProperties mp = (SoftBodyMotionProperties)body.GetMotionProperties();
 
-			Action<Vec3Arg, bool> skin = (translation, hardSkinAll) =>
+			Action<Vec3, bool> skin = (translation, hardSkinAll) =>
 			{
 				Mat44 joint = Mat44.Translation(translation);
 				mp.SkinVertices(body.GetCenterOfMassTransform(), new ReadOnlySpan<Mat44>(in joint), hardSkinAll, c.GetTempAllocator());
@@ -770,8 +770,8 @@ public class SoftBodyTests
 
 			MemoryStream data = new();
 			StreamOutWrapper streamOut = new(data);
-			Dictionary<SoftBodySharedSettings, uint32> settingsMap = new();
-			Dictionary<PhysicsMaterial, uint32> materialMap = new();
+			Dictionary<SoftBodySharedSettings, uint> settingsMap = new();
+			Dictionary<PhysicsMaterial, uint> materialMap = new();
 			settings.SaveWithMaterials(streamOut, settingsMap, materialMap);
 			settings.SaveWithMaterials(streamOut, settingsMap, materialMap);
 			CHECK(settingsMap.Count == 1);

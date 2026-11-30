@@ -22,49 +22,49 @@ public static partial class ScaleHelpers
 	/// <summary>
 	/// Test if a scale is identity
 	/// </summary>
-	public static bool IsNotScaled(Vec3Arg scale) => scale.IsClose(Vec3.One(), ScaleToleranceSq);
+	public static bool IsNotScaled(Vec3 scale) => scale.IsClose(Vec3.One(), ScaleToleranceSq);
 
 	/// <summary>
 	/// Test if a scale is uniform
 	/// </summary>
 	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-	public static bool IsUniformScale(Vec3Arg scale) => scale.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X).IsClose(scale, ScaleToleranceSq);
+	public static bool IsUniformScale(Vec3 scale) => scale.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X).IsClose(scale, ScaleToleranceSq);
 
 	/// <summary>
 	/// Test if a scale is uniform in XZ
 	/// </summary>
-	public static bool IsUniformScaleXZ(Vec3Arg scale) => scale.Swizzle(SWIZZLE_Z, SWIZZLE_Y, SWIZZLE_X).IsClose(scale, ScaleHelpers.ScaleToleranceSq);
+	public static bool IsUniformScaleXZ(Vec3 scale) => scale.Swizzle(SWIZZLE_Z, SWIZZLE_Y, SWIZZLE_X).IsClose(scale, ScaleHelpers.ScaleToleranceSq);
 
 	/// <summary>
 	/// Scale the convex radius of an object
 	/// </summary>
-	public static float ScaleConvexRadius(float convexRadius, Vec3Arg scale) => (DefaultConvexRadius < convexRadius * scale.Abs().ReduceMin() ? DefaultConvexRadius : convexRadius * scale.Abs().ReduceMin());
+	public static float ScaleConvexRadius(float convexRadius, Vec3 scale) => (DefaultConvexRadius < convexRadius * scale.Abs().ReduceMin() ? DefaultConvexRadius : convexRadius * scale.Abs().ReduceMin());
 
 	/// <summary>
 	/// Test if a scale flips an object inside out (which requires flipping all normals and polygon windings)
 	/// </summary>
 	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-	public static bool IsInsideOut(Vec3Arg scale) => (CountBits((uint)(Vec3.Less(scale, Vec3.Zero()).GetTrues() & 0x7)) & 1) != 0;
+	public static bool IsInsideOut(Vec3 scale) => (CountBits((uint)(Vec3.Less(scale, Vec3.Zero()).GetTrues() & 0x7)) & 1) != 0;
 
 	/// <summary>
 	/// Test if any of the components of the scale have a value below cMinScale
 	/// </summary>
-	public static bool IsZeroScale(Vec3Arg scale) => Vec3.Less(scale.Abs(), Vec3.Replicate(MinScale)).TestAnyXYZTrue();
+	public static bool IsZeroScale(Vec3 scale) => Vec3.Less(scale.Abs(), Vec3.Replicate(MinScale)).TestAnyXYZTrue();
 
 	/// <summary>
 	/// Ensure that the scale for each component is at least cMinScale
 	/// </summary>
-	public static Vec3 MakeNonZeroScale(Vec3Arg scale) => scale.GetSign() * Vec3.Max(scale.Abs(), Vec3.Replicate(MinScale));
+	public static Vec3 MakeNonZeroScale(Vec3 scale) => scale.GetSign() * Vec3.Max(scale.Abs(), Vec3.Replicate(MinScale));
 
 	/// <summary>
 	/// Get the average scale if inScale, used to make the scale uniform when a shape doesn't support non-uniform scale
 	/// </summary>
-	public static Vec3 MakeUniformScale(Vec3Arg scale) => Vec3.Replicate((scale.GetX() + scale.GetY() + scale.GetZ()) / 3.0f);
+	public static Vec3 MakeUniformScale(Vec3 scale) => Vec3.Replicate((scale.GetX() + scale.GetY() + scale.GetZ()) / 3.0f);
 
 	/// <summary>
 	/// Average the scale in XZ, used to make the scale uniform when a shape doesn't support non-uniform scale in the XZ plane
 	/// </summary>
-	public static Vec3 MakeUniformScaleXZ(Vec3Arg scale) => 0.5f * (scale + scale.Swizzle(SWIZZLE_Z, SWIZZLE_Y, SWIZZLE_X));
+	public static Vec3 MakeUniformScaleXZ(Vec3 scale) => 0.5f * (scale + scale.Swizzle(SWIZZLE_Z, SWIZZLE_Y, SWIZZLE_X));
 
 	/// <summary>
 	/// Checks in scale can be rotated to child shape
@@ -72,7 +72,7 @@ public static partial class ScaleHelpers
 	/// @param inScale Scale in local space of parent shape
 	/// @return True if the scale is valid (no shearing introduced)
 	/// </summary>
-	public static bool CanScaleBeRotated(QuatArg rotation, Vec3Arg scale)
+	public static bool CanScaleBeRotated(Quat rotation, Vec3 scale)
 	{
 		// inScale is a scale in local space of the shape, so the transform for the shape (ignoring translation) is: T = Mat44::sScale(inScale) * mRotation.
 		// when we pass the scale to the child it needs to be local to the child, so we want T = mRotation * Mat44::sScale(ChildScale).
@@ -98,7 +98,7 @@ public static partial class ScaleHelpers
 	/// @param inScale Scale in local space of parent shape
 	/// @return Rotated scale
 	/// </summary>
-	public static Vec3 RotateScale(QuatArg rotation, Vec3Arg scale)
+	public static Vec3 RotateScale(Quat rotation, Vec3 scale)
 	{
 		// Get the diagonal of mRotation^T * Mat44::sScale(inScale) * mRotation (see comment at CanScaleBeRotated)
 		Mat44 r = Mat44.Rotation(rotation);

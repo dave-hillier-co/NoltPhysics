@@ -69,7 +69,7 @@ public class Character : CharacterBase, IDisposable
 	/// @param inUserData Application specific value
 	/// @param inSystem Physics system that this character will be added to later
 	/// </summary>
-	public Character(CharacterSettings inSettings, RVec3Arg position, QuatArg rotation, uint64 userData, PhysicsSystem system) :
+	public Character(CharacterSettings inSettings, RVec3Arg position, Quat rotation, ulong userData, PhysicsSystem system) :
 		base(inSettings, system)
 	{
 		_layer = inSettings.mLayer;
@@ -114,7 +114,7 @@ public class Character : CharacterBase, IDisposable
 	private class PostSimulation_MyCollector : CollideShapeCollector
 	{
 		// Constructor
-		public PostSimulation_MyCollector(Vec3Arg up, RVec3 baseOffset) { _baseOffset = baseOffset; _up = up; }
+		public PostSimulation_MyCollector(Vec3 up, RVec3 baseOffset) { _baseOffset = baseOffset; _up = up; }
 
 		// See: CollectorType::AddHit
 		public override void AddHit(in CollideShapeResult result)
@@ -206,7 +206,7 @@ public class Character : CharacterBase, IDisposable
 	/// <summary>
 	/// Control the velocity of the character
 	/// </summary>
-	public void SetLinearAndAngularVelocity(Vec3Arg linearVelocity, Vec3Arg angularVelocity, bool lockBodies = true) => CharacterGetBodyInterface(mSystem, lockBodies).SetLinearAndAngularVelocity(_bodyID, linearVelocity, angularVelocity);
+	public void SetLinearAndAngularVelocity(Vec3 linearVelocity, Vec3 angularVelocity, bool lockBodies = true) => CharacterGetBodyInterface(mSystem, lockBodies).SetLinearAndAngularVelocity(_bodyID, linearVelocity, angularVelocity);
 
 	/// <summary>
 	/// Get the linear velocity of the character (m / s)
@@ -216,17 +216,17 @@ public class Character : CharacterBase, IDisposable
 	/// <summary>
 	/// Set the linear velocity of the character (m / s)
 	/// </summary>
-	public void SetLinearVelocity(Vec3Arg linearVelocity, bool lockBodies = true) => CharacterGetBodyInterface(mSystem, lockBodies).SetLinearVelocity(_bodyID, linearVelocity);
+	public void SetLinearVelocity(Vec3 linearVelocity, bool lockBodies = true) => CharacterGetBodyInterface(mSystem, lockBodies).SetLinearVelocity(_bodyID, linearVelocity);
 
 	/// <summary>
 	/// Add world space linear velocity to current velocity (m / s)
 	/// </summary>
-	public void AddLinearVelocity(Vec3Arg linearVelocity, bool lockBodies = true) => CharacterGetBodyInterface(mSystem, lockBodies).AddLinearVelocity(_bodyID, linearVelocity);
+	public void AddLinearVelocity(Vec3 linearVelocity, bool lockBodies = true) => CharacterGetBodyInterface(mSystem, lockBodies).AddLinearVelocity(_bodyID, linearVelocity);
 
 	/// <summary>
 	/// Add impulse to the center of mass of the character
 	/// </summary>
-	public void AddImpulse(Vec3Arg impulse, bool lockBodies = true) => CharacterGetBodyInterface(mSystem, lockBodies).AddImpulse(_bodyID, impulse);
+	public void AddImpulse(Vec3 impulse, bool lockBodies = true) => CharacterGetBodyInterface(mSystem, lockBodies).AddImpulse(_bodyID, impulse);
 
 	/// <summary>
 	/// Get the body associated with this character
@@ -241,7 +241,7 @@ public class Character : CharacterBase, IDisposable
 	/// <summary>
 	/// Set the position / rotation of the body, optionally activating it.
 	/// </summary>
-	public void SetPositionAndRotation(RVec3Arg position, QuatArg rotation, Activation activationMode = Activation.Activate, bool lockBodies = true) => CharacterGetBodyInterface(mSystem, lockBodies).SetPositionAndRotation(_bodyID, position, rotation, activationMode);
+	public void SetPositionAndRotation(RVec3Arg position, Quat rotation, Activation activationMode = Activation.Activate, bool lockBodies = true) => CharacterGetBodyInterface(mSystem, lockBodies).SetPositionAndRotation(_bodyID, position, rotation, activationMode);
 
 	/// <summary>
 	/// Get the position of the character
@@ -261,7 +261,7 @@ public class Character : CharacterBase, IDisposable
 	/// <summary>
 	/// Set the rotation of the character, optionally activating it.
 	/// </summary>
-	public void SetRotation(QuatArg rotation, Activation activationMode = Activation.Activate, bool lockBodies = true) => CharacterGetBodyInterface(mSystem, lockBodies).SetRotation(_bodyID, rotation, activationMode);
+	public void SetRotation(Quat rotation, Activation activationMode = Activation.Activate, bool lockBodies = true) => CharacterGetBodyInterface(mSystem, lockBodies).SetRotation(_bodyID, rotation, activationMode);
 
 	/// <summary>
 	/// Position of the center of mass of the underlying rigid body
@@ -346,7 +346,7 @@ public class Character : CharacterBase, IDisposable
 	/// @param ioCollector Collision collector that receives the collision results.
 	/// @param inLockBodies If the collision query should use the locking body interface (true) or the non locking body interface (false)
 	/// </summary>
-	public void CheckCollision(RVec3Arg position, QuatArg rotation, Vec3Arg movementDirection, float maxSeparationDistance, Shape shape, RVec3Arg baseOffset, CollideShapeCollector collector, bool lockBodies = true)
+	public void CheckCollision(RVec3Arg position, Quat rotation, Vec3 movementDirection, float maxSeparationDistance, Shape shape, RVec3Arg baseOffset, CollideShapeCollector collector, bool lockBodies = true)
 	{
 		// Calculate center of mass transform
 		RMat44 centerOfMass = RMat44.RotationTranslation(rotation, position).PreTranslated(shape.GetCenterOfMass());
@@ -389,7 +389,7 @@ public class Character : CharacterBase, IDisposable
 	/// <summary>
 	/// Check collisions between inShape and the world using the center of mass transform
 	/// </summary>
-	private void CheckCollision(RMat44Arg centerOfMassTransform, Vec3Arg movementDirection, float maxSeparationDistance, Shape shape, RVec3Arg baseOffset, CollideShapeCollector collector, bool lockBodies)
+	private void CheckCollision(RMat44Arg centerOfMassTransform, Vec3 movementDirection, float maxSeparationDistance, Shape shape, RVec3Arg baseOffset, CollideShapeCollector collector, bool lockBodies)
 	{
 		// Create query broadphase layer filter
 		DefaultBroadPhaseLayerFilter broadphaseLayerFilter = mSystem.GetDefaultBroadPhaseLayerFilter(_layer);

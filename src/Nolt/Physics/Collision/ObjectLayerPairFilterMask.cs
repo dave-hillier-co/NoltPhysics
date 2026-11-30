@@ -15,13 +15,13 @@ public class ObjectLayerPairFilterMask : ObjectLayerPairFilter
 	/// <summary>
 	/// Number of bits for the group and mask bits
 	/// </summary>
-	public const uint32 NumBits = 16 / 2;
-	public const uint32 Mask = (uint32)(((uint64)1 << (int)NumBits) - 1);
+	public const uint NumBits = 16 / 2;
+	public const uint Mask = (uint)(((ulong)1 << (int)NumBits) - 1);
 
 	/// <summary>
 	/// Construct an ObjectLayer from a group and mask bits
 	/// </summary>
-	public static ObjectLayer GetObjectLayer(uint32 group, uint32 mask = Mask)
+	public static ObjectLayer GetObjectLayer(uint group, uint mask = Mask)
 	{
 		JPH.Assert((group & ~Mask) == 0);
 		JPH.Assert((mask & ~Mask) == 0);
@@ -31,12 +31,12 @@ public class ObjectLayerPairFilterMask : ObjectLayerPairFilter
 	/// <summary>
 	/// Get the group bits from an ObjectLayer
 	/// </summary>
-	public static uint32 GetGroup(ObjectLayer objectLayer) => (uint32)objectLayer & Mask;
+	public static uint GetGroup(ObjectLayer objectLayer) => (uint)objectLayer & Mask;
 
 	/// <summary>
 	/// Get the mask bits from an ObjectLayer
 	/// </summary>
-	public static uint32 GetMask(ObjectLayer objectLayer) => (uint32)(objectLayer >> (int)NumBits);
+	public static uint GetMask(ObjectLayer objectLayer) => (uint)(objectLayer >> (int)NumBits);
 
 	/// <summary>
 	/// Returns true if two layers can collide

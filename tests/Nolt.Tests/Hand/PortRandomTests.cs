@@ -7,7 +7,7 @@ public class PortRandomTests
 	{
 		var r = new Mt19937();
 		Xunit.Assert.Equal(3499211612u, r.Invoke());
-		uint32 v = 0;
+		uint v = 0;
 		var r2 = new Mt19937(5489u);
 		for (int i = 0; i < 10000; ++i)
 			v = r2.Invoke();

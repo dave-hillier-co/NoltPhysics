@@ -39,7 +39,7 @@ public abstract class StreamIn
 	/// </summary>
 	public void Read<T>(ref List<T> t) where T : unmanaged
 	{
-		uint32 len = (uint32)t.Count; // Initialize to previous array size, this is used for validation in the StateRecorder class
+		uint len = (uint)t.Count; // Initialize to previous array size, this is used for validation in the StateRecorder class
 		Read(ref len);
 		if (!IsEOF() && !IsFailed())
 		{
@@ -72,7 +72,7 @@ public abstract class StreamIn
 	/// </summary>
 	public void Read(ref string outString)
 	{
-		uint32 len = 0;
+		uint len = 0;
 		Read(ref len);
 		if (!IsEOF() && !IsFailed())
 		{
@@ -94,7 +94,7 @@ public abstract class StreamIn
 	/// </summary>
 	public void Read<T>(List<T> t, StreamReadElement<T> readElement)
 	{
-		uint32 len = (uint32)t.Count; // Initialize to previous array size, this is used for validation in the StateRecorder class
+		uint len = (uint)t.Count; // Initialize to previous array size, this is used for validation in the StateRecorder class
 		Read(ref len);
 		if (!IsEOF() && !IsFailed())
 		{

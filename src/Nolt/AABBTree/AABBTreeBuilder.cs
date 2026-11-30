@@ -157,12 +157,12 @@ public class AABBTreeBuilder
 			children.Add(mChild[0]);
 			children.Add(mChild[1]);
 
-			size_t next = 0;
+			nuint next = 0;
 			bool allTriangles = true;
 			while (children.Count < n)
 			{
 				// If we have looped over all nodes, start over with the first node again
-				if (next >= (size_t)children.Count)
+				if (next >= (nuint)children.Count)
 				{
 					// If there only triangle nodes left, we have to terminate
 					if (allTriangles)

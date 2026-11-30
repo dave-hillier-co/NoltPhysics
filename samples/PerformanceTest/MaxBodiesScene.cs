@@ -12,7 +12,7 @@ public class MaxBodiesScene : PerformanceTestScene
 {
 	public override string GetName() => "MaxBodies";
 
-	public override size_t GetTempAllocatorSizeMB() => 8192;
+	public override nuint GetTempAllocatorSizeMB() => 8192;
 
 	public override uint GetMaxBodies() => PhysicsSystem.MaxBodiesLimit;
 

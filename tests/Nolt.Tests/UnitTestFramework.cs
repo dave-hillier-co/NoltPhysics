@@ -69,7 +69,7 @@ public class UnitTestRandom : Mt19937
 	{
 	}
 
-	public UnitTestRandom(uint32 seed) : base(seed)
+	public UnitTestRandom(uint seed) : base(seed)
 	{
 	}
 

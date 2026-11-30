@@ -9,7 +9,7 @@ public class CastShapeTests
 	/// <summary>
 	/// Helper function that tests a sphere against a triangle
 	/// </summary>
-	private static void TestCastSphereVertexOrEdge(Shape sphere, Vec3Arg position, Vec3Arg direction, Shape triangle)
+	private static void TestCastSphereVertexOrEdge(Shape sphere, Vec3 position, Vec3 direction, Shape triangle)
 	{
 		ShapeCast shapeCast = new(sphere, Vec3.One(), Mat44.Translation(position - direction), direction);
 		ShapeCastSettings castSettings = new();

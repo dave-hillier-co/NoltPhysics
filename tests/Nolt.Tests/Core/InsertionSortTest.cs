@@ -50,10 +50,10 @@ public class InsertionSortTest
 	{
 		UnitTestRandom random = new();
 
-		List<uint32> array = new();
+		List<uint> array = new();
 		for (int i = 0; i < 100; i++)
 		{
-			uint32 value = random.Invoke();
+			uint value = random.Invoke();
 
 			// Insert value at beginning
 			array.Insert(0, value);

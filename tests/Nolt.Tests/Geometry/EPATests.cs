@@ -12,7 +12,7 @@ public class EPATests
 	/// <summary>
 	/// Helper function to return the angle between two vectors in degrees
 	/// </summary>
-	private static float AngleBetweenVectors(Vec3Arg v1, Vec3Arg v2)
+	private static float AngleBetweenVectors(Vec3 v1, Vec3 v2)
 	{
 		float dot = v1.Dot(v2);
 		float len = v1.Length() * v2.Length();
@@ -23,7 +23,7 @@ public class EPATests
 	/// Test box versus sphere and compare analytical solution with that of the EPA algorithm
 	/// @return If a collision was detected
 	/// </summary>
-	private static bool CollideBoxSphere(Mat44Arg matrix, in AABox box, in Sphere sphere)
+	private static bool CollideBoxSphere(Mat44 matrix, in AABox box, in Sphere sphere)
 	{
 		TransformedConvexObject<AABox> transformedBox = new(matrix, box);
 		TransformedConvexObject<Sphere> transformedSphere = new(matrix, sphere);
@@ -70,7 +70,7 @@ public class EPATests
 	/// <summary>
 	/// Test multiple boxes against spheres and transform both with inMatrix
 	/// </summary>
-	private static void CollideBoxesWithSpheres(Mat44Arg matrix)
+	private static void CollideBoxesWithSpheres(Mat44 matrix)
 	{
 		{
 			// Sphere just missing face of box

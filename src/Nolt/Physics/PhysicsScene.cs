@@ -17,7 +17,7 @@ public class PhysicsScene
 	/// <summary>
 	/// Body constant to use to indicate that the constraint is attached to the fixed world
 	/// </summary>
-	public const uint32 FixedToWorld = 0xffffffff;
+	public const uint FixedToWorld = 0xffffffff;
 
 	/// <summary>
 	/// Add a constraint to the scene
@@ -25,7 +25,7 @@ public class PhysicsScene
 	/// @param inBody1 Index in the bodies list of first body to attach constraint to
 	/// @param inBody2 Index in the bodies list of the second body to attach constraint to
 	/// </summary>
-	public void AddConstraint(TwoBodyConstraintSettings constraint, uint32 body1, uint32 body2) => _constraints.Add(new ConnectedConstraint(constraint, body1, body2));
+	public void AddConstraint(TwoBodyConstraintSettings constraint, uint body1, uint body2) => _constraints.Add(new ConnectedConstraint(constraint, body1, body2));
 
 	/// <summary>
 	/// Add a soft body to the scene
@@ -35,7 +35,7 @@ public class PhysicsScene
 	/// <summary>
 	/// Get number of bodies in this scene
 	/// </summary>
-	public size_t GetNumBodies() => (size_t)_bodies.Count;
+	public nuint GetNumBodies() => (nuint)_bodies.Count;
 
 	/// <summary>
 	/// Access to the body settings for this scene
@@ -65,18 +65,18 @@ public class PhysicsScene
 		/// <summary>
 		/// Index of first body (in mBodies)
 		/// </summary>
-		[Serialize(1)] public uint32 mBody1;
+		[Serialize(1)] public uint mBody1;
 
 		/// <summary>
 		/// Index of second body (in mBodies)
 		/// </summary>
-		[Serialize(2)] public uint32 mBody2;
+		[Serialize(2)] public uint mBody2;
 	}
 
 	/// <summary>
 	/// Get number of constraints in this scene
 	/// </summary>
-	public size_t GetNumConstraints() => (size_t)_constraints.Count;
+	public nuint GetNumConstraints() => (nuint)_constraints.Count;
 
 	/// <summary>
 	/// Access to the constraints for this scene
@@ -87,7 +87,7 @@ public class PhysicsScene
 	/// <summary>
 	/// Get number of bodies in this scene
 	/// </summary>
-	public size_t GetNumSoftBodies() => (size_t)_softBodies.Count;
+	public nuint GetNumSoftBodies() => (nuint)_softBodies.Count;
 
 	/// <summary>
 	/// Access to the soft body settings for this scene
@@ -179,18 +179,18 @@ public class PhysicsScene
 	/// </summary>
 	public void SaveBinaryState(StreamOut stream, bool saveShapes, bool saveGroupFilter)
 	{
-		Dictionary<Shape, uint32> shapeToId = new();
-		Dictionary<PhysicsMaterial, uint32> materialToId = new();
-		Dictionary<GroupFilter, uint32> groupFilterToId = new();
-		Dictionary<SoftBodySharedSettings, uint32> settingsToId = new();
+		Dictionary<Shape, uint> shapeToId = new();
+		Dictionary<PhysicsMaterial, uint> materialToId = new();
+		Dictionary<GroupFilter, uint> groupFilterToId = new();
+		Dictionary<SoftBodySharedSettings, uint> settingsToId = new();
 
 		// Save bodies
-		stream.Write((uint32)_bodies.Count);
+		stream.Write((uint)_bodies.Count);
 		foreach (BodyCreationSettings b in _bodies)
 			b.SaveWithChildren(stream, saveShapes ? shapeToId : null, saveShapes ? materialToId : null, saveGroupFilter ? groupFilterToId : null);
 
 		// Save constraints
-		stream.Write((uint32)_constraints.Count);
+		stream.Write((uint)_constraints.Count);
 		foreach (ConnectedConstraint cc in _constraints)
 		{
 			cc.mSettings.SaveBinaryState(stream);
@@ -199,7 +199,7 @@ public class PhysicsScene
 		}
 
 		// Save soft bodies
-		stream.Write((uint32)_softBodies.Count);
+		stream.Write((uint)_softBodies.Count);
 		foreach (SoftBodyCreationSettings b in _softBodies)
 			b.SaveWithChildren(stream, settingsToId, materialToId, saveGroupFilter ? groupFilterToId : null);
 	}
@@ -225,7 +225,7 @@ public class PhysicsScene
 		idToGroupFilter.EnsureCapacity(128);
 
 		// Read bodies
-		uint32 len = 0;
+		uint len = 0;
 		stream.Read(ref len);
 		scene._bodies.Resize((int)len);
 		foreach (ref BodyCreationSettings b in CollectionsMarshal.AsSpan(scene._bodies))
@@ -284,7 +284,7 @@ public class PhysicsScene
 	{
 		// This map will track where each body went in mBodies
 		// using BodyIDToIdxMap = UnorderedMap<BodyID, uint32>;
-		UnorderedMap<BodyID, uint32> bodyIdToIdx = new();
+		UnorderedMap<BodyID, uint> bodyIdToIdx = new();
 
 		// Map invalid ID
 		bodyIdToIdx[new BodyID()] = FixedToWorld;
@@ -301,7 +301,7 @@ public class PhysicsScene
 			if (@lock.Succeeded())
 			{
 				// Store location of body
-				bodyIdToIdx[id] = (uint32)_bodies.Count;
+				bodyIdToIdx[id] = (uint)_bodies.Count;
 
 				Body body = @lock.GetBody();
 
@@ -322,8 +322,8 @@ public class PhysicsScene
 				TwoBodyConstraint tbc = (TwoBodyConstraint)c;
 
 				// Find the body indices
-				UnorderedMap<BodyID, uint32>.iterator b1 = bodyIdToIdx.find(tbc.GetBody1().GetID());
-				UnorderedMap<BodyID, uint32>.iterator b2 = bodyIdToIdx.find(tbc.GetBody2().GetID());
+				UnorderedMap<BodyID, uint>.iterator b1 = bodyIdToIdx.find(tbc.GetBody1().GetID());
+				UnorderedMap<BodyID, uint>.iterator b2 = bodyIdToIdx.find(tbc.GetBody2().GetID());
 				JPH.Assert(b1 != bodyIdToIdx.end() && b2 != bodyIdToIdx.end());
 
 				// Create constraint settings and add the constraint

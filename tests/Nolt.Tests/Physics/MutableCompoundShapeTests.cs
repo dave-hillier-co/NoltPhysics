@@ -14,7 +14,7 @@ public class MutableCompoundShapeTests
 		settings.AddShape(Vec3.Zero(), Quat.Identity(), sphere1);
 		MutableCompoundShape shape = (MutableCompoundShape)settings.Create().Get();
 
-		var checkShapeHit = (Vec3Arg position) =>
+		var checkShapeHit = (Vec3 position) =>
 		{
 			AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new();
 			shape.CollidePoint(position - shape.GetCenterOfMass(), new SubShapeIDCreator(), collector, new ShapeFilter());

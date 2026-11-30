@@ -44,6 +44,15 @@ static class IlCompare
 		Check("fields", ma.FieldDefinitions.Count, mb.FieldDefinitions.Count);
 		Check("member refs", ma.MemberReferences.Count, mb.MemberReferences.Count);
 		Check("type refs", ma.TypeReferences.Count, mb.TypeReferences.Count);
+		if (ma.TypeReferences.Count != mb.TypeReferences.Count)
+		{
+			var na = ma.TypeReferences.Select(h => TypeRefName(ma, h)).ToHashSet();
+			var nb = mb.TypeReferences.Select(h => TypeRefName(mb, h)).ToHashSet();
+			foreach (string n in na.Except(nb))
+				Console.WriteLine($"  type ref only before: {n}");
+			foreach (string n in nb.Except(na))
+				Console.WriteLine($"  type ref only after: {n}");
+		}
 		if (problems > 0)
 			return 1;
 
@@ -86,6 +95,12 @@ static class IlCompare
 		}
 		Console.WriteLine($"compared {compared} method bodies, {differing} differ");
 		return differing == 0 ? 0 : 1;
+	}
+
+	static string TypeRefName(MetadataReader inReader, TypeReferenceHandle inHandle)
+	{
+		TypeReference t = inReader.GetTypeReference(inHandle);
+		return $"{inReader.GetString(t.Namespace)}.{inReader.GetString(t.Name)}";
 	}
 
 	static string Name(MetadataReader inReader, MethodDefinition inMethod)

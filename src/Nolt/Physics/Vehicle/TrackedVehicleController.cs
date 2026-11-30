@@ -339,7 +339,7 @@ public class TrackedVehicleController : VehicleController
 	/// <summary>
 	/// Debug drawing of RPM meter
 	/// </summary>
-	public void SetRPMMeter(Vec3Arg position, float size)
+	public void SetRPMMeter(Vec3 position, float size)
 	{
 		mRPMMeterPosition = position;
 		mRPMMeterSize = size;
@@ -403,7 +403,7 @@ public class TrackedVehicleController : VehicleController
 		Wheels wheels = _constraint.GetWheels();
 
 		// Fill in track index
-		for (size_t t = 0; t < (nuint)mTracks.Length; ++t)
+		for (nuint t = 0; t < (nuint)mTracks.Length; ++t)
 			foreach (uint w in mTracks[t].mWheels)
 				((WheelTV)wheels[(int)w]).mTrackIndex = (int)(uint)t;
 

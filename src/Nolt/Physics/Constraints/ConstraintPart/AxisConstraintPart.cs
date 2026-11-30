@@ -43,7 +43,7 @@ public struct AxisConstraintPart
 	/// Internal helper function to update velocities of bodies after Lagrange multiplier is calculated
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private readonly bool ApplyVelocityStep(Body body1, Body body2, Vec3Arg worldSpaceAxis, float lambda)
+	private readonly bool ApplyVelocityStep(Body body1, Body body2, Vec3 worldSpaceAxis, float lambda)
 	{
 		// Apply impulse if delta is not zero
 		if (lambda != 0.0f)
@@ -78,7 +78,7 @@ public struct AxisConstraintPart
 	/// Internal helper function to calculate the inverse effective mass
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private float CalculateInverseEffectiveMass(Body body1, Vec3Arg r1PlusU, Body body2, Vec3Arg r2, Vec3Arg worldSpaceAxis)
+	private float CalculateInverseEffectiveMass(Body body1, Vec3 r1PlusU, Body body2, Vec3 r2, Vec3 worldSpaceAxis)
 	{
 		JPH.Assert(worldSpaceAxis.IsNormalized(1.0e-5f));
 
@@ -161,7 +161,7 @@ public struct AxisConstraintPart
 	/// @param inWorldSpaceAxis Axis along which the constraint acts (normalized, pointing from body 1 to 2)
 	/// @param inBias Bias term (b) for the constraint impulse: lambda = J v + b
 	/// </summary>
-	public void CalculateConstraintProperties(Body body1, Vec3Arg r1PlusU, Body body2, Vec3Arg r2, Vec3Arg worldSpaceAxis, float bias = 0.0f)
+	public void CalculateConstraintProperties(Body body1, Vec3 r1PlusU, Body body2, Vec3 r2, Vec3 worldSpaceAxis, float bias = 0.0f)
 	{
 		float invEffectiveMass = CalculateInverseEffectiveMass(body1, r1PlusU, body2, r2, worldSpaceAxis);
 
@@ -187,7 +187,7 @@ public struct AxisConstraintPart
 	/// @param inFrequency Oscillation frequency (Hz).
 	/// @param inDamping Damping factor (0 = no damping, 1 = critical damping).
 	/// </summary>
-	public void CalculateConstraintPropertiesWithFrequencyAndDamping(float deltaTime, Body body1, Vec3Arg r1PlusU, Body body2, Vec3Arg r2, Vec3Arg worldSpaceAxis, float bias, float c, float frequency, float damping)
+	public void CalculateConstraintPropertiesWithFrequencyAndDamping(float deltaTime, Body body1, Vec3 r1PlusU, Body body2, Vec3 r2, Vec3 worldSpaceAxis, float bias, float c, float frequency, float damping)
 	{
 		float invEffectiveMass = CalculateInverseEffectiveMass(body1, r1PlusU, body2, r2, worldSpaceAxis);
 
@@ -215,7 +215,7 @@ public struct AxisConstraintPart
 	/// @param inStiffness Spring stiffness k.
 	/// @param inDamping Spring damping coefficient c.
 	/// </summary>
-	public void CalculateConstraintPropertiesWithStiffnessAndDamping(float deltaTime, Body body1, Vec3Arg r1PlusU, Body body2, Vec3Arg r2, Vec3Arg worldSpaceAxis, float bias, float c, float stiffness, float damping)
+	public void CalculateConstraintPropertiesWithStiffnessAndDamping(float deltaTime, Body body1, Vec3 r1PlusU, Body body2, Vec3 r2, Vec3 worldSpaceAxis, float bias, float c, float stiffness, float damping)
 	{
 		float invEffectiveMass = CalculateInverseEffectiveMass(body1, r1PlusU, body2, r2, worldSpaceAxis);
 
@@ -234,7 +234,7 @@ public struct AxisConstraintPart
 	/// Calculate properties used during the functions below based on inSpringSettings.
 	/// Turns to a hard limit when inSpringSettings has stiffness / frequency = 0
 	/// </summary>
-	public void CalculateConstraintPropertiesWithSettingsForLimit(float deltaTime, Body body1, Vec3Arg r1PlusU, Body body2, Vec3Arg r2, Vec3Arg worldSpaceAxis, float bias, float c, in SpringSettings springSettings)
+	public void CalculateConstraintPropertiesWithSettingsForLimit(float deltaTime, Body body1, Vec3 r1PlusU, Body body2, Vec3 r2, Vec3 worldSpaceAxis, float bias, float c, in SpringSettings springSettings)
 	{
 		float invEffectiveMass = CalculateInverseEffectiveMass(body1, r1PlusU, body2, r2, worldSpaceAxis);
 
@@ -253,7 +253,7 @@ public struct AxisConstraintPart
 	/// Calculate properties used during the functions below based on inSpringSettings.
 	/// Assumes the spring has either stiffness or damping.
 	/// </summary>
-	public void CalculateConstraintPropertiesWithSettingsForMotor(float deltaTime, Body body1, Vec3Arg r1PlusU, Body body2, Vec3Arg r2, Vec3Arg worldSpaceAxis, float bias, float c, in SpringSettings springSettings)
+	public void CalculateConstraintPropertiesWithSettingsForMotor(float deltaTime, Body body1, Vec3 r1PlusU, Body body2, Vec3 r2, Vec3 worldSpaceAxis, float bias, float c, in SpringSettings springSettings)
 	{
 		JPH.Assert(springSettings.HasStiffnessOrDamping());
 
@@ -286,7 +286,7 @@ public struct AxisConstraintPart
 	/// @param inWorldSpaceAxis Axis along which the constraint acts (normalized)
 	/// @param inWarmStartImpulseRatio Ratio of new step to old time step (dt_new / dt_old) for scaling the lagrange multiplier of the previous frame
 	/// </summary>
-	public void WarmStart(Body body1, Body body2, Vec3Arg worldSpaceAxis, float warmStartImpulseRatio)
+	public void WarmStart(Body body1, Body body2, Vec3 worldSpaceAxis, float warmStartImpulseRatio)
 	{
 		_totalLambda *= warmStartImpulseRatio;
 
@@ -301,7 +301,7 @@ public struct AxisConstraintPart
 	/// @param inMinLambda Minimum value of constraint impulse to apply (N s)
 	/// @param inMaxLambda Maximum value of constraint impulse to apply (N s)
 	/// </summary>
-	public bool SolveVelocityConstraint(Body body1, Body body2, Vec3Arg worldSpaceAxis, float minLambda, float maxLambda)
+	public bool SolveVelocityConstraint(Body body1, Body body2, Vec3 worldSpaceAxis, float minLambda, float maxLambda)
 	{
 		// Calculate jacobian multiplied by linear velocity
 		Vec3 acc;
@@ -354,7 +354,7 @@ public struct AxisConstraintPart
 	/// @param inC Value of the constraint equation (C)
 	/// @param inBaumgarte Baumgarte constant (fraction of the error to correct)
 	/// </summary>
-	public readonly bool SolvePositionConstraint(Body body1, Body body2, Vec3Arg worldSpaceAxis, float c, float baumgarte)
+	public readonly bool SolvePositionConstraint(Body body1, Body body2, Vec3 worldSpaceAxis, float c, float baumgarte)
 	{
 		// Only apply position constraint when the constraint is hard, otherwise the velocity bias will fix the constraint
 		if (c != 0.0f && !_springPart.IsActive())

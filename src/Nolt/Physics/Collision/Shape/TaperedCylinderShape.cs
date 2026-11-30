@@ -223,7 +223,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 	}
 
 	// See Shape::GetSurfaceNormal
-	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3Arg localSurfacePosition)
+	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3 localSurfacePosition)
 	{
 		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
 
@@ -238,7 +238,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 	}
 
 	// See Shape::GetSupportingFace
-	public override void GetSupportingFace(in SubShapeID subShapeID, Vec3Arg direction, Vec3Arg scale, Mat44Arg centerOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> vertices)
+	public override void GetSupportingFace(in SubShapeID subShapeID, Vec3 direction, Vec3 scale, Mat44 centerOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> vertices)
 	{
 		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
 		JPH.Assert(IsValidScale(scale));
@@ -299,7 +299,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 	}
 
 	// See ConvexShape::GetSupportFunction
-	public override Support GetSupportFunction(SupportMode mode, ref SupportBuffer buffer, Vec3Arg scale)
+	public override Support GetSupportFunction(SupportMode mode, ref SupportBuffer buffer, Vec3 scale)
 	{
 		JPH.Assert(IsValidScale(scale));
 
@@ -322,7 +322,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 	}
 
 	// See: Shape::CollidePoint
-	public override void CollidePoint(Vec3Arg point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null)
+	public override void CollidePoint(Vec3 point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null)
 	{
 		// Test shape filter (a null filter stands for the default ShapeFilter, whose ShouldCollide always returns true)
 		if (shapeFilter != null && !shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
@@ -335,7 +335,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 	}
 
 	// See: Shape::CollideSoftBodyVertices
-	public override void CollideSoftBodyVertices(Mat44Arg centerOfMassTransform, Vec3Arg scale, in CollideSoftBodyVertexIterator vertices, uint numVertices, int collidingShapeIndex)
+	public override void CollideSoftBodyVertices(Mat44 centerOfMassTransform, Vec3 scale, in CollideSoftBodyVertexIterator vertices, uint numVertices, int collidingShapeIndex)
 	{
 		JPH.Assert(IsValidScale(scale));
 
@@ -458,7 +458,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 	}
 
 	// See Shape::GetTrianglesStart
-	public override void GetTrianglesStart(ref GetTrianglesContext ioContext, in AABox box, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg inScale)
+	public override void GetTrianglesStart(ref GetTrianglesContext ioContext, in AABox box, Vec3 positionCOM, Quat rotation, Vec3 inScale)
 	{
 		// static_assert(sizeof(TCSGetTrianglesContext) <= sizeof(GetTrianglesContext), "GetTrianglesContext too small");
 		// JPH.Assert(IsAligned(&ioContext, alignof(TCSGetTrianglesContext)));
@@ -574,7 +574,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 
 #if JPH_DEBUG_RENDERER
 	// See Shape::Draw
-	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg inScale, ColorArg color, bool useMaterialColors, bool drawWireframe)
+	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3 inScale, Color color, bool useMaterialColors, bool drawWireframe)
 	{
 		// Preserve flip along y axis but make sure we're not inside out
 		Vec3 scale = ScaleHelpers.IsInsideOut(inScale) ? inScale.FlipSign(-1, 1, 1) : inScale;
@@ -606,10 +606,10 @@ public sealed class TaperedCylinderShape : ConvexShape
 		(JPH_PI / 3.0f) * (_top - _bottom) * (Square(_topRadius) + _topRadius * _bottomRadius + Square(_bottomRadius));
 
 	// See Shape::IsValidScale
-	public override bool IsValidScale(Vec3Arg scale) => base.IsValidScale(scale) && ScaleHelpers.IsUniformScaleXZ(scale.Abs());
+	public override bool IsValidScale(Vec3 scale) => base.IsValidScale(scale) && ScaleHelpers.IsUniformScaleXZ(scale.Abs());
 
 	// See Shape::MakeScaleValid
-	public override Vec3 MakeScaleValid(Vec3Arg inScale)
+	public override Vec3 MakeScaleValid(Vec3 inScale)
 	{
 		Vec3 scale = ScaleHelpers.MakeNonZeroScale(inScale);
 
@@ -652,7 +652,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 			return this;
 		}
 
-		public override Vec3 GetSupport(Vec3Arg direction)
+		public override Vec3 GetSupport(Vec3 direction)
 		{
 			float x = direction.GetX(), y = direction.GetY(), z = direction.GetZ();
 			float o = Sqrt(Square(x) + Square(z));
@@ -683,7 +683,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 	// Class for GetTrianglesTart
 	private struct TCSGetTrianglesContext
 	{
-		public TCSGetTrianglesContext(Mat44Arg transform) { mTransform = transform; }
+		public TCSGetTrianglesContext(Mat44 transform) { mTransform = transform; }
 
 		public Mat44 mTransform;
 		public uint mProcessed = 0; // Which elements we processed, bit 0 = top, bit 1 = bottom, bit 2 = side
@@ -691,7 +691,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 
 	// Scale the cylinder
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private void GetScaled(Vec3Arg scale, out float top, out float bottom, out float topRadius, out float bottomRadius, out float convexRadius)
+	private void GetScaled(Vec3 scale, out float top, out float bottom, out float topRadius, out float bottomRadius, out float convexRadius)
 	{
 		Vec3 absScale = scale.Abs();
 		float scaleXz = absScale.GetX();
@@ -731,10 +731,10 @@ public sealed class TaperedCylinderShape : ConvexShape
 	};
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private static Vec3 CalculateSideNormalXZ(Vec3Arg surfacePosition) => (new Vec3(1, 0, 1) * surfacePosition).NormalizedOr(Vec3.AxisX());
+	private static Vec3 CalculateSideNormalXZ(Vec3 surfacePosition) => (new Vec3(1, 0, 1) * surfacePosition).NormalizedOr(Vec3.AxisX());
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private static Vec3 CalculateSideNormal(Vec3Arg normalXZ, float top, float bottom, float topRadius, float bottomRadius)
+	private static Vec3 CalculateSideNormal(Vec3 normalXZ, float top, float bottom, float topRadius, float bottomRadius)
 	{
 		float tanAlpha = (bottomRadius - topRadius) / (top - bottom);
 		return new Vec3(normalXZ.GetX(), tanAlpha, normalXZ.GetZ()).Normalized();

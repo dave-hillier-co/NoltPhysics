@@ -25,7 +25,7 @@ public struct SubShapeIDPair : IEquatable<SubShapeIDPair>, IHashable
 		// Port: two 64 bit compares of the same 16 bytes; the UVec4 compare went through a stack copy of both keys and a lane mask reduction
 		ref byte lhs = ref Unsafe.As<SubShapeIDPair, byte>(ref Unsafe.AsRef(in inLHS));
 		ref byte rhs = ref Unsafe.As<SubShapeIDPair, byte>(ref Unsafe.AsRef(in inRHS));
-		return ((Unsafe.ReadUnaligned<uint64>(ref lhs) ^ Unsafe.ReadUnaligned<uint64>(ref rhs)) | (Unsafe.ReadUnaligned<uint64>(ref Unsafe.Add(ref lhs, 8)) ^ Unsafe.ReadUnaligned<uint64>(ref Unsafe.Add(ref rhs, 8)))) == 0;
+		return ((Unsafe.ReadUnaligned<ulong>(ref lhs) ^ Unsafe.ReadUnaligned<ulong>(ref rhs)) | (Unsafe.ReadUnaligned<ulong>(ref Unsafe.Add(ref lhs, 8)) ^ Unsafe.ReadUnaligned<ulong>(ref Unsafe.Add(ref rhs, 8)))) == 0;
 	}
 
 	public static bool operator !=(in SubShapeIDPair lhs, in SubShapeIDPair rhs) => !(lhs == rhs);
@@ -64,31 +64,31 @@ public struct SubShapeIDPair : IEquatable<SubShapeIDPair>, IHashable
 	public readonly SubShapeID GetSubShapeID2() => _subShapeID2;
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly uint64 GetHash()
+	public readonly ulong GetHash()
 	{
 		// Port: HashBytes(this, sizeof(SubShapeIDPair)) with the 16 byte loop unrolled over two 64 bit loads (little endian: byte i of
 		// the struct is byte i of the load). Same FNV-1a steps in the same order. The span loop copied the key to the stack and
 		// ran a counted loop, where clang unrolls it.
 		ref byte data = ref Unsafe.As<SubShapeIDPair, byte>(ref Unsafe.AsRef(in this));
-		uint64 lo = Unsafe.ReadUnaligned<uint64>(ref data);
-		uint64 hi = Unsafe.ReadUnaligned<uint64>(ref Unsafe.Add(ref data, 8));
-		uint64 hash = 0xcbf29ce484222325UL;
-		hash = (hash ^ (uint64)(byte)(lo)) * 0x100000001b3UL;
-		hash = (hash ^ (uint64)(byte)(lo >> 8)) * 0x100000001b3UL;
-		hash = (hash ^ (uint64)(byte)(lo >> 16)) * 0x100000001b3UL;
-		hash = (hash ^ (uint64)(byte)(lo >> 24)) * 0x100000001b3UL;
-		hash = (hash ^ (uint64)(byte)(lo >> 32)) * 0x100000001b3UL;
-		hash = (hash ^ (uint64)(byte)(lo >> 40)) * 0x100000001b3UL;
-		hash = (hash ^ (uint64)(byte)(lo >> 48)) * 0x100000001b3UL;
-		hash = (hash ^ (uint64)(byte)(lo >> 56)) * 0x100000001b3UL;
-		hash = (hash ^ (uint64)(byte)(hi)) * 0x100000001b3UL;
-		hash = (hash ^ (uint64)(byte)(hi >> 8)) * 0x100000001b3UL;
-		hash = (hash ^ (uint64)(byte)(hi >> 16)) * 0x100000001b3UL;
-		hash = (hash ^ (uint64)(byte)(hi >> 24)) * 0x100000001b3UL;
-		hash = (hash ^ (uint64)(byte)(hi >> 32)) * 0x100000001b3UL;
-		hash = (hash ^ (uint64)(byte)(hi >> 40)) * 0x100000001b3UL;
-		hash = (hash ^ (uint64)(byte)(hi >> 48)) * 0x100000001b3UL;
-		hash = (hash ^ (uint64)(byte)(hi >> 56)) * 0x100000001b3UL;
+		ulong lo = Unsafe.ReadUnaligned<ulong>(ref data);
+		ulong hi = Unsafe.ReadUnaligned<ulong>(ref Unsafe.Add(ref data, 8));
+		ulong hash = 0xcbf29ce484222325UL;
+		hash = (hash ^ (ulong)(byte)(lo)) * 0x100000001b3UL;
+		hash = (hash ^ (ulong)(byte)(lo >> 8)) * 0x100000001b3UL;
+		hash = (hash ^ (ulong)(byte)(lo >> 16)) * 0x100000001b3UL;
+		hash = (hash ^ (ulong)(byte)(lo >> 24)) * 0x100000001b3UL;
+		hash = (hash ^ (ulong)(byte)(lo >> 32)) * 0x100000001b3UL;
+		hash = (hash ^ (ulong)(byte)(lo >> 40)) * 0x100000001b3UL;
+		hash = (hash ^ (ulong)(byte)(lo >> 48)) * 0x100000001b3UL;
+		hash = (hash ^ (ulong)(byte)(lo >> 56)) * 0x100000001b3UL;
+		hash = (hash ^ (ulong)(byte)(hi)) * 0x100000001b3UL;
+		hash = (hash ^ (ulong)(byte)(hi >> 8)) * 0x100000001b3UL;
+		hash = (hash ^ (ulong)(byte)(hi >> 16)) * 0x100000001b3UL;
+		hash = (hash ^ (ulong)(byte)(hi >> 24)) * 0x100000001b3UL;
+		hash = (hash ^ (ulong)(byte)(hi >> 32)) * 0x100000001b3UL;
+		hash = (hash ^ (ulong)(byte)(hi >> 40)) * 0x100000001b3UL;
+		hash = (hash ^ (ulong)(byte)(hi >> 48)) * 0x100000001b3UL;
+		hash = (hash ^ (ulong)(byte)(hi >> 56)) * 0x100000001b3UL;
 		return hash;
 	}
 

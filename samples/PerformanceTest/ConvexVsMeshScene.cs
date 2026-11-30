@@ -40,14 +40,14 @@ public class ConvexVsMeshScene : PerformanceTestScene
 			{
 				int start = (n + 1) * z + x;
 
-				next[0].mIdx[0] = (uint32)start;
-				next[0].mIdx[1] = (uint32)(start + n + 1);
-				next[0].mIdx[2] = (uint32)(start + 1);
+				next[0].mIdx[0] = (uint)start;
+				next[0].mIdx[1] = (uint)(start + n + 1);
+				next[0].mIdx[2] = (uint)(start + 1);
 				next = next[1..];
 
-				next[0].mIdx[0] = (uint32)(start + 1);
-				next[0].mIdx[1] = (uint32)(start + n + 1);
-				next[0].mIdx[2] = (uint32)(start + n + 2);
+				next[0].mIdx[0] = (uint)(start + 1);
+				next[0].mIdx[1] = (uint)(start + n + 1);
+				next[0].mIdx[2] = (uint)(start + n + 2);
 				next = next[1..];
 			}
 

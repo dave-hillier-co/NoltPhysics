@@ -113,10 +113,10 @@ public abstract class DecoratedShape : Shape
 	public override PhysicsMaterial GetMaterial(in SubShapeID subShapeID) => mInnerShape.GetMaterial(subShapeID);
 
 	// See Shape::GetSupportingFace
-	public override void GetSupportingFace(in SubShapeID subShapeID, Vec3Arg direction, Vec3Arg scale, Mat44Arg centerOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> vertices) => mInnerShape.GetSupportingFace(subShapeID, direction, scale, centerOfMassTransform, ref vertices);
+	public override void GetSupportingFace(in SubShapeID subShapeID, Vec3 direction, Vec3 scale, Mat44 centerOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> vertices) => mInnerShape.GetSupportingFace(subShapeID, direction, scale, centerOfMassTransform, ref vertices);
 
 	// See Shape::GetSubShapeUserData
-	public override uint64 GetSubShapeUserData(in SubShapeID subShapeID) => mInnerShape.GetSubShapeUserData(subShapeID);
+	public override ulong GetSubShapeUserData(in SubShapeID subShapeID) => mInnerShape.GetSubShapeUserData(subShapeID);
 
 	// See Shape
 	public override void SaveSubShapeState(ShapeList subShapes)
@@ -146,10 +146,10 @@ public abstract class DecoratedShape : Shape
 	}
 
 	// See Shape::IsValidScale
-	public override bool IsValidScale(Vec3Arg scale) => mInnerShape.IsValidScale(scale);
+	public override bool IsValidScale(Vec3 scale) => mInnerShape.IsValidScale(scale);
 
 	// See Shape::MakeScaleValid
-	public override Vec3 MakeScaleValid(Vec3Arg scale) => mInnerShape.MakeScaleValid(scale);
+	public override Vec3 MakeScaleValid(Vec3 scale) => mInnerShape.MakeScaleValid(scale);
 
 	protected Shape mInnerShape;
 }

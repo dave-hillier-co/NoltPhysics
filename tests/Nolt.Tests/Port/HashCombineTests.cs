@@ -22,19 +22,19 @@ public class HashCombineTests
 	public void TestHashCombine()
 	{
 		int val1 = 0;
-		uint64 val1Hash = Hash(val1);
+		ulong val1Hash = Hash(val1);
 		int val2 = 1;
-		uint64 val2Hash = Hash(val2);
+		ulong val2Hash = Hash(val2);
 
 		// Check non-commutative
-		uint64 seed1 = val1Hash;
+		ulong seed1 = val1Hash;
 		HashCombine(ref seed1, val2);
-		uint64 seed2 = val2Hash;
+		ulong seed2 = val2Hash;
 		HashCombine(ref seed2, val1);
 		Xunit.Assert.NotEqual(seed1, seed2);
 
 		// Check that adding a 0 changes the hash
-		uint64 seed3 = val1Hash;
+		ulong seed3 = val1Hash;
 		HashCombine(ref seed3, val1);
 		Xunit.Assert.NotEqual(val1Hash, seed3);
 	}
@@ -65,7 +65,7 @@ public class HashCombineTests
 	[Fact]
 	public void HashCombineMatchesMx3()
 	{
-		uint64 seed = Hash(0);
+		ulong seed = Hash(0);
 		HashCombine(ref seed, 1);
 		Xunit.Assert.Equal(10440734672628505188UL, seed);
 
@@ -96,7 +96,7 @@ public class HashCombineTests
 	private struct Hashable : IHashable
 	{
 		public float x, y, z;
-		public readonly uint64 GetHash() => HashCombineArgs(x, y, z);
+		public readonly ulong GetHash() => HashCombineArgs(x, y, z);
 	}
 
 	[Fact]
@@ -109,7 +109,7 @@ public class HashCombineTests
 		Xunit.Assert.Throws<NotSupportedException>(() => Hash(new List<int>()));
 
 		// A hashable value as a later argument of HashCombine
-		uint64 seed = 5;
+		ulong seed = 5;
 		HashCombine(ref seed, h);
 		Xunit.Assert.Equal(4188292469219712419UL, seed); // mx3 mix of 5 with GetHash(), computed independently
 	}

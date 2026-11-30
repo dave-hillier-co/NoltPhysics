@@ -102,7 +102,7 @@ public class Skeleton
 	/// </summary>
 	public void SaveBinaryState(StreamOut stream)
 	{
-		stream.Write((uint32)_joints.Count);
+		stream.Write((uint)_joints.Count);
 		foreach (Joint j in _joints)
 		{
 			stream.Write(j.mName);
@@ -118,7 +118,7 @@ public class Skeleton
 	{
 		Skeleton skeleton = new();
 
-		uint32 len = 0;
+		uint len = 0;
 		stream.Read(ref len);
 		skeleton._joints.Resize((int)len);
 		foreach (ref Joint j in CollectionsMarshal.AsSpan(skeleton._joints))

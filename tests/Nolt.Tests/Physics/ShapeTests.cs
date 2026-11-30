@@ -802,7 +802,7 @@ public class ShapeTests
 		CHECK(!shape1.IsSubShapeIDValid(subShape4));
 	}
 
-	private const uint32 TestOutOfSubShapeIDBits_cHeightFieldSamples = 1024;
+	private const uint TestOutOfSubShapeIDBits_cHeightFieldSamples = 1024;
 	private const int TestOutOfSubShapeIDBits_cNumBitsPerCompound = 4;
 
 	// Test that an error is reported when we run out of sub shape bits
@@ -955,7 +955,7 @@ public class ShapeTests
 				Float3 v3 = new(x1, 0, z2);
 				Float3 v4 = new(x2, 0, z2);
 
-				uint32 userData = (uint32)((x << 16) + z);
+				uint userData = (uint)((x << 16) + z);
 				triangles[random.Invoke() & 1].Add(new Triangle(v1, v3, v4, 0, userData));
 				triangles[random.Invoke() & 1].Add(new Triangle(v1, v4, v2, 0, userData | 0x80000000));
 			}
@@ -992,7 +992,7 @@ public class ShapeTests
 			avg /= 30.0f;
 			uint x = (uint)avg.GetX();
 			uint z = (uint)avg.GetZ();
-			uint32 expectedUserData = (x << 16) + z;
+			uint expectedUserData = (x << 16) + z;
 			if (avg.GetX() - (float)x > 0.5f)
 				expectedUserData |= 0x80000000;
 
@@ -1002,7 +1002,7 @@ public class ShapeTests
 			JPH.Assert(shape.GetType() == ShapeType.Mesh);
 
 			// Get user data from the triangle that was hit
-			uint32 userData = ((MeshShape)shape).GetTriangleUserData(remainder);
+			uint userData = ((MeshShape)shape).GetTriangleUserData(remainder);
 
 			CHECK(userData == expectedUserData);
 		}

@@ -15,8 +15,8 @@ public struct CollisionGroup
 	// using GroupID = uint32;
 	// using SubGroupID = uint32;
 
-	public const uint32 InvalidGroup = ~(uint32)0;
-	public const uint32 InvalidSubGroup = ~(uint32)0;
+	public const uint InvalidGroup = ~(uint)0;
+	public const uint InvalidSubGroup = ~(uint)0;
 
 	/// <summary>
 	/// Default constructor
@@ -28,7 +28,7 @@ public struct CollisionGroup
 	/// <summary>
 	/// Construct with all properties
 	/// </summary>
-	public CollisionGroup(GroupFilter filter, uint32 groupID, uint32 subGroupID)
+	public CollisionGroup(GroupFilter filter, uint groupID, uint subGroupID)
 	{
 		_groupFilter = filter;
 		_groupID = groupID;
@@ -59,16 +59,16 @@ public struct CollisionGroup
 	/// <summary>
 	/// Set the main group id for this object
 	/// </summary>
-	public void SetGroupID(uint32 id) => _groupID = id;
+	public void SetGroupID(uint id) => _groupID = id;
 
-	public readonly uint32 GetGroupID() => _groupID;
+	public readonly uint GetGroupID() => _groupID;
 
 	/// <summary>
 	/// Add this object to a sub group
 	/// </summary>
-	public void SetSubGroupID(uint32 id) => _subGroupID = id;
+	public void SetSubGroupID(uint id) => _subGroupID = id;
 
-	public readonly uint32 GetSubGroupID() => _subGroupID;
+	public readonly uint GetSubGroupID() => _subGroupID;
 
 	/// <summary>
 	/// Check if this object collides with another object
@@ -111,8 +111,8 @@ public struct CollisionGroup
 	private GroupFilter? _groupFilter;
 
 	[Serialize(1, "mGroupID")]
-	private uint32 _groupID = InvalidGroup;
+	private uint _groupID = InvalidGroup;
 
 	[Serialize(2, "mSubGroupID")]
-	private uint32 _subGroupID = InvalidSubGroup;
+	private uint _subGroupID = InvalidSubGroup;
 }

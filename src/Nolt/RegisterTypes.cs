@@ -9,7 +9,7 @@ public static partial class JPH
 	/// <summary>
 	/// Internal helper function
 	/// </summary>
-	public static bool VerifyJoltVersionIDInternal(uint64 versionID) => versionID == JPH_VERSION_ID;
+	public static bool VerifyJoltVersionIDInternal(ulong versionID) => versionID == JPH_VERSION_ID;
 
 	/// <summary>
 	/// This function can be used to verify the library ABI is compatible with your
@@ -23,16 +23,16 @@ public static partial class JPH
 	/// <summary>
 	/// Internal helper function
 	/// </summary>
-	public static void RegisterTypesInternal(uint64 versionID)
+	public static void RegisterTypesInternal(ulong versionID)
 	{
 		// Version check
 		if (!VerifyJoltVersionIDInternal(versionID))
 		{
 			Trace("Version mismatch, make sure you compile the client code with the same Jolt version and compiler definitions!");
-			uint64 mismatch = JPH_VERSION_ID ^ versionID;
+			ulong mismatch = JPH_VERSION_ID ^ versionID;
 			if ((mismatch & 0xffffff) != 0)
 				Trace($"Client reported version {(versionID >> 16) & 0xff}.{(versionID >> 8) & 0xff}.{versionID & 0xff}, library version is {JPH_VERSION_MAJOR}.{JPH_VERSION_MINOR}.{JPH_VERSION_PATCH}.");
-			var checkBit = (int bit, string label) => { if ((mismatch & ((uint64)1 << (bit + 23))) != 0) Trace($"Mismatching define {label}."); };
+			var checkBit = (int bit, string label) => { if ((mismatch & ((ulong)1 << (bit + 23))) != 0) Trace($"Mismatching define {label}."); };
 			checkBit(1, "JPH_DOUBLE_PRECISION");
 			checkBit(2, "JPH_CROSS_PLATFORM_DETERMINISTIC");
 			checkBit(3, "JPH_FLOATING_POINT_EXCEPTIONS_ENABLED");

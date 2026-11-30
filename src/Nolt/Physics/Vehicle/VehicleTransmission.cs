@@ -7,7 +7,7 @@ namespace Nolt;
 /// <summary>
 /// How gears are shifted
 /// </summary>
-public enum TransmissionMode : uint8
+public enum TransmissionMode : byte
 {
 	/// <summary>Automatically shift gear up and down</summary>
 	Auto,

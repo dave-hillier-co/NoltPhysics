@@ -7,7 +7,7 @@ namespace Nolt;
 /// <summary>
 /// Motion quality, or how well it detects collisions when it has a high velocity
 /// </summary>
-public enum MotionQuality : uint8
+public enum MotionQuality : byte
 {
 	/// <summary>
 	/// Update the body in discrete steps. Body will tunnel through thin objects if its velocity is high enough.

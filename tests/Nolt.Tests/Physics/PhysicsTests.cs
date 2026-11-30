@@ -205,7 +205,7 @@ public class PhysicsTests
 		for (int seqNo = 1; seqNo < 258; ++seqNo)
 		{
 			BodyID body1Id = c.CreateBox(RVec3.Zero(), Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1)).GetID();
-			CHECK(body1Id == new BodyID(1, (uint8)seqNo)); // Body 1
+			CHECK(body1Id == new BodyID(1, (byte)seqNo)); // Body 1
 
 			bi.RemoveBody(body1Id);
 			bi.DestroyBody(body1Id);
@@ -1414,8 +1414,8 @@ public class PhysicsTests
 		context.SimulateSingleStep();
 
 		// Other bodies should now be awake and each body should only collide with its neighbor
-		CHECK(activationListener.GetEntryCount() == (size_t)(numBodies - 1));
-		CHECK(contactListener.GetEntryCount() == (size_t)(2 * (numBodies - 1)));
+		CHECK(activationListener.GetEntryCount() == (nuint)(numBodies - 1));
+		CHECK(contactListener.GetEntryCount() == (nuint)(2 * (numBodies - 1)));
 
 		for (int i = 0; i < numBodies; ++i)
 		{
@@ -2480,9 +2480,9 @@ public class PhysicsTests
 
 					var getIslandIndex = (Body body) => body.IsStatic() ? MotionProperties.InactiveIndex : body.GetMotionProperties().GetIslandIndexInternal();
 
-					uint32 islandIndex1 = getIslandIndex(b1);
-					uint32 islandIndex2 = getIslandIndex(b2);
-					uint32 islandIndex3 = getIslandIndex(b3);
+					uint islandIndex1 = getIslandIndex(b1);
+					uint islandIndex2 = getIslandIndex(b2);
+					uint islandIndex3 = getIslandIndex(b3);
 
 					if (m1 == MotionType.Dynamic && m2 == MotionType.Dynamic)
 					{

@@ -7,7 +7,7 @@ namespace Nolt;
 /// <summary>
 /// Enum used by PhysicsSystem to report error conditions during the PhysicsSystem::Update call. This is a bit field, multiple errors can trigger in the same update.
 /// </summary>
-public enum PhysicsUpdateError : uint32
+public enum PhysicsUpdateError : uint
 {
 	/// <summary>No errors</summary>
 	None					= 0,

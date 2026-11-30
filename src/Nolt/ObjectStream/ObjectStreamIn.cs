@@ -152,7 +152,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 			}
 
 			// Release unreferenced objects except the main object
-			foreach (KeyValuePair<uint32, ObjectInfo> j in _identifierMap)
+			foreach (KeyValuePair<uint, ObjectInfo> j in _identifierMap)
 			{
 				ObjectInfo objInfo = j.Value;
 
@@ -188,7 +188,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 			if (_classDescriptionMap.TryGetValue(className, out ClassDescription? classDesc))
 			{
 				// Read object identifier
-				uint32 identifier;
+				uint identifier;
 				if (ReadIdentifier(out identifier))
 				{
 					// Check if this object can be read or must be skipped
@@ -252,13 +252,13 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 		}
 
 		// Read the number of entries in the description
-		uint32 count;
+		uint count;
 		if (!ReadCount(out count))
 			return false;
 
 		// Read the entries
 		SerializableAttribute[]? attributes = classDesc.mRTTI != null ? SerializableAttribute.GetAttributes(classDesc.mRTTI) : null;
-		for (uint32 i = 0; i < count; ++i)
+		for (uint i = 0; i < count; ++i)
 		{
 			AttributeDescription attribute = new();
 
@@ -393,7 +393,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 
 	public override bool ReadPointerData(System.Type rtti, Action<object?> pointer)
 	{
-		uint32 identifier;
+		uint identifier;
 		if (ReadIdentifier(out identifier))
 		{
 			if (identifier == NullIdentifier)
@@ -421,10 +421,10 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 		bool continueReading = true;
 
 		// Get number of items to read
-		uint32 count = 1;
+		uint count = 1;
 		for (; arrayDepth > 0; --arrayDepth)
 		{
-			uint32 temporary;
+			uint temporary;
 			if (ReadCount(out temporary))
 			{
 				// Multiply for multi dimensional arrays
@@ -463,21 +463,21 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 					{
 					case OSDataType.Pointer:
 						{
-							uint32 temporary;
+							uint temporary;
 							continueReading = ReadIdentifier(out temporary);
 							break;
 						}
 
 					case OSDataType.T_uint8:
 						{
-							uint8 temporary;
+							byte temporary;
 							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
 					case OSDataType.T_uint16:
 						{
-							uint16 temporary;
+							ushort temporary;
 							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
@@ -491,14 +491,14 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 
 					case OSDataType.T_uint32:
 						{
-							uint32 temporary;
+							uint temporary;
 							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
 					case OSDataType.T_uint64:
 						{
-							uint64 temporary;
+							ulong temporary;
 							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
@@ -837,7 +837,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 	private struct Link
 	{
 		public Action<object?> mPointer;
-		public uint32 mIdentifier;
+		public uint mIdentifier;
 		public System.Type mRTTI;
 	}
 
@@ -845,6 +845,6 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 	// using ClassDescriptionMap = UnorderedMap<String, ClassDescription>;
 
 	private readonly Dictionary<string, ClassDescription> _classDescriptionMap = new();
-	private readonly Dictionary<uint32, ObjectInfo> _identifierMap = new();			///< Links identifier to an object pointer
+	private readonly Dictionary<uint, ObjectInfo> _identifierMap = new();			///< Links identifier to an object pointer
 	private readonly List<Link> _unresolvedLinks = new();												///< All pointers (links) are resolved after reading the entire file, e.g. when all object exist
 }

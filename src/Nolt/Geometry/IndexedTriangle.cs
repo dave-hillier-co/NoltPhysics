@@ -12,7 +12,7 @@ public struct IndexedTriangleNoMaterial : IHashable
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public IndexedTriangleNoMaterial(uint32 i1, uint32 i2, uint32 i3)
+	public IndexedTriangleNoMaterial(uint i1, uint i2, uint i3)
 	{
 		mIdx[0] = i1;
 		mIdx[1] = i2;
@@ -70,7 +70,7 @@ public struct IndexedTriangleNoMaterial : IHashable
 	/// </summary>
 	public void Rotate()
 	{
-		uint32 tmp = mIdx[0];
+		uint tmp = mIdx[0];
 		mIdx[0] = mIdx[1];
 		mIdx[1] = mIdx[2];
 		mIdx[2] = tmp;
@@ -84,14 +84,14 @@ public struct IndexedTriangleNoMaterial : IHashable
 	/// <summary>
 	/// Get the hash value of this structure
 	/// </summary>
-	public readonly uint64 GetHash() =>
+	public readonly ulong GetHash() =>
 		// static_assert(sizeof(IndexedTriangleNoMaterial) == 3 * sizeof(uint32), "Class should have no padding");
 		HashBytes(in this);
 
 	[System.Runtime.CompilerServices.InlineArray(3)]
 	public struct mIdx_Array
 	{
-		private uint32 _element0;
+		private uint _element0;
 	}
 
 	public mIdx_Array mIdx;
@@ -141,7 +141,7 @@ public struct IndexedTriangle : IHashable, IEquatable<IndexedTriangle>
 	/// </summary>
 	public void Rotate()
 	{
-		uint32 tmp = mIdx[0];
+		uint tmp = mIdx[0];
 		mIdx[0] = mIdx[1];
 		mIdx[1] = mIdx[2];
 		mIdx[2] = tmp;
@@ -155,7 +155,7 @@ public struct IndexedTriangle : IHashable, IEquatable<IndexedTriangle>
 	[System.Runtime.CompilerServices.InlineArray(3)]
 	public struct mIdx_Array
 	{
-		private uint32 _element0;
+		private uint _element0;
 	}
 
 	public mIdx_Array mIdx;
@@ -171,7 +171,7 @@ public struct IndexedTriangle : IHashable, IEquatable<IndexedTriangle>
 	/// <summary>
 	/// Constructor (inherited from IndexedTriangleNoMaterial by using-declaration)
 	/// </summary>
-	public IndexedTriangle(uint32 i1, uint32 i2, uint32 i3)
+	public IndexedTriangle(uint i1, uint i2, uint i3)
 	{
 		mIdx[0] = i1;
 		mIdx[1] = i2;
@@ -181,7 +181,7 @@ public struct IndexedTriangle : IHashable, IEquatable<IndexedTriangle>
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public IndexedTriangle(uint32 i1, uint32 i2, uint32 i3, uint32 materialIndex, uint userData = 0)
+	public IndexedTriangle(uint i1, uint i2, uint i3, uint materialIndex, uint userData = 0)
 	{
 		mIdx[0] = i1;
 		mIdx[1] = i2;
@@ -231,16 +231,16 @@ public struct IndexedTriangle : IHashable, IEquatable<IndexedTriangle>
 	/// <summary>
 	/// Get the hash value of this structure
 	/// </summary>
-	public readonly uint64 GetHash() =>
+	public readonly ulong GetHash() =>
 		// static_assert(sizeof(IndexedTriangle) == 5 * sizeof(uint32), "Class should have no padding");
 		HashBytes(in this);
 
-	public uint32 mMaterialIndex = 0;
+	public uint mMaterialIndex = 0;
 
 	/// <summary>
 	/// User data that can be used for anything by the application, e.g. for tracking the original index of the triangle
 	/// </summary>
-	public uint32 mUserData = 0;
+	public uint mUserData = 0;
 }
 
 // using IndexedTriangleNoMaterialList = Array<IndexedTriangleNoMaterial>;

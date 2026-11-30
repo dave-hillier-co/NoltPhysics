@@ -87,7 +87,7 @@ public class CharacterBase
 	/// <summary>
 	/// Set the up vector for the character
 	/// </summary>
-	public void SetUp(Vec3Arg up) => mUp = up;
+	public void SetUp(Vec3 up) => mUp = up;
 
 	public Vec3 GetUp() => mUp;
 
@@ -99,7 +99,7 @@ public class CharacterBase
 	/// <summary>
 	/// Check if the normal of the ground surface is too steep to walk on
 	/// </summary>
-	public bool IsSlopeTooSteep(Vec3Arg normal) =>
+	public bool IsSlopeTooSteep(Vec3 normal) =>
 		// If cos max slope angle is close to one the system is turned off,
 		// otherwise check the angle between the up and normal vector
 		mCosMaxSlopeAngle < NoMaxSlopeAngle && normal.Dot(mUp) < mCosMaxSlopeAngle;
@@ -198,7 +198,7 @@ public class CharacterBase
 	/// <summary>
 	/// User data value of the body that we're standing on
 	/// </summary>
-	public uint64 GetGroundUserData() => mGroundUserData;
+	public ulong GetGroundUserData() => mGroundUserData;
 
 	// Saving / restoring state for replay
 	public virtual void SaveState(StateRecorder stream)
@@ -250,5 +250,5 @@ public class CharacterBase
 	protected Vec3 mGroundNormal = Vec3.Zero();
 	protected Vec3 mGroundVelocity = Vec3.Zero();
 	protected PhysicsMaterial mGroundMaterial = PhysicsMaterial.Default;
-	protected uint64 mGroundUserData = 0;
+	protected ulong mGroundUserData = 0;
 }

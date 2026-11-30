@@ -243,7 +243,7 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 	/// </summary>
 	public override ConstraintSubType GetSubType() => ConstraintSubType.SixDOF;
 
-	public override void NotifyShapeChanged(in BodyID bodyID, Vec3Arg deltaCOM)
+	public override void NotifyShapeChanged(in BodyID bodyID, Vec3 deltaCOM)
 	{
 		if (mBody1.GetID() == bodyID)
 			_localSpacePosition1 -= deltaCOM;
@@ -813,7 +813,7 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 	/// <summary>
 	/// Update the translation limits for this constraint
 	/// </summary>
-	public void SetTranslationLimits(Vec3Arg limitMin, Vec3Arg limitMax)
+	public void SetTranslationLimits(Vec3 limitMin, Vec3 limitMax)
 	{
 		_limitMin[(int)SixDOFConstraintSettings.Axis.TranslationX] = limitMin.GetX();
 		_limitMin[(int)SixDOFConstraintSettings.Axis.TranslationY] = limitMin.GetY();
@@ -829,7 +829,7 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 	/// <summary>
 	/// Update the rotational limits for this constraint
 	/// </summary>
-	public void SetRotationLimits(Vec3Arg limitMin, Vec3Arg limitMax)
+	public void SetRotationLimits(Vec3 limitMin, Vec3 limitMax)
 	{
 		_limitMin[(int)SixDOFConstraintSettings.Axis.RotationX] = limitMin.GetX();
 		_limitMin[(int)SixDOFConstraintSettings.Axis.RotationY] = limitMin.GetY();
@@ -938,24 +938,24 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 	/// Set the target velocity in body 1 constraint space
 	/// </summary>
 	public Vec3 GetTargetVelocityCS() => _targetVelocity;
-	public void SetTargetVelocityCS(Vec3Arg velocity) => _targetVelocity = velocity;
+	public void SetTargetVelocityCS(Vec3 velocity) => _targetVelocity = velocity;
 
 	/// <summary>
 	/// Set the target angular velocity in body 2 constraint space (!)
 	/// </summary>
-	public void SetTargetAngularVelocityCS(Vec3Arg angularVelocity) => _targetAngularVelocity = angularVelocity;
+	public void SetTargetAngularVelocityCS(Vec3 angularVelocity) => _targetAngularVelocity = angularVelocity;
 	public Vec3 GetTargetAngularVelocityCS() => _targetAngularVelocity;
 
 	/// <summary>
 	/// Set the target position in body 1 constraint space
 	/// </summary>
 	public Vec3 GetTargetPositionCS() => _targetPosition;
-	public void SetTargetPositionCS(Vec3Arg position) => _targetPosition = position;
+	public void SetTargetPositionCS(Vec3 position) => _targetPosition = position;
 
 	/// <summary>
 	/// Set the target orientation in body 1 constraint space
 	/// </summary>
-	public void SetTargetOrientationCS(QuatArg orientation)
+	public void SetTargetOrientationCS(Quat orientation)
 	{
 		Quat qSwing, qTwist;
 		orientation.GetSwingTwist(out qSwing, out qTwist);
@@ -974,7 +974,7 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 	/// Set the target orientation in body space (R2 = R1 * inOrientation, where R1 and R2 are the world space rotations for body 1 and 2).
 	/// Solve: R2 * ConstraintToBody2 = R1 * ConstraintToBody1 * q (see SwingTwistConstraint::GetSwingTwist) and R2 = R1 * inOrientation for q.
 	/// </summary>
-	public void SetTargetOrientationBS(QuatArg orientation) => SetTargetOrientationCS(_constraintToBody1.Conjugated() * orientation * _constraintToBody2);
+	public void SetTargetOrientationBS(Quat orientation) => SetTargetOrientationCS(_constraintToBody1.Conjugated() * orientation * _constraintToBody2);
 
 	/// <summary>
 	/// @name Get Lagrange multiplier from last physics update (the linear/angular impulse applied to satisfy the constraint)
@@ -1035,8 +1035,8 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 	// Update the cached state of which axis are free and which ones are fixed
 	private void UpdateFixedFreeAxis()
 	{
-		uint8 oldFreeAxis = _freeAxis;
-		uint8 oldFixedAxis = _fixedAxis;
+		byte oldFreeAxis = _freeAxis;
+		byte oldFixedAxis = _fixedAxis;
 
 		// Cache which axis are fixed and which ones are free
 		_freeAxis = 0;
@@ -1046,9 +1046,9 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 			float limit = a >= (int)SixDOFConstraintSettings.Axis.RotationX? JPH_PI : FLT_MAX;
 
 			if (_limitMin[a] >= _limitMax[a])
-				_fixedAxis |= (uint8)(1 << a);
+				_fixedAxis |= (byte)(1 << a);
 			else if (_limitMin[a] <= -limit && _limitMax[a] >= limit)
-				_freeAxis |= (uint8)(1 << a);
+				_freeAxis |= (byte)(1 << a);
 		}
 
 		// On change we deactivate all constraints to reset warm starting
@@ -1094,7 +1094,7 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 		_rotationPositionMotorActive = 0;
 		for (int i = 0; i < 3; ++i)
 			if (IsPositionMotor(_motorState[(int)SixDOFConstraintSettings.Axis.RotationX + i]))
-				_rotationPositionMotorActive |= (uint8)(1 << i);
+				_rotationPositionMotorActive |= (byte)(1 << i);
 	}
 
 	/// <summary>
@@ -1125,11 +1125,11 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 	private Quat _constraintToBody2;
 
 	// Limits
-	private uint8 _freeAxis = 0;												// Bitmask of free axis (bit 0 = TranslationX)
-	private uint8 _fixedAxis = 0;												// Bitmask of fixed axis (bit 0 = TranslationX)
+	private byte _freeAxis = 0;												// Bitmask of free axis (bit 0 = TranslationX)
+	private byte _fixedAxis = 0;												// Bitmask of fixed axis (bit 0 = TranslationX)
 	private bool _translationMotorActive = false;							// If any of the translational frictions / motors are active
 	private bool _rotationMotorActive = false;								// If any of the rotational frictions / motors are active
-	private uint8 _rotationPositionMotorActive = 0;							// Bitmask of axis that have position motor active (bit 0 = RotationX)
+	private byte _rotationPositionMotorActive = 0;							// Bitmask of axis that have position motor active (bit 0 = RotationX)
 	private bool _hasSpringLimits = false;									// If any of the limit springs have a non-zero frequency/stiffness
 	private readonly float[] _limitMin = new float[(int)SixDOFConstraintSettings.Axis.Num];
 	private readonly float[] _limitMax = new float[(int)SixDOFConstraintSettings.Axis.Num];

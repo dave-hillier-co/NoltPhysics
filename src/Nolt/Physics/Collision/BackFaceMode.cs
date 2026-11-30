@@ -7,7 +7,7 @@ namespace Nolt;
 /// <summary>
 /// How collision detection functions will treat back facing triangles
 /// </summary>
-public enum BackFaceMode : uint8
+public enum BackFaceMode : byte
 {
 	/// <summary>
 	/// Ignore collision with back facing surfaces/triangles

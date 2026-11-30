@@ -7,7 +7,7 @@ namespace Nolt;
 /// <summary>
 /// Whether or not to collect faces, used by CastShape and CollideShape
 /// </summary>
-public enum CollectFacesMode : uint8
+public enum CollectFacesMode : byte
 {
 	/// <summary>
 	/// mShape1/2Face is desired

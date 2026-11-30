@@ -62,7 +62,7 @@ public class PhysicsDeterminismTests
 			CHECK(bodies1.Count == bodies2.Count);
 
 			// Loop over all bodies
-			for (size_t b = 0; b < (size_t)(bodies2.Count < bodies1.Count ? bodies2.Count : bodies1.Count); ++b)
+			for (nuint b = 0; b < (nuint)(bodies2.Count < bodies1.Count ? bodies2.Count : bodies1.Count); ++b)
 			{
 				// Check that the body ID's match
 				BodyID b1Id = bodies1[(int)b];
@@ -151,7 +151,7 @@ public class PhysicsDeterminismTests
 
 		// Build a collision group filter that disables collision between adjacent bodies
 		GroupFilterTable groupFilter = new(NumPerAxis);
-		for (uint32 i = 0; i < NumPerAxis - 1; ++i)
+		for (uint i = 0; i < NumPerAxis - 1; ++i)
 			groupFilter.DisableCollision(i, i + 1);
 
 		// Create a number of chains
@@ -165,7 +165,7 @@ public class PhysicsDeterminismTests
 				Body body = context.CreateBox(bodyPos, Quat.Random(random), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(0.1f));
 				body.SetRestitution(restitution.Invoke(random));
 				body.SetLinearVelocity(Vec3.Random(random));
-				body.SetCollisionGroup(new CollisionGroup(groupFilter, (uint32)x, (uint32)z));
+				body.SetCollisionGroup(new CollisionGroup(groupFilter, (uint)x, (uint)z));
 
 				// Constrain the body to the previous body
 				if (prevBody != null)

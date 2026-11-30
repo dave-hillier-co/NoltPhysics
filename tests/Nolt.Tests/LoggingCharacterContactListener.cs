@@ -57,14 +57,14 @@ public class LoggingCharacterContactListener : CharacterContactListener
 
 	public void Clear() => _log.Clear();
 
-	public size_t GetEntryCount() => (size_t)_log.Count;
+	public nuint GetEntryCount() => (nuint)_log.Count;
 
-	public ref readonly LogEntry GetEntry(size_t idx) => ref CollectionsMarshal.AsSpan(_log)[(int)idx];
+	public ref readonly LogEntry GetEntry(nuint idx) => ref CollectionsMarshal.AsSpan(_log)[(int)idx];
 
 	// Find first event with a particular type and involving a particular character vs body
 	public int Find(EType type, CharacterVirtual character, in BodyID body2)
 	{
-		for (size_t i = 0; i < (size_t)_log.Count; ++i)
+		for (nuint i = 0; i < (nuint)_log.Count; ++i)
 		{
 			ref readonly LogEntry e = ref CollectionsMarshal.AsSpan(_log)[(int)i];
 			if (e.mType == type && e.mCharacter == character && e.mBody2 == body2 && e.mCharacterID2.IsInvalid())
@@ -80,7 +80,7 @@ public class LoggingCharacterContactListener : CharacterContactListener
 	// Find first event with a particular type and involving a particular character vs character
 	public int Find(EType type, CharacterVirtual character, in CharacterID otherCharacterID)
 	{
-		for (size_t i = 0; i < (size_t)_log.Count; ++i)
+		for (nuint i = 0; i < (nuint)_log.Count; ++i)
 		{
 			ref readonly LogEntry e = ref CollectionsMarshal.AsSpan(_log)[(int)i];
 			if (e.mType == type && e.mCharacter == character && e.mBody2.IsInvalid() && e.mCharacterID2 == otherCharacterID)
@@ -96,7 +96,7 @@ public class LoggingCharacterContactListener : CharacterContactListener
 	// Find first event with a particular type and involving a particular character vs body and sub shape ID
 	public int Find(EType type, CharacterVirtual character, in BodyID body2, in SubShapeID subShapeID2)
 	{
-		for (size_t i = 0; i < (size_t)_log.Count; ++i)
+		for (nuint i = 0; i < (nuint)_log.Count; ++i)
 		{
 			ref readonly LogEntry e = ref CollectionsMarshal.AsSpan(_log)[(int)i];
 			if (e.mType == type && e.mCharacter == character && e.mBody2 == body2 && e.mCharacterID2.IsInvalid() && e.mSubShapeID2 == subShapeID2)
@@ -112,7 +112,7 @@ public class LoggingCharacterContactListener : CharacterContactListener
 	// Find first event with a particular type and involving a particular character vs character and sub shape ID
 	public int Find(EType type, CharacterVirtual character, in CharacterID otherCharacterID, in SubShapeID subShapeID2)
 	{
-		for (size_t i = 0; i < (size_t)_log.Count; ++i)
+		for (nuint i = 0; i < (nuint)_log.Count; ++i)
 		{
 			ref readonly LogEntry e = ref CollectionsMarshal.AsSpan(_log)[(int)i];
 			if (e.mType == type && e.mCharacter == character && e.mBody2.IsInvalid() && e.mCharacterID2 == otherCharacterID && e.mSubShapeID2 == subShapeID2)

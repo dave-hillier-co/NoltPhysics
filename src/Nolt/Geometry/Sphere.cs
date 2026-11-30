@@ -15,7 +15,7 @@ public struct Sphere : ISupport
 		_radius = radius;
 	}
 
-	public Sphere(Vec3Arg center, float radius)
+	public Sphere(Vec3 center, float radius)
 	{
 		_radius = radius;
 		center.StoreFloat3(out _center);
@@ -24,7 +24,7 @@ public struct Sphere : ISupport
 	/// <summary>
 	/// Calculate the support vector for this convex shape.
 	/// </summary>
-	public readonly Vec3 GetSupport(Vec3Arg direction)
+	public readonly Vec3 GetSupport(Vec3 direction)
 	{
 		float length = direction.Length();
 		return length > 0.0f ? Vec3.LoadFloat3Unsafe(_center) + (_radius / length) * direction : Vec3.LoadFloat3Unsafe(_center);
@@ -48,7 +48,7 @@ public struct Sphere : ISupport
 	/// <summary>
 	/// Create the minimal sphere that encapsulates this sphere and inPoint
 	/// </summary>
-	public void EncapsulatePoint(Vec3Arg point)
+	public void EncapsulatePoint(Vec3 point)
 	{
 		// Calculate distance between point and center
 		Vec3 center = GetCenter();

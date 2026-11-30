@@ -135,7 +135,7 @@ public abstract class CollisionCollector<ResultTypeArg, TraitsType> : ICollision
 	/// <summary>
 	/// This function can be used to set some user data on the collision collector
 	/// </summary>
-	public virtual void SetUserData(uint64 userData) { /* Does nothing by default */ }
+	public virtual void SetUserData(ulong userData) { /* Does nothing by default */ }
 
 	/// <summary>
 	/// This function will be called for every hit found, it's up to the application to decide how to store the hit

@@ -57,16 +57,16 @@ public class Body : IDisposable
 		JPH.Assert(IsRigidBody());
 		if (isSensor)
 		{
-			PortAtomic.Or(ref _flags, (uint8)Flags.IsSensor);
+			PortAtomic.Or(ref _flags, (byte)Flags.IsSensor);
 		}
 		else
 		{
-			PortAtomic.And(ref _flags, unchecked((uint8)~(uint8)Flags.IsSensor));
+			PortAtomic.And(ref _flags, unchecked((byte)~(byte)Flags.IsSensor));
 		}
 	}
 
 	/// <summary>Check if this body is a sensor.</summary>
-	public bool IsSensor() => (Volatile.Read(ref _flags) & (uint8)Flags.IsSensor) != 0;
+	public bool IsSensor() => (Volatile.Read(ref _flags) & (byte)Flags.IsSensor) != 0;
 
 	/// <summary>
 	/// If kinematic objects can generate contact points against other kinematic or static objects.
@@ -78,16 +78,16 @@ public class Body : IDisposable
 		JPH.Assert(IsRigidBody());
 		if (collide)
 		{
-			PortAtomic.Or(ref _flags, (uint8)Flags.CollideKinematicVsNonDynamic);
+			PortAtomic.Or(ref _flags, (byte)Flags.CollideKinematicVsNonDynamic);
 		}
 		else
 		{
-			PortAtomic.And(ref _flags, unchecked((uint8)~(uint8)Flags.CollideKinematicVsNonDynamic));
+			PortAtomic.And(ref _flags, unchecked((byte)~(byte)Flags.CollideKinematicVsNonDynamic));
 		}
 	}
 
 	/// <summary>Check if kinematic objects can generate contact points against other kinematic or static objects.</summary>
-	public bool GetCollideKinematicVsNonDynamic() => (Volatile.Read(ref _flags) & (uint8)Flags.CollideKinematicVsNonDynamic) != 0;
+	public bool GetCollideKinematicVsNonDynamic() => (Volatile.Read(ref _flags) & (byte)Flags.CollideKinematicVsNonDynamic) != 0;
 
 	/// <summary>
 	/// If PhysicsSettings::mUseManifoldReduction is true, this allows turning off manifold reduction for this specific body.
@@ -100,19 +100,19 @@ public class Body : IDisposable
 		JPH.Assert(IsRigidBody());
 		if (useReduction)
 		{
-			PortAtomic.Or(ref _flags, (uint8)Flags.UseManifoldReduction);
+			PortAtomic.Or(ref _flags, (byte)Flags.UseManifoldReduction);
 		}
 		else
 		{
-			PortAtomic.And(ref _flags, unchecked((uint8)~(uint8)Flags.UseManifoldReduction));
+			PortAtomic.And(ref _flags, unchecked((byte)~(byte)Flags.UseManifoldReduction));
 		}
 	}
 
 	/// <summary>Check if this body can use manifold reduction.</summary>
-	public bool GetUseManifoldReduction() => (Volatile.Read(ref _flags) & (uint8)Flags.UseManifoldReduction) != 0;
+	public bool GetUseManifoldReduction() => (Volatile.Read(ref _flags) & (byte)Flags.UseManifoldReduction) != 0;
 
 	/// <summary>Checks if the combination of this body and inBody2 should use manifold reduction</summary>
-	public bool GetUseManifoldReductionWithBody(Body body2) => ((Volatile.Read(ref _flags) & Volatile.Read(ref body2._flags)) & (uint8)Flags.UseManifoldReduction) != 0;
+	public bool GetUseManifoldReductionWithBody(Body body2) => ((Volatile.Read(ref _flags) & Volatile.Read(ref body2._flags)) & (byte)Flags.UseManifoldReduction) != 0;
 
 	/// <summary>Set to indicate that the gyroscopic force should be applied to this body (aka Dzhanibekov effect, see https://en.wikipedia.org/wiki/Tennis_racket_theorem)</summary>
 	public void SetApplyGyroscopicForce(bool apply)
@@ -120,16 +120,16 @@ public class Body : IDisposable
 		JPH.Assert(IsRigidBody());
 		if (apply)
 		{
-			PortAtomic.Or(ref _flags, (uint8)Flags.ApplyGyroscopicForce);
+			PortAtomic.Or(ref _flags, (byte)Flags.ApplyGyroscopicForce);
 		}
 		else
 		{
-			PortAtomic.And(ref _flags, unchecked((uint8)~(uint8)Flags.ApplyGyroscopicForce));
+			PortAtomic.And(ref _flags, unchecked((byte)~(byte)Flags.ApplyGyroscopicForce));
 		}
 	}
 
 	/// <summary>Check if the gyroscopic force is being applied for this body</summary>
-	public bool GetApplyGyroscopicForce() => (Volatile.Read(ref _flags) & (uint8)Flags.ApplyGyroscopicForce) != 0;
+	public bool GetApplyGyroscopicForce() => (Volatile.Read(ref _flags) & (byte)Flags.ApplyGyroscopicForce) != 0;
 
 	/// <summary>Set to indicate that extra effort should be made to try to remove ghost contacts (collisions with internal edges of a mesh). This is more expensive but makes bodies move smoother over a mesh with convex edges.</summary>
 	public void SetEnhancedInternalEdgeRemoval(bool apply)
@@ -137,20 +137,20 @@ public class Body : IDisposable
 		JPH.Assert(IsRigidBody());
 		if (apply)
 		{
-			PortAtomic.Or(ref _flags, (uint8)Flags.EnhancedInternalEdgeRemoval);
+			PortAtomic.Or(ref _flags, (byte)Flags.EnhancedInternalEdgeRemoval);
 		}
 		else
 		{
-			PortAtomic.And(ref _flags, unchecked((uint8)~(uint8)Flags.EnhancedInternalEdgeRemoval));
+			PortAtomic.And(ref _flags, unchecked((byte)~(byte)Flags.EnhancedInternalEdgeRemoval));
 		}
 	}
 
 	/// <summary>Check if enhanced internal edge removal is turned on</summary>
-	public bool GetEnhancedInternalEdgeRemoval() => (Volatile.Read(ref _flags) & (uint8)Flags.EnhancedInternalEdgeRemoval) != 0;
+	public bool GetEnhancedInternalEdgeRemoval() => (Volatile.Read(ref _flags) & (byte)Flags.EnhancedInternalEdgeRemoval) != 0;
 
 	/// <summary>Checks if the combination of this body and inBody2 should use enhanced internal edge removal</summary>
 	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)] // Perf: called per body pair
-	public bool GetEnhancedInternalEdgeRemovalWithBody(Body body2) => ((Volatile.Read(ref _flags) | Volatile.Read(ref body2._flags)) & (uint8)Flags.EnhancedInternalEdgeRemoval) != 0;
+	public bool GetEnhancedInternalEdgeRemovalWithBody(Body body2) => ((Volatile.Read(ref _flags) | Volatile.Read(ref body2._flags)) & (byte)Flags.EnhancedInternalEdgeRemoval) != 0;
 
 	/// <summary>Get the bodies motion type.</summary>
 	public MotionType GetMotionType() => _motionType;
@@ -247,7 +247,7 @@ public class Body : IDisposable
 	/// Note that it is illegal to set a non-zero linear velocity on a sleeping body without waking it up afterwards.
 	/// If you want the body to wake up when it is sleeping, use BodyInterface::SetLinearVelocity instead.
 	/// </summary>
-	public void SetLinearVelocity(Vec3Arg linearVelocity)
+	public void SetLinearVelocity(Vec3 linearVelocity)
 	{
 		JPH.Assert(!IsStatic());
 		_motionProperties.SetLinearVelocity(linearVelocity);
@@ -258,7 +258,7 @@ public class Body : IDisposable
 	/// Note that it is illegal to set a non-zero linear velocity on a sleeping body without waking it up afterwards.
 	/// If you want the body to wake up when it is sleeping, use BodyInterface::SetLinearVelocity instead.
 	/// </summary>
-	public void SetLinearVelocityClamped(Vec3Arg linearVelocity)
+	public void SetLinearVelocityClamped(Vec3 linearVelocity)
 	{
 		JPH.Assert(!IsStatic());
 		_motionProperties.SetLinearVelocityClamped(linearVelocity);
@@ -272,7 +272,7 @@ public class Body : IDisposable
 	/// Note that it is illegal to set a non-zero angular velocity on a sleeping body without waking it up afterwards.
 	/// If you want the body to wake up when it is sleeping, use BodyInterface::SetAngularVelocity instead.
 	/// </summary>
-	public void SetAngularVelocity(Vec3Arg angularVelocity)
+	public void SetAngularVelocity(Vec3 angularVelocity)
 	{
 		JPH.Assert(!IsStatic());
 		_motionProperties.SetAngularVelocity(angularVelocity);
@@ -283,14 +283,14 @@ public class Body : IDisposable
 	/// Note that it is illegal to set a non-zero angular velocity on a sleeping body without waking it up afterwards.
 	/// If you want the body to wake up when it is sleeping, use BodyInterface::SetAngularVelocity instead.
 	/// </summary>
-	public void SetAngularVelocityClamped(Vec3Arg angularVelocity)
+	public void SetAngularVelocityClamped(Vec3 angularVelocity)
 	{
 		JPH.Assert(!IsStatic());
 		_motionProperties.SetAngularVelocityClamped(angularVelocity);
 	}
 
 	/// <summary>Velocity of point inPoint (in center of mass space, e.g. on the surface of the body) of the body (unit: m/s)</summary>
-	public Vec3 GetPointVelocityCOM(Vec3Arg pointRelativeToCOM) => !IsStatic() ? _motionProperties.GetPointVelocityCOM(pointRelativeToCOM) : Vec3.Zero();
+	public Vec3 GetPointVelocityCOM(Vec3 pointRelativeToCOM) => !IsStatic() ? _motionProperties.GetPointVelocityCOM(pointRelativeToCOM) : Vec3.Zero();
 
 	/// <summary>Velocity of point inPoint (in world space, e.g. on the surface of the body) of the body (unit: m/s)</summary>
 	public Vec3 GetPointVelocity(RVec3Arg point)
@@ -305,7 +305,7 @@ public class Body : IDisposable
 	/// Add force (unit: N) at center of mass for the next time step, will be reset after the next call to PhysicsSystem::Update.
 	/// If you want the body to wake up when it is sleeping, use BodyInterface::AddForce instead.
 	/// </summary>
-	public void AddForce(Vec3Arg force)
+	public void AddForce(Vec3 force)
 	{
 		JPH.Assert(IsDynamic());
 		(Vec3.LoadFloat3Unsafe(_motionProperties._force) + force).StoreFloat3(out _motionProperties._force);
@@ -315,7 +315,7 @@ public class Body : IDisposable
 	/// Add force (unit: N) at world space position inPosition for the next time step, will be reset after the next call to PhysicsSystem::Update.
 	/// If you want the body to wake up when it is sleeping, use BodyInterface::AddForce instead.
 	/// </summary>
-	public void AddForce(Vec3Arg force, RVec3Arg position)
+	public void AddForce(Vec3 force, RVec3Arg position)
 	{
 		AddForce(force);
 		AddTorque(((Vec3)(position - _position)).Cross(force));
@@ -325,7 +325,7 @@ public class Body : IDisposable
 	/// Add torque (unit: N m) for the next time step, will be reset after the next call to PhysicsSystem::Update.
 	/// If you want the body to wake up when it is sleeping, use BodyInterface::AddTorque instead.
 	/// </summary>
-	public void AddTorque(Vec3Arg torque)
+	public void AddTorque(Vec3 torque)
 	{
 		JPH.Assert(IsDynamic());
 		(Vec3.LoadFloat3Unsafe(_motionProperties._torque) + torque).StoreFloat3(out _motionProperties._torque);
@@ -381,7 +381,7 @@ public class Body : IDisposable
 	/// Add impulse to center of mass (unit: kg m/s).
 	/// If you want the body to wake up when it is sleeping, use BodyInterface::AddImpulse instead.
 	/// </summary>
-	public void AddImpulse(Vec3Arg impulse)
+	public void AddImpulse(Vec3 impulse)
 	{
 		JPH.Assert(IsDynamic());
 
@@ -392,7 +392,7 @@ public class Body : IDisposable
 	/// Add impulse to point in world space (unit: kg m/s).
 	/// If you want the body to wake up when it is sleeping, use BodyInterface::AddImpulse instead.
 	/// </summary>
-	public void AddImpulse(Vec3Arg impulse, RVec3Arg position)
+	public void AddImpulse(Vec3 impulse, RVec3Arg position)
 	{
 		JPH.Assert(IsDynamic());
 
@@ -405,7 +405,7 @@ public class Body : IDisposable
 	/// Add angular impulse in world space (unit: N m s).
 	/// If you want the body to wake up when it is sleeping, use BodyInterface::AddAngularImpulse instead.
 	/// </summary>
-	public void AddAngularImpulse(Vec3Arg angularImpulse)
+	public void AddAngularImpulse(Vec3 angularImpulse)
 	{
 		JPH.Assert(IsDynamic());
 
@@ -417,7 +417,7 @@ public class Body : IDisposable
 	/// Note that it is illegal to provide a new position/orientation on a sleeping body without waking it up afterwards.
 	/// If you want the body to wake up when it is sleeping, use BodyInterface::MoveKinematic instead.
 	/// </summary>
-	public void MoveKinematic(RVec3Arg targetPosition, QuatArg targetRotation, float deltaTime)
+	public void MoveKinematic(RVec3Arg targetPosition, Quat targetRotation, float deltaTime)
 	{
 		JPH.Assert(IsRigidBody()); // Only valid for rigid bodies
 		JPH.Assert(!IsStatic());
@@ -443,7 +443,7 @@ public class Body : IDisposable
 	/// @param outSubmergedVolume On return this contains the submerged volume of the shape
 	/// @param outRelativeCenterOfBuoyancy On return this contains the center of mass of the submerged volume relative to the center of mass of the body
 	/// </summary>
-	public void GetSubmergedVolume(RVec3Arg surfacePosition, Vec3Arg surfaceNormal, out float totalVolume, out float submergedVolume, out Vec3 relativeCenterOfBuoyancy)
+	public void GetSubmergedVolume(RVec3Arg surfacePosition, Vec3 surfaceNormal, out float totalVolume, out float submergedVolume, out Vec3 relativeCenterOfBuoyancy)
 	{
 		// For GetSubmergedVolume we transform the surface relative to the body position for increased precision
 		Mat44 rotation = Mat44.Rotation(_rotation);
@@ -470,7 +470,7 @@ public class Body : IDisposable
 	/// @param inDeltaTime Delta time of the next simulation step (in s)
 	/// @return true if an impulse was applied, false if the body was not in the fluid
 	/// </summary>
-	public bool ApplyBuoyancyImpulse(RVec3Arg surfacePosition, Vec3Arg surfaceNormal, float buoyancy, float linearDrag, float angularDrag, Vec3Arg fluidVelocity, Vec3Arg gravity, float deltaTime)
+	public bool ApplyBuoyancyImpulse(RVec3Arg surfacePosition, Vec3 surfaceNormal, float buoyancy, float linearDrag, float angularDrag, Vec3 fluidVelocity, Vec3 gravity, float deltaTime)
 	{
 		float totalVolume, submergedVolume;
 		Vec3 relativeCenterOfBuoyancy;
@@ -493,7 +493,7 @@ public class Body : IDisposable
 	/// @param inDeltaTime Delta time of the next simulation step (in s)
 	/// @return true if an impulse was applied, false if the body was not in the fluid
 	/// </summary>
-	public bool ApplyBuoyancyImpulse(float totalVolume, float submergedVolume, Vec3Arg relativeCenterOfBuoyancy, float buoyancy, float linearDrag, float angularDrag, Vec3Arg fluidVelocity, Vec3Arg gravity, float deltaTime)
+	public bool ApplyBuoyancyImpulse(float totalVolume, float submergedVolume, Vec3 relativeCenterOfBuoyancy, float buoyancy, float linearDrag, float angularDrag, Vec3 fluidVelocity, Vec3 gravity, float deltaTime)
 	{
 		JPH.Assert(IsRigidBody()); // Only implemented for rigid bodies currently
 
@@ -583,10 +583,10 @@ public class Body : IDisposable
 	}
 
 	/// <summary>Check if this body has been added to the physics system</summary>
-	public bool IsInBroadPhase() => (Volatile.Read(ref _flags) & (uint8)Flags.IsInBroadPhase) != 0;
+	public bool IsInBroadPhase() => (Volatile.Read(ref _flags) & (byte)Flags.IsInBroadPhase) != 0;
 
 	/// <summary>Check if this body has been changed in such a way that the collision cache should be considered invalid for any body interacting with this body</summary>
-	public bool IsCollisionCacheInvalid() => (Volatile.Read(ref _flags) & (uint8)Flags.InvalidateContactCache) != 0;
+	public bool IsCollisionCacheInvalid() => (Volatile.Read(ref _flags) & (byte)Flags.InvalidateContactCache) != 0;
 
 	/// <summary>Get the shape of this body</summary>
 	public Shape GetShape() => _shape;
@@ -701,10 +701,10 @@ public class Body : IDisposable
 	// The const overload above has the same C# signature as the non-const one and is not declared.
 
 	/// <summary>Access to the user data, can be used for anything by the application</summary>
-	public uint64 GetUserData() => _userData;
+	public ulong GetUserData() => _userData;
 
 	/// <summary>Access to the user data, can be used for anything by the application</summary>
-	public void SetUserData(uint64 userData) => _userData = userData;
+	public void SetUserData(ulong userData) => _userData = userData;
 
 	/// <summary>Get surface normal of a particular sub shape and its world space surface position on this body</summary>
 	public Vec3 GetWorldSpaceSurfaceNormal(in SubShapeID subShapeID, RVec3Arg position)
@@ -926,7 +926,7 @@ public class Body : IDisposable
 			return false;
 
 		// Check that body 1 is active
-		uint32 body1IndexInActiveBodies = body1.GetIndexInActiveBodiesInternal();
+		uint body1IndexInActiveBodies = body1.GetIndexInActiveBodiesInternal();
 		JPH.Assert(!body1.IsStatic() && body1IndexInActiveBodies != Body.InactiveIndex, "This function assumes that Body 1 is active");
 
 		// If the pair A, B collides we need to ensure that the pair B, A does not collide or else we will handle the collision twice.
@@ -961,7 +961,7 @@ public class Body : IDisposable
 	}
 
 	/// <summary>Update position using an Euler step (used during position integrate &amp; constraint solving)</summary>
-	public void AddPositionStep(Vec3Arg linearVelocityTimesDeltaTime)
+	public void AddPositionStep(Vec3 linearVelocityTimesDeltaTime)
 	{
 		JPH.Assert(IsRigidBody());
 #if JPH_ENABLE_ASSERTS
@@ -972,7 +972,7 @@ public class Body : IDisposable
 	}
 
 	/// <summary>Update position using an Euler step (used during position integrate &amp; constraint solving)</summary>
-	public void SubPositionStep(Vec3Arg linearVelocityTimesDeltaTime)
+	public void SubPositionStep(Vec3 linearVelocityTimesDeltaTime)
 	{
 		JPH.Assert(IsRigidBody());
 #if JPH_ENABLE_ASSERTS
@@ -983,7 +983,7 @@ public class Body : IDisposable
 	}
 
 	/// <summary>Update rotation using an Euler step (used during position integrate &amp; constraint solving)</summary>
-	public void AddRotationStep(Vec3Arg angularVelocityTimesDeltaTime)
+	public void AddRotationStep(Vec3 angularVelocityTimesDeltaTime)
 	{
 		JPH.Assert(IsRigidBody());
 #if JPH_ENABLE_ASSERTS
@@ -1005,7 +1005,7 @@ public class Body : IDisposable
 	}
 
 	/// <summary>Update rotation using an Euler step (used during position integrate &amp; constraint solving)</summary>
-	public void SubRotationStep(Vec3Arg angularVelocityTimesDeltaTime)
+	public void SubRotationStep(Vec3 angularVelocityTimesDeltaTime)
 	{
 		JPH.Assert(IsRigidBody());
 #if JPH_ENABLE_ASSERTS
@@ -1024,7 +1024,7 @@ public class Body : IDisposable
 	/// <summary>Same as AddRotationStep, forced inline with the sine and cosine inline</summary>
 	// Port: used by the constraint parts, whose callers are small; the contact constraint callers keep the out of line AddRotationStep.
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void AddRotationStepInlined(Vec3Arg angularVelocityTimesDeltaTime)
+	public void AddRotationStepInlined(Vec3 angularVelocityTimesDeltaTime)
 	{
 		JPH.Assert(IsRigidBody());
 #if JPH_ENABLE_ASSERTS
@@ -1049,7 +1049,7 @@ public class Body : IDisposable
 	/// <summary>Same as SubRotationStep, forced inline with the sine and cosine inline</summary>
 	// Port: used by the constraint parts, whose callers are small; the contact constraint callers keep the out of line AddRotationStep.
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SubRotationStepInlined(Vec3Arg angularVelocityTimesDeltaTime)
+	public void SubRotationStepInlined(Vec3 angularVelocityTimesDeltaTime)
 	{
 		JPH.Assert(IsRigidBody());
 #if JPH_ENABLE_ASSERTS
@@ -1083,25 +1083,25 @@ public class Body : IDisposable
 	{
 		if (inBroadPhase)
 		{
-			PortAtomic.Or(ref _flags, (uint8)Flags.IsInBroadPhase);
+			PortAtomic.Or(ref _flags, (byte)Flags.IsInBroadPhase);
 		}
 		else
 		{
-			PortAtomic.And(ref _flags, unchecked((uint8)~(uint8)Flags.IsInBroadPhase));
+			PortAtomic.And(ref _flags, unchecked((byte)~(byte)Flags.IsInBroadPhase));
 		}
 	}
 
 	/// <summary>Invalidate the contact cache (should only be called by the BodyManager), will be reset the next simulation step. Returns true if the contact cache was still valid.</summary>
-	public bool InvalidateContactCacheInternal() => (PortAtomic.Or(ref _flags, (uint8)Flags.InvalidateContactCache) & (uint8)Flags.InvalidateContactCache) == 0;
+	public bool InvalidateContactCacheInternal() => (PortAtomic.Or(ref _flags, (byte)Flags.InvalidateContactCache) & (byte)Flags.InvalidateContactCache) == 0;
 
 	/// <summary>Reset the collision cache invalid flag (should only be called by the BodyManager).</summary>
 	public void ValidateContactCacheInternal()
 	{
 #if JPH_ENABLE_ASSERTS
-		uint8 oldVal = PortAtomic.And(ref _flags, unchecked((uint8)~(uint8)Flags.InvalidateContactCache));
-		JPH.Assert((oldVal & (uint8)Flags.InvalidateContactCache) != 0);
+		byte oldVal = PortAtomic.And(ref _flags, unchecked((byte)~(byte)Flags.InvalidateContactCache));
+		JPH.Assert((oldVal & (byte)Flags.InvalidateContactCache) != 0);
 #else
-		PortAtomic.And(ref _flags, unchecked((uint8)~(uint8)Flags.InvalidateContactCache));
+		PortAtomic.And(ref _flags, unchecked((byte)~(byte)Flags.InvalidateContactCache));
 #endif
 	}
 
@@ -1109,7 +1109,7 @@ public class Body : IDisposable
 	public void CalculateWorldSpaceBoundsInternal() => _bounds = _shape.GetWorldSpaceBounds(GetCenterOfMassTransform(), Vec3.One());
 
 	/// <summary>Function to update body's position (should only be called by the BodyInterface since it also requires updating the broadphase)</summary>
-	public void SetPositionAndRotationInternal(RVec3Arg position, QuatArg rotation, bool resetSleepTimer = true)
+	public void SetPositionAndRotationInternal(RVec3Arg position, Quat rotation, bool resetSleepTimer = true)
 	{
 #if JPH_ENABLE_ASSERTS
 		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.Access.ReadWrite));
@@ -1131,7 +1131,7 @@ public class Body : IDisposable
 	/// @param inPreviousCenterOfMass Center of mass of the shape before the alterations
 	/// @param inUpdateMassProperties When true, the mass and inertia tensor is recalculated
 	/// </summary>
-	public void UpdateCenterOfMassInternal(Vec3Arg previousCenterOfMass, bool updateMassProperties)
+	public void UpdateCenterOfMassInternal(Vec3 previousCenterOfMass, bool updateMassProperties)
 	{
 		// Update center of mass position so the world position for this body stays the same
 		_position += _rotation * (_shape.GetCenterOfMass() - previousCenterOfMass);
@@ -1167,7 +1167,7 @@ public class Body : IDisposable
 	}
 
 	/// <summary>Access to the index in the BodyManager::mActiveBodies list</summary>
-	public uint32 GetIndexInActiveBodiesInternal() => _motionProperties != null ? _motionProperties.GetIndexInActiveBodiesInternal() : InactiveIndex;
+	public uint GetIndexInActiveBodiesInternal() => _motionProperties != null ? _motionProperties.GetIndexInActiveBodiesInternal() : InactiveIndex;
 
 	/// <summary>Update eligibility for sleeping</summary>
 	public CanSleep UpdateSleepStateInternal(float deltaTime, float maxMovement, float timeBeforeSleep)
@@ -1252,7 +1252,7 @@ public class Body : IDisposable
 	// @}
 
 	/// <summary>Constant indicating that body is not active</summary>
-	public const uint32 InactiveIndex = MotionProperties.InactiveIndex;
+	public const uint InactiveIndex = MotionProperties.InactiveIndex;
 
 	// Bodies must be created through BodyInterface::CreateBody
 	public Body() { } // = default
@@ -1331,7 +1331,7 @@ public class Body : IDisposable
 	}
 
 	/// <summary>Flags for the body (see EFlags)</summary>
-	internal enum Flags : uint8
+	internal enum Flags : byte
 	{
 		IsSensor = 1 << 0, // If this object is a sensor. A sensor will receive collision callbacks, but will not cause any collision responses and can be used as a trigger volume.
 		CollideKinematicVsNonDynamic = 1 << 1, // If kinematic objects can generate contact points against other kinematic or static objects.
@@ -1350,7 +1350,7 @@ public class Body : IDisposable
 	// 8 byte aligned
 	internal Shape _shape; // Shape representing the volume of this body
 	internal MotionProperties? _motionProperties = null; // If this is a keyframed or dynamic object, this object holds all information about the movement
-	internal uint64 _userData = 0; // User data, can be used for anything by the application
+	internal ulong _userData = 0; // User data, can be used for anything by the application
 	internal CollisionGroup _collisionGroup; // The collision group this body belongs to (determines if two objects can collide)
 
 	// 4 byte aligned
@@ -1365,7 +1365,7 @@ public class Body : IDisposable
 	internal BodyType _bodyType; // Type of body (rigid or soft)
 	internal BroadPhaseLayer _broadPhaseLayer; // The broad phase layer this body belongs to
 	internal MotionType _motionType; // Type of motion (static, dynamic or kinematic)
-	internal uint8 _flags = 0; // See EFlags for possible flags
+	internal byte _flags = 0; // See EFlags for possible flags
 
 	// 122 bytes up to here (64-bit mode, single precision, 16-bit ObjectLayer)
 }

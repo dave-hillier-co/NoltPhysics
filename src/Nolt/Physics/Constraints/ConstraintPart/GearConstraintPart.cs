@@ -71,7 +71,7 @@ public struct GearConstraintPart
 	/// @param inWorldSpaceHingeAxis2 The axis around which body 2 rotates
 	/// @param inRatio The ratio between rotation and translation
 	/// </summary>
-	public void CalculateConstraintProperties(Body body1, Vec3Arg worldSpaceHingeAxis1, Body body2, Vec3Arg worldSpaceHingeAxis2, float ratio)
+	public void CalculateConstraintProperties(Body body1, Vec3 worldSpaceHingeAxis1, Body body2, Vec3 worldSpaceHingeAxis2, float ratio)
 	{
 		JPH.Assert(worldSpaceHingeAxis1.IsNormalized(1.0e-4f));
 		JPH.Assert(worldSpaceHingeAxis2.IsNormalized(1.0e-4f));
@@ -124,7 +124,7 @@ public struct GearConstraintPart
 	/// @param inWorldSpaceHingeAxis2 The axis around which body 2 rotates
 	/// @param inRatio The ratio between rotation and translation
 	/// </summary>
-	public bool SolveVelocityConstraint(Body body1, Vec3Arg worldSpaceHingeAxis1, Body body2, Vec3Arg worldSpaceHingeAxis2, float ratio)
+	public bool SolveVelocityConstraint(Body body1, Vec3 worldSpaceHingeAxis1, Body body2, Vec3 worldSpaceHingeAxis2, float ratio)
 	{
 		// Lagrange multiplier is:
 		//

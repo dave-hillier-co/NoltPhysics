@@ -18,7 +18,7 @@ public static partial class JPH
 		public Shape mShape;
 		public SubShapeIDCreator mSubShapeIDCreator;
 
-		public CollideShapeVsShapePerLeaf_LeafShape(in AABox bounds, Mat44Arg centerOfMassTransform, Vec3Arg scale, Shape shape, in SubShapeIDCreator subShapeIDCreator)
+		public CollideShapeVsShapePerLeaf_LeafShape(in AABox bounds, Mat44 centerOfMassTransform, Vec3 scale, Shape shape, in SubShapeIDCreator subShapeIDCreator)
 		{
 			mBounds = bounds;
 			mCenterOfMassTransform = centerOfMassTransform;
@@ -58,7 +58,7 @@ public static partial class JPH
 	/// @param inShapeFilter allows selectively disabling collisions between pairs of (sub) shapes.
 	/// @tparam LeafCollector The type of the collector that will be used to collect hits between leaf pairs. Must be either AnyHitCollisionCollector&lt;CollideShapeCollector&gt; to get any hit (cheapest) or ClosestHitCollisionCollector&lt;CollideShapeCollector&gt; to get the deepest hit (more expensive).
 	/// </summary>
-	public static void CollideShapeVsShapePerLeaf<LeafCollector>(Shape shape1, Shape shape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter shapeFilter = null) where LeafCollector : CollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape>, new()
+	public static void CollideShapeVsShapePerLeaf<LeafCollector>(Shape shape1, Shape shape2, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter shapeFilter = null) where LeafCollector : CollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape>, new()
 	{
 		shapeFilter ??= new ShapeFilter();
 

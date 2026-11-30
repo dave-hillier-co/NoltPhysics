@@ -13,7 +13,7 @@ public abstract class PerformanceTestScene
 	public abstract string GetName();
 
 	// Get the number of MB that the temp allocator should preallocate
-	public virtual size_t GetTempAllocatorSizeMB() => 32;
+	public virtual nuint GetTempAllocatorSizeMB() => 32;
 
 	// Get the max number of bodies to support in the physics system
 	public virtual uint GetMaxBodies() => 10240;
@@ -34,7 +34,7 @@ public abstract class PerformanceTestScene
 	public virtual void UpdateTest(PhysicsSystem physicsSystem, TempAllocator tempAllocator, float deltaTime) { }
 
 	// Update the hash with the state of the scene
-	public virtual void UpdateHash(ref uint64 hash) { }
+	public virtual void UpdateHash(ref ulong hash) { }
 
 	// Stop a test and remove objects from inPhysicsSystem
 	public virtual void StopTest(PhysicsSystem physicsSystem) { }

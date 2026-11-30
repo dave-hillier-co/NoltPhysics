@@ -8,5 +8,5 @@ namespace Nolt;
 [InlineArray(JPH_CACHE_LINE_SIZE)]
 public struct CacheLineBytes
 {
-	private uint8 _element0;
+	private byte _element0;
 }

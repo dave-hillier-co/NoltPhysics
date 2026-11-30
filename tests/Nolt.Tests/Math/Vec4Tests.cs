@@ -126,22 +126,22 @@ public class Vec4Tests
 		CHECK(v2.ReduceSum() == -5 + 2 - 7 + 4);
 #if JPH_CROSS_PLATFORM_DETERMINISTIC
 		// Test handling of -0.0f
-		CHECK(BitCast<uint32, float>(new Vec4(-0.0f, -0.0f, -0.0f, -0.0f).ReduceSum()) == 0x80000000u);
-		CHECK(BitCast<uint32, float>(new Vec4(-0.0f, -0.0f, -0.0f, 0.0f).ReduceSum()) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(-0.0f, -0.0f, 0.0f, -0.0f).ReduceSum()) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(-0.0f, -0.0f, 0.0f, 0.0f).ReduceSum()) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(-0.0f, 0.0f, -0.0f, -0.0f).ReduceSum()) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(-0.0f, 0.0f, -0.0f, 0.0f).ReduceSum()) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(-0.0f, 0.0f, 0.0f, -0.0f).ReduceSum()) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(-0.0f, 0.0f, 0.0f, 0.0f).ReduceSum()) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(0.0f, -0.0f, -0.0f, -0.0f).ReduceSum()) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(0.0f, -0.0f, -0.0f, 0.0f).ReduceSum()) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(0.0f, -0.0f, 0.0f, -0.0f).ReduceSum()) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(0.0f, -0.0f, 0.0f, 0.0f).ReduceSum()) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(0.0f, 0.0f, -0.0f, -0.0f).ReduceSum()) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(0.0f, 0.0f, -0.0f, 0.0f).ReduceSum()) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(0.0f, 0.0f, 0.0f, -0.0f).ReduceSum()) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(0.0f, 0.0f, 0.0f, 0.0f).ReduceSum()) == 0);
+		CHECK(BitCast<uint, float>(new Vec4(-0.0f, -0.0f, -0.0f, -0.0f).ReduceSum()) == 0x80000000u);
+		CHECK(BitCast<uint, float>(new Vec4(-0.0f, -0.0f, -0.0f, 0.0f).ReduceSum()) == 0);
+		CHECK(BitCast<uint, float>(new Vec4(-0.0f, -0.0f, 0.0f, -0.0f).ReduceSum()) == 0);
+		CHECK(BitCast<uint, float>(new Vec4(-0.0f, -0.0f, 0.0f, 0.0f).ReduceSum()) == 0);
+		CHECK(BitCast<uint, float>(new Vec4(-0.0f, 0.0f, -0.0f, -0.0f).ReduceSum()) == 0);
+		CHECK(BitCast<uint, float>(new Vec4(-0.0f, 0.0f, -0.0f, 0.0f).ReduceSum()) == 0);
+		CHECK(BitCast<uint, float>(new Vec4(-0.0f, 0.0f, 0.0f, -0.0f).ReduceSum()) == 0);
+		CHECK(BitCast<uint, float>(new Vec4(-0.0f, 0.0f, 0.0f, 0.0f).ReduceSum()) == 0);
+		CHECK(BitCast<uint, float>(new Vec4(0.0f, -0.0f, -0.0f, -0.0f).ReduceSum()) == 0);
+		CHECK(BitCast<uint, float>(new Vec4(0.0f, -0.0f, -0.0f, 0.0f).ReduceSum()) == 0);
+		CHECK(BitCast<uint, float>(new Vec4(0.0f, -0.0f, 0.0f, -0.0f).ReduceSum()) == 0);
+		CHECK(BitCast<uint, float>(new Vec4(0.0f, -0.0f, 0.0f, 0.0f).ReduceSum()) == 0);
+		CHECK(BitCast<uint, float>(new Vec4(0.0f, 0.0f, -0.0f, -0.0f).ReduceSum()) == 0);
+		CHECK(BitCast<uint, float>(new Vec4(0.0f, 0.0f, -0.0f, 0.0f).ReduceSum()) == 0);
+		CHECK(BitCast<uint, float>(new Vec4(0.0f, 0.0f, 0.0f, -0.0f).ReduceSum()) == 0);
+		CHECK(BitCast<uint, float>(new Vec4(0.0f, 0.0f, 0.0f, 0.0f).ReduceSum()) == 0);
 #endif
 	}
 
@@ -533,22 +533,22 @@ public class Vec4Tests
 		CHECK(new Vec4(1, 2, 3, 4).DotV(new Vec4(5, 6, 7, 8)) == Vec4.Replicate(1 * 5 + 2 * 6 + 3 * 7 + 4 * 8));
 #if JPH_CROSS_PLATFORM_DETERMINISTIC
 		// Test handling of -0.0f
-		CHECK(BitCast<uint32, float>(new Vec4(-0.0f, -0.0f, -0.0f, -0.0f).Dot(Vec4.Replicate(1.0f))) == 0x80000000u);
-		CHECK(BitCast<uint32, float>(new Vec4(-0.0f, -0.0f, -0.0f, 0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(-0.0f, -0.0f, 0.0f, -0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(-0.0f, -0.0f, 0.0f, 0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(-0.0f, 0.0f, -0.0f, -0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(-0.0f, 0.0f, -0.0f, 0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(-0.0f, 0.0f, 0.0f, -0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(-0.0f, 0.0f, 0.0f, 0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(0.0f, -0.0f, -0.0f, -0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(0.0f, -0.0f, -0.0f, 0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(0.0f, -0.0f, 0.0f, -0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(0.0f, -0.0f, 0.0f, 0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(0.0f, 0.0f, -0.0f, -0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(0.0f, 0.0f, -0.0f, 0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(0.0f, 0.0f, 0.0f, -0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec4(0.0f, 0.0f, 0.0f, 0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint, float>(new Vec4(-0.0f, -0.0f, -0.0f, -0.0f).Dot(Vec4.Replicate(1.0f))) == 0x80000000u);
+		CHECK(BitCast<uint, float>(new Vec4(-0.0f, -0.0f, -0.0f, 0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint, float>(new Vec4(-0.0f, -0.0f, 0.0f, -0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint, float>(new Vec4(-0.0f, -0.0f, 0.0f, 0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint, float>(new Vec4(-0.0f, 0.0f, -0.0f, -0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint, float>(new Vec4(-0.0f, 0.0f, -0.0f, 0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint, float>(new Vec4(-0.0f, 0.0f, 0.0f, -0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint, float>(new Vec4(-0.0f, 0.0f, 0.0f, 0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint, float>(new Vec4(0.0f, -0.0f, -0.0f, -0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint, float>(new Vec4(0.0f, -0.0f, -0.0f, 0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint, float>(new Vec4(0.0f, -0.0f, 0.0f, -0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint, float>(new Vec4(0.0f, -0.0f, 0.0f, 0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint, float>(new Vec4(0.0f, 0.0f, -0.0f, -0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint, float>(new Vec4(0.0f, 0.0f, -0.0f, 0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint, float>(new Vec4(0.0f, 0.0f, 0.0f, -0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint, float>(new Vec4(0.0f, 0.0f, 0.0f, 0.0f).Dot(Vec4.Replicate(1.0f))) == 0);
 #endif
 	}
 
@@ -578,12 +578,12 @@ public class Vec4Tests
 	{
 		CHECK(new Vec4(1.2345f, -6.7891f, 0, 1).GetSign() == new Vec4(1, -1, 1, 1));
 		CHECK(new Vec4(0, 2.3456f, -7.8912f, -1).GetSign() == new Vec4(1, 1, -1, -1));
-		uint32 negZeroU32 = 0x80000000u; // -0.0f
-		float negZero = BitCast<float, uint32>(negZeroU32);
+		uint negZeroU32 = 0x80000000u; // -0.0f
+		float negZero = BitCast<float, uint>(negZeroU32);
 		CHECK(new Vec4(negZero, 0.0f, negZero, 0.0f).GetSign() == new Vec4(-1, 1, -1, 1));
 		CHECK(new Vec4(1.0f, -1.0f, 1.0f, -1.0f).GetSign() == new Vec4(1, -1, 1, -1));
-		uint32 posZeroU32 = 0x00000001u; // FLT_TRUE_MIN
-		float denormal = BitCast<float, uint32>(posZeroU32);
+		uint posZeroU32 = 0x00000001u; // FLT_TRUE_MIN
+		float denormal = BitCast<float, uint>(posZeroU32);
 		CHECK(new Vec4(denormal, -denormal, denormal, -denormal).GetSign() == new Vec4(1, -1, 1, -1));
 		CHECK(new Vec4(float.PositiveInfinity, -float.PositiveInfinity, float.PositiveInfinity, -float.PositiveInfinity).GetSign() == new Vec4(1, -1, 1, -1));
 	}
@@ -618,7 +618,7 @@ public class Vec4Tests
 								{
 									Vec4 v1 = new((float)i, (float)j, (float)k, (float)l);
 									Vec4 v2 = v1;
-									UVec4 idx1 = new((uint32)(i + 4), (uint32)(j + 4), (uint32)(k + 4), (uint32)(l + 4));
+									UVec4 idx1 = new((uint)(i + 4), (uint)(j + 4), (uint)(k + 4), (uint)(l + 4));
 									UVec4 idx2 = idx1;
 									Vec4.Sort4(ref v1, ref idx1);
 									Vec4.Sort4Reverse(ref v2, ref idx2);
@@ -626,8 +626,8 @@ public class Vec4Tests
 									{
 										CHECK(v1[(uint)m] == (float)m);
 										CHECK(v2[(uint)m] == (float)(3 - m));
-										CHECK(idx1[(uint)m] == (uint32)(m + 4));
-										CHECK(idx2[(uint)m] == (uint32)(3 - m + 4));
+										CHECK(idx1[(uint)m] == (uint)(m + 4));
+										CHECK(idx2[(uint)m] == (uint)(3 - m + 4));
 									}
 								}
 	}
@@ -865,7 +865,7 @@ public class Vec4Tests
 		{
 			var scale = new UniformRealDistribution<float>(-1.0f, 1.0f);
 			Vec4 v = new Vec4(scale.Invoke(random), scale.Invoke(random), scale.Invoke(random), scale.Invoke(random)).Normalized();
-			uint32 compressed = v.CompressUnitVector();
+			uint compressed = v.CompressUnitVector();
 			Vec4 decompressed = Vec4.DecompressUnitVector(compressed);
 			float diff = (decompressed - v).Length();
 			CHECK(diff < 5.0e-3f);

@@ -13,7 +13,7 @@ public class HalfFloatTests
 		if (false || AdvSimd.IsSupported)
 		{
 			// Check all half float values, 4 at a time, skip NaN's and INF
-			for (uint32 v = 0; v < 0x7c00; v += 2)
+			for (uint v = 0; v < 0x7c00; v += 2)
 			{
 				// Test value, next value and negative variants of both
 				UVec4 halfFloat = new(v | ((v + 1) << 16), (v | 0x8000) | (((v + 1) | 0x8000) << 16), 0, 0);
@@ -31,9 +31,9 @@ public class HalfFloatTests
 	}
 
 	// Helper function to compare the intrinsics version with the fallback version
-	private static void CheckFloatToHalfFloat(uint32 value, uint32 sign)
+	private static void CheckFloatToHalfFloat(uint value, uint sign)
 	{
-		float fvalue = BitCast<float, uint32>(value + sign * 0x80000000U);
+		float fvalue = BitCast<float, uint>(value + sign * 0x80000000U);
 
 		HalfFloat hf1 = HalfFloatConversion.FromFloat(fvalue, HalfFloatConversion.ROUND_TO_NEAREST);
 		HalfFloat hf2 = HalfFloatConversion.FromFloatFallback(fvalue, HalfFloatConversion.ROUND_TO_NEAREST);
@@ -60,14 +60,14 @@ public class HalfFloatTests
 		// JPH_USE_F16C is false, JPH_USE_NEON is AdvSimd.IsSupported
 		if (false || AdvSimd.IsSupported)
 		{
-			for (uint32 sign = 0; sign < 2; ++sign)
+			for (uint sign = 0; sign < 2; ++sign)
 			{
 				// Zero and smallest possible float
-				for (uint32 value = 0; value < 2; value++)
+				for (uint value = 0; value < 2; value++)
 					CheckFloatToHalfFloat(value, sign);
 
 				// Floats that are large enough to become a denormalized half float, incrementing by smallest increment that can make a difference
-				for (uint32 value = (uint32)((HalfFloatConversion.FLOAT_EXPONENT_BIAS - HalfFloatConversion.HALF_FLT_EXPONENT_BIAS - HalfFloatConversion.HALF_FLT_MANTISSA_BITS) << HalfFloatConversion.FLOAT_EXPONENT_POS); value < HalfFloatConversion.FLOAT_EXPONENT_MASK << HalfFloatConversion.FLOAT_EXPONENT_POS; value += (uint32)(1 << (HalfFloatConversion.FLOAT_MANTISSA_BITS - HalfFloatConversion.HALF_FLT_MANTISSA_BITS - 2)))
+				for (uint value = (uint)((HalfFloatConversion.FLOAT_EXPONENT_BIAS - HalfFloatConversion.HALF_FLT_EXPONENT_BIAS - HalfFloatConversion.HALF_FLT_MANTISSA_BITS) << HalfFloatConversion.FLOAT_EXPONENT_POS); value < HalfFloatConversion.FLOAT_EXPONENT_MASK << HalfFloatConversion.FLOAT_EXPONENT_POS; value += (uint)(1 << (HalfFloatConversion.FLOAT_MANTISSA_BITS - HalfFloatConversion.HALF_FLT_MANTISSA_BITS - 2)))
 					CheckFloatToHalfFloat(value, sign);
 
 				// INF
@@ -85,11 +85,11 @@ public class HalfFloatTests
 		if (false || AdvSimd.IsSupported)
 		{
 			// Float -> half float
-			CHECK(HalfFloatConversion.FromFloatFallback(BitCast<float, uint32>(0x7f800000U), HalfFloatConversion.ROUND_TO_NEAREST) == HALF_FLT_INF);
-			CHECK(HalfFloatConversion.FromFloatFallback(BitCast<float, uint32>(0xff800000U), HalfFloatConversion.ROUND_TO_NEAREST) == HALF_FLT_INF_NEGATIVE);
+			CHECK(HalfFloatConversion.FromFloatFallback(BitCast<float, uint>(0x7f800000U), HalfFloatConversion.ROUND_TO_NEAREST) == HALF_FLT_INF);
+			CHECK(HalfFloatConversion.FromFloatFallback(BitCast<float, uint>(0xff800000U), HalfFloatConversion.ROUND_TO_NEAREST) == HALF_FLT_INF_NEGATIVE);
 
 			// Half float -> float
-			UVec4 halfFloat = new((uint32)HALF_FLT_INF | ((uint32)HALF_FLT_INF_NEGATIVE << 16), 0, 0, 0);
+			UVec4 halfFloat = new((uint)HALF_FLT_INF | ((uint)HALF_FLT_INF_NEGATIVE << 16), 0, 0, 0);
 			UVec4 flt = HalfFloatConversion.ToFloatFallback(halfFloat).ReinterpretAsInt();
 			CHECK(flt == new UVec4(0x7f800000U, 0xff800000U, 0, 0));
 		}
@@ -101,11 +101,11 @@ public class HalfFloatTests
 		if (false || AdvSimd.IsSupported)
 		{
 			// Float -> half float
-			CHECK(HalfFloatConversion.FromFloatFallback(BitCast<float, uint32>(0x7fc00000U), HalfFloatConversion.ROUND_TO_NEAREST) == HALF_FLT_NANQ);
-			CHECK(HalfFloatConversion.FromFloatFallback(BitCast<float, uint32>(0xffc00000U), HalfFloatConversion.ROUND_TO_NEAREST) == HALF_FLT_NANQ_NEGATIVE);
+			CHECK(HalfFloatConversion.FromFloatFallback(BitCast<float, uint>(0x7fc00000U), HalfFloatConversion.ROUND_TO_NEAREST) == HALF_FLT_NANQ);
+			CHECK(HalfFloatConversion.FromFloatFallback(BitCast<float, uint>(0xffc00000U), HalfFloatConversion.ROUND_TO_NEAREST) == HALF_FLT_NANQ_NEGATIVE);
 
 			// Half float -> float
-			UVec4 halfFloat = new((uint32)HALF_FLT_NANQ | ((uint32)HALF_FLT_NANQ_NEGATIVE << 16), 0, 0, 0);
+			UVec4 halfFloat = new((uint)HALF_FLT_NANQ | ((uint)HALF_FLT_NANQ_NEGATIVE << 16), 0, 0, 0);
 			UVec4 flt = HalfFloatConversion.ToFloatFallback(halfFloat).ReinterpretAsInt();
 			CHECK(flt == new UVec4(0x7fc00000U, 0xffc00000U, 0, 0));
 		}

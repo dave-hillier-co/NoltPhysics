@@ -25,7 +25,7 @@ public struct CastConvexVsTriangles
 	/// @param inSubShapeIDCreator1 Class that tracks the current sub shape ID for the casting shape
 	/// @param ioCollector The collector that receives the results.
 	/// </summary>
-	public CastConvexVsTriangles(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Vec3Arg scale, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, CastShapeCollector collector)
+	public CastConvexVsTriangles(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Vec3 scale, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, CastShapeCollector collector)
 	{
 		_shapeCast = shapeCast;
 		_shapeCastSettings = shapeCastSettings;
@@ -48,7 +48,7 @@ public struct CastConvexVsTriangles
 	/// @param inSubShapeID2 The sub shape ID for the triangle
 	/// </summary>
 	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: locals are not zeroed on entry (the source leaves them uninitialised); C# definite assignment guarantees each is written before it is read, and the method has no stackalloc
-	public void Cast(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 activeEdges, in SubShapeID subShapeID2)
+	public void Cast(Vec3 inV0, Vec3 inV1, Vec3 inV2, byte activeEdges, in SubShapeID subShapeID2)
 	{
 		// Scale triangle
 		Vec3 v0 = _scale * inV0;

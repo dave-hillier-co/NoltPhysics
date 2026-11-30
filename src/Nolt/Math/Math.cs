@@ -192,40 +192,40 @@ public static partial class JPH
 	/// <summary>
 	/// Align inV up to the next inAlignment bytes
 	/// </summary>
-	public static T AlignUp<T>(T v, uint64 alignment) where T : INumber<T>
+	public static T AlignUp<T>(T v, ulong alignment) where T : INumber<T>
 	{
 		JPH.Assert(IsPowerOf2(alignment));
-		return T.CreateTruncating((uint64.CreateTruncating(v) + alignment - 1) & ~(alignment - 1));
+		return T.CreateTruncating((ulong.CreateTruncating(v) + alignment - 1) & ~(alignment - 1));
 	}
 
 	/// <summary>
 	/// Check if inV is inAlignment aligned
 	/// </summary>
-	public static bool IsAligned<T>(T v, uint64 alignment) where T : INumber<T>
+	public static bool IsAligned<T>(T v, ulong alignment) where T : INumber<T>
 	{
 		JPH.Assert(IsPowerOf2(alignment));
-		return (uint64.CreateTruncating(v) & (alignment - 1)) == 0;
+		return (ulong.CreateTruncating(v) & (alignment - 1)) == 0;
 	}
 
 	/// <summary>
 	/// Compute number of trailing zero bits (how many low bits are zero)
 	/// </summary>
-	public static uint CountTrailingZeros(uint32 value) => (uint)BitOperations.TrailingZeroCount(value);
+	public static uint CountTrailingZeros(uint value) => (uint)BitOperations.TrailingZeroCount(value);
 
 	/// <summary>
 	/// Compute the number of leading zero bits (how many high bits are zero)
 	/// </summary>
-	public static uint CountLeadingZeros(uint32 value) => (uint)BitOperations.LeadingZeroCount(value);
+	public static uint CountLeadingZeros(uint value) => (uint)BitOperations.LeadingZeroCount(value);
 
 	/// <summary>
 	/// Count the number of 1 bits in a value
 	/// </summary>
-	public static uint CountBits(uint32 value) => (uint)BitOperations.PopCount(value);
+	public static uint CountBits(uint value) => (uint)BitOperations.PopCount(value);
 
 	/// <summary>
 	/// Get the next higher power of 2 of a value, or the value itself if the value is already a power of 2
 	/// </summary>
-	public static uint32 GetNextPowerOf2(uint32 value) => value <= 1 ? (uint32)1 : (uint32)1 << (int)(32 - CountLeadingZeros(value - 1));
+	public static uint GetNextPowerOf2(uint value) => value <= 1 ? (uint)1 : (uint)1 << (int)(32 - CountLeadingZeros(value - 1));
 
 	/// <summary>
 	/// Simple implementation of C++20 std::bit_cast

@@ -7,7 +7,7 @@ namespace Nolt;
 /// <summary>
 /// How the swing limit behaves
 /// </summary>
-public enum SwingType : uint8
+public enum SwingType : byte
 {
 	/// <summary>
 	/// Swing is limited by a cone shape, note that this cone starts to deform for larger swing angles. Cone limits only support limits that are symmetric around 0.
@@ -350,7 +350,7 @@ public struct SwingTwistConstraintPart
 	/// @param inConstraintRotation The current rotation of the constraint in constraint space
 	/// @param inConstraintToWorld Rotates from constraint space into world space
 	/// </summary>
-	public void CalculateConstraintProperties(Body body1, Body body2, QuatArg constraintRotation, QuatArg constraintToWorld)
+	public void CalculateConstraintProperties(Body body1, Body body2, Quat constraintRotation, Quat constraintToWorld)
 	{
 		// Decompose into swing and twist
 		Quat qSwing, qTwist;
@@ -513,7 +513,7 @@ public struct SwingTwistConstraintPart
 	/// @param inConstraintToBody1 , inConstraintToBody2 Rotates from constraint space to body 1/2 space
 	/// @param inBaumgarte Baumgarte constant (fraction of the error to correct)
 	/// </summary>
-	public readonly bool SolvePositionConstraint(Body body1, Body body2, QuatArg constraintRotation, QuatArg constraintToBody1, QuatArg constraintToBody2, float baumgarte)
+	public readonly bool SolvePositionConstraint(Body body1, Body body2, Quat constraintRotation, Quat constraintToBody1, Quat constraintToBody2, float baumgarte)
 	{
 		Quat qSwing, qTwist;
 		constraintRotation.GetSwingTwist(out qSwing, out qTwist);
@@ -593,7 +593,7 @@ public struct SwingTwistConstraintPart
 	public const int SwingZFree = 1 << 5;
 	public const int SwingYZFree = SwingYFree | SwingZFree;
 
-	private uint8 _rotationFlags;
+	private byte _rotationFlags;
 
 	// Constants
 	private SwingType _swingType = SwingType.Cone;

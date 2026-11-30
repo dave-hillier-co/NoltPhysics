@@ -33,9 +33,9 @@ public class Factory
 	/// <summary>
 	/// Find type info for a specific class by hash
 	/// </summary>
-	public Type? Find(uint32 hash)
+	public Type? Find(uint hash)
 	{
-		UnorderedMap<uint32, Type>.iterator c = _classHashMap.find(hash);
+		UnorderedMap<uint, Type>.iterator c = _classHashMap.find(hash);
 		return c != _classHashMap.end() ? c.GetValue().Item2 : null;
 	}
 
@@ -86,8 +86,8 @@ public class Factory
 	/// </summary>
 	public bool Register(ReadOnlySpan<Type> rttIs)
 	{
-		_classHashMap.reserve(_classHashMap.size() + (uint32)rttIs.Length);
-		_classNameMap.reserve(_classNameMap.size() + (uint32)rttIs.Length);
+		_classHashMap.reserve(_classHashMap.size() + (uint)rttIs.Length);
+		_classNameMap.reserve(_classNameMap.size() + (uint)rttIs.Length);
 
 		for (int rtti = 0; rtti < rttIs.Length; ++rtti)
 			if (!Register(rttIs[rtti]))
@@ -132,5 +132,5 @@ public class Factory
 	private readonly UnorderedMap<string, Type> _classNameMap = new();
 
 	// Map of class hash to type info
-	private readonly UnorderedMap<uint32, Type> _classHashMap = new();
+	private readonly UnorderedMap<uint, Type> _classHashMap = new();
 }

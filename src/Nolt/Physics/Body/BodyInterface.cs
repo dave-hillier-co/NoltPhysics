@@ -428,7 +428,7 @@ public class BodyInterface
 	/// @param inUpdateMassProperties When true, the mass and inertia tensor is recalculated
 	/// @param inActivationMode Whether or not to activate the body
 	/// </summary>
-	public void NotifyShapeChanged(in BodyID bodyID, Vec3Arg previousCenterOfMass, bool updateMassProperties, Activation activationMode)
+	public void NotifyShapeChanged(in BodyID bodyID, Vec3 previousCenterOfMass, bool updateMassProperties, Activation activationMode)
 	{
 		using var @lock = new BodyLockWrite(_bodyLockInterface, bodyID);
 		if (@lock.Succeeded())
@@ -510,7 +510,7 @@ public class BodyInterface
 	/// @name Position and rotation of a body
 	/// @{
 	/// </summary>
-	public void SetPositionAndRotation(in BodyID bodyID, RVec3Arg position, QuatArg rotation, Activation activationMode)
+	public void SetPositionAndRotation(in BodyID bodyID, RVec3Arg position, Quat rotation, Activation activationMode)
 	{
 		using var @lock = new BodyLockWrite(_bodyLockInterface, bodyID);
 		if (@lock.Succeeded())
@@ -536,7 +536,7 @@ public class BodyInterface
 	/// <summary>
 	/// Will only update the position/rotation and activate the body when the difference is larger than a very small number. This avoids updating the broadphase/waking up a body when the resulting position/orientation doesn't really change.
 	/// </summary>
-	public void SetPositionAndRotationWhenChanged(in BodyID bodyID, RVec3Arg position, QuatArg rotation, Activation activationMode)
+	public void SetPositionAndRotationWhenChanged(in BodyID bodyID, RVec3Arg position, Quat rotation, Activation activationMode)
 	{
 		using var @lock = new BodyLockWrite(_bodyLockInterface, bodyID);
 		if (@lock.Succeeded())
@@ -624,7 +624,7 @@ public class BodyInterface
 			return RVec3.Zero();
 	}
 
-	public void SetRotation(in BodyID bodyID, QuatArg rotation, Activation activationMode)
+	public void SetRotation(in BodyID bodyID, Quat rotation, Activation activationMode)
 	{
 		using var @lock = new BodyLockWrite(_bodyLockInterface, bodyID);
 		if (@lock.Succeeded())
@@ -686,7 +686,7 @@ public class BodyInterface
 	/// <summary>
 	/// Set velocity of body such that it will be positioned at inTargetPosition/Rotation in inDeltaTime seconds (will activate body if needed)
 	/// </summary>
-	public void MoveKinematic(in BodyID bodyID, RVec3Arg targetPosition, QuatArg targetRotation, float deltaTime)
+	public void MoveKinematic(in BodyID bodyID, RVec3Arg targetPosition, Quat targetRotation, float deltaTime)
 	{
 		using var @lock = new BodyLockWrite(_bodyLockInterface, bodyID);
 		if (@lock.Succeeded())
@@ -704,7 +704,7 @@ public class BodyInterface
 	/// Linear or angular velocity (functions will activate body if needed).
 	/// Note that the linear velocity is the velocity of the center of mass, which may not coincide with the position of your object, to correct for this: \f$VelocityCOM = Velocity - AngularVelocity \times ShapeCOM\f$
 	/// </summary>
-	public void SetLinearAndAngularVelocity(in BodyID bodyID, Vec3Arg linearVelocity, Vec3Arg angularVelocity)
+	public void SetLinearAndAngularVelocity(in BodyID bodyID, Vec3 linearVelocity, Vec3 angularVelocity)
 	{
 		using var @lock = new BodyLockWrite(_bodyLockInterface, bodyID);
 		if (@lock.Succeeded())
@@ -741,7 +741,7 @@ public class BodyInterface
 	/// <summary>
 	/// @see Body::SetLinearVelocity
 	/// </summary>
-	public void SetLinearVelocity(in BodyID bodyID, Vec3Arg linearVelocity)
+	public void SetLinearVelocity(in BodyID bodyID, Vec3 linearVelocity)
 	{
 		using var @lock = new BodyLockWrite(_bodyLockInterface, bodyID);
 		if (@lock.Succeeded())
@@ -776,7 +776,7 @@ public class BodyInterface
 	/// <summary>
 	/// Add velocity to current velocity
 	/// </summary>
-	public void AddLinearVelocity(in BodyID bodyID, Vec3Arg linearVelocity)
+	public void AddLinearVelocity(in BodyID bodyID, Vec3 linearVelocity)
 	{
 		using var @lock = new BodyLockWrite(_bodyLockInterface, bodyID);
 		if (@lock.Succeeded())
@@ -795,7 +795,7 @@ public class BodyInterface
 	/// <summary>
 	/// Add linear and angular to current velocities
 	/// </summary>
-	public void AddLinearAndAngularVelocity(in BodyID bodyID, Vec3Arg linearVelocity, Vec3Arg angularVelocity)
+	public void AddLinearAndAngularVelocity(in BodyID bodyID, Vec3 linearVelocity, Vec3 angularVelocity)
 	{
 		using var @lock = new BodyLockWrite(_bodyLockInterface, bodyID);
 		if (@lock.Succeeded())
@@ -815,7 +815,7 @@ public class BodyInterface
 	/// <summary>
 	/// @see Body::SetAngularVelocity
 	/// </summary>
-	public void SetAngularVelocity(in BodyID bodyID, Vec3Arg angularVelocity)
+	public void SetAngularVelocity(in BodyID bodyID, Vec3 angularVelocity)
 	{
 		using var @lock = new BodyLockWrite(_bodyLockInterface, bodyID);
 		if (@lock.Succeeded())
@@ -867,7 +867,7 @@ public class BodyInterface
 	/// Set the complete motion state of a body.
 	/// Note that the linear velocity is the velocity of the center of mass, which may not coincide with the position of your object, to correct for this: \f$VelocityCOM = Velocity - AngularVelocity \times ShapeCOM\f$
 	/// </summary>
-	public void SetPositionRotationAndVelocity(in BodyID bodyID, RVec3Arg position, QuatArg rotation, Vec3Arg linearVelocity, Vec3Arg angularVelocity)
+	public void SetPositionRotationAndVelocity(in BodyID bodyID, RVec3Arg position, Quat rotation, Vec3 linearVelocity, Vec3 angularVelocity)
 	{
 		using var @lock = new BodyLockWrite(_bodyLockInterface, bodyID);
 		if (@lock.Succeeded())
@@ -904,7 +904,7 @@ public class BodyInterface
 	/// <summary>
 	/// @see Body::AddForce
 	/// </summary>
-	public void AddForce(in BodyID bodyID, Vec3Arg force, Activation activationMode = Activation.Activate)
+	public void AddForce(in BodyID bodyID, Vec3 force, Activation activationMode = Activation.Activate)
 	{
 		using var @lock = new BodyLockWrite(_bodyLockInterface, bodyID);
 		if (@lock.Succeeded())
@@ -923,7 +923,7 @@ public class BodyInterface
 	/// <summary>
 	/// Applied at world space position inPoint. @see Body::AddForce
 	/// </summary>
-	public void AddForce(in BodyID bodyID, Vec3Arg force, RVec3Arg point, Activation activationMode = Activation.Activate)
+	public void AddForce(in BodyID bodyID, Vec3 force, RVec3Arg point, Activation activationMode = Activation.Activate)
 	{
 		using var @lock = new BodyLockWrite(_bodyLockInterface, bodyID);
 		if (@lock.Succeeded())
@@ -942,7 +942,7 @@ public class BodyInterface
 	/// <summary>
 	/// @see Body::AddTorque
 	/// </summary>
-	public void AddTorque(in BodyID bodyID, Vec3Arg torque, Activation activationMode = Activation.Activate)
+	public void AddTorque(in BodyID bodyID, Vec3 torque, Activation activationMode = Activation.Activate)
 	{
 		using var @lock = new BodyLockWrite(_bodyLockInterface, bodyID);
 		if (@lock.Succeeded())
@@ -961,7 +961,7 @@ public class BodyInterface
 	/// <summary>
 	/// A combination of Body::AddForce and Body::AddTorque
 	/// </summary>
-	public void AddForceAndTorque(in BodyID bodyID, Vec3Arg force, Vec3Arg torque, Activation activationMode = Activation.Activate)
+	public void AddForceAndTorque(in BodyID bodyID, Vec3 force, Vec3 torque, Activation activationMode = Activation.Activate)
 	{
 		using var @lock = new BodyLockWrite(_bodyLockInterface, bodyID);
 		if (@lock.Succeeded())
@@ -989,7 +989,7 @@ public class BodyInterface
 	/// <summary>
 	/// Applied at center of mass. @see Body::AddImpulse
 	/// </summary>
-	public void AddImpulse(in BodyID bodyID, Vec3Arg impulse)
+	public void AddImpulse(in BodyID bodyID, Vec3 impulse)
 	{
 		using var @lock = new BodyLockWrite(_bodyLockInterface, bodyID);
 		if (@lock.Succeeded())
@@ -1008,7 +1008,7 @@ public class BodyInterface
 	/// <summary>
 	/// Applied at world space position inPoint. @see Body::AddImpulse
 	/// </summary>
-	public void AddImpulse(in BodyID bodyID, Vec3Arg impulse, RVec3Arg point)
+	public void AddImpulse(in BodyID bodyID, Vec3 impulse, RVec3Arg point)
 	{
 		using var @lock = new BodyLockWrite(_bodyLockInterface, bodyID);
 		if (@lock.Succeeded())
@@ -1027,7 +1027,7 @@ public class BodyInterface
 	/// <summary>
 	/// @see Body::AddAngularImpulse
 	/// </summary>
-	public void AddAngularImpulse(in BodyID bodyID, Vec3Arg angularImpulse)
+	public void AddAngularImpulse(in BodyID bodyID, Vec3 angularImpulse)
 	{
 		using var @lock = new BodyLockWrite(_bodyLockInterface, bodyID);
 		if (@lock.Succeeded())
@@ -1046,7 +1046,7 @@ public class BodyInterface
 	/// <summary>
 	/// @see Body::ApplyBuoyancyImpulse
 	/// </summary>
-	public bool ApplyBuoyancyImpulse(in BodyID bodyID, RVec3Arg surfacePosition, Vec3Arg surfaceNormal, float buoyancy, float linearDrag, float angularDrag, Vec3Arg fluidVelocity, Vec3Arg gravity, float deltaTime)
+	public bool ApplyBuoyancyImpulse(in BodyID bodyID, RVec3Arg surfacePosition, Vec3 surfaceNormal, float buoyancy, float linearDrag, float angularDrag, Vec3 fluidVelocity, Vec3 gravity, float deltaTime)
 	{
 		using var @lock = new BodyLockWrite(_bodyLockInterface, bodyID);
 		if (@lock.Succeeded())
@@ -1435,7 +1435,7 @@ public class BodyInterface
 	/// <summary>
 	/// Get the user data for a body
 	/// </summary>
-	public uint64 GetUserData(in BodyID bodyID)
+	public ulong GetUserData(in BodyID bodyID)
 	{
 		using var @lock = new BodyLockRead(_bodyLockInterface, bodyID);
 		if (@lock.Succeeded())
@@ -1444,7 +1444,7 @@ public class BodyInterface
 			return 0;
 	}
 
-	public void SetUserData(in BodyID bodyID, uint64 userData)
+	public void SetUserData(in BodyID bodyID, ulong userData)
 	{
 		using var @lock = new BodyLockWrite(_bodyLockInterface, bodyID);
 		if (@lock.Succeeded())

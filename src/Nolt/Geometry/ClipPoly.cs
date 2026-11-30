@@ -10,7 +10,7 @@ public static partial class JPH
 	/// Clip inPolygonToClip against the positive halfspace of plane defined by inPlaneOrigin and inPlaneNormal.
 	/// inPlaneNormal does not need to be normalized.
 	/// </summary>
-	public static void ClipPolyVsPlane<VERTEX_ARRAY>(ref VERTEX_ARRAY polygonToClip, Vec3Arg planeOrigin, Vec3Arg planeNormal, ref VERTEX_ARRAY clippedPolygon) where VERTEX_ARRAY : IList<Vec3>, allows ref struct
+	public static void ClipPolyVsPlane<VERTEX_ARRAY>(ref VERTEX_ARRAY polygonToClip, Vec3 planeOrigin, Vec3 planeNormal, ref VERTEX_ARRAY clippedPolygon) where VERTEX_ARRAY : IList<Vec3>, allows ref struct
 	{
 		JPH.Assert(polygonToClip.Count >= 2);
 		JPH.Assert(clippedPolygon.Count == 0);
@@ -24,7 +24,7 @@ public static partial class JPH
 		for (int j = 0; j < polygonToClip.Count; ++j)
 		{
 			// Check if second point is inside
-			Vec3Arg e2 = polygonToClip[j];
+			Vec3 e2 = polygonToClip[j];
 			float num = (planeOrigin - e2).Dot(planeNormal);
 			bool curInside = num < 0.0f;
 
@@ -60,7 +60,7 @@ public static partial class JPH
 	/// @param outClippedPolygon will contain clipped polygon when function returns
 	/// </summary>
 	[SkipLocalsInit]
-	public static void ClipPolyVsPoly<VERTEX_ARRAY>(ref VERTEX_ARRAY polygonToClip, ref VERTEX_ARRAY clippingPolygon, Vec3Arg clippingPolygonNormal, ref VERTEX_ARRAY clippedPolygon) where VERTEX_ARRAY : IList<Vec3>, new(), allows ref struct
+	public static void ClipPolyVsPoly<VERTEX_ARRAY>(ref VERTEX_ARRAY polygonToClip, ref VERTEX_ARRAY clippingPolygon, Vec3 clippingPolygonNormal, ref VERTEX_ARRAY clippedPolygon) where VERTEX_ARRAY : IList<Vec3>, new(), allows ref struct
 	{
 		JPH.Assert(polygonToClip.Count >= 2);
 		JPH.Assert(clippingPolygon.Count >= 3);
@@ -110,7 +110,7 @@ public static partial class JPH
 	/// Clip inPolygonToClip against an edge, the edge is projected on inPolygonToClip using inClippingEdgeNormal.
 	/// The positive half space (the side on the edge in the direction of inClippingEdgeNormal) is cut away.
 	/// </summary>
-	public static void ClipPolyVsEdge<VERTEX_ARRAY>(ref VERTEX_ARRAY polygonToClip, Vec3Arg edgeVertex1, Vec3Arg edgeVertex2, Vec3Arg clippingEdgeNormal, ref VERTEX_ARRAY clippedPolygon) where VERTEX_ARRAY : IList<Vec3>, allows ref struct
+	public static void ClipPolyVsEdge<VERTEX_ARRAY>(ref VERTEX_ARRAY polygonToClip, Vec3 edgeVertex1, Vec3 edgeVertex2, Vec3 clippingEdgeNormal, ref VERTEX_ARRAY clippedPolygon) where VERTEX_ARRAY : IList<Vec3>, allows ref struct
 	{
 		JPH.Assert(polygonToClip.Count >= 3);
 		JPH.Assert(clippedPolygon.Count == 0);

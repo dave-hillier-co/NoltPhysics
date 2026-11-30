@@ -179,7 +179,7 @@ public struct CharacterContactKey : IHashable, IEquatable<CharacterContactKey>
 	/// <summary>
 	/// Hash of this structure
 	/// </summary>
-	public readonly uint64 GetHash() =>
+	public readonly ulong GetHash() =>
 		// static_assert(sizeof(BodyID) + sizeof(CharacterID) + sizeof(SubShapeID) == sizeof(CharacterContactKey), "No padding expected");
 		HashBytes(in this);
 
@@ -232,7 +232,7 @@ public struct CharacterContact : IHashable
 	/// <summary>
 	/// Hash of this structure
 	/// </summary>
-	public readonly uint64 GetHash()
+	public readonly ulong GetHash()
 	{
 		// static_assert(sizeof(BodyID) + sizeof(CharacterID) + sizeof(SubShapeID) == sizeof(CharacterContactKey), "No padding expected");
 		CharacterContactKey key = this;
@@ -328,7 +328,7 @@ public struct CharacterContact : IHashable
 	/// <summary>Character we're colliding with (if not nullptr). Note that this may be a dangling pointer when accessed through GetActiveContacts(), use mCharacterIDB instead.</summary>
 	public CharacterVirtual mCharacterB = null;
 	/// <summary>User data of B</summary>
-	public uint64 mUserData;
+	public ulong mUserData;
 	/// <summary>Material of B</summary>
 	public PhysicsMaterial mMaterial;
 	/// <summary>If the character actually collided with the contact (can be false if a predictive contact never becomes a real one)</summary>
@@ -416,12 +416,12 @@ public class CharacterContactListener
 	/// @param inCharacterVelocity World space velocity of the character prior to hitting this contact
 	/// @param ioNewCharacterVelocity Contains the calculated world space velocity of the character after hitting this contact, this velocity slides along the surface of the contact. Can be modified by the listener to provide an alternative velocity.
 	/// </summary>
-	public virtual void OnContactSolve(CharacterVirtual character, in BodyID bodyID2, in SubShapeID subShapeID2, RVec3Arg contactPosition, Vec3Arg contactNormal, Vec3Arg contactVelocity, PhysicsMaterial contactMaterial, Vec3Arg characterVelocity, ref Vec3 newCharacterVelocity) { /* Default do nothing */ }
+	public virtual void OnContactSolve(CharacterVirtual character, in BodyID bodyID2, in SubShapeID subShapeID2, RVec3Arg contactPosition, Vec3 contactNormal, Vec3 contactVelocity, PhysicsMaterial contactMaterial, Vec3 characterVelocity, ref Vec3 newCharacterVelocity) { /* Default do nothing */ }
 
 	/// <summary>
 	/// Same as OnContactSolve but when colliding with a CharacterVirtual
 	/// </summary>
-	public virtual void OnCharacterContactSolve(CharacterVirtual character, CharacterVirtual otherCharacter, in SubShapeID subShapeID2, RVec3Arg contactPosition, Vec3Arg contactNormal, Vec3Arg contactVelocity, PhysicsMaterial contactMaterial, Vec3Arg characterVelocity, ref Vec3 newCharacterVelocity) { /* Default do nothing */ }
+	public virtual void OnCharacterContactSolve(CharacterVirtual character, CharacterVirtual otherCharacter, in SubShapeID subShapeID2, RVec3Arg contactPosition, Vec3 contactNormal, Vec3 contactVelocity, PhysicsMaterial contactMaterial, Vec3 characterVelocity, ref Vec3 newCharacterVelocity) { /* Default do nothing */ }
 }
 
 /// <summary>
@@ -450,7 +450,7 @@ public abstract class CharacterVsCharacterCollision
 	/// @param inBaseOffset All hit results will be returned relative to this offset, can be zero to get results in world position, but when you're testing far from the origin you get better precision by picking a position that's closer e.g. GetPosition() since floats are most accurate near the origin
 	/// @param ioCollector Collision collector that receives the collision results.
 	/// </summary>
-	public abstract void CastCharacter(CharacterVirtual character, RMat44Arg centerOfMassTransform, Vec3Arg direction, in ShapeCastSettings shapeCastSettings, RVec3Arg baseOffset, CastShapeCollector collector);
+	public abstract void CastCharacter(CharacterVirtual character, RMat44Arg centerOfMassTransform, Vec3 direction, in ShapeCastSettings shapeCastSettings, RVec3Arg baseOffset, CastShapeCollector collector);
 }
 
 /// <summary>
@@ -512,7 +512,7 @@ public class CharacterVsCharacterCollisionSimple : CharacterVsCharacterCollision
 				GCHandle otherCharacterHandle = GCHandle.Alloc(c);
 				try
 				{
-					collector.SetUserData((uint64)(nint)GCHandle.ToIntPtr(otherCharacterHandle));
+					collector.SetUserData((ulong)(nint)GCHandle.ToIntPtr(otherCharacterHandle));
 
 					// Note that this collides against the character's shape without padding, this will be corrected for in CharacterVirtual::GetContactsAtPosition
 					CollisionDispatch.CollideShapeVsShape(shape1, shape2, Vec3.One(), Vec3.One(), transform1, transform2, new SubShapeIDCreator(), new SubShapeIDCreator(), settings, collector);
@@ -527,7 +527,7 @@ public class CharacterVsCharacterCollisionSimple : CharacterVsCharacterCollision
 		collector.SetUserData(0);
 	}
 
-	public override void CastCharacter(CharacterVirtual character, RMat44Arg centerOfMassTransform, Vec3Arg direction, in ShapeCastSettings shapeCastSettings, RVec3Arg baseOffset, CastShapeCollector collector)
+	public override void CastCharacter(CharacterVirtual character, RMat44Arg centerOfMassTransform, Vec3 direction, in ShapeCastSettings shapeCastSettings, RVec3Arg baseOffset, CastShapeCollector collector)
 	{
 		// Convert shape cast relative to inBaseOffset
 		Mat44 transform1 = centerOfMassTransform.PostTranslated(-baseOffset).ToMat44();
@@ -563,7 +563,7 @@ public class CharacterVsCharacterCollisionSimple : CharacterVsCharacterCollision
 				GCHandle otherCharacterHandle = GCHandle.Alloc(c);
 				try
 				{
-					collector.SetUserData((uint64)(nint)GCHandle.ToIntPtr(otherCharacterHandle));
+					collector.SetUserData((ulong)(nint)GCHandle.ToIntPtr(otherCharacterHandle));
 
 					// Note that this collides against the character's shape without padding, this will be corrected for in CharacterVirtual::ValidateMovement
 					CollisionDispatch.CastShapeVsShapeWorldSpace(shapeCast, castSettings, shape2, Vec3.One(), new ShapeFilter(), transform2, new SubShapeIDCreator(), new SubShapeIDCreator(), collector);
@@ -600,7 +600,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	/// @param inUserData Application specific value
 	/// @param inSystem Physics system that this character will be added to
 	/// </summary>
-	public CharacterVirtual(CharacterVirtualSettings inSettings, RVec3Arg position, QuatArg rotation, uint64 userData, PhysicsSystem system) : base(inSettings, system)
+	public CharacterVirtual(CharacterVirtualSettings inSettings, RVec3Arg position, Quat rotation, ulong userData, PhysicsSystem system) : base(inSettings, system)
 	{
 		_id = inSettings.mID;
 		_backFaceMode = inSettings.mBackFaceMode;
@@ -649,7 +649,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	/// <summary>
 	/// Constructor without user data
 	/// </summary>
-	public CharacterVirtual(CharacterVirtualSettings settings, RVec3Arg position, QuatArg rotation, PhysicsSystem system) : this(settings, position, rotation, 0, system) { }
+	public CharacterVirtual(CharacterVirtualSettings settings, RVec3Arg position, Quat rotation, PhysicsSystem system) : this(settings, position, rotation, 0, system) { }
 
 	/// <summary>
 	/// Destructor
@@ -691,7 +691,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	/// <summary>
 	/// Set the linear velocity of the character (m / s)
 	/// </summary>
-	public void SetLinearVelocity(Vec3Arg linearVelocity) => _linearVelocity = linearVelocity;
+	public void SetLinearVelocity(Vec3 linearVelocity) => _linearVelocity = linearVelocity;
 
 	/// <summary>
 	/// Get the position of the character
@@ -711,7 +711,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	/// <summary>
 	/// Set the rotation of the character
 	/// </summary>
-	public void SetRotation(QuatArg rotation) { _rotation = rotation; UpdateInnerBodyTransform(); }
+	public void SetRotation(Quat rotation) { _rotation = rotation; UpdateInnerBodyTransform(); }
 
 	// Get the center of mass position of the shape
 	public RVec3 GetCenterOfMassPosition() => _position + (_rotation * (_shapeOffset + mShape.GetCenterOfMass()) + _characterPadding * mUp);
@@ -779,13 +779,13 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	/// An extra offset applied to the shape in local space. This allows applying an extra offset to the shape in local space. Note that setting it on the fly can cause the shape to teleport into collision.
 	/// </summary>
 	public Vec3 GetShapeOffset() => _shapeOffset;
-	public void SetShapeOffset(Vec3Arg shapeOffset) { _shapeOffset = shapeOffset; UpdateInnerBodyTransform(); }
+	public void SetShapeOffset(Vec3 shapeOffset) { _shapeOffset = shapeOffset; UpdateInnerBodyTransform(); }
 
 	/// <summary>
 	/// Access to the user data, can be used for anything by the application
 	/// </summary>
-	public uint64 GetUserData() => _userData;
-	public void SetUserData(uint64 userData)
+	public ulong GetUserData() => _userData;
+	public void SetUserData(ulong userData)
 	{
 		_userData = userData;
 
@@ -804,7 +804,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	/// @param inDesiredVelocity Velocity to clamp against steep walls
 	/// @return A new velocity vector that won't make the character move up steep slopes
 	/// </summary>
-	public Vec3 CancelVelocityTowardsSteepSlopes(Vec3Arg desiredVelocity)
+	public Vec3 CancelVelocityTowardsSteepSlopes(Vec3 desiredVelocity)
 	{
 		// If we're not pushing against a steep slope, return the desired velocity
 		// Note: This is important as WalkStairs overrides the ground state to OnGround when its first check fails but the second succeeds
@@ -855,7 +855,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			return;
 
 		// Mark all current contacts as not seen
-		_listenerContacts.reserve((uint32)_activeContacts.Count);
+		_listenerContacts.reserve((uint)_activeContacts.Count);
 		foreach (CharacterContact c in _activeContacts)
 			if (c.mHadCollision)
 				_listenerContacts.insert((c, new ListenerContactValue()));
@@ -915,7 +915,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	/// @param inShapeFilter Filter that is used to check if a character collides with a subshape.
 	/// @param inAllocator An allocator for temporary allocations. All memory will be freed by the time this function returns.
 	/// </summary>
-	public void Update(float deltaTime, Vec3Arg gravity, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter, BodyFilter bodyFilter, ShapeFilter shapeFilter, TempAllocator allocator)
+	public void Update(float deltaTime, Vec3 gravity, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter, BodyFilter bodyFilter, ShapeFilter shapeFilter, TempAllocator allocator)
 	{
 		// If there's no delta time, we don't need to do anything
 		if (deltaTime <= 0.0f)
@@ -969,7 +969,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	/// You would call WalkStairs to attempt to step up stairs.
 	/// @param inLinearVelocity The linear velocity that the player desired. This is used to determine if we're pushing into a step.
 	/// </summary>
-	public bool CanWalkStairs(Vec3Arg linearVelocity)
+	public bool CanWalkStairs(Vec3 linearVelocity)
 	{
 		// We can only walk stairs if we're supported
 		if (!IsSupported())
@@ -1005,7 +1005,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	/// @param inAllocator An allocator for temporary allocations. All memory will be freed by the time this function returns.
 	/// @return true if the stair walk was successful
 	/// </summary>
-	public bool WalkStairs(float deltaTime, Vec3Arg stepUp, Vec3Arg stepForward, Vec3Arg stepForwardTest, Vec3Arg stepDownExtra, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter, BodyFilter bodyFilter, ShapeFilter shapeFilter, TempAllocator allocator)
+	public bool WalkStairs(float deltaTime, Vec3 stepUp, Vec3 stepForward, Vec3 stepForwardTest, Vec3 stepDownExtra, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter, BodyFilter bodyFilter, ShapeFilter shapeFilter, TempAllocator allocator)
 	{
 		StartTrackingContactChanges();
 		try
@@ -1180,7 +1180,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	/// @param inAllocator An allocator for temporary allocations. All memory will be freed by the time this function returns.
 	/// @return True if the character was successfully projected onto the floor.
 	/// </summary>
-	public bool StickToFloor(Vec3Arg stepDown, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter, BodyFilter bodyFilter, ShapeFilter shapeFilter, TempAllocator allocator)
+	public bool StickToFloor(Vec3 stepDown, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter, BodyFilter bodyFilter, ShapeFilter shapeFilter, TempAllocator allocator)
 	{
 		StartTrackingContactChanges();
 		try
@@ -1248,7 +1248,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	/// @param inShapeFilter Filter that is used to check if a character collides with a subshape.
 	/// @param inAllocator An allocator for temporary allocations. All memory will be freed by the time this function returns.
 	/// </summary>
-	public void ExtendedUpdate(float deltaTime, Vec3Arg gravity, in ExtendedUpdateSettings settings, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter, BodyFilter bodyFilter, ShapeFilter shapeFilter, TempAllocator allocator)
+	public void ExtendedUpdate(float deltaTime, Vec3 gravity, in ExtendedUpdateSettings settings, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter, BodyFilter bodyFilter, ShapeFilter shapeFilter, TempAllocator allocator)
 	{
 		StartTrackingContactChanges();
 		try
@@ -1448,7 +1448,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	/// @param inBodyFilter Filter that is used to check if a character collides with a body.
 	/// @param inShapeFilter Filter that is used to check if a character collides with a subshape.
 	/// </summary>
-	public void CheckCollision(RVec3Arg position, QuatArg rotation, Vec3Arg movementDirection, float maxSeparationDistance, Shape shape, RVec3Arg baseOffset, CollideShapeCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter, BodyFilter bodyFilter, ShapeFilter shapeFilter)
+	public void CheckCollision(RVec3Arg position, Quat rotation, Vec3 movementDirection, float maxSeparationDistance, Shape shape, RVec3Arg baseOffset, CollideShapeCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter, BodyFilter bodyFilter, ShapeFilter shapeFilter)
 	{
 		// Query shape transform
 		RMat44 transform = GetCenterOfMassTransform(position, rotation, shape);
@@ -1526,7 +1526,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		stream.Write(_maxHitsExceeded);
 
 		// Store contacts that had collision, we're using it at the beginning of the step in CancelVelocityTowardsSteepSlopes
-		uint32 numContacts = 0;
+		uint numContacts = 0;
 		foreach (CharacterContact c in _activeContacts)
 			if (c.mHadCollision)
 				++numContacts;
@@ -1552,7 +1552,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 				if (!_activeContacts[i].mHadCollision)
 					_activeContacts.RemoveAt(i);
 
-		uint32 numContacts = (uint32)_activeContacts.Count;
+		uint numContacts = (uint)_activeContacts.Count;
 		stream.Read(ref numContacts);
 		_activeContacts.Resize((int)numContacts);
 		foreach (ref CharacterContact c in CollectionsMarshal.AsSpan(_activeContacts))
@@ -1695,13 +1695,13 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	// Collision collector that collects hits for CollideShape
 	private class ContactCollector : CollideShapeCollector
 	{
-		public ContactCollector(PhysicsSystem system, CharacterVirtual character, uint maxHits, float hitReductionCosMaxAngle, Vec3Arg up, RVec3Arg baseOffset, List<CharacterContact> contacts)
+		public ContactCollector(PhysicsSystem system, CharacterVirtual character, uint maxHits, float hitReductionCosMaxAngle, Vec3 up, RVec3Arg baseOffset, List<CharacterContact> contacts)
 		{
 			Init(system, character, maxHits, hitReductionCosMaxAngle, up, baseOffset, contacts);
 		}
 
 		// Port: the collector is a stack object in the source; the character keeps one and sets it up again per query instead of allocating (see GetContactsAtPosition)
-		public void Init(PhysicsSystem system, CharacterVirtual character, uint maxHits, float hitReductionCosMaxAngle, Vec3Arg up, RVec3Arg baseOffset, List<CharacterContact> contacts)
+		public void Init(PhysicsSystem system, CharacterVirtual character, uint maxHits, float hitReductionCosMaxAngle, Vec3 up, RVec3Arg baseOffset, List<CharacterContact> contacts)
 		{
 			Reset();
 			SetContext(new TransformedShape());
@@ -1716,7 +1716,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			mHitReductionCosMaxAngle = hitReductionCosMaxAngle;
 		}
 
-		public override void SetUserData(uint64 userData) =>
+		public override void SetUserData(ulong userData) =>
 			// The user data is a GCHandle value set by CharacterVsCharacterCollisionSimple, 0 is nullptr
 			mOtherCharacter = userData != 0 ? (CharacterVirtual)GCHandle.FromIntPtr((nint)userData).Target : null;
 
@@ -1816,13 +1816,13 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	// A collision collector that collects hits for CastShape
 	private class ContactCastCollector : CastShapeCollector
 	{
-		public ContactCastCollector(PhysicsSystem system, CharacterVirtual character, Vec3Arg displacement, Vec3Arg up, List<CharacterContactKey> ignoredContacts, RVec3Arg baseOffset, ref CharacterContact contact, bool IgnoreInitialOverlap)
+		public ContactCastCollector(PhysicsSystem system, CharacterVirtual character, Vec3 displacement, Vec3 up, List<CharacterContactKey> ignoredContacts, RVec3Arg baseOffset, ref CharacterContact contact, bool IgnoreInitialOverlap)
 		{
 			Init(system, character, displacement, up, ignoredContacts, baseOffset, ref contact, IgnoreInitialOverlap);
 		}
 
 		// Port: the collector is a stack object in the source; the character keeps one and sets it up again per query instead of allocating (see ValidateMovement)
-		public void Init(PhysicsSystem system, CharacterVirtual character, Vec3Arg displacement, Vec3Arg up, List<CharacterContactKey> ignoredContacts, RVec3Arg baseOffset, ref CharacterContact contact, bool IgnoreInitialOverlap)
+		public void Init(PhysicsSystem system, CharacterVirtual character, Vec3 displacement, Vec3 up, List<CharacterContactKey> ignoredContacts, RVec3Arg baseOffset, ref CharacterContact contact, bool IgnoreInitialOverlap)
 		{
 			Reset();
 			SetContext(new TransformedShape());
@@ -1837,7 +1837,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			this.IgnoreInitialOverlap = IgnoreInitialOverlap;
 		}
 
-		public override void SetUserData(uint64 userData) =>
+		public override void SetUserData(ulong userData) =>
 			// The user data is a GCHandle value set by CharacterVsCharacterCollisionSimple, 0 is nullptr
 			mOtherCharacter = userData != 0 ? (CharacterVirtual)GCHandle.FromIntPtr((nint)userData).Target : null;
 
@@ -1908,7 +1908,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	// Helper function to convert a Jolt collision result into a contact
 	// Port: takes the collector's context instead of the collector (a template parameter in the source), A generic over the collector classes is shared code that calls GetContext through interface dispatch.
 	// The result arrives as the five fields it reads: a ShapeCastResult converts to a CollideShapeResult by copying its two 528-byte faces, a reference to the base class in the source.
-	private static void FillContactProperties(CharacterVirtual character, ref CharacterContact contact, Body body, Vec3Arg up, RVec3Arg baseOffset, in TransformedShape context, Vec3Arg contactPointOn2, Vec3Arg penetrationAxis, float penetrationDepth, in SubShapeID subShapeID2, BodyID bodyID2)
+	private static void FillContactProperties(CharacterVirtual character, ref CharacterContact contact, Body body, Vec3 up, RVec3Arg baseOffset, in TransformedShape context, Vec3 contactPointOn2, Vec3 penetrationAxis, float penetrationDepth, in SubShapeID subShapeID2, BodyID bodyID2)
 	{
 		// Get adjusted body velocity
 		Vec3 linearVelocity, angularVelocity;
@@ -1932,7 +1932,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		contact.mMaterial = context.GetMaterial(subShapeID2);
 	}
 
-	private static void FillCharacterContactProperties(ref CharacterContact contact, CharacterVirtual otherCharacter, RVec3Arg baseOffset, Vec3Arg contactPointOn2, Vec3Arg penetrationAxis, float penetrationDepth, in SubShapeID subShapeID2)
+	private static void FillCharacterContactProperties(ref CharacterContact contact, CharacterVirtual otherCharacter, RVec3Arg baseOffset, Vec3 contactPointOn2, Vec3 penetrationAxis, float penetrationDepth, in SubShapeID subShapeID2)
 	{
 		contact.mPosition = baseOffset + contactPointOn2;
 		contact.mLinearVelocity = otherCharacter.GetLinearVelocity();
@@ -1948,7 +1948,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	}
 
 	// Move the shape from ioPosition and try to displace it by inVelocity * inDeltaTime, this will try to slide the shape along the world geometry
-	private void MoveShape(ref RVec3 position, Vec3Arg velocity, float deltaTime, List<CharacterContact> activeContacts, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter, BodyFilter bodyFilter, ShapeFilter shapeFilter, TempAllocator allocator
+	private void MoveShape(ref RVec3 position, Vec3 velocity, float deltaTime, List<CharacterContact> activeContacts, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter, BodyFilter bodyFilter, ShapeFilter shapeFilter, TempAllocator allocator
 #if JPH_DEBUG_RENDERER
 		, bool drawConstraints = false
 #endif // JPH_DEBUG_RENDERER
@@ -2095,7 +2095,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	}
 
 	// Port: see RentBodyFilter
-	private ContactCastCollector RentCastCollector(Vec3Arg displacement, List<CharacterContactKey> ignoredContacts, RVec3Arg baseOffset, ref CharacterContact contact, bool IgnoreInitialOverlap)
+	private ContactCastCollector RentCastCollector(Vec3 displacement, List<CharacterContactKey> ignoredContacts, RVec3Arg baseOffset, ref CharacterContact contact, bool IgnoreInitialOverlap)
 	{
 		ContactCastCollector collector = _scratchCastCollector;
 		_scratchCastCollector = null;
@@ -2162,7 +2162,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	}
 
 	// Tests the shape for collision around inPosition
-	private void GetContactsAtPosition(RVec3Arg position, Vec3Arg movementDirection, Shape shape, List<CharacterContact> contacts, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter, BodyFilter bodyFilter, ShapeFilter shapeFilter)
+	private void GetContactsAtPosition(RVec3Arg position, Vec3 movementDirection, Shape shape, List<CharacterContact> contacts, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter, BodyFilter bodyFilter, ShapeFilter shapeFilter)
 	{
 		// Remove previous results
 		contacts.Clear();
@@ -2209,11 +2209,11 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		float minRequiredPenetration = 1.25f * _characterPadding;
 
 		// Discard conflicting penetrating contacts
-		for (size_t c1 = 0; c1 < (size_t)contacts.Count; c1++)
+		for (nuint c1 = 0; c1 < (nuint)contacts.Count; c1++)
 		{
 			ref CharacterContact contact1 = ref CollectionsMarshal.AsSpan(contacts)[(int)c1];
 			if (contact1.mDistance <= -minRequiredPenetration) // Only for penetrations
-				for (size_t c2 = c1 + 1; c2 < (size_t)contacts.Count; c2++)
+				for (nuint c2 = c1 + 1; c2 < (nuint)contacts.Count; c2++)
 				{
 					ref CharacterContact contact2 = ref CollectionsMarshal.AsSpan(contacts)[(int)c2];
 					if (contact1.IsSameBody(contact2)
@@ -2289,7 +2289,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 
 	// Use the constraints to solve the displacement of the character. This will slide the character on the planes around the origin for as far as possible.
 	[SkipLocalsInit] // Port: the stack buffers below are not zeroed, Resize clears what it hands out and the other locals are assigned before use
-	private void SolveConstraints(Vec3Arg inVelocity, float deltaTime, float timeRemaining, List<Constraint> constraints, List<CharacterContactKey> ignoredContacts, out float timeSimulated, out Vec3 displacement, TempAllocator allocator
+	private void SolveConstraints(Vec3 inVelocity, float deltaTime, float timeRemaining, List<Constraint> constraints, List<CharacterContactKey> ignoredContacts, out float timeSimulated, out Vec3 displacement, TempAllocator allocator
 #if JPH_DEBUG_RENDERER
 		, bool drawConstraints = false
 #endif // JPH_DEBUG_RENDERER
@@ -2307,7 +2307,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		// Port: starts on the stack (the source's temp allocator is a bump allocator); a pool-backed list costs a thread-local pool rent and return per call
 		using var sortedConstraints = new LocalList<int>(stackalloc int[128]);
 		sortedConstraints.ResizeUninitialized(constraints.Count); // Every element is written below
-		for (size_t index = 0; index < (size_t)sortedConstraints.Count; index++)
+		for (nuint index = 0; index < (nuint)sortedConstraints.Count; index++)
 			sortedConstraints[(int)index] = (int)index;
 
 		// This is the velocity we use for the displacement, if we hit something it will be shortened
@@ -2559,7 +2559,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	// Calculate the ground velocity of the character assuming it's standing on an object with specified linear and angular velocity and with specified center of mass.
 	// Note that we don't just take the point velocity because a point on an object with angular velocity traces an arc,
 	// so if you just take point velocity * delta time you get an error that accumulates over time
-	private Vec3 CalculateCharacterGroundVelocity(RVec3Arg centerOfMass, Vec3Arg linearVelocity, Vec3Arg angularVelocity, float deltaTime)
+	private Vec3 CalculateCharacterGroundVelocity(RVec3Arg centerOfMass, Vec3 linearVelocity, Vec3 angularVelocity, float deltaTime)
 	{
 		// Get angular velocity
 		float angularVelocityLenSq = angularVelocity.LengthSq();
@@ -2578,7 +2578,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	}
 
 	// Handle contact with physics object that we're colliding against
-	private bool HandleContact(Vec3Arg velocity, Constraint constraint, float deltaTime)
+	private bool HandleContact(Vec3 velocity, Constraint constraint, float deltaTime)
 	{
 		ref CharacterContact contact = ref constraint.mContact;
 
@@ -2649,7 +2649,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		return true;
 	}
 
-	private static bool CorrectFractionForCharacterPadding<T>(Shape shape, Mat44Arg start, Vec3Arg displacement, Vec3Arg scale, ref T polygon, ref float fraction) where T : ISupport, allows ref struct
+	private static bool CorrectFractionForCharacterPadding<T>(Shape shape, Mat44 start, Vec3 displacement, Vec3 scale, ref T polygon, ref float fraction) where T : ISupport, allows ref struct
 	{
 		if (shape.GetType() == ShapeType.Convex)
 		{
@@ -2697,7 +2697,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	// Does a swept test of the shape from inPosition with displacement inDisplacement, returns true if there was a collision.
 	// This sweeps to see if there is enough space for the character to move. Character padding is only applied in the movement direction of the character.
 	// Ignores collisions when they already exist at the start of the movement.
-	private bool ValidateMovement(RVec3Arg position, Vec3Arg displacement, out CharacterContact outContact, List<CharacterContactKey> ignoredContacts, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter, BodyFilter bodyFilter, ShapeFilter shapeFilter)
+	private bool ValidateMovement(RVec3Arg position, Vec3 displacement, out CharacterContact outContact, List<CharacterContactKey> ignoredContacts, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter, BodyFilter bodyFilter, ShapeFilter shapeFilter)
 	{
 		outContact = default;
 
@@ -2798,7 +2798,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	// Does a swept test of the shape from inPosition with displacement inDisplacement, returns true if there was a collision.
 	// This does a full sweep of character including character padding.
 	// Includes collisions when they already exist at the start of the movement.
-	private bool GetFirstContactForSweep(RVec3Arg position, Vec3Arg displacement, out CharacterContact outContact, List<CharacterContactKey> ignoredContacts, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter, BodyFilter bodyFilter, ShapeFilter shapeFilter)
+	private bool GetFirstContactForSweep(RVec3Arg position, Vec3 displacement, out CharacterContact outContact, List<CharacterContactKey> ignoredContacts, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter, BodyFilter bodyFilter, ShapeFilter shapeFilter)
 	{
 		outContact = default;
 
@@ -3082,7 +3082,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	}
 
 	// This function returns the actual center of mass of the shape, not corrected for the character padding
-	private RMat44 GetCenterOfMassTransform(RVec3Arg position, QuatArg rotation, Shape shape) => RMat44.RotationTranslation(rotation, position).PreTranslated(_shapeOffset + shape.GetCenterOfMass()).PostTranslated(_characterPadding * mUp);
+	private RMat44 GetCenterOfMassTransform(RVec3Arg position, Quat rotation, Shape shape) => RMat44.RotationTranslation(rotation, position).PreTranslated(_shapeOffset + shape.GetCenterOfMass()).PostTranslated(_characterPadding * mUp);
 
 	// This function returns the position of the inner rigid body
 	private RVec3 GetInnerBodyPosition() => _position + (_rotation * _shapeOffset + _characterPadding * mUp);
@@ -3161,7 +3161,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	private bool _maxHitsExceeded = false;
 
 	// User data, can be used for anything by the application
-	private uint64 _userData = 0;
+	private ulong _userData = 0;
 
 	// The inner rigid body that proxies the character in the world
 	private BodyID _innerBodyID = new();

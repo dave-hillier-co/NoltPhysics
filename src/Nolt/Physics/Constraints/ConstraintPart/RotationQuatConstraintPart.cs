@@ -91,7 +91,7 @@ public struct RotationQuatConstraintPart
 	/// Internal helper function to update velocities of bodies after Lagrange multiplier is calculated
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private readonly bool ApplyVelocityStep(ref Body body1, ref Body body2, Vec3Arg lambda)
+	private readonly bool ApplyVelocityStep(ref Body body1, ref Body body2, Vec3 lambda)
 	{
 		// Apply impulse if delta is not zero
 		if (lambda != Vec3.Zero())
@@ -131,7 +131,7 @@ public struct RotationQuatConstraintPart
 	/// <summary>
 	/// Calculate properties used during the functions below
 	/// </summary>
-	public void CalculateConstraintProperties(Body body1, Mat44Arg rotation1, Body body2, Mat44Arg rotation2, QuatArg invInitialOrientation)
+	public void CalculateConstraintProperties(Body body1, Mat44 rotation1, Body body2, Mat44 rotation2, Quat invInitialOrientation)
 	{
 		// Calculate: JP = 1/2 A ML(q1^*) MR(q2 r0^*) A^T
 		Mat44 jp = (Mat44.QuatLeftMultiply(0.5f * body1.GetRotation().Conjugated()) * Mat44.QuatRightMultiply(body2.GetRotation() * invInitialOrientation)).GetRotationSafe();
@@ -191,7 +191,7 @@ public struct RotationQuatConstraintPart
 	/// <summary>
 	/// Iteratively update the position constraint. Makes sure C(...) = 0.
 	/// </summary>
-	public readonly bool SolvePositionConstraint(Body body1, Body body2, QuatArg invInitialOrientation, float baumgarte)
+	public readonly bool SolvePositionConstraint(Body body1, Body body2, Quat invInitialOrientation, float baumgarte)
 	{
 		// Calculate constraint equation
 		Vec3 c = (body1.GetRotation().Conjugated() * body2.GetRotation() * invInitialOrientation).GetXYZ();

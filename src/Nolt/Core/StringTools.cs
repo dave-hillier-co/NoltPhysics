@@ -137,5 +137,5 @@ public static partial class JPH
 	/// <summary>
 	/// Converts the lower 4 bits of inNibble to a string that represents the number in binary format
 	/// </summary>
-	public static string NibbleToBinary(uint32 nibble) => NibbleToBinary_nibbles[nibble & 0xf];
+	public static string NibbleToBinary(uint nibble) => NibbleToBinary_nibbles[nibble & 0xf];
 }

@@ -73,7 +73,7 @@ public class RagdollScene : PerformanceTestScene
 		_background.CreateBodies(physicsSystem);
 
 		// Create ragdoll piles
-		uint32 groupId = 1;
+		uint groupId = 1;
 		for (int row = 0; row < _numPilesPerAxis; ++row)
 			for (int col = 0; col < _numPilesPerAxis; ++col)
 			{

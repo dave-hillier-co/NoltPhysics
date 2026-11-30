@@ -53,7 +53,7 @@ public abstract class DebugRendererSimple : DebugRenderer
 	/// <summary>
 	/// Fallback implementation that uses DrawLine to draw a triangle (override this if you have a version that renders solid triangles)
 	/// </summary>
-	public override void DrawTriangle(RVec3Arg v1, RVec3Arg v2, RVec3Arg v3, ColorArg color, CastShadow castShadow)
+	public override void DrawTriangle(RVec3Arg v1, RVec3Arg v2, RVec3Arg v3, Color color, CastShadow castShadow)
 	{
 		DrawLine(v1, v2, color);
 		DrawLine(v2, v3, color);
@@ -73,7 +73,7 @@ public abstract class DebugRendererSimple : DebugRenderer
 		return batch;
 	}
 
-	public override RefTargetVirtual CreateTriangleBatch(ReadOnlySpan<Vertex> vertices, ReadOnlySpan<uint32> indices)
+	public override RefTargetVirtual CreateTriangleBatch(ReadOnlySpan<Vertex> vertices, ReadOnlySpan<uint> indices)
 	{
 		BatchImpl batch = new BatchImpl();
 		if (vertices.IsEmpty || indices.IsEmpty)
@@ -81,7 +81,7 @@ public abstract class DebugRendererSimple : DebugRenderer
 
 		// Convert indexed triangle list to triangle list
 		batch.mTriangles.Resize(indices.Length / 3);
-		for (size_t t = 0; t < (size_t)batch.mTriangles.Count; ++t)
+		for (nuint t = 0; t < (nuint)batch.mTriangles.Count; ++t)
 		{
 			ref Triangle triangle = ref CollectionsMarshal.AsSpan(batch.mTriangles)[(int)t];
 			triangle.mV[0] = vertices[(int)indices[(int)(t * 3 + 0)]];
@@ -92,7 +92,7 @@ public abstract class DebugRendererSimple : DebugRenderer
 		return batch;
 	}
 
-	public override void DrawGeometry(RMat44Arg modelMatrix, in AABox worldSpaceBounds, float lodScaleSq, ColorArg modelColor, Geometry geometry, CullMode cullMode, CastShadow castShadow, DrawMode drawMode)
+	public override void DrawGeometry(RMat44Arg modelMatrix, in AABox worldSpaceBounds, float lodScaleSq, Color modelColor, Geometry geometry, CullMode cullMode, CastShadow castShadow, DrawMode drawMode)
 	{
 		// Figure out which LOD to use
 		LOD lod = MemoryMarshal.GetReference(CollectionsMarshal.AsSpan(geometry.mLODs));

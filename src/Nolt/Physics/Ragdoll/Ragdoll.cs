@@ -46,7 +46,7 @@ public class RagdollSettings
 		// This array keeps track of which joints have been processed.
 		List<bool> visited = new();
 		visited.Resize(mSkeleton.GetJointCount());
-		for (size_t v = 0; v < (size_t)visited.Count; ++v)
+		for (nuint v = 0; v < (nuint)visited.Count; ++v)
 		{
 			// Mark static bodies as visited so we won't process these
 			Part p = mParts[(int)v];
@@ -171,17 +171,17 @@ public class RagdollSettings
 	/// than constraints near the root of the ragdoll.
 	/// @param inBasePriority The lowest priority that will be used in the ragdoll.
 	/// </summary>
-	public void CalculateConstraintPriorities(uint32 basePriority = 0)
+	public void CalculateConstraintPriorities(uint basePriority = 0)
 	{
-		JPH.Assert(basePriority + (uint32)mParts.Count > basePriority, "Base priority is too high and will cause overflows");
+		JPH.Assert(basePriority + (uint)mParts.Count > basePriority, "Base priority is too high and will cause overflows");
 		JPH.Assert(mSkeleton.AreJointsCorrectlyOrdered());
 
 		// Calculate priority for each part. Start with the base priority and increment towards the root
-		List<uint32> priorities = new();
+		List<uint> priorities = new();
 		priorities.Resize(mParts.Count, basePriority);
 		for (int i = (int)mParts.Count - 1; i >= 0; --i)
 		{
-			uint32 curPriority = basePriority;
+			uint curPriority = basePriority;
 			int j = i;
 			do
 			{
@@ -291,15 +291,15 @@ public class RagdollSettings
 	/// </summary>
 	public void SaveBinaryState(StreamOut stream, bool saveShapes, bool saveGroupFilter)
 	{
-		Dictionary<Shape, uint32> shapeToId = new();
-		Dictionary<PhysicsMaterial, uint32> materialToId = new();
-		Dictionary<GroupFilter, uint32> groupFilterToId = new();
+		Dictionary<Shape, uint> shapeToId = new();
+		Dictionary<PhysicsMaterial, uint> materialToId = new();
+		Dictionary<GroupFilter, uint> groupFilterToId = new();
 
 		// Save skeleton
 		mSkeleton.SaveBinaryState(stream);
 
 		// Save parts
-		stream.Write((uint32)mParts.Count);
+		stream.Write((uint)mParts.Count);
 		foreach (Part p in mParts)
 		{
 			// Write body creation settings
@@ -311,7 +311,7 @@ public class RagdollSettings
 		}
 
 		// Save additional constraints
-		stream.Write((uint32)mAdditionalConstraints.Count);
+		stream.Write((uint)mAdditionalConstraints.Count);
 		foreach (AdditionalConstraint c in mAdditionalConstraints)
 		{
 			// Save bodies indices
@@ -353,7 +353,7 @@ public class RagdollSettings
 		idToGroupFilter.EnsureCapacity(128);
 
 		// Read parts
-		uint32 len = 0;
+		uint len = 0;
 		stream.Read(ref len);
 		ragdoll.mParts.Resize((int)len);
 		foreach (Part p in ragdoll.mParts)
@@ -414,7 +414,7 @@ public class RagdollSettings
 	/// Create ragdoll instance from these settings
 	/// @return Newly created ragdoll or null when out of bodies
 	/// </summary>
-	public Ragdoll CreateRagdoll(uint32 collisionGroup, uint64 userData, PhysicsSystem system)
+	public Ragdoll CreateRagdoll(uint collisionGroup, ulong userData, PhysicsSystem system)
 	{
 		Ragdoll r = new(system);
 		r._ragdollSettings = this;
@@ -743,7 +743,7 @@ public class Ragdoll : IDisposable
 	/// <summary>
 	/// Set the group ID on all bodies in the ragdoll
 	/// </summary>
-	public void SetGroupID(uint32 groupID, bool lockBodies = true)
+	public void SetGroupID(uint groupID, bool lockBodies = true)
 	{
 		// Lock the bodies
 		int bodyCount = (int)_bodyIDs.Count;
@@ -946,7 +946,7 @@ public class Ragdoll : IDisposable
 	/// <summary>
 	/// Control the linear and velocity of all bodies in the ragdoll
 	/// </summary>
-	public void SetLinearAndAngularVelocity(Vec3Arg linearVelocity, Vec3Arg angularVelocity, bool lockBodies = true)
+	public void SetLinearAndAngularVelocity(Vec3 linearVelocity, Vec3 angularVelocity, bool lockBodies = true)
 	{
 		BodyInterface bi = RagdollGetBodyInterface(_system, lockBodies);
 		foreach (BodyID bodyId in _bodyIDs)
@@ -956,7 +956,7 @@ public class Ragdoll : IDisposable
 	/// <summary>
 	/// Set the world space linear velocity of all bodies in the ragdoll.
 	/// </summary>
-	public void SetLinearVelocity(Vec3Arg linearVelocity, bool lockBodies = true)
+	public void SetLinearVelocity(Vec3 linearVelocity, bool lockBodies = true)
 	{
 		BodyInterface bi = RagdollGetBodyInterface(_system, lockBodies);
 		foreach (BodyID bodyId in _bodyIDs)
@@ -966,7 +966,7 @@ public class Ragdoll : IDisposable
 	/// <summary>
 	/// Add a world space velocity (in m/s) to all bodies in the ragdoll.
 	/// </summary>
-	public void AddLinearVelocity(Vec3Arg linearVelocity, bool lockBodies = true)
+	public void AddLinearVelocity(Vec3 linearVelocity, bool lockBodies = true)
 	{
 		BodyInterface bi = RagdollGetBodyInterface(_system, lockBodies);
 		foreach (BodyID bodyId in _bodyIDs)
@@ -976,7 +976,7 @@ public class Ragdoll : IDisposable
 	/// <summary>
 	/// Add impulse to all bodies of the ragdoll (center of mass of each of them)
 	/// </summary>
-	public void AddImpulse(Vec3Arg impulse, bool lockBodies = true)
+	public void AddImpulse(Vec3 impulse, bool lockBodies = true)
 	{
 		BodyInterface bi = RagdollGetBodyInterface(_system, lockBodies);
 		foreach (BodyID bodyId in _bodyIDs)
@@ -1005,7 +1005,7 @@ public class Ragdoll : IDisposable
 	/// <summary>
 	/// Get number of bodies in the ragdoll
 	/// </summary>
-	public size_t GetBodyCount() => (size_t)_bodyIDs.Count;
+	public nuint GetBodyCount() => (nuint)_bodyIDs.Count;
 
 	/// <summary>
 	/// Access a body ID
@@ -1020,7 +1020,7 @@ public class Ragdoll : IDisposable
 	/// <summary>
 	/// Get number of constraints in the ragdoll
 	/// </summary>
-	public size_t GetConstraintCount() => (size_t)_constraints.Count;
+	public nuint GetConstraintCount() => (nuint)_constraints.Count;
 
 	/// <summary>
 	/// Access a constraint by index

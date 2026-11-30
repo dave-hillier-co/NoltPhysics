@@ -239,7 +239,7 @@ public class NarrowPhaseQuery
 
 	private class CollideShape_MyCollector : CollideShapeBodyCollector
 	{
-		public CollideShape_MyCollector(Shape shape, Vec3Arg shapeScale, RMat44Arg centerOfMassTransform, in CollideShapeSettings collideShapeSettings, RVec3Arg baseOffset, CollideShapeCollector collector, BodyLockInterface bodyLockInterface, BodyFilter bodyFilter, ShapeFilter shapeFilter) : base(collector)
+		public CollideShape_MyCollector(Shape shape, Vec3 shapeScale, RMat44Arg centerOfMassTransform, in CollideShapeSettings collideShapeSettings, RVec3Arg baseOffset, CollideShapeCollector collector, BodyLockInterface bodyLockInterface, BodyFilter bodyFilter, ShapeFilter shapeFilter) : base(collector)
 		{
 			_shape = shape;
 			_shapeScale = shapeScale;
@@ -313,7 +313,7 @@ public class NarrowPhaseQuery
 	/// @param inBodyFilter Filter that filters at body level
 	/// @param inShapeFilter Filter that filters at shape level
 	/// </summary>
-	public void CollideShape(Shape shape, Vec3Arg shapeScale, RMat44Arg centerOfMassTransform, in CollideShapeSettings collideShapeSettings, RVec3Arg baseOffset, CollideShapeCollector ioCollector, BroadPhaseLayerFilter broadPhaseLayerFilter = null, ObjectLayerFilter objectLayerFilter = null, BodyFilter bodyFilter = null, ShapeFilter shapeFilter = null)
+	public void CollideShape(Shape shape, Vec3 shapeScale, RMat44Arg centerOfMassTransform, in CollideShapeSettings collideShapeSettings, RVec3Arg baseOffset, CollideShapeCollector ioCollector, BroadPhaseLayerFilter broadPhaseLayerFilter = null, ObjectLayerFilter objectLayerFilter = null, BodyFilter bodyFilter = null, ShapeFilter shapeFilter = null)
 	{
 		broadPhaseLayerFilter ??= new BroadPhaseLayerFilter();
 		objectLayerFilter ??= new ObjectLayerFilter();
@@ -332,7 +332,7 @@ public class NarrowPhaseQuery
 	/// <summary>
 	/// Same as CollideShape, but uses InternalEdgeRemovingCollector to remove internal edges from the collision results (a.k.a. ghost collisions)
 	/// </summary>
-	public void CollideShapeWithInternalEdgeRemoval(Shape shape, Vec3Arg shapeScale, RMat44Arg centerOfMassTransform, in CollideShapeSettings collideShapeSettings, RVec3Arg baseOffset, CollideShapeCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter = null, ObjectLayerFilter objectLayerFilter = null, BodyFilter bodyFilter = null, ShapeFilter shapeFilter = null)
+	public void CollideShapeWithInternalEdgeRemoval(Shape shape, Vec3 shapeScale, RMat44Arg centerOfMassTransform, in CollideShapeSettings collideShapeSettings, RVec3Arg baseOffset, CollideShapeCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter = null, ObjectLayerFilter objectLayerFilter = null, BodyFilter bodyFilter = null, ShapeFilter shapeFilter = null)
 	{
 		// We require these settings for internal edge removal to work
 		CollideShapeSettings settings = collideShapeSettings;

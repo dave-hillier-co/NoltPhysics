@@ -238,7 +238,7 @@ public struct Result<Type> : IDisposable
 	/// <summary>
 	/// State of the result
 	/// </summary>
-	private enum State : uint8
+	private enum State : byte
 	{
 		Invalid,
 		Valid,

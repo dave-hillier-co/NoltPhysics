@@ -17,7 +17,7 @@ public sealed class ScaledShapeSettings : DecoratedShapeSettings
 	/// <summary>
 	/// Constructor that decorates another shape with a scale
 	/// </summary>
-	public ScaledShapeSettings(ShapeSettings shape, Vec3Arg scale) : base(shape)
+	public ScaledShapeSettings(ShapeSettings shape, Vec3 scale) : base(shape)
 	{
 		mScale = scale;
 	}
@@ -25,7 +25,7 @@ public sealed class ScaledShapeSettings : DecoratedShapeSettings
 	/// <summary>
 	/// Variant that uses a concrete shape, which means this object cannot be serialized.
 	/// </summary>
-	public ScaledShapeSettings(Shape shape, Vec3Arg scale) : base(shape)
+	public ScaledShapeSettings(Shape shape, Vec3 scale) : base(shape)
 	{
 		mScale = scale;
 	}
@@ -73,7 +73,7 @@ public sealed class ScaledShape : DecoratedShape
 	/// <summary>
 	/// Constructor that decorates another shape with a scale
 	/// </summary>
-	public ScaledShape(Shape shape, Vec3Arg scale) : base(ShapeSubType.Scaled, shape)
+	public ScaledShape(Shape shape, Vec3 scale) : base(ShapeSubType.Scaled, shape)
 	{
 		_scale = scale;
 		JPH.Assert(!ScaleHelpers.IsZeroScale(_scale));
@@ -91,7 +91,7 @@ public sealed class ScaledShape : DecoratedShape
 	public override AABox GetLocalBounds() => mInnerShape.GetLocalBounds().Scaled(_scale);
 
 	// See Shape::GetWorldSpaceBounds
-	public override AABox GetWorldSpaceBounds(Mat44Arg centerOfMassTransform, Vec3Arg scale) => mInnerShape.GetWorldSpaceBounds(centerOfMassTransform, scale * _scale);
+	public override AABox GetWorldSpaceBounds(Mat44 centerOfMassTransform, Vec3 scale) => mInnerShape.GetWorldSpaceBounds(centerOfMassTransform, scale * _scale);
 	// using Shape::GetWorldSpaceBounds;
 
 	// See Shape::GetInnerRadius
@@ -106,7 +106,7 @@ public sealed class ScaledShape : DecoratedShape
 	}
 
 	// See Shape::GetSubShapeTransformedShape
-	public override TransformedShape GetSubShapeTransformedShape(in SubShapeID subShapeID, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale, out SubShapeID remainder)
+	public override TransformedShape GetSubShapeTransformedShape(in SubShapeID subShapeID, Vec3 positionCOM, Quat rotation, Vec3 scale, out SubShapeID remainder)
 	{
 		// We don't use any bits in the sub shape ID
 		remainder = subShapeID;
@@ -117,7 +117,7 @@ public sealed class ScaledShape : DecoratedShape
 	}
 
 	// See Shape::GetSurfaceNormal
-	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3Arg localSurfacePosition)
+	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3 localSurfacePosition)
 	{
 		// Transform the surface point to local space and pass the query on
 		Vec3 normal = mInnerShape.GetSurfaceNormal(subShapeID, localSurfacePosition / _scale);
@@ -129,10 +129,10 @@ public sealed class ScaledShape : DecoratedShape
 	}
 
 	// See Shape::GetSupportingFace
-	public override void GetSupportingFace(in SubShapeID subShapeID, Vec3Arg direction, Vec3Arg scale, Mat44Arg centerOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> vertices) => mInnerShape.GetSupportingFace(subShapeID, direction, scale * _scale, centerOfMassTransform, ref vertices);
+	public override void GetSupportingFace(in SubShapeID subShapeID, Vec3 direction, Vec3 scale, Mat44 centerOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> vertices) => mInnerShape.GetSupportingFace(subShapeID, direction, scale * _scale, centerOfMassTransform, ref vertices);
 
 	// See Shape::GetSubmergedVolume
-	public override void GetSubmergedVolume(Mat44Arg centerOfMassTransform, Vec3Arg scale, in Plane surface, out float totalVolume, out float submergedVolume, out Vec3 centerOfBuoyancy
+	public override void GetSubmergedVolume(Mat44 centerOfMassTransform, Vec3 scale, in Plane surface, out float totalVolume, out float submergedVolume, out Vec3 centerOfBuoyancy
 #if JPH_DEBUG_RENDERER
 		, RVec3Arg baseOffset
 #endif
@@ -147,19 +147,19 @@ public sealed class ScaledShape : DecoratedShape
 
 #if JPH_DEBUG_RENDERER
 	// See Shape::Draw
-	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale, ColorArg color, bool useMaterialColors, bool drawWireframe)
+	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3 scale, Color color, bool useMaterialColors, bool drawWireframe)
 	{
 		mInnerShape.Draw(renderer, centerOfMassTransform, scale * _scale, color, useMaterialColors, drawWireframe);
 	}
 
 	// See Shape::DrawGetSupportFunction
-	public override void DrawGetSupportFunction(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale, ColorArg color, bool drawSupportDirection)
+	public override void DrawGetSupportFunction(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3 scale, Color color, bool drawSupportDirection)
 	{
 		mInnerShape.DrawGetSupportFunction(renderer, centerOfMassTransform, scale * _scale, color, drawSupportDirection);
 	}
 
 	// See Shape::DrawGetSupportingFace
-	public override void DrawGetSupportingFace(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale)
+	public override void DrawGetSupportingFace(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3 scale)
 	{
 		mInnerShape.DrawGetSupportingFace(renderer, centerOfMassTransform, scale * _scale);
 	}
@@ -188,7 +188,7 @@ public sealed class ScaledShape : DecoratedShape
 	}
 
 	// See: Shape::CollidePoint
-	public override void CollidePoint(Vec3Arg point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null)
+	public override void CollidePoint(Vec3 point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null)
 	{
 		shapeFilter ??= new ShapeFilter();
 
@@ -201,10 +201,10 @@ public sealed class ScaledShape : DecoratedShape
 	}
 
 	// See: Shape::CollideSoftBodyVertices
-	public override void CollideSoftBodyVertices(Mat44Arg centerOfMassTransform, Vec3Arg scale, in CollideSoftBodyVertexIterator vertices, uint numVertices, int collidingShapeIndex) => mInnerShape.CollideSoftBodyVertices(centerOfMassTransform, scale * _scale, vertices, numVertices, collidingShapeIndex);
+	public override void CollideSoftBodyVertices(Mat44 centerOfMassTransform, Vec3 scale, in CollideSoftBodyVertexIterator vertices, uint numVertices, int collidingShapeIndex) => mInnerShape.CollideSoftBodyVertices(centerOfMassTransform, scale * _scale, vertices, numVertices, collidingShapeIndex);
 
 	// See Shape::CollectTransformedShapes
-	public override void CollectTransformedShapes(in AABox box, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale, in SubShapeIDCreator subShapeIDCreator, TransformedShapeCollector collector, ShapeFilter shapeFilter)
+	public override void CollectTransformedShapes(in AABox box, Vec3 positionCOM, Quat rotation, Vec3 scale, in SubShapeIDCreator subShapeIDCreator, TransformedShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		// Test shape filter
 		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
@@ -214,10 +214,10 @@ public sealed class ScaledShape : DecoratedShape
 	}
 
 	// See Shape::TransformShape
-	public override void TransformShape(Mat44Arg centerOfMassTransform, TransformedShapeCollector collector) => mInnerShape.TransformShape(centerOfMassTransform * Mat44.Scale(_scale), collector);
+	public override void TransformShape(Mat44 centerOfMassTransform, TransformedShapeCollector collector) => mInnerShape.TransformShape(centerOfMassTransform * Mat44.Scale(_scale), collector);
 
 	// See Shape::GetTrianglesStart
-	public override void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale) => JPH.Assert(false, "Cannot call on non-leaf shapes, use CollectTransformedShapes to collect the leaves first!");
+	public override void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3 positionCOM, Quat rotation, Vec3 scale) => JPH.Assert(false, "Cannot call on non-leaf shapes, use CollectTransformedShapes to collect the leaves first!");
 
 	// See Shape::GetTrianglesNext
 	public override int GetTrianglesNext(ref GetTrianglesContext context, int maxTrianglesRequested, Span<Float3> triangleVertices, Span<PhysicsMaterial> materials = default)
@@ -235,16 +235,16 @@ public sealed class ScaledShape : DecoratedShape
 	}
 
 	// See Shape::GetStats
-	public override Stats GetStats() => new Stats((size_t)Unsafe.SizeOf<ScaledShape>(), 0);
+	public override Stats GetStats() => new Stats((nuint)Unsafe.SizeOf<ScaledShape>(), 0);
 
 	// See Shape::GetVolume
 	public override float GetVolume() => MathF.Abs(_scale.GetX() * _scale.GetY() * _scale.GetZ()) * mInnerShape.GetVolume();
 
 	// See Shape::IsValidScale
-	public override bool IsValidScale(Vec3Arg scale) => mInnerShape.IsValidScale(scale * _scale);
+	public override bool IsValidScale(Vec3 scale) => mInnerShape.IsValidScale(scale * _scale);
 
 	// See Shape::MakeScaleValid
-	public override Vec3 MakeScaleValid(Vec3Arg scale) => mInnerShape.MakeScaleValid(_scale * scale) / _scale;
+	public override Vec3 MakeScaleValid(Vec3 scale) => mInnerShape.MakeScaleValid(_scale * scale) / _scale;
 
 	// Register shape functions with the registry
 	public static unsafe void Register()
@@ -271,7 +271,7 @@ public sealed class ScaledShape : DecoratedShape
 	}
 
 	// Helper functions called by CollisionDispatch
-	private static void CollideScaledVsShape(Shape inShape1, Shape shape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
+	private static void CollideScaledVsShape(Shape inShape1, Shape shape2, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		JPH.Assert(inShape1.GetSubType() == ShapeSubType.Scaled);
 		ScaledShape shape1 = JPH.StaticCast<ScaledShape>(inShape1);
@@ -279,7 +279,7 @@ public sealed class ScaledShape : DecoratedShape
 		CollisionDispatch.CollideShapeVsShape(shape1.GetInnerShape(), shape2, scale1 * shape1.GetScale(), scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
 	}
 
-	private static void CollideShapeVsScaled(Shape shape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
+	private static void CollideShapeVsScaled(Shape shape1, Shape inShape2, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		JPH.Assert(inShape2.GetSubType() == ShapeSubType.Scaled);
 		ScaledShape shape2 = JPH.StaticCast<ScaledShape>(inShape2);
@@ -287,7 +287,7 @@ public sealed class ScaledShape : DecoratedShape
 		CollisionDispatch.CollideShapeVsShape(shape1, shape2.GetInnerShape(), scale1, scale2 * shape2.GetScale(), centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
 	}
 
-	private static void CastScaledVsShape(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
+	private static void CastScaledVsShape(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3 scale, ShapeFilter shapeFilter, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
 		JPH.Assert(shapeCast.mShape.GetSubType() == ShapeSubType.Scaled);
 		ScaledShape shape = JPH.StaticCast<ScaledShape>(shapeCast.mShape);
@@ -296,7 +296,7 @@ public sealed class ScaledShape : DecoratedShape
 		CollisionDispatch.CastShapeVsShapeLocalSpace(scaledCast, shapeCastSettings, inShape, scale, shapeFilter, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collector);
 	}
 
-	private static void CastShapeVsScaled(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
+	private static void CastShapeVsScaled(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3 scale, ShapeFilter shapeFilter, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
 		JPH.Assert(inShape.GetSubType() == ShapeSubType.Scaled);
 		ScaledShape shape = JPH.StaticCast<ScaledShape>(inShape);

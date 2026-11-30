@@ -544,11 +544,11 @@ public class SliderConstraintTests
 					// Nothing should have collided
 					CHECK(listener.GetEntryCount() == 0);
 
-					Func<Body, uint32> getIslandIndex = (Body body) => body.IsStatic() ? MotionProperties.InactiveIndex : body.GetMotionProperties().GetIslandIndexInternal();
+					Func<Body, uint> getIslandIndex = (Body body) => body.IsStatic() ? MotionProperties.InactiveIndex : body.GetMotionProperties().GetIslandIndexInternal();
 
-					uint32 islandIndex1 = getIslandIndex(b1);
-					uint32 islandIndex2 = getIslandIndex(b2);
-					uint32 islandIndex3 = getIslandIndex(b3);
+					uint islandIndex1 = getIslandIndex(b1);
+					uint islandIndex2 = getIslandIndex(b2);
+					uint islandIndex3 = getIslandIndex(b3);
 
 					if (m1 == MotionType.Dynamic && m2 == MotionType.Dynamic)
 					{

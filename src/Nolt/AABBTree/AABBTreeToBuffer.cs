@@ -44,18 +44,18 @@ public struct AABBTreeToBuffer
 		public uint mNode;							// Index into inNodes of the node that this entry belongs to
 		public Vec3 mNodeBoundsMin;								// Quantized node bounds
 		public Vec3 mNodeBoundsMax;
-		public size_t mNodeStart = unchecked((size_t)(-1));					// Start of node in mTree
-		public size_t mTriangleStart = unchecked((size_t)(-1));				// Start of the triangle data in mTree
-		public size_t[] mChildNodeStart;		// Start of the children of the node in mTree
-		public size_t[] mChildTrianglesStart;	// Start of the triangle data in mTree
+		public nuint mNodeStart = unchecked((nuint)(-1));					// Start of node in mTree
+		public nuint mTriangleStart = unchecked((nuint)(-1));				// Start of the triangle data in mTree
+		public nuint[] mChildNodeStart;		// Start of the children of the node in mTree
+		public nuint[] mChildTrianglesStart;	// Start of the triangle data in mTree
 		public int mParentIndex = -1;						// Index in node_list of the parent that stores mNodeStart (to patch mChildNodeStart of my parent), -1 for the root
 		public int mParentSlot;								// Child slot in the parent that stores mNodeStart and mTriangleStart
 		public uint mNumChildren = 0;							// Number of children
 
 		public Convert_NodeData()
 		{
-			mChildNodeStart = new size_t[NumChildrenPerNode];
-			mChildTrianglesStart = new size_t[NumChildrenPerNode];
+			mChildNodeStart = new nuint[NumChildrenPerNode];
+			mChildTrianglesStart = new nuint[NumChildrenPerNode];
 		}
 	}
 
@@ -77,10 +77,10 @@ public struct AABBTreeToBuffer
 		// Since the tree can be huge for very large meshes, we don't want
 		// to reallocate the buffer as it may cause out of memory situations.
 		// This loop mimics the construction loop below.
-		uint64 totalSize = (uint64)(HeaderSize + TriangleHeaderSize);
-		size_t nodeCount = 1; // Start with root node
-		size_t toProcessMaxSize = 1; // Track size of queues so we can do a single reserve below
-		size_t toProcessTrianglesMaxSize = 0;
+		ulong totalSize = (ulong)(HeaderSize + TriangleHeaderSize);
+		nuint nodeCount = 1; // Start with root node
+		nuint toProcessMaxSize = 1; // Track size of queues so we can do a single reserve below
+		nuint toProcessTrianglesMaxSize = 0;
 		{	// A scope to free the memory associated with to_estimate and to_estimate_triangles
 			List<uint> toEstimate = new();
 			List<uint> toEstimateTriangles = new();
@@ -104,7 +104,7 @@ public struct AABBTreeToBuffer
 						node.GetNChildren(nodes, (uint)NumChildrenPerNode, ref childNodes);
 
 						// Increment the number of nodes we're going to store
-						nodeCount += (size_t)childNodes.Count;
+						nodeCount += (nuint)childNodes.Count;
 
 						// Insert in reverse order so we estimate left child first when taking nodes from the back
 						for (int idx = (int)childNodes.Count - 1; idx >= 0; --idx)
@@ -114,12 +114,12 @@ public struct AABBTreeToBuffer
 							if (nodes[(int)child].HasChildren())
 							{
 								toEstimate.Add(child);
-								toProcessMaxSize = ((size_t)toEstimate.Count < toProcessMaxSize ? toProcessMaxSize : (size_t)toEstimate.Count);
+								toProcessMaxSize = ((nuint)toEstimate.Count < toProcessMaxSize ? toProcessMaxSize : (nuint)toEstimate.Count);
 							}
 							else
 							{
 								toEstimateTriangles.Add(child);
-								toProcessTrianglesMaxSize = ((size_t)toEstimateTriangles.Count < toProcessTrianglesMaxSize ? toProcessTrianglesMaxSize : (size_t)toEstimateTriangles.Count);
+								toProcessTrianglesMaxSize = ((nuint)toEstimateTriangles.Count < toProcessTrianglesMaxSize ? toProcessTrianglesMaxSize : (nuint)toEstimateTriangles.Count);
 							}
 						}
 					}
@@ -142,7 +142,7 @@ public struct AABBTreeToBuffer
 		triCtx.FinalizePreparePack(ref totalSize);
 
 		// Reserve the buffer
-		if ((size_t)totalSize != totalSize)
+		if ((nuint)totalSize != totalSize)
 		{
 			error = "AABBTreeToBuffer: Out of memory!";
 			return false;
@@ -158,8 +158,8 @@ public struct AABBTreeToBuffer
 		List<int> toProcessTriangles = new();
 		toProcessTriangles.EnsureCapacity((int)toProcessTrianglesMaxSize);
 		// List<T>.EnsureCapacity may round up, so record the capacities actually obtained by the reserve
-		size_t toProcessReserved = (size_t)toProcess.Capacity;
-		size_t toProcessTrianglesReserved = (size_t)toProcessTriangles.Capacity;
+		nuint toProcessReserved = (nuint)toProcess.Capacity;
+		nuint toProcessTrianglesReserved = (nuint)toProcessTriangles.Capacity;
 		List<Convert_NodeData> nodeList = new();
 		nodeList.EnsureCapacity((int)nodeCount); // Needed to ensure that array is not reallocated, so we can keep pointers in the array
 
@@ -192,8 +192,8 @@ public struct AABBTreeToBuffer
 				nodeData.mNumChildren = (uint)childNodes.Count;
 
 				// Fill in default child bounds
-				for (size_t i = 0; i < (size_t)NumChildrenPerNode; ++i)
-					if (i < (size_t)childNodes.Count)
+				for (nuint i = 0; i < (nuint)NumChildrenPerNode; ++i)
+					if (i < (nuint)childNodes.Count)
 					{
 						childBoundsMin[(int)i] = nodes[(int)childNodes[(int)i]].mBounds.mMin;
 						childBoundsMax[(int)i] = nodes[(int)childNodes[(int)i]].mBounds.mMax;
@@ -206,7 +206,7 @@ public struct AABBTreeToBuffer
 
 				// Start a new node
 				nodeData.mNodeStart = nodeCtx.NodeAllocate(nodes, nodes[(int)nodeData.mNode], nodeData.mNodeBoundsMin, nodeData.mNodeBoundsMax, ref childNodes, childBoundsMin, childBoundsMax, ref _tree, out error);
-				if (nodeData.mNodeStart == unchecked((size_t)(-1)))
+				if (nodeData.mNodeStart == unchecked((nuint)(-1)))
 					return false;
 
 				if (nodes[(int)nodeData.mNode].HasChildren())
@@ -239,7 +239,7 @@ public struct AABBTreeToBuffer
 				{
 					// Add triangles
 					nodeData.mTriangleStart = triCtx.Pack(CollectionsMarshal.AsSpan(triangles).Slice((int)nodes[(int)nodeData.mNode].mTrianglesBegin, (int)nodes[(int)nodeData.mNode].mNumTriangles), storeUserData, ref _tree, out error);
-					if (nodeData.mTriangleStart == unchecked((size_t)(-1)))
+					if (nodeData.mTriangleStart == unchecked((nuint)(-1)))
 						return false;
 				}
 
@@ -260,8 +260,8 @@ public struct AABBTreeToBuffer
 		}
 
 		// Assert that our reservation was correct (we don't know if we swapped the arrays or not)
-		JPH.Assert(toProcessReserved == (size_t)toProcess.Capacity || toProcessTrianglesReserved == (size_t)toProcess.Capacity);
-		JPH.Assert(toProcessReserved == (size_t)toProcessTriangles.Capacity || toProcessTrianglesReserved == (size_t)toProcessTriangles.Capacity);
+		JPH.Assert(toProcessReserved == (nuint)toProcess.Capacity || toProcessTrianglesReserved == (nuint)toProcess.Capacity);
+		JPH.Assert(toProcessReserved == (nuint)toProcessTriangles.Capacity || toProcessTrianglesReserved == (nuint)toProcessTriangles.Capacity);
 
 		// Finalize all nodes
 		foreach (ref Convert_NodeData n in CollectionsMarshal.AsSpan(nodeList))
@@ -272,12 +272,12 @@ public struct AABBTreeToBuffer
 		triCtx.Finalize(vertices, ref triangleHeader, ref _tree);
 
 		// Validate that our reservations were correct
-		if (nodeCount != (size_t)nodeList.Count)
+		if (nodeCount != (nuint)nodeList.Count)
 		{
 			error = "Internal Error: Node memory estimate was incorrect, memory corruption!";
 			return false;
 		}
-		if (totalSize != (uint64)_tree.Count)
+		if (totalSize != (ulong)_tree.Count)
 		{
 			error = "Internal Error: Tree memory estimate was incorrect, memory corruption!";
 			return false;
@@ -305,12 +305,12 @@ public struct AABBTreeToBuffer
 	/// <summary>
 	/// Get header for triangles
 	/// </summary>
-	public readonly ref readonly TriangleCodecIndexed8BitPackSOA4Flags.TriangleHeader GetTriangleHeader() => ref _tree.Get<TriangleCodecIndexed8BitPackSOA4Flags.TriangleHeader>((size_t)HeaderSize);
+	public readonly ref readonly TriangleCodecIndexed8BitPackSOA4Flags.TriangleHeader GetTriangleHeader() => ref _tree.Get<TriangleCodecIndexed8BitPackSOA4Flags.TriangleHeader>((nuint)HeaderSize);
 
 	/// <summary>
 	/// Get root of resulting tree
 	/// </summary>
-	public readonly ReadOnlySpan<byte> GetRoot() => _tree.Get((size_t)(HeaderSize + TriangleHeaderSize));
+	public readonly ReadOnlySpan<byte> GetRoot() => _tree.Get((nuint)(HeaderSize + TriangleHeaderSize));
 
 	/// <summary>
 	/// Resulting tree structure

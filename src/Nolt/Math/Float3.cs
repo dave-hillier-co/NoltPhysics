@@ -51,7 +51,7 @@ public struct Float3 : IHashable
 	public float z;
 
 	// Create a std::hash/JPH::Hash for Float3
-	public readonly uint64 GetHash() => HashCombineArgs(x, y, z);
+	public readonly ulong GetHash() => HashCombineArgs(x, y, z);
 }
 
 // using VertexList = Array<Float3>;

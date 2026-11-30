@@ -69,7 +69,7 @@ public class LargeMeshScene : PerformanceTestScene
 				// Trace stats
 				Shape shape = result.Get();
 				Shape.Stats stats = shape.GetStats();
-				Trace(string.Create(CultureInfo.InvariantCulture, $"{n}, {stats.mNumTriangles}, {(uint64)stats.mSizeBytes}, {(double)stats.mSizeBytes / (double)stats.mNumTriangles:F1}, {shape.GetSubShapeIDBitsRecursive()}, {1.0e-9 * (double)(long)duration.TotalNanoseconds:F3}"));
+				Trace(string.Create(CultureInfo.InvariantCulture, $"{n}, {stats.mNumTriangles}, {(ulong)stats.mSizeBytes}, {(double)stats.mSizeBytes / (double)stats.mNumTriangles:F1}, {shape.GetSubShapeIDBitsRecursive()}, {1.0e-9 * (double)(long)duration.TotalNanoseconds:F3}"));
 
 				// Set this shape as the best shape so far
 				_meshCreationSettings.SetShape(shape);

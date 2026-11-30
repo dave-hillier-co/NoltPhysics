@@ -224,7 +224,7 @@ public class WheeledVehicleControllerSettings : VehicleControllerSettings
 
 		mTransmission.SaveBinaryState(stream);
 
-		uint32 numDifferentials = (uint32)mDifferentials.Count;
+		uint numDifferentials = (uint)mDifferentials.Count;
 		stream.Write(numDifferentials);
 		foreach (VehicleDifferentialSettings d in mDifferentials)
 			d.SaveBinaryState(stream);
@@ -239,7 +239,7 @@ public class WheeledVehicleControllerSettings : VehicleControllerSettings
 
 		mTransmission.RestoreBinaryState(stream);
 
-		uint32 numDifferentials = 0;
+		uint numDifferentials = 0;
 		stream.Read(ref numDifferentials);
 		mDifferentials.Resize((int)numDifferentials);
 		foreach (ref VehicleDifferentialSettings d in CollectionsMarshal.AsSpan(mDifferentials))
@@ -448,7 +448,7 @@ public class WheeledVehicleController : VehicleController
 	/// <summary>
 	/// Debug drawing of RPM meter
 	/// </summary>
-	public void SetRPMMeter(Vec3Arg position, float size) { mRPMMeterPosition = position; mRPMMeterSize = size; }
+	public void SetRPMMeter(Vec3 position, float size) { mRPMMeterPosition = position; mRPMMeterSize = size; }
 #endif // JPH_DEBUG_RENDERER
 
 	// See: VehicleController

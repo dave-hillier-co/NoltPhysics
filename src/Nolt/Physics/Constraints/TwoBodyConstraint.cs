@@ -74,7 +74,7 @@ public abstract class TwoBodyConstraint : Constraint
 	/// <summary>
 	/// Link bodies that are connected by this constraint in the island builder
 	/// </summary>
-	public override void BuildIslands(uint32 constraintIndex, ref IslandBuilder builder, BodyManager bodyManager)
+	public override void BuildIslands(uint constraintIndex, ref IslandBuilder builder, BodyManager bodyManager)
 	{
 #if JPH_ENABLE_ASSERTS
 		// Validates that a body that is sleeping has zero velocity.

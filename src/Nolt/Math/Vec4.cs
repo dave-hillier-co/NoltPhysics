@@ -27,13 +27,13 @@ public struct Vec4
 
 	/// <summary>WARNING: W component undefined!</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public Vec4(Vec3Arg rhs)
+	public Vec4(Vec3 rhs)
 	{
 		mValue = rhs.mValue;
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public Vec4(Vec3Arg rhs, float w)
+	public Vec4(Vec3 rhs, float w)
 	{
 #if JPH_USE_SSE4_1
 		{
@@ -170,7 +170,7 @@ public struct Vec4
 
 	/// <summary>Gather 4 floats from memory at inBase + inOffsets[i] * Scale</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 GatherFloat4(ReadOnlySpan<float> inBase, UVec4Arg offsets, int Scale)
+	public static Vec4 GatherFloat4(ReadOnlySpan<float> inBase, UVec4 offsets, int Scale)
 	{
 #if JPH_USE_SSE
 		{
@@ -208,7 +208,7 @@ public struct Vec4
 
 	/// <summary>Return the minimum value of each of the components</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 Min(Vec4Arg v1, Vec4Arg v2)
+	public static Vec4 Min(Vec4 v1, Vec4 v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -230,7 +230,7 @@ public struct Vec4
 
 	/// <summary>Return the maximum of each of the components</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 Max(Vec4Arg v1, Vec4Arg v2)
+	public static Vec4 Max(Vec4 v1, Vec4 v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -252,11 +252,11 @@ public struct Vec4
 
 	/// <summary>Clamp a vector between min and max (component wise)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 Clamp(Vec4Arg v, Vec4Arg min, Vec4Arg max) => Max(Min(v, max), min);
+	public static Vec4 Clamp(Vec4 v, Vec4 min, Vec4 max) => Max(Min(v, max), min);
 
 	/// <summary>Equals (component wise)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 sEquals(Vec4Arg v1, Vec4Arg v2)
+	public static UVec4 sEquals(Vec4 v1, Vec4 v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -278,7 +278,7 @@ public struct Vec4
 
 	/// <summary>Less than (component wise)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 Less(Vec4Arg v1, Vec4Arg v2)
+	public static UVec4 Less(Vec4 v1, Vec4 v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -300,7 +300,7 @@ public struct Vec4
 
 	/// <summary>Less than or equal (component wise)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 LessOrEqual(Vec4Arg v1, Vec4Arg v2)
+	public static UVec4 LessOrEqual(Vec4 v1, Vec4 v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -322,7 +322,7 @@ public struct Vec4
 
 	/// <summary>Greater than (component wise)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 Greater(Vec4Arg v1, Vec4Arg v2)
+	public static UVec4 Greater(Vec4 v1, Vec4 v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -344,7 +344,7 @@ public struct Vec4
 
 	/// <summary>Greater than or equal (component wise)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 GreaterOrEqual(Vec4Arg v1, Vec4Arg v2)
+	public static UVec4 GreaterOrEqual(Vec4 v1, Vec4 v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -366,7 +366,7 @@ public struct Vec4
 
 	/// <summary>Calculates inMul1 * inMul2 + inAdd</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 FusedMultiplyAdd(Vec4Arg mul1, Vec4Arg mul2, Vec4Arg add)
+	public static Vec4 FusedMultiplyAdd(Vec4 mul1, Vec4 mul2, Vec4 add)
 	{
 #if JPH_USE_FMADD
 #if JPH_USE_AVX2
@@ -393,7 +393,7 @@ public struct Vec4
 
 	/// <summary>Component wise select, returns inNotSet when highest bit of inControl = 0 and inSet when highest bit of inControl = 1</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 Select(Vec4Arg notSet, Vec4Arg set, UVec4Arg control)
+	public static Vec4 Select(Vec4 notSet, Vec4 set, UVec4 control)
 	{
 #if JPH_USE_SSE4_1
 		{
@@ -420,7 +420,7 @@ public struct Vec4
 
 	/// <summary>Logical or (component wise)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 Or(Vec4Arg v1, Vec4Arg v2)
+	public static Vec4 Or(Vec4 v1, Vec4 v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -439,7 +439,7 @@ public struct Vec4
 
 	/// <summary>Logical xor (component wise)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 Xor(Vec4Arg v1, Vec4Arg v2)
+	public static Vec4 Xor(Vec4 v1, Vec4 v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -458,7 +458,7 @@ public struct Vec4
 
 	/// <summary>Logical and (component wise)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 And(Vec4Arg v1, Vec4Arg v2)
+	public static Vec4 And(Vec4 v1, Vec4 v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -630,10 +630,10 @@ public struct Vec4
 
 	/// <summary>Comparison</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool operator ==(Vec4Arg lhs, Vec4Arg v2) => sEquals(lhs, v2).TestAllTrue();
+	public static bool operator ==(Vec4 lhs, Vec4 v2) => sEquals(lhs, v2).TestAllTrue();
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool operator !=(Vec4Arg lhs, Vec4Arg v2) => !(lhs == v2);
+	public static bool operator !=(Vec4 lhs, Vec4 v2) => !(lhs == v2);
 
 	public override readonly bool Equals(object obj) => obj is Vec4 inV && this == inV;
 
@@ -641,7 +641,7 @@ public struct Vec4
 
 	/// <summary>Test if two vectors are close</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool IsClose(Vec4Arg v2, float maxDistSq = 1.0e-12f) => (v2 - this).LengthSq() <= maxDistSq;
+	public readonly bool IsClose(Vec4 v2, float maxDistSq = 1.0e-12f) => (v2 - this).LengthSq() <= maxDistSq;
 
 	/// <summary>Test if vector is near zero</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -677,7 +677,7 @@ public struct Vec4
 
 	/// <summary>Multiply two float vectors (component wise)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 operator *(Vec4Arg lhs, Vec4Arg v2)
+	public static Vec4 operator *(Vec4 lhs, Vec4 v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -699,7 +699,7 @@ public struct Vec4
 
 	/// <summary>Multiply vector with float</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 operator *(Vec4Arg lhs, float v2)
+	public static Vec4 operator *(Vec4 lhs, float v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -718,7 +718,7 @@ public struct Vec4
 
 	/// <summary>Multiply vector with float</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 operator *(float v1, Vec4Arg v2)
+	public static Vec4 operator *(float v1, Vec4 v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -740,7 +740,7 @@ public struct Vec4
 
 	/// <summary>Divide vector by float</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 operator /(Vec4Arg lhs, float v2)
+	public static Vec4 operator /(Vec4 lhs, float v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -768,7 +768,7 @@ public struct Vec4
 
 	/// <summary>Add two float vectors (component wise)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 operator +(Vec4Arg lhs, Vec4Arg v2)
+	public static Vec4 operator +(Vec4 lhs, Vec4 v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -793,7 +793,7 @@ public struct Vec4
 
 	/// <summary>Negate</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 operator -(Vec4Arg lhs)
+	public static Vec4 operator -(Vec4 lhs)
 	{
 #if JPH_USE_SSE
 		{
@@ -828,7 +828,7 @@ public struct Vec4
 
 	/// <summary>Subtract two float vectors (component wise)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 operator -(Vec4Arg lhs, Vec4Arg v2)
+	public static Vec4 operator -(Vec4 lhs, Vec4 v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -853,7 +853,7 @@ public struct Vec4
 
 	/// <summary>Divide (component wise)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 operator /(Vec4Arg lhs, Vec4Arg v2)
+	public static Vec4 operator /(Vec4 lhs, Vec4 v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -1102,7 +1102,7 @@ public struct Vec4
 
 	/// <summary>Calculates inA * inB - inC * inD with more precision when FMA instructions are available. See DifferenceOfProducts.</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 DifferenceOfProducts(Vec4Arg a, Vec4Arg b, Vec4Arg c, Vec4Arg d)
+	public static Vec4 DifferenceOfProducts(Vec4 a, Vec4 b, Vec4 c, Vec4 d)
 	{
 #if JPH_USE_FMADD
 		{
@@ -1120,11 +1120,11 @@ public struct Vec4
 
 	/// <summary>Dot product, returns the dot product in X, Y, Z and W components</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec4 DotV(Vec4Arg v2) => Vec4.Replicate(Dot(v2));
+	public readonly Vec4 DotV(Vec4 v2) => Vec4.Replicate(Dot(v2));
 
 	/// <summary>Dot product</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly float Dot(Vec4Arg v2) => (this * v2).ReduceSum();
+	public readonly float Dot(Vec4 v2) => (this * v2).ReduceSum();
 
 	/// <summary>Squared length of vector</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1176,7 +1176,7 @@ public struct Vec4
 		}
 #else
 		{
-			return new UVec4((uint32)mValue.GetElement(0), (uint32)mValue.GetElement(1), (uint32)mValue.GetElement(2), (uint32)mValue.GetElement(3));
+			return new UVec4((uint)mValue.GetElement(0), (uint)mValue.GetElement(1), (uint)mValue.GetElement(2), (uint)mValue.GetElement(3));
 		}
 #endif
 	}
@@ -1521,7 +1521,7 @@ public struct Vec4
 	}
 
 	/// <summary>Calculate the arc tangent of y / x using the signs of the arguments to determine the correct quadrant (returns value in the range [-PI, PI])</summary>
-	public static Vec4 ATan2(Vec4Arg y, Vec4Arg x)
+	public static Vec4 ATan2(Vec4 y, Vec4 x)
 	{
 		UVec4 signMask = UVec4.Replicate(0x80000000U);
 
@@ -1556,7 +1556,7 @@ public struct Vec4
 
 	/// <summary>Compress a unit vector to a 32 bit value, precision is around 0.5 * 10^-3</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly uint32 CompressUnitVector()
+	public readonly uint CompressUnitVector()
 	{
 		const float OneOverSqrt2 = 0.70710678f;
 		const uint NumBits = 9;
@@ -1566,8 +1566,8 @@ public struct Vec4
 
 		// Store sign bit
 		Vec4 v = this;
-		uint32 maxElement = (uint32)v.Abs().GetHighestComponentIndex();
-		uint32 value = 0;
+		uint maxElement = (uint)v.Abs().GetHighestComponentIndex();
+		uint value = 0;
 		if (v[maxElement] < 0.0f)
 		{
 			value = 0x80000000u;
@@ -1602,7 +1602,7 @@ public struct Vec4
 
 	/// <summary>Decompress a unit vector from a 32 bit value</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 DecompressUnitVector(uint32 value)
+	public static Vec4 DecompressUnitVector(uint value)
 	{
 		const float OneOverSqrt2 = 0.70710678f;
 		const uint NumBits = 9;

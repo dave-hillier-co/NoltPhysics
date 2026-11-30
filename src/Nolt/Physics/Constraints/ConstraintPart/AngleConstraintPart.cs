@@ -60,7 +60,7 @@ public struct AngleConstraintPart
 	/// Internal helper function to calculate the inverse effective mass
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private float CalculateInverseEffectiveMass(Body body1, Body body2, Vec3Arg worldSpaceAxis)
+	private float CalculateInverseEffectiveMass(Body body1, Body body2, Vec3 worldSpaceAxis)
 	{
 		JPH.Assert(worldSpaceAxis.IsNormalized(1.0e-4f));
 
@@ -80,7 +80,7 @@ public struct AngleConstraintPart
 	/// Set the following terms to zero if you don't want to drive the constraint to zero with a spring:
 	/// @param inBias Bias term (b) for the constraint impulse: lambda = J v + b
 	/// </summary>
-	public void CalculateConstraintProperties(Body body1, Body body2, Vec3Arg worldSpaceAxis, float bias = 0.0f)
+	public void CalculateConstraintProperties(Body body1, Body body2, Vec3 worldSpaceAxis, float bias = 0.0f)
 	{
 		float invEffectiveMass = CalculateInverseEffectiveMass(body1, body2, worldSpaceAxis);
 
@@ -104,7 +104,7 @@ public struct AngleConstraintPart
 	///	@param inFrequency Oscillation frequency (Hz)
 	///	@param inDamping Damping factor (0 = no damping, 1 = critical damping)
 	/// </summary>
-	public void CalculateConstraintPropertiesWithFrequencyAndDamping(float deltaTime, Body body1, Body body2, Vec3Arg worldSpaceAxis, float bias, float c, float frequency, float damping)
+	public void CalculateConstraintPropertiesWithFrequencyAndDamping(float deltaTime, Body body1, Body body2, Vec3 worldSpaceAxis, float bias, float c, float frequency, float damping)
 	{
 		float invEffectiveMass = CalculateInverseEffectiveMass(body1, body2, worldSpaceAxis);
 
@@ -130,7 +130,7 @@ public struct AngleConstraintPart
 	///	@param inStiffness Spring stiffness k.
 	///	@param inDamping Spring damping coefficient c.
 	/// </summary>
-	public void CalculateConstraintPropertiesWithStiffnessAndDamping(float deltaTime, Body body1, Body body2, Vec3Arg worldSpaceAxis, float bias, float c, float stiffness, float damping)
+	public void CalculateConstraintPropertiesWithStiffnessAndDamping(float deltaTime, Body body1, Body body2, Vec3 worldSpaceAxis, float bias, float c, float stiffness, float damping)
 	{
 		float invEffectiveMass = CalculateInverseEffectiveMass(body1, body2, worldSpaceAxis);
 
@@ -149,7 +149,7 @@ public struct AngleConstraintPart
 	/// Calculate properties used during the functions below based on inSpringSettings.
 	/// Turns to a hard limit when inSpringSettings has stiffness / frequency = 0
 	/// </summary>
-	public void CalculateConstraintPropertiesWithSettingsForLimit(float deltaTime, Body body1, Body body2, Vec3Arg worldSpaceAxis, float bias, float c, in SpringSettings springSettings)
+	public void CalculateConstraintPropertiesWithSettingsForLimit(float deltaTime, Body body1, Body body2, Vec3 worldSpaceAxis, float bias, float c, in SpringSettings springSettings)
 	{
 		float invEffectiveMass = CalculateInverseEffectiveMass(body1, body2, worldSpaceAxis);
 
@@ -168,7 +168,7 @@ public struct AngleConstraintPart
 	/// Calculate properties used during the functions below based on inSpringSettings.
 	/// Assumes the spring has either stiffness or damping.
 	/// </summary>
-	public void CalculateConstraintPropertiesWithSettingsForMotor(float deltaTime, Body body1, Body body2, Vec3Arg worldSpaceAxis, float bias, float c, in SpringSettings springSettings)
+	public void CalculateConstraintPropertiesWithSettingsForMotor(float deltaTime, Body body1, Body body2, Vec3 worldSpaceAxis, float bias, float c, in SpringSettings springSettings)
 	{
 		JPH.Assert(springSettings.HasStiffnessOrDamping());
 
@@ -218,7 +218,7 @@ public struct AngleConstraintPart
 	/// @param inMaxLambda Maximum angular impulse to apply (N m s)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public bool SolveVelocityConstraint(Body body1, Body body2, Vec3Arg worldSpaceAxis, float minLambda, float maxLambda)
+	public bool SolveVelocityConstraint(Body body1, Body body2, Vec3 worldSpaceAxis, float minLambda, float maxLambda)
 	{
 		// Lagrange multiplier is:
 		//

@@ -14,7 +14,7 @@ public struct Triangle
 	/// </summary>
 	public Triangle() { }
 
-	public Triangle(in Float3 v1, in Float3 v2, in Float3 v3, uint32 materialIndex = 0, uint32 userData = 0)
+	public Triangle(in Float3 v1, in Float3 v2, in Float3 v3, uint materialIndex = 0, uint userData = 0)
 	{
 		mV[0] = v1;
 		mV[1] = v2;
@@ -23,7 +23,7 @@ public struct Triangle
 		mUserData = userData;
 	}
 
-	public Triangle(Vec3Arg v1, Vec3Arg v2, Vec3Arg v3, uint32 materialIndex = 0, uint32 userData = 0)
+	public Triangle(Vec3 v1, Vec3 v2, Vec3 v3, uint materialIndex = 0, uint userData = 0)
 	{
 		mMaterialIndex = materialIndex;
 		mUserData = userData;
@@ -51,12 +51,12 @@ public struct Triangle
 	/// <summary>
 	/// Follows mV[3] so that we can read mV as 4 vectors
 	/// </summary>
-	public uint32 mMaterialIndex = 0;
+	public uint mMaterialIndex = 0;
 
 	/// <summary>
 	/// User data that can be used for anything by the application, e.g. for tracking the original index of the triangle
 	/// </summary>
-	public uint32 mUserData = 0;
+	public uint mUserData = 0;
 }
 
 // using TriangleList = Array<Triangle>;

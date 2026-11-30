@@ -15,7 +15,7 @@ public static partial class JPH
 	/// @return The number of values that were kept
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static int SortReverseAndStore(Vec4Arg inValues, float maxValue, ref UVec4 identifiers, Span<float> outValues)
+	public static int SortReverseAndStore(Vec4 inValues, float maxValue, ref UVec4 identifiers, Span<float> outValues)
 	{
 		// Sort so that highest values are first (we want to first process closer hits and we process stack top to bottom)
 		Vec4 values = inValues;
@@ -42,7 +42,7 @@ public static partial class JPH
 	/// @return The number of trues
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static int CountAndSortTrues(UVec4Arg value, ref UVec4 identifiers)
+	public static int CountAndSortTrues(UVec4 value, ref UVec4 identifiers)
 	{
 		// Sort the hits
 		identifiers = UVec4.Sort4True(value, identifiers);

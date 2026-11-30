@@ -179,7 +179,7 @@ public class VehicleEngine : VehicleEngineSettings
 	/// <summary>
 	/// Debug draw a RPM meter
 	/// </summary>
-	public void DrawRPM(DebugRenderer renderer, RVec3Arg position, Vec3Arg forward, Vec3Arg up, float size, float shiftDownRPM, float shiftUpRPM)
+	public void DrawRPM(DebugRenderer renderer, RVec3Arg position, Vec3 forward, Vec3 up, float size, float shiftDownRPM, float shiftUpRPM)
 	{
 		// Function to draw part of a pie
 		void DrawPie(float minRPM, float maxRPM, Color color)

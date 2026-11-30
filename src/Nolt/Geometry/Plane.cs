@@ -14,12 +14,12 @@ public struct Plane
 	/// </summary>
 	// Plane() = default; (no C# counterpart needed: struct default constructor, no member initialisers)
 
-	public Plane(Vec4Arg normalAndConstant)
+	public Plane(Vec4 normalAndConstant)
 	{
 		_normalAndConstant = normalAndConstant;
 	}
 
-	public Plane(Vec3Arg normal, float constant)
+	public Plane(Vec3 normal, float constant)
 	{
 		_normalAndConstant = new Vec4(normal, constant);
 	}
@@ -28,22 +28,22 @@ public struct Plane
 	/// Create from point and normal
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Plane FromPointAndNormal(Vec3Arg point, Vec3Arg normal) => new Plane(new Vec4(normal, -normal.Dot(point)));
+	public static Plane FromPointAndNormal(Vec3 point, Vec3 normal) => new Plane(new Vec4(normal, -normal.Dot(point)));
 
 	/// <summary>
 	/// Create from point and normal, double precision version that more accurately calculates the plane constant
 	/// </summary>
-	public static Plane FromPointAndNormal(DVec3Arg point, Vec3Arg normal) => new Plane(new Vec4(normal, -(float)(new DVec3(normal).Dot(point))));
+	public static Plane FromPointAndNormal(DVec3 point, Vec3 normal) => new Plane(new Vec4(normal, -(float)(new DVec3(normal).Dot(point))));
 
 	/// <summary>
 	/// Create from 3 counter clockwise points
 	/// </summary>
-	public static Plane FromPointsCCW(Vec3Arg v1, Vec3Arg v2, Vec3Arg v3) => FromPointAndNormal(v1, (v2 - v1).Cross(v3 - v1).Normalized());
+	public static Plane FromPointsCCW(Vec3 v1, Vec3 v2, Vec3 v3) => FromPointAndNormal(v1, (v2 - v1).Cross(v3 - v1).Normalized());
 
 	// Properties
 	public readonly Vec3 GetNormal() => new Vec3(_normalAndConstant);
 
-	public void SetNormal(Vec3Arg normal) => _normalAndConstant = new Vec4(normal, _normalAndConstant.GetW());
+	public void SetNormal(Vec3 normal) => _normalAndConstant = new Vec4(normal, _normalAndConstant.GetW());
 
 	public readonly float GetConstant() => _normalAndConstant.GetW();
 
@@ -63,7 +63,7 @@ public struct Plane
 	/// <summary>
 	/// Transform the plane by a matrix
 	/// </summary>
-	public readonly Plane GetTransformed(Mat44Arg transform)
+	public readonly Plane GetTransformed(Mat44 transform)
 	{
 		Vec3 transformedNormal = transform.Multiply3x3(GetNormal());
 		return new Plane(transformedNormal, GetConstant() - transform.GetTranslation().Dot(transformedNormal));
@@ -72,7 +72,7 @@ public struct Plane
 	/// <summary>
 	/// Scale the plane, can handle non-uniform and negative scaling
 	/// </summary>
-	public readonly Plane Scaled(Vec3Arg scale)
+	public readonly Plane Scaled(Vec3 scale)
 	{
 		Vec3 scaledNormal = GetNormal() / scale;
 		float scaledNormalLength = scaledNormal.Length();
@@ -82,12 +82,12 @@ public struct Plane
 	/// <summary>
 	/// Distance point to plane
 	/// </summary>
-	public readonly float SignedDistance(Vec3Arg point) => point.Dot(GetNormal()) + GetConstant();
+	public readonly float SignedDistance(Vec3 point) => point.Dot(GetNormal()) + GetConstant();
 
 	/// <summary>
 	/// Project inPoint onto the plane
 	/// </summary>
-	public readonly Vec3 ProjectPointOnPlane(Vec3Arg point) => point - GetNormal() * SignedDistance(point);
+	public readonly Vec3 ProjectPointOnPlane(Vec3 point) => point - GetNormal() * SignedDistance(point);
 
 	/// <summary>
 	/// Returns intersection point between 3 planes

@@ -37,24 +37,24 @@ public class ScaffoldTests
 	[Fact]
 	public void PrimitiveAliasSizes()
 	{
-		XAssert.Equal(1, Unsafe.SizeOf<uint8>());
-		XAssert.Equal(2, Unsafe.SizeOf<uint16>());
-		XAssert.Equal(4, Unsafe.SizeOf<uint32>());
-		XAssert.Equal(8, Unsafe.SizeOf<uint64>());
-		XAssert.Equal(4, Unsafe.SizeOf<int32>());
-		XAssert.Equal(8, Unsafe.SizeOf<int64>());
-		XAssert.Equal(IntPtr.Size, Unsafe.SizeOf<size_t>());
-		XAssert.Equal(typeof(nuint), typeof(size_t));
+		XAssert.Equal(1, Unsafe.SizeOf<byte>());
+		XAssert.Equal(2, Unsafe.SizeOf<ushort>());
+		XAssert.Equal(4, Unsafe.SizeOf<uint>());
+		XAssert.Equal(8, Unsafe.SizeOf<ulong>());
+		XAssert.Equal(4, Unsafe.SizeOf<int>());
+		XAssert.Equal(8, Unsafe.SizeOf<long>());
+		XAssert.Equal(IntPtr.Size, Unsafe.SizeOf<nuint>());
+		XAssert.Equal(typeof(nuint), typeof(nuint));
 	}
 
 	[Fact]
 	public void ArithmeticIsUnchecked()
 	{
-		uint32 v = UINT_MAX;
+		uint v = UINT_MAX;
 		v += 1;
 		XAssert.Equal(0u, v);
 
-		int32 i = INT_MAX;
+		int i = INT_MAX;
 		i++;
 		XAssert.Equal(int.MinValue, i);
 	}

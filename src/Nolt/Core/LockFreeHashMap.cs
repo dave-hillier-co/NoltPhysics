@@ -71,7 +71,7 @@ public unsafe class LFHMAllocator : IDisposable
 		Assert(_objectStore == null);
 
 		_objectStoreSizeBytes = objectStoreSizeBytes;
-		_objectStore = (uint8 *)NativeMemory.AlignedAlloc(objectStoreSizeBytes, JPH_CACHE_LINE_SIZE);
+		_objectStore = (byte *)NativeMemory.AlignedAlloc(objectStoreSizeBytes, JPH_CACHE_LINE_SIZE);
 		GC.AddMemoryPressure(objectStoreSizeBytes);
 	}
 
@@ -86,7 +86,7 @@ public unsafe class LFHMAllocator : IDisposable
 	/// @param ioBegin Should be the start of the first free byte in current memory block on input, will contain the start of the first free byte in allocated block on return.
 	/// @param ioEnd Should be the byte beyond the current memory block on input, will contain the byte beyond the allocated block on return.
 	/// </summary>
-	public void Allocate(uint32 blockSize, ref uint32 ioBegin, ref uint32 ioEnd)
+	public void Allocate(uint blockSize, ref uint ioBegin, ref uint ioEnd)
 	{
 		// If we're already beyond the end of our buffer then don't do an atomic add.
 		// It's possible that many keys are inserted after the allocator is full, making it possible
@@ -97,8 +97,8 @@ public unsafe class LFHMAllocator : IDisposable
 			return;
 
 		// Atomically fetch a block from the pool
-		uint32 begin = Interlocked.Add(ref _writeOffset, blockSize) - blockSize;
-		uint32 end = Math.Min(begin + blockSize, _objectStoreSizeBytes);
+		uint begin = Interlocked.Add(ref _writeOffset, blockSize) - blockSize;
+		uint end = Math.Min(begin + blockSize, _objectStoreSizeBytes);
 
 		if (ioEnd == begin)
 		{
@@ -119,25 +119,25 @@ public unsafe class LFHMAllocator : IDisposable
 	/// <summary>
 	/// Convert a pointer to an offset
 	/// </summary>
-	public uint32 ToOffset<T>(T *inData) where T : unmanaged
+	public uint ToOffset<T>(T *inData) where T : unmanaged
 	{
-		uint8 *data = (uint8 *)inData;
+		byte *data = (byte *)inData;
 		Assert(data >= _objectStore && data < _objectStore + _objectStoreSizeBytes);
-		return (uint32)(data - _objectStore);
+		return (uint)(data - _objectStore);
 	}
 
 	/// <summary>
 	/// Convert an offset to a pointer
 	/// </summary>
-	public T *FromOffset<T>(uint32 offset) where T : unmanaged
+	public T *FromOffset<T>(uint offset) where T : unmanaged
 	{
 		Assert(offset < _objectStoreSizeBytes);
 		return (T *)(_objectStore + offset);
 	}
 
-	private uint8 *_objectStore = null;			///< This contains a contiguous list of objects (possibly of varying size)
-	private uint32 _objectStoreSizeBytes = 0;	///< The size of mObjectStore in bytes
-	private uint32 _writeOffset = 0;			///< Next offset to write to in mObjectStore
+	private byte *_objectStore = null;			///< This contains a contiguous list of objects (possibly of varying size)
+	private uint _objectStoreSizeBytes = 0;	///< The size of mObjectStore in bytes
+	private uint _writeOffset = 0;			///< Next offset to write to in mObjectStore
 }
 
 /// <summary>
@@ -149,7 +149,7 @@ public class LFHMAllocatorContext
 	/// <summary>
 	/// Construct a new allocator context
 	/// </summary>
-	public LFHMAllocatorContext(LFHMAllocator allocator, uint32 blockSize)
+	public LFHMAllocatorContext(LFHMAllocator allocator, uint blockSize)
 	{
 		_allocator = allocator;
 		_blockSize = blockSize;
@@ -175,12 +175,12 @@ public class LFHMAllocatorContext
 	/// </summary>
 	// Port: the common case (the current block has room) is inline as in the source, taking a new block is a separate method
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public bool Allocate(uint32 size, uint32 inAlignment, out uint32 writeOffset)
+	public bool Allocate(uint size, uint inAlignment, out uint writeOffset)
 	{
 		// Calculate needed bytes for alignment
 		Assert(IsPowerOf2(inAlignment));
-		uint32 alignmentMask = inAlignment - 1;
-		uint32 alignment = (inAlignment - (_begin & alignmentMask)) & alignmentMask;
+		uint alignmentMask = inAlignment - 1;
+		uint alignment = (inAlignment - (_begin & alignmentMask)) & alignmentMask;
 
 		// Check if we have space
 		if (_end - _begin < size + alignment)
@@ -201,7 +201,7 @@ public class LFHMAllocatorContext
 
 	/// <summary>Port: the block fetch of Allocate; returns false if there is no space after it</summary>
 	[MethodImpl(MethodImplOptions.NoInlining)]
-	private bool AllocateNewBlock(uint32 size, uint32 alignmentMask, ref uint32 alignment)
+	private bool AllocateNewBlock(uint size, uint alignmentMask, ref uint alignment)
 	{
 		// Allocate a new block
 		_allocator.Allocate(_blockSize, ref _begin, ref _end);
@@ -214,9 +214,9 @@ public class LFHMAllocatorContext
 	}
 
 	private readonly LFHMAllocator _allocator;
-	private readonly uint32 _blockSize;
-	private uint32 _begin = 0;
-	private uint32 _end = 0;
+	private readonly uint _blockSize;
+	private uint _begin = 0;
+	private uint _end = 0;
 }
 
 /// <summary>
@@ -264,7 +264,7 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 	/// Initialization
 	/// @param inMaxBuckets Max amount of buckets to use in the hashmap. Must be power of 2.
 	/// </summary>
-	public void Init(uint32 maxBuckets)
+	public void Init(uint maxBuckets)
 	{
 		Assert(maxBuckets >= 4 && IsPowerOf2(maxBuckets));
 		Assert(_buckets == null);
@@ -272,7 +272,7 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 		_numBuckets = maxBuckets;
 		_maxBuckets = maxBuckets;
 
-		_buckets = (uint32 *)NativeMemory.AlignedAlloc(maxBuckets * sizeof(uint32), JPH_CACHE_LINE_SIZE);
+		_buckets = (uint *)NativeMemory.AlignedAlloc(maxBuckets * sizeof(uint), JPH_CACHE_LINE_SIZE);
 
 		Clear();
 	}
@@ -291,24 +291,24 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 		// Reset buckets 4 at a time
 		// static_assert(sizeof(atomic<uint32>) == sizeof(uint32));
 		// Port: the source stores UVec4::sReplicate(cInvalidHandle) 4 buckets at a time; a span fill writes the same values
-		new Span<uint32>(_buckets, (int)_numBuckets).Fill(InvalidHandle);
+		new Span<uint>(_buckets, (int)_numBuckets).Fill(InvalidHandle);
 	}
 
 	/// <summary>
 	/// Get the current amount of buckets that the map is using
 	/// </summary>
-	public uint32 GetNumBuckets() => _numBuckets;
+	public uint GetNumBuckets() => _numBuckets;
 
 	/// <summary>
 	/// Get the maximum amount of buckets that this map supports
 	/// </summary>
-	public uint32 GetMaxBuckets() => _maxBuckets;
+	public uint GetMaxBuckets() => _maxBuckets;
 
 	/// <summary>
 	/// Update the number of buckets. This must be done after clearing the map and cannot be done concurrently with any other operations on the map.
 	/// Note that the number of buckets can never become bigger than the specified max buckets during initialization and that it must be a power of 2.
 	/// </summary>
-	public void SetNumBuckets(uint32 numBuckets)
+	public void SetNumBuckets(uint numBuckets)
 	{
 #if JPH_ENABLE_ASSERTS
 		Assert(_numKeyValues == 0);
@@ -329,7 +329,7 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 		[UnscopedRef] public ref Value GetValue() => ref _value;
 
 		internal Key _key;										///< Key for this entry
-		internal uint32 _nextOffset;							///< Offset in mObjectStore of next KeyValue entry with same hash
+		internal uint _nextOffset;							///< Offset in mObjectStore of next KeyValue entry with same hash
 		internal Value _value;									///< Value for this entry + optionally extra bytes
 	}
 
@@ -364,9 +364,9 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 	}
 
 	// Port: a constant expression instead of a static readonly, so that it needs no static base and folds into the callers
-	private static uint32 sAlignOfKeyValue
+	private static uint sAlignOfKeyValue
 	{ [MethodImpl(MethodImplOptions.AggressiveInlining)]
-		get => (uint32)(sizeof(AlignOfKeyValue) - sizeof(KeyValue));
+		get => (uint)(sizeof(AlignOfKeyValue) - sizeof(KeyValue));
 	}
 
 	/// <summary>
@@ -374,14 +374,14 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 	/// Multiple threads can be inserting in the map at the same time.
 	/// </summary>
 	/// <remarks>Port: the value is default constructed (new Value()), as the source's call sites do</remarks>
-	public KeyValue* Create(LFHMAllocatorContext context, in Key key, uint64 keyHash, int extraBytes) => Create(context, key, keyHash, extraBytes, new Value());
+	public KeyValue* Create(LFHMAllocatorContext context, in Key key, ulong keyHash, int extraBytes) => Create(context, key, keyHash, extraBytes, new Value());
 
 	/// <summary>
 	/// Insert a new element, returns null if map full.
 	/// Multiple threads can be inserting in the map at the same time.
 	/// </summary>
 	/// <remarks>Port: inConstructorParams become an already constructed value, `Create(c, k, h, n, args...)` is `Create(c, k, h, n, new Value(args...))`</remarks>
-	public KeyValue *Create(LFHMAllocatorContext context, in Key key, uint64 keyHash, int extraBytes, in Value value)
+	public KeyValue *Create(LFHMAllocatorContext context, in Key key, ulong keyHash, int extraBytes, in Value value)
 	{
 		// This is not a multi map, test the key hasn't been inserted yet
 		Assert(Find(key, keyHash) == null);
@@ -390,7 +390,7 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 		uint size = (uint)(sizeof(KeyValue) + extraBytes);
 
 		// Get the write offset for this key value pair
-		uint32 writeOffset;
+		uint writeOffset;
 		if (!context.Allocate(size, sAlignOfKeyValue, out writeOffset))
 			return null;
 
@@ -409,10 +409,10 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 		kv->_value = value;
 
 		// Get the offset to the first object from the bucket with corresponding hash
-		ref uint32 offset = ref _buckets[keyHash & (_numBuckets - 1)];
+		ref uint offset = ref _buckets[keyHash & (_numBuckets - 1)];
 
 		// Add this entry as the first element in the linked list
-		uint32 oldOffset = Volatile.Read(ref offset);
+		uint oldOffset = Volatile.Read(ref offset);
 		for (;;)
 		{
 			kv->_nextOffset = oldOffset;
@@ -428,10 +428,10 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 	/// </summary>
 	// Port: the source inlines this into its callers (a template defined in the header)
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public KeyValue *Find(in Key key, uint64 keyHash)
+	public KeyValue *Find(in Key key, ulong keyHash)
 	{
 		// Get the offset to the keyvalue object from the bucket with corresponding hash
-		uint32 offset = Volatile.Read(ref _buckets[keyHash & (_numBuckets - 1)]);
+		uint offset = Volatile.Read(ref _buckets[keyHash & (_numBuckets - 1)]);
 		while (offset != InvalidHandle)
 		{
 			// Loop through linked list of values until the right one is found
@@ -448,24 +448,24 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 	/// <summary>
 	/// Value of an invalid handle
 	/// </summary>
-	public const uint32 InvalidHandle = unchecked((uint32)(-1));
+	public const uint InvalidHandle = unchecked((uint)(-1));
 
 	/// <summary>
 	/// Get convert key value pair to uint32 handle
 	/// </summary>
-	public uint32 ToHandle(KeyValue* keyValue) => _allocator.ToOffset(keyValue);
+	public uint ToHandle(KeyValue* keyValue) => _allocator.ToOffset(keyValue);
 
 	/// <summary>
 	/// Convert uint32 handle back to key and value (note that it is illegal to change the key this way)
 	/// </summary>
-	public KeyValue* FromHandle(uint32 handle) => _allocator.FromOffset<KeyValue>(handle);
+	public KeyValue* FromHandle(uint handle) => _allocator.FromOffset<KeyValue>(handle);
 
 #if JPH_ENABLE_ASSERTS
 	/// <summary>
 	/// Get the number of key value pairs that this map currently contains.
 	/// Available only when asserts are enabled because adding elements creates contention on this atomic and negatively affects performance.
 	/// </summary>
-	public uint32 GetNumKeyValues() => Volatile.Read(ref _numKeyValues);
+	public uint GetNumKeyValues() => Volatile.Read(ref _numKeyValues);
 #endif // JPH_ENABLE_ASSERTS
 
 	/// <summary>
@@ -473,9 +473,9 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 	/// </summary>
 	public void GetAllKeyValues(List<KeyValuePtr> all)
 	{
-		for (uint32 *bucket = _buckets; bucket < _buckets + _numBuckets; ++bucket)
+		for (uint *bucket = _buckets; bucket < _buckets + _numBuckets; ++bucket)
 		{
-			uint32 offset = Volatile.Read(ref *bucket);
+			uint offset = Volatile.Read(ref *bucket);
 			while (offset != InvalidHandle)
 			{
 				KeyValue *kv = _allocator.FromOffset<KeyValue>(offset);
@@ -542,8 +542,8 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 		}
 
 		public LockFreeHashMap<Key, Value> mMap;
-		public uint32 mBucket;
-		public uint32 mOffset;
+		public uint mBucket;
+		public uint mOffset;
 	}
 
 	/// <summary>
@@ -608,10 +608,10 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 		for (int i = 0; i < MaxPerBucket; ++i)
 			histogram[i] = 0;
 
-		for (uint32 *bucket = _buckets, bucketEnd = _buckets + _numBuckets; bucket < bucketEnd; ++bucket)
+		for (uint *bucket = _buckets, bucketEnd = _buckets + _numBuckets; bucket < bucketEnd; ++bucket)
 		{
 			int objectsInBucket = 0;
-			uint32 offset = Volatile.Read(ref *bucket);
+			uint offset = Volatile.Read(ref *bucket);
 			while (offset != InvalidHandle)
 			{
 				KeyValue *kv = _allocator.FromOffset<KeyValue>(offset);
@@ -634,10 +634,10 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 	private readonly LFHMAllocator _allocator;							///< Allocator used to allocate key value pairs
 
 #if JPH_ENABLE_ASSERTS
-	private uint32 _numKeyValues = 0;							///< Number of key value pairs in the store
+	private uint _numKeyValues = 0;							///< Number of key value pairs in the store
 #endif // JPH_ENABLE_ASSERTS
 
-	private uint32 *_buckets = null;							///< This contains the offset in mObjectStore of the first object with a particular hash
-	private uint32 _numBuckets = 0;								///< Current number of buckets
-	private uint32 _maxBuckets = 0;								///< Maximum number of buckets
+	private uint *_buckets = null;							///< This contains the offset in mObjectStore of the first object with a particular hash
+	private uint _numBuckets = 0;								///< Current number of buckets
+	private uint _maxBuckets = 0;								///< Maximum number of buckets
 }

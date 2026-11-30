@@ -62,13 +62,13 @@ public static partial class HalfFloatConversion
 	public static HalfFloat FromFloatFallback(float v, int RoundingMode)
 	{
 		// Reinterpret the float as an uint32
-		uint32 value = BitCast<uint32, float>(v);
+		uint value = BitCast<uint, float>(v);
 
 		// Extract exponent
-		uint32 exponent = (value >> FLOAT_EXPONENT_POS) & FLOAT_EXPONENT_MASK;
+		uint exponent = (value >> FLOAT_EXPONENT_POS) & FLOAT_EXPONENT_MASK;
 
 		// Extract mantissa
-		uint32 mantissa = value & FLOAT_MANTISSA_MASK;
+		uint mantissa = value & FLOAT_MANTISSA_MASK;
 
 		// Extract the sign and move it into the right spot for the half float (so we can just or it in at the end)
 		HalfFloat hfSign = (HalfFloat)((HalfFloat)(value >> (FLOAT_SIGN_POS - HALF_FLT_SIGN_POS)) & (1 << HALF_FLT_SIGN_POS));
@@ -159,7 +159,7 @@ public static partial class HalfFloatConversion
 	/// <summary>
 	/// Convert 4 half floats (lower 64 bits) to floats, fallback version when no intrinsics available
 	/// </summary>
-	public static Vec4 ToFloatFallback(UVec4Arg inValue)
+	public static Vec4 ToFloatFallback(UVec4 inValue)
 	{
 		// Unpack half floats to 4 uint32's
 		UVec4 value = inValue.Expand4Uint16Lo();
@@ -197,7 +197,7 @@ public static partial class HalfFloatConversion
 	/// keeping their mantissa as vcvt does; the sign is put back. Results are bit-identical to ToFloatFallback for every input.
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 ToFloatNeon(UVec4Arg value) => ToFloatNeonExpanded(value.Expand4Uint16Lo().mValue);
+	public static Vec4 ToFloatNeon(UVec4 value) => ToFloatNeonExpanded(value.Expand4Uint16Lo().mValue);
 
 	/// <summary>
 	/// The conversion of ToFloatNeon for four half floats already widened to uint32
@@ -220,7 +220,7 @@ public static partial class HalfFloatConversion
 	/// where the swizzle is a table lookup with a constant load. Same result as ToFloat of the swizzle.
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 ToFloatUpper(UVec4Arg value)
+	public static Vec4 ToFloatUpper(UVec4 value)
 	{
 #if JPH_USE_NEON && !JPH_USE_F16C
 		{
@@ -240,7 +240,7 @@ public static partial class HalfFloatConversion
 	/// takes about two thirds of the instructions of two separate conversions. Bit-identical to ToFloat and ToFloatUpper.
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static void ToFloatLowerUpper(UVec4Arg inValue, out Vec4 lower, out Vec4 upper)
+	public static void ToFloatLowerUpper(UVec4 inValue, out Vec4 lower, out Vec4 upper)
 	{
 #if JPH_USE_NEON && !JPH_USE_F16C
 		{
@@ -268,7 +268,7 @@ public static partial class HalfFloatConversion
 	/// Convert 4 half floats (lower 64 bits) to floats
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 ToFloat(UVec4Arg value)
+	public static Vec4 ToFloat(UVec4 value)
 	{
 #if JPH_USE_F16C
 		{

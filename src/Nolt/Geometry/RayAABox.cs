@@ -12,12 +12,12 @@ public struct RayInvDirection
 	/// <summary>
 	/// Constructors
 	/// </summary>
-	public RayInvDirection(Vec3Arg direction) { Set(direction); }
+	public RayInvDirection(Vec3 direction) { Set(direction); }
 
 	/// <summary>
 	/// Set reciprocal from ray direction
 	/// </summary>
-	public void Set(Vec3Arg direction)
+	public void Set(Vec3 direction)
 	{
 		// if (abs(inDirection) <= Epsilon) the ray is nearly parallel to the slab.
 		mIsParallel = Vec3.LessOrEqual(direction.Abs(), Vec3.Replicate(1.0e-20f));
@@ -44,7 +44,7 @@ public static partial class JPH
 	/// Note: Can return negative value if ray starts in box
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static float RayAABox(Vec3Arg origin, in RayInvDirection invDirection, Vec3Arg boundsMin, Vec3Arg boundsMax)
+	public static float RayAABox(Vec3 origin, in RayInvDirection invDirection, Vec3 boundsMin, Vec3 boundsMax)
 	{
 		// Constants
 		Vec3 fltMin = Vec3.Replicate(-FLT_MAX);
@@ -86,7 +86,7 @@ public static partial class JPH
 	/// Note: Can return negative value if ray starts in box
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 RayAABox4(Vec3Arg origin, in RayInvDirection invDirection, Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ)
+	public static Vec4 RayAABox4(Vec3 origin, in RayInvDirection invDirection, Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ)
 	{
 		// Constants
 		Vec4 fltMin = Vec4.Replicate(-FLT_MAX);
@@ -153,7 +153,7 @@ public static partial class JPH
 	/// Note: Can return negative value for outMin if ray starts in box
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static void RayAABox(Vec3Arg origin, in RayInvDirection invDirection, Vec3Arg boundsMin, Vec3Arg boundsMax, out float min, out float max)
+	public static void RayAABox(Vec3 origin, in RayInvDirection invDirection, Vec3 boundsMin, Vec3 boundsMax, out float min, out float max)
 	{
 		// Constants
 		Vec3 fltMin = Vec3.Replicate(-FLT_MAX);
@@ -195,7 +195,7 @@ public static partial class JPH
 	/// Intersect AABB with ray, returns true if there is a hit closer than inClosest
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool RayAABoxHits(Vec3Arg origin, in RayInvDirection invDirection, Vec3Arg boundsMin, Vec3Arg boundsMax, float closest)
+	public static bool RayAABoxHits(Vec3 origin, in RayInvDirection invDirection, Vec3 boundsMin, Vec3 boundsMax, float closest)
 	{
 		// Constants
 		Vec3 fltMin = Vec3.Replicate(-FLT_MAX);
@@ -239,7 +239,7 @@ public static partial class JPH
 	/// @see http://www.codercorner.com/RayAABB.cpp
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool RayAABoxHits(Vec3Arg origin, Vec3Arg direction, Vec3Arg boundsMin, Vec3Arg boundsMax)
+	public static bool RayAABoxHits(Vec3 origin, Vec3 direction, Vec3 boundsMin, Vec3 boundsMax)
 	{
 		Vec3 extents = boundsMax - boundsMin;
 

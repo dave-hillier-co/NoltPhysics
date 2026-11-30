@@ -16,7 +16,7 @@ public class JobSystemTest
 		JobSystemThreadPool system = new(MaxJobs + 1 /* Job system reserves 1 job, see documentation */, MaxBarriers, MaxThreads);
 
 		// Create array of zeros
-		uint32[] values = new uint32[MaxJobs];
+		uint[] values = new uint[MaxJobs];
 		for (int i = 0; i < MaxJobs; ++i)
 			Volatile.Write(ref values[i], 0);
 
@@ -55,10 +55,10 @@ public class JobSystemTest
 		JobSystem.Barrier barrier = system.CreateBarrier();
 
 		// Counter that keeps track of order in which jobs ran
-		uint32 counter = 1;
+		uint counter = 1;
 
 		// Create array of zeros
-		uint32[] values = new uint32[MaxJobs];
+		uint[] values = new uint[MaxJobs];
 		for (int i = 0; i < MaxJobs; ++i)
 			Volatile.Write(ref values[i], 0);
 
@@ -101,7 +101,7 @@ public class JobSystemTest
 	private const int TestJobSystemCheckBarrierDoesNotReleaseWaitEarly_cMaxBarriers = 10;
 	private const int TestJobSystemCheckBarrierDoesNotReleaseWaitEarly_cNumThreads = 4;
 	private const int TestJobSystemCheckBarrierDoesNotReleaseWaitEarly_cNumIterations = 50;
-	private const uint32 TestJobSystemCheckBarrierDoesNotReleaseWaitEarly_cNumAddedJobs = 4;
+	private const uint TestJobSystemCheckBarrierDoesNotReleaseWaitEarly_cNumAddedJobs = 4;
 	[Fact]
 	public void TestJobSystemCheckBarrierDoesNotReleaseWaitEarly()
 	{
@@ -113,7 +113,7 @@ public class JobSystemTest
 		{
 			// Keep track of whether the adder job is done and if its added jobs are done
 			bool adderDone = false;
-			uint32 addedJobsDone = 0;
+			uint addedJobsDone = 0;
 
 			// Job that adds jobs to the barrier. It has a dependency so that it is not executable while the main thread starts waiting,
 			// this ensures that it runs on a worker thread rather than on the waiting thread
@@ -142,7 +142,7 @@ public class JobSystemTest
 			// Wait for the barrier to complete, this should not return until the adding job and all jobs it added have finished
 			system.WaitForJobs(barrier);
 			bool adderFinished = Volatile.Read(ref adderDone);
-			uint32 addedFinished = Volatile.Read(ref addedJobsDone);
+			uint addedFinished = Volatile.Read(ref addedJobsDone);
 			starter.Join();
 
 			// Check that all jobs have finished, if not the barrier has released too early
@@ -172,7 +172,7 @@ public class JobSystemTest
 
 		JobSystem.Barrier barrier = system.CreateBarrier();
 
-		uint32 counter = 0;
+		uint counter = 0;
 		for (int iteration = 0; iteration < TestJobSystemBarrierFreesJobsWhenWorkersAreStalled_cNumIterations; ++iteration)
 		{
 			// Fill the job system with jobs, this will run out of jobs if the jobs of the previous iteration have not been freed

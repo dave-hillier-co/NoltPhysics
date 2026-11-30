@@ -196,7 +196,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 	/// </summary>
 	public override ConstraintSubType GetSubType() => ConstraintSubType.SwingTwist;
 
-	public override void NotifyShapeChanged(in BodyID bodyID, Vec3Arg deltaCOM)
+	public override void NotifyShapeChanged(in BodyID bodyID, Vec3 deltaCOM)
 	{
 		if (mBody1.GetID() == bodyID)
 			_localSpacePosition1 -= deltaCOM;
@@ -658,19 +658,19 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 	/// <summary>
 	/// Set the target angular velocity of body 2 in constraint space of body 2
 	/// </summary>
-	public void SetTargetAngularVelocityCS(Vec3Arg angularVelocity) => _targetAngularVelocity = angularVelocity;
+	public void SetTargetAngularVelocityCS(Vec3 angularVelocity) => _targetAngularVelocity = angularVelocity;
 
 	public Vec3 GetTargetAngularVelocityCS() => _targetAngularVelocity;
 
 	/// <summary>
 	/// Set the target angular velocity of body 2 in body 2 space
 	/// </summary>
-	public void SetTargetAngularVelocityBS(Vec3Arg angularVelocity) => _targetAngularVelocity = _constraintToBody2.InverseRotate(angularVelocity);
+	public void SetTargetAngularVelocityBS(Vec3 angularVelocity) => _targetAngularVelocity = _constraintToBody2.InverseRotate(angularVelocity);
 
 	/// <summary>
 	/// Set the target orientation in constraint space (drives constraint to: GetRotationInConstraintSpace() == inOrientation)
 	/// </summary>
-	public void SetTargetOrientationCS(QuatArg orientation)
+	public void SetTargetOrientationCS(Quat orientation)
 	{
 		Quat qSwing, qTwist;
 		orientation.GetSwingTwist(out qSwing, out qTwist);
@@ -690,7 +690,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 	/// Set the target orientation in body space (R2 = R1 * inOrientation, where R1 and R2 are the world space rotations for body 1 and 2).
 	/// Solve: R2 * ConstraintToBody2 = R1 * ConstraintToBody1 * q (see SwingTwistConstraint::GetSwingTwist) and R2 = R1 * inOrientation for q.
 	/// </summary>
-	public void SetTargetOrientationBS(QuatArg orientation) => SetTargetOrientationCS(_constraintToBody1.Conjugated() * orientation * _constraintToBody2);
+	public void SetTargetOrientationBS(Quat orientation) => SetTargetOrientationCS(_constraintToBody1.Conjugated() * orientation * _constraintToBody2);
 
 	/// <summary>
 	/// Get current rotation of constraint in constraint space.

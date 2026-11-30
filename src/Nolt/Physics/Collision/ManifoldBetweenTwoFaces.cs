@@ -20,7 +20,7 @@ public static partial class JPH
 	/// </summary>
 	// Perf: locals are not zeroed on entry (the source leaves them uninitialised); every local is written before it is read, and the method has no stackalloc
 	[SkipLocalsInit]
-	public static void PruneContactPoints(Vec3Arg penetrationAxis, ref ContactPoints contactPointsOn1, ref ContactPoints contactPointsOn2
+	public static void PruneContactPoints(Vec3 penetrationAxis, ref ContactPoints contactPointsOn1, ref ContactPoints contactPointsOn2
 #if JPH_DEBUG_RENDERER
 		, RVec3Arg centerOfMass
 #endif
@@ -161,7 +161,7 @@ public static partial class JPH
 	/// </summary>
 	// Perf: locals are not zeroed on entry (the source leaves them uninitialised); every local is written before it is read, and the method has no stackalloc
 	[SkipLocalsInit]
-	public static void ManifoldBetweenTwoFaces(Vec3Arg contactPoint1, Vec3Arg contactPoint2, Vec3Arg penetrationAxis, float maxContactDistance, in StaticArray<Vec3, Storage_32<Vec3>> shape1Face, in StaticArray<Vec3, Storage_32<Vec3>> shape2Face, ref ContactPoints contactPoints1, ref ContactPoints contactPoints2
+	public static void ManifoldBetweenTwoFaces(Vec3 contactPoint1, Vec3 contactPoint2, Vec3 penetrationAxis, float maxContactDistance, in StaticArray<Vec3, Storage_32<Vec3>> shape1Face, in StaticArray<Vec3, Storage_32<Vec3>> shape2Face, ref ContactPoints contactPoints1, ref ContactPoints contactPoints2
 #if JPH_DEBUG_RENDERER
 		, RVec3Arg centerOfMass
 #endif

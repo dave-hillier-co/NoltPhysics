@@ -26,7 +26,7 @@ public abstract class PathConstraintPath : SerializableObject
 	/// @param inFractionHint Last known fraction along the path (can be used to speed up the search)
 	/// @return Fraction of closest point along the path
 	/// </summary>
-	public abstract float GetClosestPoint(Vec3Arg position, float fractionHint);
+	public abstract float GetClosestPoint(Vec3 position, float fractionHint);
 
 	/// <summary>
 	/// Given the fraction along the path, get the point, tangent and normal.
@@ -46,7 +46,7 @@ public abstract class PathConstraintPath : SerializableObject
 
 #if JPH_DEBUG_RENDERER
 	// Helper function to transform the results of GetPointOnPath to world space
-	private static void TransformPathPoint(RMat44Arg transform, Vec3Arg inPosition, out RVec3 outPosition, ref Vec3 normal, ref Vec3 binormal)
+	private static void TransformPathPoint(RMat44Arg transform, Vec3 inPosition, out RVec3 outPosition, ref Vec3 normal, ref Vec3 binormal)
 	{
 		outPosition = transform * inPosition;
 		normal = transform.Multiply3x3(normal);
@@ -54,7 +54,7 @@ public abstract class PathConstraintPath : SerializableObject
 	}
 
 	// Helper function to draw a path segment
-	private static void DrawPathSegment(DebugRenderer renderer, RVec3Arg prevPosition, RVec3Arg position, Vec3Arg normal, Vec3Arg binormal)
+	private static void DrawPathSegment(DebugRenderer renderer, RVec3Arg prevPosition, RVec3Arg position, Vec3 normal, Vec3 binormal)
 	{
 		renderer.DrawLine(prevPosition, position, Color.White);
 		renderer.DrawArrow(position, position + 0.1f * normal, Color.Red, 0.02f);

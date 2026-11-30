@@ -271,14 +271,14 @@ public class Vec3Tests
 		CHECK(new Vec3(1, 10, 100).ReduceSum() == 111);
 #if JPH_CROSS_PLATFORM_DETERMINISTIC
 		// Test handling of -0.0f
-		CHECK(BitCast<uint32, float>(new Vec3(-0.0f, -0.0f, -0.0f).ReduceSum()) == 0);
-		CHECK(BitCast<uint32, float>(new Vec3(-0.0f, -0.0f, 0.0f).ReduceSum()) == 0);
-		CHECK(BitCast<uint32, float>(new Vec3(-0.0f, 0.0f, -0.0f).ReduceSum()) == 0);
-		CHECK(BitCast<uint32, float>(new Vec3(-0.0f, 0.0f, 0.0f).ReduceSum()) == 0);
-		CHECK(BitCast<uint32, float>(new Vec3(0.0f, -0.0f, -0.0f).ReduceSum()) == 0);
-		CHECK(BitCast<uint32, float>(new Vec3(0.0f, -0.0f, 0.0f).ReduceSum()) == 0);
-		CHECK(BitCast<uint32, float>(new Vec3(0.0f, 0.0f, -0.0f).ReduceSum()) == 0);
-		CHECK(BitCast<uint32, float>(new Vec3(0.0f, 0.0f, 0.0f).ReduceSum()) == 0);
+		CHECK(BitCast<uint, float>(new Vec3(-0.0f, -0.0f, -0.0f).ReduceSum()) == 0);
+		CHECK(BitCast<uint, float>(new Vec3(-0.0f, -0.0f, 0.0f).ReduceSum()) == 0);
+		CHECK(BitCast<uint, float>(new Vec3(-0.0f, 0.0f, -0.0f).ReduceSum()) == 0);
+		CHECK(BitCast<uint, float>(new Vec3(-0.0f, 0.0f, 0.0f).ReduceSum()) == 0);
+		CHECK(BitCast<uint, float>(new Vec3(0.0f, -0.0f, -0.0f).ReduceSum()) == 0);
+		CHECK(BitCast<uint, float>(new Vec3(0.0f, -0.0f, 0.0f).ReduceSum()) == 0);
+		CHECK(BitCast<uint, float>(new Vec3(0.0f, 0.0f, -0.0f).ReduceSum()) == 0);
+		CHECK(BitCast<uint, float>(new Vec3(0.0f, 0.0f, 0.0f).ReduceSum()) == 0);
 #endif
 	}
 
@@ -290,14 +290,14 @@ public class Vec3Tests
 		CHECK(new Vec3(1, 2, 3).DotV4(new Vec3(4, 5, 6)) == Vec4.Replicate(1 * 4 + 2 * 5 + 3 * 6));
 #if JPH_CROSS_PLATFORM_DETERMINISTIC
 		// Test handling of -0.0f
-		CHECK(BitCast<uint32, float>(new Vec3(-0.0f, -0.0f, -0.0f).Dot(Vec3.Replicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec3(-0.0f, -0.0f, 0.0f).Dot(Vec3.Replicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec3(-0.0f, 0.0f, -0.0f).Dot(Vec3.Replicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec3(-0.0f, 0.0f, 0.0f).Dot(Vec3.Replicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec3(0.0f, -0.0f, -0.0f).Dot(Vec3.Replicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec3(0.0f, -0.0f, 0.0f).Dot(Vec3.Replicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec3(0.0f, 0.0f, -0.0f).Dot(Vec3.Replicate(1.0f))) == 0);
-		CHECK(BitCast<uint32, float>(new Vec3(0.0f, 0.0f, 0.0f).Dot(Vec3.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint, float>(new Vec3(-0.0f, -0.0f, -0.0f).Dot(Vec3.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint, float>(new Vec3(-0.0f, -0.0f, 0.0f).Dot(Vec3.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint, float>(new Vec3(-0.0f, 0.0f, -0.0f).Dot(Vec3.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint, float>(new Vec3(-0.0f, 0.0f, 0.0f).Dot(Vec3.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint, float>(new Vec3(0.0f, -0.0f, -0.0f).Dot(Vec3.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint, float>(new Vec3(0.0f, -0.0f, 0.0f).Dot(Vec3.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint, float>(new Vec3(0.0f, 0.0f, -0.0f).Dot(Vec3.Replicate(1.0f))) == 0);
+		CHECK(BitCast<uint, float>(new Vec3(0.0f, 0.0f, 0.0f).Dot(Vec3.Replicate(1.0f))) == 0);
 #endif
 	}
 
@@ -379,12 +379,12 @@ public class Vec3Tests
 	{
 		CHECK(new Vec3(1.2345f, -6.7891f, 0).GetSign() == new Vec3(1, -1, 1));
 		CHECK(new Vec3(0, 2.3456f, -7.8912f).GetSign() == new Vec3(1, 1, -1));
-		uint32 negZeroU32 = 0x80000000u; // -0.0f
-		float negZero = BitCast<float, uint32>(negZeroU32);
+		uint negZeroU32 = 0x80000000u; // -0.0f
+		float negZero = BitCast<float, uint>(negZeroU32);
 		CHECK(new Vec3(negZero, 0.0f, negZero).GetSign() == new Vec3(-1, 1, -1));
 		CHECK(new Vec3(1.0f, -1.0f, 1.0f).GetSign() == new Vec3(1, -1, 1));
-		uint32 posZeroU32 = 0x00000001u; // FLT_TRUE_MIN
-		float denormal = BitCast<float, uint32>(posZeroU32);
+		uint posZeroU32 = 0x00000001u; // FLT_TRUE_MIN
+		float denormal = BitCast<float, uint>(posZeroU32);
 		CHECK(new Vec3(denormal, -denormal, denormal).GetSign() == new Vec3(1, -1, 1));
 		CHECK(new Vec3(float.PositiveInfinity, -float.PositiveInfinity, float.PositiveInfinity).GetSign() == new Vec3(1, -1, 1));
 	}
@@ -421,7 +421,7 @@ public class Vec3Tests
 		for (int i = 0; i < 1000; ++i)
 		{
 			Vec3 v = Vec3.Random(random);
-			uint32 compressed = v.CompressUnitVector();
+			uint compressed = v.CompressUnitVector();
 			Vec3 decompressed = Vec3.DecompressUnitVector(compressed);
 			float diff = (decompressed - v).Length();
 			CHECK(diff < 1.0e-4f);

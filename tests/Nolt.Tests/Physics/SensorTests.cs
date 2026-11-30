@@ -553,11 +553,11 @@ public class SensorTests
 		// Create compound with 3 sub shapes
 		StaticCompoundShapeSettings shapeSettings = new();
 		BoxShapeSettings shape1 = new(Vec3.Replicate(0.4f));
-		shape1.mUserData = (uint64)TestSensorVsSubShapes_EUserData.Bottom;
+		shape1.mUserData = (ulong)TestSensorVsSubShapes_EUserData.Bottom;
 		BoxShapeSettings shape2 = new(Vec3.Replicate(0.4f));
-		shape2.mUserData = (uint64)TestSensorVsSubShapes_EUserData.Middle;
+		shape2.mUserData = (ulong)TestSensorVsSubShapes_EUserData.Middle;
 		BoxShapeSettings shape3 = new(Vec3.Replicate(0.4f));
-		shape3.mUserData = (uint64)TestSensorVsSubShapes_EUserData.Top;
+		shape3.mUserData = (ulong)TestSensorVsSubShapes_EUserData.Top;
 		shapeSettings.AddShape(new Vec3(0, -1.0f, 0), Quat.Identity(), shape1);
 		shapeSettings.AddShape(new Vec3(0, 0.0f, 0), Quat.Identity(), shape2);
 		shapeSettings.AddShape(new Vec3(0, 1.0f, 0), Quat.Identity(), shape3);
@@ -584,7 +584,7 @@ public class SensorTests
 		int end = expected.Length;
 
 		// Loop over events that we received
-		for (size_t e = 0; e < listener.GetEntryCount(); ++e)
+		for (nuint e = 0; e < listener.GetEntryCount(); ++e)
 		{
 			LoggingContactListener.LogEntry entry = listener.GetEntry(e);
 
@@ -663,14 +663,14 @@ public class SensorTests
 		listener.Clear();
 	}
 
-	private static void CollideBodyVsBodyAll(Body body1, Body body2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, ref CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
+	private static void CollideBodyVsBodyAll(Body body1, Body body2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, ref CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		// Override the back face mode so we get hits with all triangles
 		collideShapeSettings.mBackFaceMode = BackFaceMode.CollideWithBackFaces;
 		PhysicsSystem.DefaultSimCollideBodyVsBody(body1, body2, centerOfMassTransform1, centerOfMassTransform2, ref collideShapeSettings, collector, shapeFilter);
 	}
 
-	private static void CollideBodyVsBodyPerBody(Body body1, Body body2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, ref CollideShapeSettings collideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter shapeFilter)
+	private static void CollideBodyVsBodyPerBody(Body body1, Body body2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, ref CollideShapeSettings collideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter shapeFilter)
 	{
 		// Max 1 hit per body pair
 		AnyHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
@@ -681,7 +681,7 @@ public class SensorTests
 			ioCollector.AddHit(collector.mHit);
 	}
 
-	private static void CollideBodyVsBodyPerLeaf(Body body1, Body body2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, ref CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
+	private static void CollideBodyVsBodyPerLeaf(Body body1, Body body2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, ref CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		// Max 1 hit per leaf shape pair
 		SubShapeIDCreator part1 = new();
@@ -742,8 +742,8 @@ public class SensorTests
 			c.SimulateSingleStep();
 
 			// Count the number of hits that were detected
-			size_t count = 0;
-			for (size_t i = 0; i < listener.GetEntryCount(); ++i)
+			nuint count = 0;
+			for (nuint i = 0; i < listener.GetEntryCount(); ++i)
 			{
 				LoggingContactListener.LogEntry entry = listener.GetEntry(i);
 				if (entry.mType == LoggingContactListener.EType.Add && entry.mBody1 == floorId && entry.mBody2 == sensorId)
@@ -755,7 +755,7 @@ public class SensorTests
 			{
 			case 0:
 				// All hits
-				CHECK(count == (size_t)(11 * 11 * pyramid.mIndexedTriangles.Count));
+				CHECK(count == (nuint)(11 * 11 * pyramid.mIndexedTriangles.Count));
 				break;
 
 			case 1:

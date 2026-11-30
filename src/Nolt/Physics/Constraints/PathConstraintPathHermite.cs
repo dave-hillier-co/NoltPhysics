@@ -11,7 +11,7 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 	public override float GetPathMaxFraction() => (float)(IsLooping() ? _points.Count : _points.Count - 1);
 
 	// See PathConstraintPath::GetClosestPoint
-	public override float GetClosestPoint(Vec3Arg inPosition, float fractionHint)
+	public override float GetClosestPoint(Vec3 inPosition, float fractionHint)
 	{
 		int numPoints = (int)_points.Count;
 
@@ -97,7 +97,7 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 	}
 
 	/// <summary>Adds a point to the path</summary>
-	public void AddPoint(Vec3Arg position, Vec3Arg tangent, Vec3Arg normal) => _points.Add(new Point { mPosition = position, mTangent = tangent, mNormal = normal });
+	public void AddPoint(Vec3 position, Vec3 tangent, Vec3 normal) => _points.Add(new Point { mPosition = position, mTangent = tangent, mNormal = normal });
 
 	// See: PathConstraintPath::SaveBinaryState
 	public override void SaveBinaryState(StreamOut stream)
@@ -176,7 +176,7 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 	private List<Point> _points = new();
 
 	// Calculate position and tangent for a Cubic Hermite Spline segment
-	private static void CalculatePositionAndTangent(Vec3Arg p1, Vec3Arg m1, Vec3Arg p2, Vec3Arg m2, float t, out Vec3 position, out Vec3 tangent)
+	private static void CalculatePositionAndTangent(Vec3 p1, Vec3 m1, Vec3 p2, Vec3 m2, float t, out Vec3 position, out Vec3 tangent)
 	{
 		// Calculate factors for Cubic Hermite Spline
 		// See: https://en.wikipedia.org/wiki/Cubic_Hermite_spline
@@ -202,7 +202,7 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 	// the interval [0, 1] is too big for Newton Raphson to work on because it is solving a 5th degree polynomial which may
 	// have multiple local minima that are not the root. This happens especially when the path is straight (tangents aligned with inP2 - inP1).
 	// Based on the bisection method: https://en.wikipedia.org/wiki/Bisection_method
-	private static void CalculateClosestPointThroughBisection(Vec3Arg p1, Vec3Arg m1, Vec3Arg p2, Vec3Arg m2, out float tMin, out float tMax)
+	private static void CalculateClosestPointThroughBisection(Vec3 p1, Vec3 m1, Vec3 p2, Vec3 m2, out float tMin, out float tMax)
 	{
 		tMin = 0.0f;
 		tMax = 1.0f;
@@ -262,7 +262,7 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 
 	// Calculate the closest point to the origin for a Cubic Hermite Spline segment
 	// Only considers the range t e [inTMin, inTMax] and will stop as soon as the closest point falls outside of that range
-	private static float CalculateClosestPointThroughNewtonRaphson(Vec3Arg p1, Vec3Arg m1, Vec3Arg p2, Vec3Arg m2, float tMin, float tMax, out float distanceSq)
+	private static float CalculateClosestPointThroughNewtonRaphson(Vec3 p1, Vec3 m1, Vec3 p2, Vec3 m2, float tMin, float tMax, out float distanceSq)
 	{
 		// This is the closest position on the curve to the origin that we found
 		Vec3 position = default;

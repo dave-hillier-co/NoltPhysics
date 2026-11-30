@@ -28,42 +28,42 @@ namespace Nolt;
 /// </summary>
 public interface IHashable
 {
-	uint64 GetHash();
+	ulong GetHash();
 }
 
 public static partial class JPH
 {
-	private const uint64 HashCombine_FNVOffsetBasis = 0xcbf29ce484222325UL;
-	private const uint64 HashCombine_FNVPrime = 0x100000001b3UL;
+	private const ulong HashCombine_FNVOffsetBasis = 0xcbf29ce484222325UL;
+	private const ulong HashCombine_FNVPrime = 0x100000001b3UL;
 
 	/// Implements the FNV-1a hash algorithm
 	/// @see https://en.wikipedia.org/wiki/Fowler%E2%80%93Noll%E2%80%93Vo_hash_function
 	/// @param inData Data block of bytes (its length is the number of bytes)
 	/// @param inSeed Seed of the hash (can be used to pass in the hash of a previous operation, otherwise leave default)
 	/// @return Hash
-	public static uint64 HashBytes(ReadOnlySpan<byte> data, uint64 seed = 0xcbf29ce484222325UL)
+	public static ulong HashBytes(ReadOnlySpan<byte> data, ulong seed = 0xcbf29ce484222325UL)
 	{
-		uint64 hash = seed;
+		ulong hash = seed;
 		for (int i = 0; i < data.Length; ++i)
 		{
-			hash ^= (uint64)data[i];
+			hash ^= (ulong)data[i];
 			hash *= 0x100000001b3UL;
 		}
 		return hash;
 	}
 
 	/// As above for a block of memory given as pointer and size, as the source passes it
-	public static unsafe uint64 HashBytes(void* data, uint size, uint64 seed = 0xcbf29ce484222325UL) => HashBytes(new ReadOnlySpan<byte>(data, (int)size), seed);
+	public static unsafe ulong HashBytes(void* data, uint size, ulong seed = 0xcbf29ce484222325UL) => HashBytes(new ReadOnlySpan<byte>(data, (int)size), seed);
 
 	/// Hash the memory image of a value (the source's HashBytes(&value, sizeof(value)) and HashBytes(this, sizeof(Type))).
 	/// The result depends on the field layout of T, so it is only bit-identical to the source for types with the source's layout.
-	public static uint64 HashBytes<T>(in T value, uint64 seed = 0xcbf29ce484222325UL) where T : unmanaged => HashBytes(MemoryMarshal.AsBytes(new ReadOnlySpan<T>(in value)), seed);
+	public static ulong HashBytes<T>(in T value, ulong seed = 0xcbf29ce484222325UL) where T : unmanaged => HashBytes(MemoryMarshal.AsBytes(new ReadOnlySpan<T>(in value)), seed);
 
 	/// Calculate the FNV-1a hash of inString (hashed as UTF-8 bytes, zero extended: identical to the source for ASCII).
 	/// @see https://en.wikipedia.org/wiki/Fowler%E2%80%93Noll%E2%80%93Vo_hash_function
-	public static uint64 HashString(string inString, uint64 seed = 0xcbf29ce484222325UL)
+	public static ulong HashString(string inString, ulong seed = 0xcbf29ce484222325UL)
 	{
-		uint64 hash = seed;
+		ulong hash = seed;
 
 		bool ascii = true;
 		foreach (char c in inString)
@@ -77,7 +77,7 @@ public static partial class JPH
 		{
 			foreach (char c in inString)
 			{
-				hash ^= (uint64)c;
+				hash ^= (ulong)c;
 				hash *= 0x100000001b3UL;
 			}
 			return hash;
@@ -92,9 +92,9 @@ public static partial class JPH
 	/// @return Hash
 	// Port: the source inlines this into its callers; as a call its dependent chain cannot overlap the surrounding work
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static uint64 Hash64(uint64 value)
+	public static ulong Hash64(ulong value)
 	{
-		uint64 hash = value;
+		ulong hash = value;
 		hash = (~hash) + (hash << 21); // hash = (hash << 21) - hash - 1;
 		hash ^= (hash >> 24);
 		hash = (hash + (hash << 3)) + (hash << 8); // hash * 265
@@ -106,7 +106,7 @@ public static partial class JPH
 	}
 
 	/// The fallback Hash<T> (calls GetHash() on the value) and all its specialisations, see the comment at the top of this file
-	public static uint64 Hash<T>(T inValue)
+	public static ulong Hash<T>(T inValue)
 	{
 		if (typeof(T) == typeof(float))
 		{
@@ -132,10 +132,10 @@ public static partial class JPH
 		}
 		if (typeof(T) == typeof(int))
 			return HashBytes(in Unsafe.As<T, int>(ref inValue));
-		if (typeof(T) == typeof(uint32))
-			return HashBytes(in Unsafe.As<T, uint32>(ref inValue));
-		if (typeof(T) == typeof(uint64))
-			return HashBytes(in Unsafe.As<T, uint64>(ref inValue));
+		if (typeof(T) == typeof(uint))
+			return HashBytes(in Unsafe.As<T, uint>(ref inValue));
+		if (typeof(T) == typeof(ulong))
+			return HashBytes(in Unsafe.As<T, ulong>(ref inValue));
 
 		// For a struct T the type test is a constant of the instantiation and the interface call is devirtualised with the box removed,
 		// so this is a direct call of T.GetHash() on a copy of the value
@@ -147,12 +147,12 @@ public static partial class JPH
 
 	/// Helper function that hashes a single value into ioSeed
 	/// Based on https://github.com/jonmaiga/mx3 by Jon Maiga
-	public static void HashCombine<T>(ref uint64 seed, in T value)
+	public static void HashCombine<T>(ref ulong seed, in T value)
 	{
-		const uint64 c = 0xbea225f9eb34556dUL;
+		const ulong c = 0xbea225f9eb34556dUL;
 
-		uint64 h = seed;
-		uint64 x = Hash(value);
+		ulong h = seed;
+		ulong x = Hash(value);
 
 		// See: https://github.com/jonmaiga/mx3/blob/master/mx3.h
 		// mix_stream(h, x)
@@ -178,40 +178,40 @@ public static partial class JPH
 	/// Usage (see JPH_MAKE_HASHABLE, which becomes a GetHash member):
 	///
 	///		public uint64 GetHash() { return HashCombineArgs(key1, key2, key3); }
-	public static uint64 HashCombineArgs<T1>(T1 firstValue)
+	public static ulong HashCombineArgs<T1>(T1 firstValue)
 	{
 		// Prime the seed by hashing the first value
-		uint64 seed = Hash(firstValue);
+		ulong seed = Hash(firstValue);
 		return seed;
 	}
 
-	public static uint64 HashCombineArgs<T1, T2>(T1 firstValue, T2 value2)
+	public static ulong HashCombineArgs<T1, T2>(T1 firstValue, T2 value2)
 	{
-		uint64 seed = Hash(firstValue);
+		ulong seed = Hash(firstValue);
 		HashCombine(ref seed, value2);
 		return seed;
 	}
 
-	public static uint64 HashCombineArgs<T1, T2, T3>(T1 firstValue, T2 value2, T3 value3)
+	public static ulong HashCombineArgs<T1, T2, T3>(T1 firstValue, T2 value2, T3 value3)
 	{
-		uint64 seed = Hash(firstValue);
+		ulong seed = Hash(firstValue);
 		HashCombine(ref seed, value2);
 		HashCombine(ref seed, value3);
 		return seed;
 	}
 
-	public static uint64 HashCombineArgs<T1, T2, T3, T4>(T1 firstValue, T2 value2, T3 value3, T4 value4)
+	public static ulong HashCombineArgs<T1, T2, T3, T4>(T1 firstValue, T2 value2, T3 value3, T4 value4)
 	{
-		uint64 seed = Hash(firstValue);
+		ulong seed = Hash(firstValue);
 		HashCombine(ref seed, value2);
 		HashCombine(ref seed, value3);
 		HashCombine(ref seed, value4);
 		return seed;
 	}
 
-	public static uint64 HashCombineArgs<T1, T2, T3, T4, T5>(T1 firstValue, T2 value2, T3 value3, T4 value4, T5 value5)
+	public static ulong HashCombineArgs<T1, T2, T3, T4, T5>(T1 firstValue, T2 value2, T3 value3, T4 value4, T5 value5)
 	{
-		uint64 seed = Hash(firstValue);
+		ulong seed = Hash(firstValue);
 		HashCombine(ref seed, value2);
 		HashCombine(ref seed, value3);
 		HashCombine(ref seed, value4);
@@ -219,9 +219,9 @@ public static partial class JPH
 		return seed;
 	}
 
-	public static uint64 HashCombineArgs<T1, T2, T3, T4, T5, T6>(T1 firstValue, T2 value2, T3 value3, T4 value4, T5 value5, T6 value6)
+	public static ulong HashCombineArgs<T1, T2, T3, T4, T5, T6>(T1 firstValue, T2 value2, T3 value3, T4 value4, T5 value5, T6 value6)
 	{
-		uint64 seed = Hash(firstValue);
+		ulong seed = Hash(firstValue);
 		HashCombine(ref seed, value2);
 		HashCombine(ref seed, value3);
 		HashCombine(ref seed, value4);
@@ -230,9 +230,9 @@ public static partial class JPH
 		return seed;
 	}
 
-	public static uint64 HashCombineArgs<T1, T2, T3, T4, T5, T6, T7>(T1 firstValue, T2 value2, T3 value3, T4 value4, T5 value5, T6 value6, T7 value7)
+	public static ulong HashCombineArgs<T1, T2, T3, T4, T5, T6, T7>(T1 firstValue, T2 value2, T3 value3, T4 value4, T5 value5, T6 value6, T7 value7)
 	{
-		uint64 seed = Hash(firstValue);
+		ulong seed = Hash(firstValue);
 		HashCombine(ref seed, value2);
 		HashCombine(ref seed, value3);
 		HashCombine(ref seed, value4);
@@ -242,9 +242,9 @@ public static partial class JPH
 		return seed;
 	}
 
-	public static uint64 HashCombineArgs<T1, T2, T3, T4, T5, T6, T7, T8>(T1 firstValue, T2 value2, T3 value3, T4 value4, T5 value5, T6 value6, T7 value7, T8 value8)
+	public static ulong HashCombineArgs<T1, T2, T3, T4, T5, T6, T7, T8>(T1 firstValue, T2 value2, T3 value3, T4 value4, T5 value5, T6 value6, T7 value7, T8 value8)
 	{
-		uint64 seed = Hash(firstValue);
+		ulong seed = Hash(firstValue);
 		HashCombine(ref seed, value2);
 		HashCombine(ref seed, value3);
 		HashCombine(ref seed, value4);

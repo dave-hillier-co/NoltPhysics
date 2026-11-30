@@ -10,7 +10,7 @@ namespace Nolt;
 public struct CollideSphereVsTriangles
 {
 	// Members from CollideSphereVsTriangles.cpp
-	private static readonly uint8[] s_closestFeatureToActiveEdgesMask = {
+	private static readonly byte[] s_closestFeatureToActiveEdgesMask = {
 		0b000,		// 0b000: Invalid, guarded by an assert
 		0b101,		// 0b001: Vertex 1 -> edge 1 or 3
 		0b011,		// 0b010: Vertex 2 -> edge 1 or 2
@@ -33,7 +33,7 @@ public struct CollideSphereVsTriangles
 	/// @param inCollideShapeSettings Settings for the collide shape query
 	/// @param ioCollector The collector that will receive the results
 	/// </summary>
-	public CollideSphereVsTriangles(SphereShape shape1, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeID subShapeID1, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector)
+	public CollideSphereVsTriangles(SphereShape shape1, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, in SubShapeID subShapeID1, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector)
 	{
 		_collideShapeSettings = collideShapeSettings;
 		_collector = collector;
@@ -63,7 +63,7 @@ public struct CollideSphereVsTriangles
 	/// </summary>
 	// Perf: locals are not zeroed on entry (the source leaves them uninitialised); every local is written before it is read, and the method has no stackalloc
 	[System.Runtime.CompilerServices.SkipLocalsInit]
-	public readonly void Collide(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 activeEdges, in SubShapeID subShapeID2)
+	public readonly void Collide(Vec3 inV0, Vec3 inV1, Vec3 inV2, byte activeEdges, in SubShapeID subShapeID2)
 	{
 		// Scale triangle and make it relative to the center of the sphere
 		Vec3 v0 = _scale2 * inV0 - _sphereCenterIn2;
@@ -79,7 +79,7 @@ public struct CollideSphereVsTriangles
 			return;
 
 		// Check if we collide with the sphere
-		uint32 closestFeature;
+		uint closestFeature;
 		Vec3 point2 = ClosestPoint.GetClosestPointOnTriangle(v0, v1, v2, out closestFeature);
 		float point2LenSq = point2.LengthSq();
 		if (point2LenSq > _radiusPlusMaxSeparationSq)

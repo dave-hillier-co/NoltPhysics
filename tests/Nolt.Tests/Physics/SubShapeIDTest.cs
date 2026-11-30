@@ -8,7 +8,7 @@ public class SubShapeIDTest
 {
 	public struct SSPair
 	{
-		public uint32 mValue;
+		public uint mValue;
 		public uint mNumBits;
 	}
 
@@ -36,7 +36,7 @@ public class SubShapeIDTest
 
 			// Pop the part
 			SubShapeID remainder;
-			uint32 value = id.PopID(p.mNumBits, out remainder);
+			uint value = id.PopID(p.mNumBits, out remainder);
 
 			// Check value
 			CHECK(value == p.mValue);

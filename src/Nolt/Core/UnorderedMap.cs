@@ -51,7 +51,7 @@ public class UnorderedMap<Key, Value, Hash, KeyEqual> : HashTable<Key, (Key, Val
 	{
 		get
 		{
-			uint32 index;
+			uint index;
 			bool inserted = InsertKey(key, out index);
 			ref (Key, Value) keyValue = ref GetElement(index);
 			if (inserted)
@@ -63,7 +63,7 @@ public class UnorderedMap<Key, Value, Hash, KeyEqual> : HashTable<Key, (Key, Val
 	// Port: the Args of the source are the value; the rvalue overload of the key is the same overload
 	public (iterator, bool) try_emplace(in Key key, Value value)
 	{
-		uint32 index;
+		uint index;
 		bool inserted = InsertKey(key, out index);
 		if (inserted)
 			GetElement(index) = (key, value);

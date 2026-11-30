@@ -10,7 +10,7 @@ public class RayShapeTests
 	// using TestFunction = function<void(const RayCast &inRay, float inExpectedFraction1, float inExpectedFraction2)>;
 
 	// Test ray against inShape with lines going through inHitA and inHitB (which should be surface positions of the shape)
-	private static void TestRayHelperInternal(Vec3Arg hitA, Vec3Arg hitB, Action<RayCast, float, float> testFunction)
+	private static void TestRayHelperInternal(Vec3 hitA, Vec3 hitB, Action<RayCast, float, float> testFunction)
 	{
 		// Determine points before and after the surface on both sides
 		Vec3 delta = hitB - hitA;
@@ -43,7 +43,7 @@ public class RayShapeTests
 		testFunction(new RayCast(r1, r2 - l1), FLT_MAX, FLT_MAX);
 	}
 
-	private static void TestRayHelper(Shape shape, Vec3Arg hitA, Vec3Arg hitB)
+	private static void TestRayHelper(Shape shape, Vec3 hitA, Vec3 hitB)
 	{
 		//////////////////////////////////////////////////////////////////////////////////////////////////
 		// Test function that directly tests against a shape
@@ -376,7 +376,7 @@ public class RayShapeTests
 	/// <summary>
 	/// Helper function to check that a ray misses a shape
 	/// </summary>
-	private static void TestRayMiss(Shape shape, Vec3Arg origin, Vec3Arg direction)
+	private static void TestRayMiss(Shape shape, Vec3 origin, Vec3 direction)
 	{
 		RayCastResult hit = new();
 		CHECK(!shape.CastRay(new RayCast(origin - shape.GetCenterOfMass(), direction), new SubShapeIDCreator(), ref hit));

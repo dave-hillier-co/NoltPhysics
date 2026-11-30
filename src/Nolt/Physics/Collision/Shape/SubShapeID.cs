@@ -50,24 +50,24 @@ public struct SubShapeID
 	/// <summary>
 	/// Get the next id in the chain of ids (pops parents before children)
 	/// </summary>
-	public readonly uint32 PopID(uint bits, out SubShapeID remainder)
+	public readonly uint PopID(uint bits, out SubShapeID remainder)
 	{
-		uint32 maskBits = (uint32)(((uint64)1 << (int)bits) - 1);
-		uint32 fillBits = (uint32)((uint64)Empty << (int)(MaxBits - bits)); // Fill left side bits with 1 so that if there's no remainder all bits will be set, note that we do this using a BiggerType since on intel 0xffffffff << 32 == 0xffffffff
-		uint32 v = _value & maskBits;
-		remainder = new SubShapeID((uint32)((uint64)_value >> (int)bits) | fillBits);
+		uint maskBits = (uint)(((ulong)1 << (int)bits) - 1);
+		uint fillBits = (uint)((ulong)Empty << (int)(MaxBits - bits)); // Fill left side bits with 1 so that if there's no remainder all bits will be set, note that we do this using a BiggerType since on intel 0xffffffff << 32 == 0xffffffff
+		uint v = _value & maskBits;
+		remainder = new SubShapeID((uint)((ulong)_value >> (int)bits) | fillBits);
 		return v;
 	}
 
 	/// <summary>
 	/// Get the value of the path to the sub shape ID
 	/// </summary>
-	public readonly uint32 GetValue() => _value;
+	public readonly uint GetValue() => _value;
 
 	/// <summary>
 	/// Set the value of the sub shape ID (use with care!)
 	/// </summary>
-	public void SetValue(uint32 value) => _value = value;
+	public void SetValue(uint value) => _value = value;
 
 	/// <summary>
 	/// Check if there is any bits of subshape ID left.
@@ -92,12 +92,12 @@ public struct SubShapeID
 	/// <summary>
 	/// An empty SubShapeID has all bits set
 	/// </summary>
-	internal const uint32 Empty = ~(uint32)0;
+	internal const uint Empty = ~(uint)0;
 
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	internal SubShapeID(in uint32 value)
+	internal SubShapeID(in uint value)
 	{
 		_value = value;
 	}
@@ -108,16 +108,16 @@ public struct SubShapeID
 	/// </summary>
 	// Port: small function defined in the class body in the source (inline there); a separate frame under Native AOT in the mesh triangle walk
 	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-	internal void PushID(uint32 value, uint firstBit, uint bits)
+	internal void PushID(uint value, uint firstBit, uint bits)
 	{
 		// First clear the bits
-		_value &= ~((uint32)(((uint64)1 << (int)bits) - 1) << (int)firstBit);
+		_value &= ~((uint)(((ulong)1 << (int)bits) - 1) << (int)firstBit);
 
 		// Then set them to the new value
 		_value |= value << (int)firstBit;
 	}
 
-	internal uint32 _value = Empty;
+	internal uint _value = Empty;
 }
 
 /// <summary>
@@ -137,7 +137,7 @@ public struct SubShapeIDCreator
 	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
 	public readonly SubShapeIDCreator PushID(uint value, uint bits)
 	{
-		JPH.Assert(value < ((uint64)1 << (int)bits));
+		JPH.Assert(value < ((ulong)1 << (int)bits));
 		SubShapeIDCreator copy = this;
 		copy._id.PushID(value, _currentBit, bits);
 		copy._currentBit += bits;

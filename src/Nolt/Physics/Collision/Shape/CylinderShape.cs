@@ -195,7 +195,7 @@ public sealed class CylinderShape : ConvexShape
 	}
 
 	// See Shape::GetSurfaceNormal
-	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3Arg localSurfacePosition)
+	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3 localSurfacePosition)
 	{
 		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
 
@@ -215,7 +215,7 @@ public sealed class CylinderShape : ConvexShape
 	}
 
 	// See Shape::GetSupportingFace
-	public override void GetSupportingFace(in SubShapeID subShapeID, Vec3Arg direction, Vec3Arg scale, Mat44Arg centerOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> vertices)
+	public override void GetSupportingFace(in SubShapeID subShapeID, Vec3 direction, Vec3 scale, Mat44 centerOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> vertices)
 	{
 		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
 		JPH.Assert(IsValidScale(scale));
@@ -265,7 +265,7 @@ public sealed class CylinderShape : ConvexShape
 	}
 
 	// See ConvexShape::GetSupportFunction
-	public override Support GetSupportFunction(SupportMode mode, ref SupportBuffer buffer, Vec3Arg scale)
+	public override Support GetSupportFunction(SupportMode mode, ref SupportBuffer buffer, Vec3 scale)
 	{
 		JPH.Assert(IsValidScale(scale));
 
@@ -293,7 +293,7 @@ public sealed class CylinderShape : ConvexShape
 
 	// See Shape::Draw
 #if JPH_DEBUG_RENDERER
-	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale, ColorArg color, bool useMaterialColors, bool drawWireframe)
+	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3 scale, Color color, bool useMaterialColors, bool drawWireframe)
 	{
 		DebugRenderer.DrawMode drawMode = drawWireframe ? DebugRenderer.DrawMode.Wireframe : DebugRenderer.DrawMode.Solid;
 		renderer.DrawCylinder(centerOfMassTransform * Mat44.Scale(scale.Abs()), _halfHeight, _radius, useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.CastShadow.On, drawMode);
@@ -316,7 +316,7 @@ public sealed class CylinderShape : ConvexShape
 	}
 
 	// See: Shape::CollidePoint
-	public override void CollidePoint(Vec3Arg point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null)
+	public override void CollidePoint(Vec3 point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null)
 	{
 		// Default argument ShapeFilter { } has no C# constant form
 		shapeFilter ??= new ShapeFilter();
@@ -332,7 +332,7 @@ public sealed class CylinderShape : ConvexShape
 	}
 
 	// See: Shape::CollideSoftBodyVertices
-	public override void CollideSoftBodyVertices(Mat44Arg centerOfMassTransform, Vec3Arg scale, in CollideSoftBodyVertexIterator vertices, uint numVertices, int collidingShapeIndex)
+	public override void CollideSoftBodyVertices(Mat44 centerOfMassTransform, Vec3 scale, in CollideSoftBodyVertexIterator vertices, uint numVertices, int collidingShapeIndex)
 	{
 		JPH.Assert(IsValidScale(scale));
 
@@ -386,7 +386,7 @@ public sealed class CylinderShape : ConvexShape
 	}
 
 	// See Shape::GetTrianglesStart
-	public override void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale)
+	public override void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3 positionCOM, Quat rotation, Vec3 scale)
 	{
 		Mat44 unitCylinderTransform = new(new Vec4(_radius, 0, 0, 0), new Vec4(0, _halfHeight, 0, 0), new Vec4(0, 0, _radius, 0), new Vec4(0, 0, 0, 1));
 		context.mData = new GetTrianglesContextVertexList(positionCOM, rotation, scale, unitCylinderTransform, s_unitCylinderTriangles.AsSpan(), GetMaterial());
@@ -406,7 +406,7 @@ public sealed class CylinderShape : ConvexShape
 	}
 
 	// See Shape::GetStats
-	public override Stats GetStats() => new Stats((size_t)Unsafe.SizeOf<CylinderShape>(), 0);
+	public override Stats GetStats() => new Stats((nuint)Unsafe.SizeOf<CylinderShape>(), 0);
 
 	// See Shape::GetVolume
 	public override float GetVolume() => 2.0f * JPH_PI * _halfHeight * Square(_radius);
@@ -417,10 +417,10 @@ public sealed class CylinderShape : ConvexShape
 	public float GetConvexRadius() => _convexRadius;
 
 	// See Shape::IsValidScale
-	public override bool IsValidScale(Vec3Arg scale) => base.IsValidScale(scale) && ScaleHelpers.IsUniformScaleXZ(scale.Abs());
+	public override bool IsValidScale(Vec3 scale) => base.IsValidScale(scale) && ScaleHelpers.IsUniformScaleXZ(scale.Abs());
 
 	// See Shape::MakeScaleValid
-	public override Vec3 MakeScaleValid(Vec3Arg inScale)
+	public override Vec3 MakeScaleValid(Vec3 inScale)
 	{
 		Vec3 scale = ScaleHelpers.MakeNonZeroScale(inScale);
 
@@ -460,7 +460,7 @@ public sealed class CylinderShape : ConvexShape
 			return this;
 		}
 
-		public override Vec3 GetSupport(Vec3Arg direction)
+		public override Vec3 GetSupport(Vec3 direction)
 		{
 			// Support mapping, taken from:
 			// A Fast and Robust GJK Implementation for Collision Detection of Convex Objects - Gino van den Bergen

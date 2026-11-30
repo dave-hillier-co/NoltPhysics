@@ -18,7 +18,7 @@ public sealed class BoxShapeSettings : ConvexShapeSettings
 	/// Create a box with half edge length inHalfExtent and convex radius inConvexRadius.
 	/// (internally the convex radius will be subtracted from the half extent so the total box will not grow with the convex radius).
 	/// </summary>
-	public BoxShapeSettings(Vec3Arg halfExtent, float convexRadius = DefaultConvexRadius, PhysicsMaterial material = null) : base(material)
+	public BoxShapeSettings(Vec3 halfExtent, float convexRadius = DefaultConvexRadius, PhysicsMaterial material = null) : base(material)
 	{
 		mHalfExtent = halfExtent;
 		mConvexRadius = convexRadius;
@@ -94,7 +94,7 @@ public sealed class BoxShape : ConvexShape
 	/// Create a box with half edge length inHalfExtent and convex radius inConvexRadius.
 	/// (internally the convex radius will be subtracted from the half extent so the total box will not grow with the convex radius).
 	/// </summary>
-	public BoxShape(Vec3Arg halfExtent, float convexRadius = DefaultConvexRadius, PhysicsMaterial material = null) : base(ShapeSubType.Box, material)
+	public BoxShape(Vec3 halfExtent, float convexRadius = DefaultConvexRadius, PhysicsMaterial material = null) : base(ShapeSubType.Box, material)
 	{
 		_halfExtent = halfExtent;
 		_convexRadius = (halfExtent.ReduceMin() < convexRadius ? halfExtent.ReduceMin() : convexRadius);
@@ -122,7 +122,7 @@ public sealed class BoxShape : ConvexShape
 	}
 
 	// See Shape::GetSurfaceNormal
-	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3Arg localSurfacePosition)
+	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3 localSurfacePosition)
 	{
 		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
 
@@ -136,7 +136,7 @@ public sealed class BoxShape : ConvexShape
 	}
 
 	// See Shape::GetSupportingFace
-	public override void GetSupportingFace(in SubShapeID subShapeID, Vec3Arg direction, Vec3Arg scale, Mat44Arg centerOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> vertices)
+	public override void GetSupportingFace(in SubShapeID subShapeID, Vec3 direction, Vec3 scale, Mat44 centerOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> vertices)
 	{
 		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
 
@@ -151,7 +151,7 @@ public sealed class BoxShape : ConvexShape
 	}
 
 	// See ConvexShape::GetSupportFunction
-	public override Support GetSupportFunction(SupportMode mode, ref SupportBuffer buffer, Vec3Arg scale)
+	public override Support GetSupportFunction(SupportMode mode, ref SupportBuffer buffer, Vec3 scale)
 	{
 		// Scale our half extents
 		Vec3 scaledHalfExtent = scale.Abs() * _halfExtent;
@@ -185,7 +185,7 @@ public sealed class BoxShape : ConvexShape
 
 #if JPH_DEBUG_RENDERER
 	// See Shape::Draw
-	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale, ColorArg color, bool useMaterialColors, bool drawWireframe)
+	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3 scale, Color color, bool useMaterialColors, bool drawWireframe)
 	{
 		DebugRenderer.DrawMode drawMode = drawWireframe ? DebugRenderer.DrawMode.Wireframe : DebugRenderer.DrawMode.Solid;
 		renderer.DrawBox(centerOfMassTransform * Mat44.Scale(scale.Abs()), GetLocalBounds(), useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.CastShadow.On, drawMode);
@@ -244,7 +244,7 @@ public sealed class BoxShape : ConvexShape
 	}
 
 	// See: Shape::CollidePoint
-	public override void CollidePoint(Vec3Arg point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null)
+	public override void CollidePoint(Vec3 point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null)
 	{
 		shapeFilter ??= new ShapeFilter();
 
@@ -257,7 +257,7 @@ public sealed class BoxShape : ConvexShape
 	}
 
 	// See: Shape::CollideSoftBodyVertices
-	public override void CollideSoftBodyVertices(Mat44Arg centerOfMassTransform, Vec3Arg scale, in CollideSoftBodyVertexIterator vertices, uint numVertices, int collidingShapeIndex)
+	public override void CollideSoftBodyVertices(Mat44 centerOfMassTransform, Vec3 scale, in CollideSoftBodyVertexIterator vertices, uint numVertices, int collidingShapeIndex)
 	{
 		Mat44 inverseTransform = centerOfMassTransform.InversedRotationTranslation();
 		Vec3 halfExtent = scale.Abs() * _halfExtent;
@@ -309,7 +309,7 @@ public sealed class BoxShape : ConvexShape
 	}
 
 	// See Shape::GetTrianglesStart
-	public override void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale) => context.mData = new GetTrianglesContextVertexList(positionCOM, rotation, scale, Mat44.Scale(_halfExtent), s_unitBoxTriangles, GetMaterial());
+	public override void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3 positionCOM, Quat rotation, Vec3 scale) => context.mData = new GetTrianglesContextVertexList(positionCOM, rotation, scale, Mat44.Scale(_halfExtent), s_unitBoxTriangles, GetMaterial());
 
 	// See Shape::GetTrianglesNext
 	public override int GetTrianglesNext(ref GetTrianglesContext context, int maxTrianglesRequested, Span<Float3> triangleVertices, Span<PhysicsMaterial> materials = default) => Unsafe.Unbox<GetTrianglesContextVertexList>(context.mData).GetTrianglesNext(maxTrianglesRequested, triangleVertices, materials);
@@ -324,7 +324,7 @@ public sealed class BoxShape : ConvexShape
 	}
 
 	// See Shape::GetStats
-	public override Stats GetStats() => new Stats((size_t)Unsafe.SizeOf<BoxShape>(), 12);
+	public override Stats GetStats() => new Stats((nuint)Unsafe.SizeOf<BoxShape>(), 12);
 
 	// See Shape::GetVolume
 	public override float GetVolume() => GetLocalBounds().GetVolume();
@@ -364,7 +364,7 @@ public sealed class BoxShape : ConvexShape
 			return this;
 		}
 
-		public override Vec3 GetSupport(Vec3Arg direction) => _box.GetSupport(direction);
+		public override Vec3 GetSupport(Vec3 direction) => _box.GetSupport(direction);
 
 		public override float GetConvexRadius() => _convexRadius;
 

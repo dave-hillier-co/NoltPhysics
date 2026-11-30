@@ -16,10 +16,10 @@ public static partial class ClosestPoint
 	/// </summary>
 	// Port: the body is the Inline method, which CastShape for a triangle inlines; this NoInlining copy keeps the other callers as they were
 	[MethodImpl(MethodImplOptions.NoInlining)]
-	public static bool GetBaryCentricCoordinates(Vec3Arg a, Vec3Arg b, out float u, out float v) => GetBaryCentricCoordinatesInline(a, b, out u, out v);
+	public static bool GetBaryCentricCoordinates(Vec3 a, Vec3 b, out float u, out float v) => GetBaryCentricCoordinatesInline(a, b, out u, out v);
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool GetBaryCentricCoordinatesInline(Vec3Arg a, Vec3Arg b, out float u, out float v)
+	public static bool GetBaryCentricCoordinatesInline(Vec3 a, Vec3 b, out float u, out float v)
 	{
 		Vec3 ab = b - a;
 		float denominator = ab.LengthSq();
@@ -55,10 +55,10 @@ public static partial class ClosestPoint
 	/// </summary>
 	// Port: the body is the Inline method, which CastShape for a triangle inlines; this NoInlining copy keeps the other callers as they were
 	[MethodImpl(MethodImplOptions.NoInlining)]
-	public static bool GetBaryCentricCoordinates(Vec3Arg a, Vec3Arg b, Vec3Arg c, out float u, out float v, out float w) => GetBaryCentricCoordinatesInline(a, b, c, out u, out v, out w);
+	public static bool GetBaryCentricCoordinates(Vec3 a, Vec3 b, Vec3 c, out float u, out float v, out float w) => GetBaryCentricCoordinatesInline(a, b, c, out u, out v, out w);
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool GetBaryCentricCoordinatesInline(Vec3Arg a, Vec3Arg b, Vec3Arg c, out float u, out float v, out float w)
+	public static bool GetBaryCentricCoordinatesInline(Vec3 a, Vec3 b, Vec3 c, out float u, out float v, out float w)
 	{
 		// Taken from: Real-Time Collision Detection - Christer Ericson (Section: Barycentric Coordinates)
 		// With p = 0
@@ -145,10 +145,10 @@ public static partial class ClosestPoint
 	/// </summary>
 	// Port: the body is the Inline method, which CastShape for a triangle inlines; this NoInlining copy keeps the other callers as they were
 	[MethodImpl(MethodImplOptions.NoInlining)]
-	public static Vec3 GetClosestPointOnLine(Vec3Arg a, Vec3Arg b, out uint32 set) => GetClosestPointOnLineInline(a, b, out set);
+	public static Vec3 GetClosestPointOnLine(Vec3 a, Vec3 b, out uint set) => GetClosestPointOnLineInline(a, b, out set);
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 GetClosestPointOnLineInline(Vec3Arg a, Vec3Arg b, out uint32 set)
+	public static Vec3 GetClosestPointOnLineInline(Vec3 a, Vec3 b, out uint set)
 	{
 		float u, v;
 		GetBaryCentricCoordinatesInline(a, b, out u, out v);
@@ -175,12 +175,12 @@ public static partial class ClosestPoint
 	// Port: the degenerate case of GetClosestPointOnTriangle, outlined (it is rare) so that the rest has few enough locals (the JIT does not
 	// inline a method with more than 32 IL locals, whatever its attributes) to be inlined into CastShape for a triangle
 	[MethodImpl(MethodImplOptions.NoInlining)]
-	private static Vec3 GetClosestPointOnTriangleDegenerate(Vec3Arg inA, Vec3Arg b, Vec3Arg c, Vec3Arg a, Vec3Arg ac, out uint32 set, bool MustIncludeC)
+	private static Vec3 GetClosestPointOnTriangleDegenerate(Vec3 inA, Vec3 b, Vec3 c, Vec3 a, Vec3 ac, out uint set, bool MustIncludeC)
 	{
 		// Degenerate, fallback to vertices and edges
 
 		// Start with vertex C being the closest
-		uint32 closestSet = 0b0100;
+		uint closestSet = 0b0100;
 		Vec3 closestPoint = c;
 		float bestDistSq = c.LengthSq();
 
@@ -269,10 +269,10 @@ public static partial class ClosestPoint
 	/// </summary>
 	// Port: the body is the Inline method, which CastShape for a triangle inlines; this NoInlining copy keeps the other callers as they were
 	[MethodImpl(MethodImplOptions.NoInlining)]
-	public static Vec3 GetClosestPointOnTriangle(Vec3Arg a, Vec3Arg b, Vec3Arg c, out uint32 set, bool MustIncludeC = false) => GetClosestPointOnTriangleInline(a, b, c, out set, MustIncludeC);
+	public static Vec3 GetClosestPointOnTriangle(Vec3 a, Vec3 b, Vec3 c, out uint set, bool MustIncludeC = false) => GetClosestPointOnTriangleInline(a, b, c, out set, MustIncludeC);
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 GetClosestPointOnTriangleInline(Vec3Arg inA, Vec3Arg b, Vec3Arg inC, out uint32 set, bool MustIncludeC = false)
+	public static Vec3 GetClosestPointOnTriangleInline(Vec3 inA, Vec3 b, Vec3 inC, out uint set, bool MustIncludeC = false)
 	{
 		// Taken from: Real-Time Collision Detection - Christer Ericson (Section: Closest Point on Triangle to Point)
 		// With p = 0
@@ -307,7 +307,7 @@ public static partial class ClosestPoint
 		float d2 = ac.Dot(ap);
 		if (d1 <= 0.0f && d2 <= 0.0f)
 		{
-			set = (uint32)(swapAc.GetX() != 0 ? 0b0100 : 0b0001);
+			set = (uint)(swapAc.GetX() != 0 ? 0b0100 : 0b0001);
 			return a; // barycentric coordinates (1,0,0)
 		}
 
@@ -325,7 +325,7 @@ public static partial class ClosestPoint
 		if (d1 * d4 <= d3 * d2 && d1 >= 0.0f && d3 <= 0.0f)
 		{
 			float v = d1 / (d1 - d3);
-			set = (uint32)(swapAc.GetX() != 0 ? 0b0110 : 0b0011);
+			set = (uint)(swapAc.GetX() != 0 ? 0b0110 : 0b0011);
 			return a + v * ab; // barycentric coordinates (1-v,v,0)
 		}
 
@@ -335,7 +335,7 @@ public static partial class ClosestPoint
 		float d6 = ac.Dot(cp);
 		if (d6 >= 0.0f && d5 <= d6)
 		{
-			set = (uint32)(swapAc.GetX() != 0 ? 0b0001 : 0b0100);
+			set = (uint)(swapAc.GetX() != 0 ? 0b0001 : 0b0100);
 			return c; // barycentric coordinates (0,0,1)
 		}
 
@@ -353,7 +353,7 @@ public static partial class ClosestPoint
 		if (d3 * d6 <= d5 * d4 && d4D3 >= 0.0f && d5D6 >= 0.0f)
 		{
 			float w = d4D3 / (d4D3 + d5D6);
-			set = (uint32)(swapAc.GetX() != 0 ? 0b0011 : 0b0110);
+			set = (uint)(swapAc.GetX() != 0 ? 0b0011 : 0b0110);
 			return b + w * (c - b); // barycentric coordinates (0,1-w,w)
 		}
 
@@ -370,7 +370,7 @@ public static partial class ClosestPoint
 	/// <summary>
 	/// Check if the origin is outside the plane of triangle (inA, inB, inC). inD specifies the front side of the plane.
 	/// </summary>
-	public static bool OriginOutsideOfPlane(Vec3Arg a, Vec3Arg b, Vec3Arg c, Vec3Arg d)
+	public static bool OriginOutsideOfPlane(Vec3 a, Vec3 b, Vec3 c, Vec3 d)
 	{
 		// Taken from: Real-Time Collision Detection - Christer Ericson (Section: Closest Point on Tetrahedron to Point)
 		// With p = 0
@@ -396,7 +396,7 @@ public static partial class ClosestPoint
 	/// </summary>
 	// Port: the source declares this inline; it has a single caller
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 OriginOutsideOfTetrahedronPlanes(Vec3Arg a, Vec3Arg b, Vec3Arg c, Vec3Arg d)
+	public static UVec4 OriginOutsideOfTetrahedronPlanes(Vec3 a, Vec3 b, Vec3 c, Vec3 d)
 	{
 		Vec3 ab = b - a;
 		Vec3 ac = c - a;
@@ -440,13 +440,13 @@ public static partial class ClosestPoint
 	/// outSet specifies which feature was closest, 1 = a, 2 = b, 4 = c, 8 = d. Edges have 2 bits set, triangles 3 and if the point is in the interior 4 bits are set.
 	/// If MustIncludeD is true, the function assumes that D is part of the closest feature (vertex, edge, face, tetrahedron) and does less work, if the assumption is not true then a closest point to the other features is returned.
 	/// </summary>
-	public static Vec3 GetClosestPointOnTetrahedron(Vec3Arg a, Vec3Arg b, Vec3Arg c, Vec3Arg d, out uint32 outSet, bool MustIncludeD = false)
+	public static Vec3 GetClosestPointOnTetrahedron(Vec3 a, Vec3 b, Vec3 c, Vec3 d, out uint outSet, bool MustIncludeD = false)
 	{
 		// Taken from: Real-Time Collision Detection - Christer Ericson (Section: Closest Point on Tetrahedron to Point)
 		// With p = 0
 
 		// Start out assuming point inside all halfspaces, so closest to itself
-		uint32 closestSet = 0b1111;
+		uint closestSet = 0b1111;
 		Vec3 closestPoint = Vec3.Zero();
 		float bestDistSq = FLT_MAX;
 
@@ -474,7 +474,7 @@ public static partial class ClosestPoint
 		// Repeat test for face acd
 		if (originOutOfPlanes.GetY() != 0) // OriginOutsideOfPlane(inA, inC, inD, inB)
 		{
-			uint32 set;
+			uint set;
 			Vec3 q = GetClosestPointOnTriangle(a, c, d, out set, MustIncludeD);
 			float distSq = q.LengthSq();
 			if (distSq < bestDistSq)
@@ -491,7 +491,7 @@ public static partial class ClosestPoint
 			// Keep original vertex order, it doesn't matter if the triangle is facing inward or outward
 			// and it improves consistency for GJK which will always add a new vertex D and keep the closest
 			// feature from the previous iteration in ABC
-			uint32 set;
+			uint set;
 			Vec3 q = GetClosestPointOnTriangle(a, b, d, out set, MustIncludeD);
 			float distSq = q.LengthSq();
 			if (distSq < bestDistSq)
@@ -508,7 +508,7 @@ public static partial class ClosestPoint
 			// Keep original vertex order, it doesn't matter if the triangle is facing inward or outward
 			// and it improves consistency for GJK which will always add a new vertex D and keep the closest
 			// feature from the previous iteration in ABC
-			uint32 set;
+			uint set;
 			Vec3 q = GetClosestPointOnTriangle(b, c, d, out set, MustIncludeD);
 			float distSq = q.LengthSq();
 			if (distSq < bestDistSq)

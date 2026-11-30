@@ -43,7 +43,7 @@ public readonly struct SoftBodyManifold
 
 		// If this is a CCD contact, the BodyID is encoded in mCollidingShapeIndex
 		if ((vertex.mCollidingShapeIndex & unchecked((int)BodyID.BroadPhaseBit)) != 0)
-			return new BodyID((uint32)vertex.mCollidingShapeIndex ^ BodyID.BroadPhaseBit);
+			return new BodyID((uint)vertex.mCollidingShapeIndex ^ BodyID.BroadPhaseBit);
 
 		// Otherwise we can get it from mCollidingShapes
 		return _collidingShapes[vertex.mCollidingShapeIndex].mBodyID;

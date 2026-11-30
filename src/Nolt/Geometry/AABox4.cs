@@ -11,7 +11,7 @@ public static partial class JPH
 	/// Test if 4 bounding boxes overlap with 1 bounding box, splat 1 box
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 AABox4VsBox(in AABox box1, Vec4Arg box2MinX, Vec4Arg box2MinY, Vec4Arg box2MinZ, Vec4Arg box2MaxX, Vec4Arg box2MaxY, Vec4Arg box2MaxZ)
+	public static UVec4 AABox4VsBox(in AABox box1, Vec4 box2MinX, Vec4 box2MinY, Vec4 box2MinZ, Vec4 box2MaxX, Vec4 box2MaxY, Vec4 box2MaxZ)
 	{
 		// Splat values of box 1
 		Vec4 box1Minx = box1.mMin.SplatX();
@@ -34,7 +34,7 @@ public static partial class JPH
 	/// Scale 4 axis aligned boxes
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static void AABox4Scale(Vec3Arg scale, Vec4Arg boxMinX, Vec4Arg boxMinY, Vec4Arg boxMinZ, Vec4Arg boxMaxX, Vec4Arg boxMaxY, Vec4Arg boxMaxZ, out Vec4 boundsMinX, out Vec4 boundsMinY, out Vec4 boundsMinZ, out Vec4 boundsMaxX, out Vec4 boundsMaxY, out Vec4 boundsMaxZ)
+	public static void AABox4Scale(Vec3 scale, Vec4 boxMinX, Vec4 boxMinY, Vec4 boxMinZ, Vec4 boxMaxX, Vec4 boxMaxY, Vec4 boxMaxZ, out Vec4 boundsMinX, out Vec4 boundsMinY, out Vec4 boundsMinZ, out Vec4 boundsMaxX, out Vec4 boundsMaxY, out Vec4 boundsMaxZ)
 	{
 		Vec4 scaleX = scale.SplatX();
 		Vec4 scaledMinX = scaleX * boxMinX;
@@ -59,7 +59,7 @@ public static partial class JPH
 	/// Enlarge 4 bounding boxes with extent (add to both sides)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static void AABox4EnlargeWithExtent(Vec3Arg extent, ref Vec4 boundsMinX, ref Vec4 boundsMinY, ref Vec4 boundsMinZ, ref Vec4 boundsMaxX, ref Vec4 boundsMaxY, ref Vec4 boundsMaxZ)
+	public static void AABox4EnlargeWithExtent(Vec3 extent, ref Vec4 boundsMinX, ref Vec4 boundsMinY, ref Vec4 boundsMinZ, ref Vec4 boundsMaxX, ref Vec4 boundsMaxY, ref Vec4 boundsMaxZ)
 	{
 		Vec4 extentX = extent.SplatX();
 		boundsMinX -= extentX;
@@ -78,7 +78,7 @@ public static partial class JPH
 	/// Test if 4 bounding boxes overlap with a point
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 AABox4VsPoint(Vec3Arg point, Vec4Arg boxMinX, Vec4Arg boxMinY, Vec4Arg boxMinZ, Vec4Arg boxMaxX, Vec4Arg boxMaxY, Vec4Arg boxMaxZ)
+	public static UVec4 AABox4VsPoint(Vec3 point, Vec4 boxMinX, Vec4 boxMinY, Vec4 boxMinZ, Vec4 boxMaxX, Vec4 boxMaxY, Vec4 boxMaxZ)
 	{
 		// Splat point to 4 component vectors
 		Vec4 pointX = new Vec4(point).SplatX();
@@ -98,7 +98,7 @@ public static partial class JPH
 	/// Test if 4 bounding boxes overlap with an oriented box
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 AABox4VsBox(Mat44Arg orientation, Vec3Arg halfExtents, Vec4Arg boxMinX, Vec4Arg boxMinY, Vec4Arg boxMinZ, Vec4Arg boxMaxX, Vec4Arg boxMaxY, Vec4Arg boxMaxZ, float inEpsilon = 1.0e-6f)
+	public static UVec4 AABox4VsBox(Mat44 orientation, Vec3 halfExtents, Vec4 boxMinX, Vec4 boxMinY, Vec4 boxMinZ, Vec4 boxMaxX, Vec4 boxMaxY, Vec4 boxMaxZ, float inEpsilon = 1.0e-6f)
 	{
 		// Taken from: Real Time Collision Detection - Christer Ericson
 		// Chapter 4.4.1, page 103-105.
@@ -204,13 +204,13 @@ public static partial class JPH
 	/// Convenience function that tests 4 AABoxes vs OrientedBox
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 AABox4VsBox(in OrientedBox box, Vec4Arg boxMinX, Vec4Arg boxMinY, Vec4Arg boxMinZ, Vec4Arg boxMaxX, Vec4Arg boxMaxY, Vec4Arg boxMaxZ, float epsilon = 1.0e-6f) => AABox4VsBox(box.mOrientation, box.mHalfExtents, boxMinX, boxMinY, boxMinZ, boxMaxX, boxMaxY, boxMaxZ, epsilon);
+	public static UVec4 AABox4VsBox(in OrientedBox box, Vec4 boxMinX, Vec4 boxMinY, Vec4 boxMinZ, Vec4 boxMaxX, Vec4 boxMaxY, Vec4 boxMaxZ, float epsilon = 1.0e-6f) => AABox4VsBox(box.mOrientation, box.mHalfExtents, boxMinX, boxMinY, boxMinZ, boxMaxX, boxMaxY, boxMaxZ, epsilon);
 
 	/// <summary>
 	/// Get the squared distance between 4 AABoxes and a point
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 AABox4DistanceSqToPoint(Vec4Arg pointX, Vec4Arg pointY, Vec4Arg pointZ, Vec4Arg boxMinX, Vec4Arg boxMinY, Vec4Arg boxMinZ, Vec4Arg boxMaxX, Vec4Arg boxMaxY, Vec4Arg boxMaxZ)
+	public static Vec4 AABox4DistanceSqToPoint(Vec4 pointX, Vec4 pointY, Vec4 pointZ, Vec4 boxMinX, Vec4 boxMinY, Vec4 boxMinZ, Vec4 boxMaxX, Vec4 boxMaxY, Vec4 boxMaxZ)
 	{
 		// Get closest point on box
 		Vec4 closestX = Vec4.Min(Vec4.Max(pointX, boxMinX), boxMaxX);
@@ -228,13 +228,13 @@ public static partial class JPH
 	/// Get the squared distance between 4 AABoxes and a point
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 AABox4DistanceSqToPoint(Vec3 point, Vec4Arg boxMinX, Vec4Arg boxMinY, Vec4Arg boxMinZ, Vec4Arg boxMaxX, Vec4Arg boxMaxY, Vec4Arg boxMaxZ) => AABox4DistanceSqToPoint(point.SplatX(), point.SplatY(), point.SplatZ(), boxMinX, boxMinY, boxMinZ, boxMaxX, boxMaxY, boxMaxZ);
+	public static Vec4 AABox4DistanceSqToPoint(Vec3 point, Vec4 boxMinX, Vec4 boxMinY, Vec4 boxMinZ, Vec4 boxMaxX, Vec4 boxMaxY, Vec4 boxMaxZ) => AABox4DistanceSqToPoint(point.SplatX(), point.SplatY(), point.SplatZ(), boxMinX, boxMinY, boxMinZ, boxMaxX, boxMaxY, boxMaxZ);
 
 	/// <summary>
 	/// Test 4 AABoxes vs a sphere
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 AABox4VsSphere(Vec4Arg centerX, Vec4Arg centerY, Vec4Arg centerZ, Vec4Arg radiusSq, Vec4Arg boxMinX, Vec4Arg boxMinY, Vec4Arg boxMinZ, Vec4Arg boxMaxX, Vec4Arg boxMaxY, Vec4Arg boxMaxZ)
+	public static UVec4 AABox4VsSphere(Vec4 centerX, Vec4 centerY, Vec4 centerZ, Vec4 radiusSq, Vec4 boxMinX, Vec4 boxMinY, Vec4 boxMinZ, Vec4 boxMaxX, Vec4 boxMaxY, Vec4 boxMaxZ)
 	{
 		// Test the distance from the center of the sphere to the box is smaller than the radius
 		Vec4 distanceSq = AABox4DistanceSqToPoint(centerX, centerY, centerZ, boxMinX, boxMinY, boxMinZ, boxMaxX, boxMaxY, boxMaxZ);
@@ -245,7 +245,7 @@ public static partial class JPH
 	/// Test 4 AABoxes vs a sphere
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 AABox4VsSphere(Vec3Arg center, float radiusSq, Vec4Arg boxMinX, Vec4Arg boxMinY, Vec4Arg boxMinZ, Vec4Arg boxMaxX, Vec4Arg boxMaxY, Vec4Arg boxMaxZ) => AABox4VsSphere(center.SplatX(), center.SplatY(), center.SplatZ(), Vec4.Replicate(radiusSq), boxMinX, boxMinY, boxMinZ, boxMaxX, boxMaxY, boxMaxZ);
+	public static UVec4 AABox4VsSphere(Vec3 center, float radiusSq, Vec4 boxMinX, Vec4 boxMinY, Vec4 boxMinZ, Vec4 boxMaxX, Vec4 boxMaxY, Vec4 boxMaxZ) => AABox4VsSphere(center.SplatX(), center.SplatY(), center.SplatZ(), Vec4.Replicate(radiusSq), boxMinX, boxMinY, boxMinZ, boxMaxX, boxMaxY, boxMaxZ);
 
 	// Port: three-element local arrays of AABox4VsBox
 	[System.Runtime.CompilerServices.InlineArray(3)] private struct Vec4x3 { private Vec4 _element0; }

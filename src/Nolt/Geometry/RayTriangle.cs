@@ -11,7 +11,7 @@ public static partial class JPH
 	/// Adapted from: http://en.wikipedia.org/wiki/M%C3%B6ller%E2%80%93Trumbore_intersection_algorithm
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static float RayTriangle(Vec3Arg origin, Vec3Arg direction, Vec3Arg v0, Vec3Arg v1, Vec3Arg v2)
+	public static float RayTriangle(Vec3 origin, Vec3 direction, Vec3 v0, Vec3 v1, Vec3 v2)
 	{
 		// Epsilon
 		Vec3 epsilon = Vec3.Replicate(1.0e-12f);
@@ -79,7 +79,7 @@ public static partial class JPH
 	/// Intersect ray with 4 triangles in SOA format, returns 4 vector of closest points or FLT_MAX if no hit (uses bit tricks to do less divisions)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 RayTriangle4(Vec3Arg origin, Vec3Arg direction, Vec4Arg v0X, Vec4Arg v0Y, Vec4Arg v0Z, Vec4Arg v1X, Vec4Arg v1Y, Vec4Arg v1Z, Vec4Arg v2X, Vec4Arg v2Y, Vec4Arg v2Z)
+	public static Vec4 RayTriangle4(Vec3 origin, Vec3 direction, Vec4 v0X, Vec4 v0Y, Vec4 v0Z, Vec4 v1X, Vec4 v1Y, Vec4 v1Z, Vec4 v2X, Vec4 v2Y, Vec4 v2Z)
 	{
 		// Epsilon
 		Vec4 epsilon = Vec4.Replicate(1.0e-12f);

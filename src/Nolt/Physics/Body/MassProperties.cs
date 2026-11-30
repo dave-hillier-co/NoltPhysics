@@ -70,7 +70,7 @@ public struct MassProperties
 	/// <summary>
 	/// Set the mass and inertia of a box with edge size inBoxSize and density inDensity
 	/// </summary>
-	public void SetMassAndInertiaOfSolidBox(Vec3Arg boxSize, float density)
+	public void SetMassAndInertiaOfSolidBox(Vec3 boxSize, float density)
 	{
 		// Calculate mass
 		mMass = boxSize.GetX() * boxSize.GetY() * boxSize.GetZ() * density;
@@ -108,7 +108,7 @@ public struct MassProperties
 	/// <summary>
 	/// Calculates the size of the solid box that has an inertia tensor diagonal inInertiaDiagonal
 	/// </summary>
-	public static Vec3 GetEquivalentSolidBoxSize(float mass, Vec3Arg inertiaDiagonal)
+	public static Vec3 GetEquivalentSolidBoxSize(float mass, Vec3 inertiaDiagonal)
 	{
 		// Moment of inertia of a solid box has diagonal:
 		// mass / 12 * [size_y^2 + size_z^2, size_x^2 + size_z^2, size_x^2 + size_y^2]
@@ -120,12 +120,12 @@ public struct MassProperties
 	/// <summary>
 	/// Rotate the inertia by 3x3 matrix inRotation
 	/// </summary>
-	public void Rotate(Mat44Arg rotation) => mInertia = rotation.Multiply3x3(mInertia).Multiply3x3RightTransposed(rotation);
+	public void Rotate(Mat44 rotation) => mInertia = rotation.Multiply3x3(mInertia).Multiply3x3RightTransposed(rotation);
 
 	/// <summary>
 	/// Translate the inertia by a vector inTranslation
 	/// </summary>
-	public void Translate(Vec3Arg translation)
+	public void Translate(Vec3 translation)
 	{
 		// Transform the inertia using the parallel axis theorem: I' = I + m * (translation^2 E - translation translation^T)
 		// Where I is the original body's inertia and E the identity matrix
@@ -139,7 +139,7 @@ public struct MassProperties
 	/// <summary>
 	/// Scale the mass and inertia by inScale, note that elements can be &lt; 0 to flip the shape
 	/// </summary>
-	public void Scale(Vec3Arg scale)
+	public void Scale(Vec3 scale)
 	{
 		// See: https://en.wikipedia.org/wiki/Moment_of_inertia#Inertia_tensor
 		// The diagonal of the inertia tensor can be calculated like this:

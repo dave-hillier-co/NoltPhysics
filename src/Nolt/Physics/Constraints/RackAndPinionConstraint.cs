@@ -97,7 +97,7 @@ public sealed class RackAndPinionConstraint : TwoBodyConstraint
 	// Generic interface of a constraint
 	public override ConstraintSubType GetSubType() => ConstraintSubType.RackAndPinion;
 
-	public override void NotifyShapeChanged(in BodyID bodyID, Vec3Arg deltaCOM)
+	public override void NotifyShapeChanged(in BodyID bodyID, Vec3 deltaCOM)
 	{
 		/* Nothing */
 	}
@@ -221,7 +221,7 @@ public sealed class RackAndPinionConstraint : TwoBodyConstraint
 	public float GetTotalLambda() => _rackAndPinionConstraintPart.GetTotalLambda();
 
 	// Internal helper function to calculate the values below
-	private void CalculateConstraintProperties(Mat44Arg rotation1, Mat44Arg rotation2)
+	private void CalculateConstraintProperties(Mat44 rotation1, Mat44 rotation2)
 	{
 		// Calculate world space normals
 		_worldSpaceHingeAxis = rotation1 * _localSpaceHingeAxis;

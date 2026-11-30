@@ -183,7 +183,7 @@ public class TaperedCapsuleShape : ConvexShape
 	}
 
 	// See Shape::GetWorldSpaceBounds
-	public override AABox GetWorldSpaceBounds(Mat44Arg centerOfMassTransform, Vec3Arg scale)
+	public override AABox GetWorldSpaceBounds(Mat44 centerOfMassTransform, Vec3 scale)
 	{
 		JPH.Assert(IsValidScale(scale));
 
@@ -214,7 +214,7 @@ public class TaperedCapsuleShape : ConvexShape
 	}
 
 	// See Shape::GetSurfaceNormal
-	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3Arg localSurfacePosition)
+	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3 localSurfacePosition)
 	{
 		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
 
@@ -239,7 +239,7 @@ public class TaperedCapsuleShape : ConvexShape
 	}
 
 	// See Shape::GetSupportingFace
-	public override void GetSupportingFace(in SubShapeID subShapeID, Vec3Arg direction, Vec3Arg scale, Mat44Arg centerOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> vertices)
+	public override void GetSupportingFace(in SubShapeID subShapeID, Vec3 direction, Vec3 scale, Mat44 centerOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> vertices)
 	{
 		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
 		JPH.Assert(IsValidScale(scale));
@@ -275,7 +275,7 @@ public class TaperedCapsuleShape : ConvexShape
 	}
 
 	// See ConvexShape::GetSupportFunction
-	public override Support? GetSupportFunction(SupportMode mode, ref SupportBuffer buffer, Vec3Arg scale)
+	public override Support? GetSupportFunction(SupportMode mode, ref SupportBuffer buffer, Vec3 scale)
 	{
 		JPH.Assert(IsValidScale(scale));
 
@@ -311,7 +311,7 @@ public class TaperedCapsuleShape : ConvexShape
 	}
 
 	// See: Shape::CollideSoftBodyVertices
-	public override void CollideSoftBodyVertices(Mat44Arg centerOfMassTransform, Vec3Arg scale, in CollideSoftBodyVertexIterator vertices, uint numVertices, int collidingShapeIndex)
+	public override void CollideSoftBodyVertices(Mat44 centerOfMassTransform, Vec3 scale, in CollideSoftBodyVertexIterator vertices, uint numVertices, int collidingShapeIndex)
 	{
 		JPH.Assert(IsValidScale(scale));
 
@@ -382,13 +382,13 @@ public class TaperedCapsuleShape : ConvexShape
 
 #if JPH_DEBUG_RENDERER
 	// See Shape::Draw
-	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg inScale, ColorArg inColor, bool useMaterialColors, bool drawWireframe)
+	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3 inScale, Color inColor, bool useMaterialColors, bool drawWireframe)
 	{
 		if (_geometry == null)
 		{
 			SupportBuffer buffer = new SupportBuffer();
 			Support? support = GetSupportFunction(SupportMode.IncludeConvexRadius, ref buffer, Vec3.One());
-			_geometry = renderer.CreateTriangleGeometryForConvex((Vec3Arg direction) => support.GetSupport(direction));
+			_geometry = renderer.CreateTriangleGeometryForConvex((Vec3 direction) => support.GetSupport(direction));
 		}
 
 		// Preserve flip along y axis but make sure we're not inside out
@@ -423,16 +423,16 @@ public class TaperedCapsuleShape : ConvexShape
 	}
 
 	// See Shape::GetStats
-	public override Stats GetStats() => new Stats((size_t)Unsafe.SizeOf<TaperedCapsuleShape>(), 0);
+	public override Stats GetStats() => new Stats((nuint)Unsafe.SizeOf<TaperedCapsuleShape>(), 0);
 
 	// See Shape::GetVolume
 	public override float GetVolume() => GetLocalBounds().GetVolume(); // Volume is approximate!
 
 	// See Shape::IsValidScale
-	public override bool IsValidScale(Vec3Arg scale) => base.IsValidScale(scale) && ScaleHelpers.IsUniformScale(scale.Abs());
+	public override bool IsValidScale(Vec3 scale) => base.IsValidScale(scale) && ScaleHelpers.IsUniformScale(scale.Abs());
 
 	// See Shape::MakeScaleValid
-	public override Vec3 MakeScaleValid(Vec3Arg inScale)
+	public override Vec3 MakeScaleValid(Vec3 inScale)
 	{
 		Vec3 scale = ScaleHelpers.MakeNonZeroScale(inScale);
 
@@ -466,7 +466,7 @@ public class TaperedCapsuleShape : ConvexShape
 	private class TaperedCapsule : Support
 	{
 		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
-		public TaperedCapsule Init(Vec3Arg topCenter, Vec3Arg bottomCenter, float topRadius, float bottomRadius, float convexRadius)
+		public TaperedCapsule Init(Vec3 topCenter, Vec3 bottomCenter, float topRadius, float bottomRadius, float convexRadius)
 		{
 			_topCenter = topCenter;
 			_bottomCenter = bottomCenter;
@@ -479,7 +479,7 @@ public class TaperedCapsuleShape : ConvexShape
 			return this;
 		}
 
-		public override Vec3 GetSupport(Vec3Arg direction)
+		public override Vec3 GetSupport(Vec3 direction)
 		{
 			// Check zero vector
 			float len = direction.Length();

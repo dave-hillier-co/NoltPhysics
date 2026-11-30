@@ -7,7 +7,7 @@ namespace Nolt;
 public class CollideShapeTests
 {
 	// Compares CollideShapeResult for two spheres with given positions and radii
-	private static void CompareCollideShapeResultSphere(Vec3Arg position1, float radius1, Vec3Arg position2, float radius2, in CollideShapeResult result)
+	private static void CompareCollideShapeResultSphere(Vec3 position1, float radius1, Vec3 position2, float radius2, in CollideShapeResult result)
 	{
 		// Test if spheres overlap
 		Vec3 delta = position2 - position1;

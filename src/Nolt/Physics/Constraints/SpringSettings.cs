@@ -7,7 +7,7 @@ namespace Nolt;
 /// <summary>
 /// Enum used by constraints to specify how the spring is defined
 /// </summary>
-public enum SpringMode : uint8
+public enum SpringMode : byte
 {
 	/// <summary>
 	/// Frequency and damping are specified.

@@ -12,7 +12,7 @@ public static partial class StreamUtils
 		Result<Type> result = new();
 
 		// Read the hash of the type
-		uint32 hash = default; // C#: zeroed for definite assignment, uninitialised in the source; Read now takes ref
+		uint hash = default; // C#: zeroed for definite assignment, uninitialised in the source; Read now takes ref
 		stream.Read(ref hash);
 		if (stream.IsEOF() || stream.IsFailed())
 		{
@@ -44,16 +44,16 @@ public static partial class StreamUtils
 	/// <summary>
 	/// Save an object reference to a stream. Uses a map to map objects to IDs which is also used to prevent writing duplicates.
 	/// </summary>
-	public static void SaveObjectReference<Type>(StreamOut stream, Type? inObject, Dictionary<Type, uint32>? objectToIDMap) where Type : class, IBinarySaveable<Type>
+	public static void SaveObjectReference<Type>(StreamOut stream, Type? inObject, Dictionary<Type, uint>? objectToIDMap) where Type : class, IBinarySaveable<Type>
 	{
 		if (objectToIDMap == null || inObject == null)
 		{
 			// Write null ID
-			stream.Write(~(uint32)0);
+			stream.Write(~(uint)0);
 		}
 		else
 		{
-			if (objectToIDMap.TryGetValue(inObject, out uint32 id))
+			if (objectToIDMap.TryGetValue(inObject, out uint id))
 			{
 				// Existing object, write ID
 				stream.Write(id);
@@ -61,7 +61,7 @@ public static partial class StreamUtils
 			else
 			{
 				// New object, write the ID
-				uint32 newId = (uint32)objectToIDMap.Count;
+				uint newId = (uint)objectToIDMap.Count;
 				CollectionsMarshal.GetValueRefOrAddDefault(objectToIDMap, inObject, out _) = newId;
 				stream.Write(newId);
 
@@ -79,24 +79,24 @@ public static partial class StreamUtils
 		Result<Type> result = new();
 
 		// Read id
-		uint32 id = ~(uint32)0;
+		uint id = ~(uint)0;
 		stream.Read(ref id);
 
 		// Check null
-		if (id == ~(uint32)0)
+		if (id == ~(uint)0)
 		{
 			result.Set(null);
 			return result;
 		}
 
 		// Check if it already exists
-		if (id >= (uint32)idToObjectMap.Count)
+		if (id >= (uint)idToObjectMap.Count)
 		{
 			// New object, restore it
 			result = Type.RestoreFromBinaryState(stream);
 			if (result.HasError())
 				return result;
-			JPH.Assert(id == (uint32)idToObjectMap.Count);
+			JPH.Assert(id == (uint)idToObjectMap.Count);
 			idToObjectMap.Add(result.Get());
 		}
 		else
@@ -109,9 +109,9 @@ public static partial class StreamUtils
 	}
 
 	// Save an array of objects to a stream.
-	public static void SaveObjectArray<ValueType>(StreamOut stream, List<ValueType> array, Dictionary<ValueType, uint32>? objectToIDMap) where ValueType : class, IBinarySaveable<ValueType>
+	public static void SaveObjectArray<ValueType>(StreamOut stream, List<ValueType> array, Dictionary<ValueType, uint>? objectToIDMap) where ValueType : class, IBinarySaveable<ValueType>
 	{
-		uint32 len = (uint32)array.Count;
+		uint len = (uint)array.Count;
 		stream.Write(len);
 		foreach (ValueType? value in array)
 			SaveObjectReference(stream, value, objectToIDMap);
@@ -122,7 +122,7 @@ public static partial class StreamUtils
 	{
 		Result<List<ValueType>> result = new();
 
-		uint32 len = default; // C#: zeroed for definite assignment, uninitialised in the source; Read now takes ref
+		uint len = default; // C#: zeroed for definite assignment, uninitialised in the source; Read now takes ref
 		stream.Read(ref len);
 		if (stream.IsEOF() || stream.IsFailed())
 		{
@@ -132,7 +132,7 @@ public static partial class StreamUtils
 
 		List<ValueType> values = new();
 		values.EnsureCapacity((int)len);
-		for (size_t i = 0; i < len; ++i)
+		for (nuint i = 0; i < len; ++i)
 		{
 			Result<ValueType> value = RestoreObjectReference(stream, ref idToObjectMap);
 			if (value.HasError())

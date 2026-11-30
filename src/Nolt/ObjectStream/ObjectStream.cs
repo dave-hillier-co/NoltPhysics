@@ -41,7 +41,7 @@ public abstract class ObjectStream
 
 	protected const int Version = 1;
 	protected const int Revision = 0;
-	protected const uint32 NullIdentifier = 0;
+	protected const uint NullIdentifier = 0;
 }
 
 /// <summary>
@@ -52,15 +52,15 @@ public abstract class IObjectStreamIn : ObjectStream
 	///@name Input type specific operations
 	public abstract bool ReadDataType(out OSDataType type);
 	public abstract bool ReadName(out string name);
-	public abstract bool ReadIdentifier(out uint32 identifier);
-	public abstract bool ReadCount(out uint32 count);
+	public abstract bool ReadIdentifier(out uint identifier);
+	public abstract bool ReadCount(out uint count);
 
 	///@name Read primitives
-	public abstract bool ReadPrimitiveData(out uint8 primitive);
-	public abstract bool ReadPrimitiveData(out uint16 primitive);
+	public abstract bool ReadPrimitiveData(out byte primitive);
+	public abstract bool ReadPrimitiveData(out ushort primitive);
 	public abstract bool ReadPrimitiveData(out int primitive);
-	public abstract bool ReadPrimitiveData(out uint32 primitive);
-	public abstract bool ReadPrimitiveData(out uint64 primitive);
+	public abstract bool ReadPrimitiveData(out uint primitive);
+	public abstract bool ReadPrimitiveData(out ulong primitive);
 	public abstract bool ReadPrimitiveData(out float primitive);
 	public abstract bool ReadPrimitiveData(out double primitive);
 	public abstract bool ReadPrimitiveData(out bool primitive);
@@ -103,15 +103,15 @@ public abstract class IObjectStreamOut : ObjectStream
 	///@name Output type specific operations
 	public abstract void WriteDataType(OSDataType type);
 	public abstract void WriteName(string name);
-	public abstract void WriteIdentifier(uint32 identifier);
-	public abstract void WriteCount(uint32 count);
+	public abstract void WriteIdentifier(uint identifier);
+	public abstract void WriteCount(uint count);
 
 	///@name Write primitives
-	public abstract void WritePrimitiveData(uint8 primitive);
-	public abstract void WritePrimitiveData(uint16 primitive);
+	public abstract void WritePrimitiveData(byte primitive);
+	public abstract void WritePrimitiveData(ushort primitive);
 	public abstract void WritePrimitiveData(int primitive);
-	public abstract void WritePrimitiveData(uint32 primitive);
-	public abstract void WritePrimitiveData(uint64 primitive);
+	public abstract void WritePrimitiveData(uint primitive);
+	public abstract void WritePrimitiveData(ulong primitive);
 	public abstract void WritePrimitiveData(float primitive);
 	public abstract void WritePrimitiveData(double primitive);
 	public abstract void WritePrimitiveData(bool primitive);
@@ -180,11 +180,11 @@ internal sealed class OSType
 
 	private static readonly Dictionary<System.Type, OSDataType> s_primitives = new()
 	{
-		{ typeof(uint8), OSDataType.T_uint8 },
-		{ typeof(uint16), OSDataType.T_uint16 },
+		{ typeof(byte), OSDataType.T_uint8 },
+		{ typeof(ushort), OSDataType.T_uint16 },
 		{ typeof(int), OSDataType.T_int },
-		{ typeof(uint32), OSDataType.T_uint32 },
-		{ typeof(uint64), OSDataType.T_uint64 },
+		{ typeof(uint), OSDataType.T_uint32 },
+		{ typeof(ulong), OSDataType.T_uint64 },
 		{ typeof(float), OSDataType.T_float },
 		{ typeof(bool), OSDataType.T_bool },
 		{ typeof(string), OSDataType.T_String },
@@ -203,11 +203,11 @@ internal sealed class OSType
 
 	private static readonly Dictionary<System.Type, OSElementAccess> s_primitiveAccess = new()
 	{
-		{ typeof(uint8), new OSElementAccess<uint8>() },
-		{ typeof(uint16), new OSElementAccess<uint16>() },
+		{ typeof(byte), new OSElementAccess<byte>() },
+		{ typeof(ushort), new OSElementAccess<ushort>() },
 		{ typeof(int), new OSElementAccess<int>() },
-		{ typeof(uint32), new OSElementAccess<uint32>() },
-		{ typeof(uint64), new OSElementAccess<uint64>() },
+		{ typeof(uint), new OSElementAccess<uint>() },
+		{ typeof(ulong), new OSElementAccess<ulong>() },
 		{ typeof(float), new OSElementAccess<float>() },
 		{ typeof(bool), new OSElementAccess<bool>() },
 		{ typeof(string), new OSElementAccess<string>() },
@@ -413,10 +413,10 @@ internal sealed class OSType
 
 		case OSKind.Enum:
 			{
-				uint64 temporary = EnumToUInt64(value!);
+				ulong temporary = EnumToUInt64(value!);
 				stream.HintNextItem();
 				if (mDataType == OSDataType.T_uint32)
-					stream.WritePrimitiveData((uint32)temporary);
+					stream.WritePrimitiveData((uint)temporary);
 				else
 					stream.WritePrimitiveData(temporary);
 				break;
@@ -428,7 +428,7 @@ internal sealed class OSType
 
 				// Write size of array
 				stream.HintNextItem();
-				stream.WriteCount(array != null ? (uint32)array.Count : 0);
+				stream.WriteCount(array != null ? (uint)array.Count : 0);
 
 				// Write data in array
 				stream.HintIndentUp();
@@ -445,7 +445,7 @@ internal sealed class OSType
 
 				// Write size of array
 				stream.HintNextItem();
-				stream.WriteCount(array != null ? (uint32)array.Length : 0);
+				stream.WriteCount(array != null ? (uint)array.Length : 0);
 
 				// Write data in array
 				stream.HintIndentUp();
@@ -464,7 +464,7 @@ internal sealed class OSType
 
 				// Write size of array
 				stream.HintNextItem();
-				stream.WriteCount((uint32)count);
+				stream.WriteCount((uint)count);
 
 				// Write data in array
 				stream.HintIndentUp();
@@ -506,15 +506,15 @@ internal sealed class OSType
 		case OSKind.Enum:
 			if (mDataType == OSDataType.T_uint32)
 			{
-				if (stream.ReadPrimitiveData(out uint32 temporary))
+				if (stream.ReadPrimitiveData(out uint temporary))
 				{
-					location.Set(Enum.ToObject(mType, (uint64)temporary));
+					location.Set(Enum.ToObject(mType, (ulong)temporary));
 					return true;
 				}
 			}
 			else
 			{
-				if (stream.ReadPrimitiveData(out uint64 temporary))
+				if (stream.ReadPrimitiveData(out ulong temporary))
 				{
 					location.Set(Enum.ToObject(mType, temporary));
 					return true;
@@ -527,7 +527,7 @@ internal sealed class OSType
 				bool continueReading = true;
 
 				// Read array length
-				uint32 arrayLength;
+				uint arrayLength;
 				continueReading = stream.ReadCount(out arrayLength);
 
 				// Read array items
@@ -535,10 +535,10 @@ internal sealed class OSType
 				{
 					IList array = location.Get() as IList ?? (IList)CreateDefault()!;
 					array.Clear();
-					for (uint32 el = 0; el < arrayLength; ++el)
+					for (uint el = 0; el < arrayLength; ++el)
 						array.Add(mElement!.CreateDefault());
 					location.Set(array);
-					for (uint32 el = 0; el < arrayLength && continueReading; ++el)
+					for (uint el = 0; el < arrayLength && continueReading; ++el)
 						continueReading = mElement!.ReadData(stream, new OSListElementLocation(array, (int)el));
 				}
 
@@ -550,7 +550,7 @@ internal sealed class OSType
 				bool continueReading = true;
 
 				// Read array length
-				uint32 arrayLength;
+				uint arrayLength;
 				continueReading = stream.ReadCount(out arrayLength);
 
 					// The length of a C array is part of its type in the source; here it is the length of the array the field holds
@@ -561,11 +561,11 @@ internal sealed class OSType
 							array.SetValue(mElement.CreateDefault(), el);
 						location.Set(array);
 					}
-					if (arrayLength != (uint32)array.Length)
+					if (arrayLength != (uint)array.Length)
 					return false;
 
 				// Read array items
-				for (uint32 el = 0; el < arrayLength && continueReading; ++el)
+				for (uint el = 0; el < arrayLength && continueReading; ++el)
 					continueReading = mElement!.ReadData(stream, new OSArrayElementLocation(array, (int)el));
 
 				return continueReading;
@@ -576,9 +576,9 @@ internal sealed class OSType
 				bool continueReading = true;
 
 				// Read array length
-				uint32 arrayLength;
+				uint arrayLength;
 				continueReading = stream.ReadCount(out arrayLength);
-				if (arrayLength != (uint32)mFixedCount)
+				if (arrayLength != (uint)mFixedCount)
 					return false;
 
 				// Read array items
@@ -595,7 +595,7 @@ internal sealed class OSType
 				bool continueReading = true;
 
 				// Read array length
-				uint32 arrayLength;
+				uint arrayLength;
 				continueReading = stream.ReadCount(out arrayLength);
 
 				// Check if we can fit this many elements
@@ -683,11 +683,11 @@ internal sealed class OSType
 		return result;
 	}
 
-	private static uint64 EnumToUInt64(object value)
+	private static ulong EnumToUInt64(object value)
 	{
 		return System.Type.GetTypeCode(Enum.GetUnderlyingType(value.GetType())) switch
 		{
-			TypeCode.SByte or TypeCode.Int16 or TypeCode.Int32 or TypeCode.Int64 => (uint64)Convert.ToInt64(value, System.Globalization.CultureInfo.InvariantCulture),
+			TypeCode.SByte or TypeCode.Int16 or TypeCode.Int32 or TypeCode.Int64 => (ulong)Convert.ToInt64(value, System.Globalization.CultureInfo.InvariantCulture),
 			_ => Convert.ToUInt64(value, System.Globalization.CultureInfo.InvariantCulture),
 		};
 	}
@@ -696,11 +696,11 @@ internal sealed class OSType
 	{
 		switch (mDataType)
 		{
-		case OSDataType.T_uint8:		stream.WritePrimitiveData((uint8)value!);				break;
-		case OSDataType.T_uint16:		stream.WritePrimitiveData((uint16)value!);				break;
+		case OSDataType.T_uint8:		stream.WritePrimitiveData((byte)value!);				break;
+		case OSDataType.T_uint16:		stream.WritePrimitiveData((ushort)value!);				break;
 		case OSDataType.T_int:			stream.WritePrimitiveData((int)value!);					break;
-		case OSDataType.T_uint32:		stream.WritePrimitiveData((uint32)value!);				break;
-		case OSDataType.T_uint64:		stream.WritePrimitiveData((uint64)value!);				break;
+		case OSDataType.T_uint32:		stream.WritePrimitiveData((uint)value!);				break;
+		case OSDataType.T_uint64:		stream.WritePrimitiveData((ulong)value!);				break;
 		case OSDataType.T_float:		stream.WritePrimitiveData((float)value!);				break;
 		case OSDataType.T_double:		stream.WritePrimitiveData((double)value!);				break;
 		case OSDataType.T_bool:		stream.WritePrimitiveData((bool)value!);				break;
@@ -723,11 +723,11 @@ internal sealed class OSType
 	{
 		switch (mDataType)
 		{
-		case OSDataType.T_uint8:		{ if (!stream.ReadPrimitiveData(out uint8 v)) return false; location.Set(v); return true; }
-		case OSDataType.T_uint16:		{ if (!stream.ReadPrimitiveData(out uint16 v)) return false; location.Set(v); return true; }
+		case OSDataType.T_uint8:		{ if (!stream.ReadPrimitiveData(out byte v)) return false; location.Set(v); return true; }
+		case OSDataType.T_uint16:		{ if (!stream.ReadPrimitiveData(out ushort v)) return false; location.Set(v); return true; }
 		case OSDataType.T_int:			{ if (!stream.ReadPrimitiveData(out int v)) return false; location.Set(v); return true; }
-		case OSDataType.T_uint32:		{ if (!stream.ReadPrimitiveData(out uint32 v)) return false; location.Set(v); return true; }
-		case OSDataType.T_uint64:		{ if (!stream.ReadPrimitiveData(out uint64 v)) return false; location.Set(v); return true; }
+		case OSDataType.T_uint32:		{ if (!stream.ReadPrimitiveData(out uint v)) return false; location.Set(v); return true; }
+		case OSDataType.T_uint64:		{ if (!stream.ReadPrimitiveData(out ulong v)) return false; location.Set(v); return true; }
 		case OSDataType.T_float:		{ if (!stream.ReadPrimitiveData(out float v)) return false; location.Set(v); return true; }
 		case OSDataType.T_double:		{ if (!stream.ReadPrimitiveData(out double v)) return false; location.Set(v); return true; }
 		case OSDataType.T_bool:		{ if (!stream.ReadPrimitiveData(out bool v)) return false; location.Set(v); return true; }

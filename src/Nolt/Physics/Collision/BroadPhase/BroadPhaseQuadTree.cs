@@ -31,7 +31,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		// Store input parameters
 		_broadPhaseLayerInterface = layerInterface;
 		_numLayers = layerInterface.GetNumBroadPhaseLayers();
-		JPH.Assert(_numLayers < (uint8)BroadPhaseLayerInvalid);
+		JPH.Assert(_numLayers < (byte)BroadPhaseLayerInvalid);
 
 #if JPH_ENABLE_ASSERTS
 		// Store lock context
@@ -46,8 +46,8 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 
 		// Init allocator
 		// Estimate the amount of nodes we're going to need
-		uint32 numLeaves = (uint32)(_maxBodies + 1) / 2; // Assume 50% fill
-		uint32 numLeavesPlusInternalNodes = numLeaves + (numLeaves + 2) / 3; // = Sum(num_leaves * 4^-i) with i = [0, Inf].
+		uint numLeaves = (uint)(_maxBodies + 1) / 2; // Assume 50% fill
+		uint numLeavesPlusInternalNodes = numLeaves + (numLeaves + 2) / 3; // = Sum(num_leaves * 4^-i) with i = [0, Inf].
 		_allocator.Init(2 * numLeavesPlusInternalNodes, 256); // We use double the amount of nodes while rebuilding the tree during Update()
 
 		// Init sub trees
@@ -72,7 +72,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 #endif
 		);
 
-		for (uint8 l = 0; l < _numLayers; ++l)
+		for (byte l = 0; l < _numLayers; ++l)
 			_layers[l].DiscardOldTree();
 	}
 
@@ -187,7 +187,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		while (bStart < bEnd)
 		{
 			// Get broadphase layer
-			uint8 broadphaseLayer = (uint8)bodies[(int)ioBodies[bStart].GetIndex()].GetBroadPhaseLayer();
+			byte broadphaseLayer = (byte)bodies[(int)ioBodies[bStart].GetIndex()].GetBroadPhaseLayer();
 			JPH.Assert(broadphaseLayer < _numLayers);
 
 			// Find first body with different layer
@@ -204,11 +204,11 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 			// Keep track in which tree we placed the object
 			for (int b = bStart; b < bMid; ++b)
 			{
-				uint32 index = ioBodies[b].GetIndex();
+				uint index = ioBodies[b].GetIndex();
 				JPH.Assert(bodies[(int)index].GetID() == ioBodies[b], "Provided BodyID doesn't match BodyID in body manager");
 				JPH.Assert(!bodies[(int)index].IsInBroadPhase());
 				ref Tracking t = ref CollectionsMarshal.AsSpan(_tracking)[(int)index];
-				JPH.Assert(t.mBroadPhaseLayer == (uint8)BroadPhaseLayerInvalid);
+				JPH.Assert(t.mBroadPhaseLayer == (byte)BroadPhaseLayerInvalid);
 				t.mBroadPhaseLayer = broadphaseLayer;
 				JPH.Assert(t.mObjectLayer == ObjectLayerInvalid);
 				t.mObjectLayer = bodies[(int)index].GetObjectLayer();
@@ -241,7 +241,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 
 		LayerState[] state = (LayerState[])addState;
 
-		for (uint8 broadphaseLayer = 0; broadphaseLayer < _numLayers; broadphaseLayer++)
+		for (byte broadphaseLayer = 0; broadphaseLayer < _numLayers; broadphaseLayer++)
 		{
 			ref readonly LayerState l = ref state[broadphaseLayer];
 			if (l.mBodyStart != null)
@@ -252,7 +252,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 				// Mark added to broadphase
 				for (int b = l.mBodyStart.Value; b < l.mBodyEnd; ++b)
 				{
-					uint32 index = ioBodies[b].GetIndex();
+					uint index = ioBodies[b].GetIndex();
 					JPH.Assert(bodies[(int)index].GetID() == ioBodies[b], "Provided BodyID doesn't match BodyID in body manager");
 					JPH.Assert(_tracking[(int)index].mBroadPhaseLayer == broadphaseLayer);
 					JPH.Assert(_tracking[(int)index].mObjectLayer == bodies[(int)index].GetObjectLayer());
@@ -278,7 +278,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 
 		LayerState[] state = (LayerState[])addState;
 
-		for (uint8 broadphaseLayer = 0; broadphaseLayer < _numLayers; broadphaseLayer++)
+		for (byte broadphaseLayer = 0; broadphaseLayer < _numLayers; broadphaseLayer++)
 		{
 			ref readonly LayerState l = ref state[broadphaseLayer];
 			if (l.mBodyStart != null)
@@ -289,7 +289,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 				// Reset bookkeeping
 				for (int b = l.mBodyStart.Value; b < l.mBodyEnd; ++b)
 				{
-					uint32 index = ioBodies[b].GetIndex();
+					uint index = ioBodies[b].GetIndex();
 #if JPH_ENABLE_ASSERTS
 					JPH.Assert(bodies[(int)index].GetID() == ioBodies[b], "Provided BodyID doesn't match BodyID in body manager");
 #endif
@@ -298,7 +298,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 #endif
 					ref Tracking t = ref CollectionsMarshal.AsSpan(_tracking)[(int)index];
 					JPH.Assert(t.mBroadPhaseLayer == broadphaseLayer);
-					t.mBroadPhaseLayer = (uint8)BroadPhaseLayerInvalid;
+					t.mBroadPhaseLayer = (byte)BroadPhaseLayerInvalid;
 					t.mObjectLayer = ObjectLayerInvalid;
 				}
 			}
@@ -328,8 +328,8 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		while (bStart < bEnd)
 		{
 			// Get broad phase layer
-			uint8 broadphaseLayer = _tracking[(int)ioBodies[bStart].GetIndex()].mBroadPhaseLayer;
-			JPH.Assert(broadphaseLayer != (uint8)BroadPhaseLayerInvalid);
+			byte broadphaseLayer = _tracking[(int)ioBodies[bStart].GetIndex()].mBroadPhaseLayer;
+			JPH.Assert(broadphaseLayer != (byte)BroadPhaseLayerInvalid);
 
 			// Find first body with different layer
 			int bMid = bStart + PortAlgorithms.UpperBound(ioBodies.Slice(bStart, bEnd - bStart), broadphaseLayer, new TrackingBroadPhaseLayer_UpperLess(tracking));
@@ -340,9 +340,9 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 			for (int b = bStart; b < bMid; ++b)
 			{
 				// Reset bookkeeping
-				uint32 index = ioBodies[b].GetIndex();
+				uint index = ioBodies[b].GetIndex();
 				ref Tracking t = ref CollectionsMarshal.AsSpan(tracking)[(int)index];
-				t.mBroadPhaseLayer = (uint8)BroadPhaseLayerInvalid;
+				t.mBroadPhaseLayer = (byte)BroadPhaseLayerInvalid;
 				t.mObjectLayer = ObjectLayerInvalid;
 
 				// Mark removed from broadphase
@@ -381,8 +381,8 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		while (bStart < bEnd)
 		{
 			// Get broadphase layer
-			uint8 broadphaseLayer = tracking[(int)ioBodies[bStart].GetIndex()].mBroadPhaseLayer;
-			JPH.Assert(broadphaseLayer != (uint8)BroadPhaseLayerInvalid);
+			byte broadphaseLayer = tracking[(int)ioBodies[bStart].GetIndex()].mBroadPhaseLayer;
+			JPH.Assert(broadphaseLayer != (byte)BroadPhaseLayerInvalid);
 
 			// Find first body with different layer
 			int bMid = bStart + PortAlgorithms.UpperBound(ioBodies.Slice(bStart, bEnd - bStart), broadphaseLayer, new TrackingBroadPhaseLayer_UpperLess(tracking));
@@ -413,10 +413,10 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		JPH.Assert(_maxBodies == mBodyManager.GetMaxBodies());
 		for (int bodyId = inNumber - 1; bodyId >= 0; --bodyId)
 		{
-			uint32 index = ioBodies[bodyId].GetIndex();
+			uint index = ioBodies[bodyId].GetIndex();
 			JPH.Assert(bodies[(int)index].GetID() == ioBodies[bodyId], "Provided BodyID doesn't match BodyID in body manager");
 			Body body = bodies[(int)index];
-			uint8 broadphaseLayer = (uint8)body.GetBroadPhaseLayer();
+			byte broadphaseLayer = (byte)body.GetBroadPhaseLayer();
 			JPH.Assert(broadphaseLayer < _numLayers);
 			if (_tracking[(int)index].mBroadPhaseLayer == broadphaseLayer)
 			{
@@ -446,7 +446,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		using var @lock = _queryLocks[Volatile.Read(ref _queryLockIdx)].ReadScope();
 
 		// Loop over all layers and test the ones that could hit
-		for (uint8 l = 0; l < _numLayers; ++l)
+		for (byte l = 0; l < _numLayers; ++l)
 		{
 			QuadTree tree = _layers[l];
 			if (tree.HasBodies() && broadPhaseLayerFilter.ShouldCollide(new BroadPhaseLayer(l)))
@@ -466,7 +466,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		using var @lock = _queryLocks[Volatile.Read(ref _queryLockIdx)].ReadScope();
 
 		// Loop over all layers and test the ones that could hit
-		for (uint8 l = 0; l < _numLayers; ++l)
+		for (byte l = 0; l < _numLayers; ++l)
 		{
 			QuadTree tree = _layers[l];
 			if (tree.HasBodies() && broadPhaseLayerFilter.ShouldCollide(new BroadPhaseLayer(l)))
@@ -478,7 +478,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		}
 	}
 
-	public override void CollideSphere(Vec3Arg center, float radius, CollideShapeBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter)
+	public override void CollideSphere(Vec3 center, float radius, CollideShapeBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter)
 	{
 		JPH.Assert(_maxBodies == mBodyManager.GetMaxBodies());
 
@@ -486,7 +486,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		using var @lock = _queryLocks[Volatile.Read(ref _queryLockIdx)].ReadScope();
 
 		// Loop over all layers and test the ones that could hit
-		for (uint8 l = 0; l < _numLayers; ++l)
+		for (byte l = 0; l < _numLayers; ++l)
 		{
 			QuadTree tree = _layers[l];
 			if (tree.HasBodies() && broadPhaseLayerFilter.ShouldCollide(new BroadPhaseLayer(l)))
@@ -498,7 +498,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		}
 	}
 
-	public override void CollidePoint(Vec3Arg point, CollideShapeBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter)
+	public override void CollidePoint(Vec3 point, CollideShapeBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter)
 	{
 		JPH.Assert(_maxBodies == mBodyManager.GetMaxBodies());
 
@@ -506,7 +506,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		using var @lock = _queryLocks[Volatile.Read(ref _queryLockIdx)].ReadScope();
 
 		// Loop over all layers and test the ones that could hit
-		for (uint8 l = 0; l < _numLayers; ++l)
+		for (byte l = 0; l < _numLayers; ++l)
 		{
 			QuadTree tree = _layers[l];
 			if (tree.HasBodies() && broadPhaseLayerFilter.ShouldCollide(new BroadPhaseLayer(l)))
@@ -526,7 +526,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		using var @lock = _queryLocks[Volatile.Read(ref _queryLockIdx)].ReadScope();
 
 		// Loop over all layers and test the ones that could hit
-		for (uint8 l = 0; l < _numLayers; ++l)
+		for (byte l = 0; l < _numLayers; ++l)
 		{
 			QuadTree tree = _layers[l];
 			if (tree.HasBodies() && broadPhaseLayerFilter.ShouldCollide(new BroadPhaseLayer(l)))
@@ -543,7 +543,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		JPH.Assert(_maxBodies == mBodyManager.GetMaxBodies());
 
 		// Loop over all layers and test the ones that could hit
-		for (uint8 l = 0; l < _numLayers; ++l)
+		for (byte l = 0; l < _numLayers; ++l)
 		{
 			QuadTree tree = _layers[l];
 			if (tree.HasBodies() && broadPhaseLayerFilter.ShouldCollide(new BroadPhaseLayer(l)))
@@ -585,7 +585,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 			int bMid = bStart + PortAlgorithms.UpperBound(activeBodies.Slice(bStart, bEnd - bStart), objectLayer, new TrackingObjectLayer_UpperLess(tracking));
 
 			// Loop over all layers and test the ones that could hit
-			for (uint8 l = 0; l < _numLayers; ++l)
+			for (byte l = 0; l < _numLayers; ++l)
 			{
 				QuadTree tree = _layers[l];
 				if (tree.HasBodies() && objectVsBroadPhaseLayerFilter.ShouldCollide(objectLayer, new BroadPhaseLayer(l)))
@@ -605,7 +605,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		using var @lock = _queryLocks[Volatile.Read(ref _queryLockIdx)].ReadScope();
 
 		AABox bounds = new();
-		for (uint8 l = 0; l < _numLayers; ++l)
+		for (byte l = 0; l < _numLayers; ++l)
 			bounds.Encapsulate(_layers[l].GetBounds());
 		return bounds;
 	}
@@ -639,7 +639,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 	/// <summary>
 	/// Max amount of bodies we support
 	/// </summary>
-	private size_t _maxBodies = 0;
+	private nuint _maxBodies = 0;
 
 	/// <summary>
 	/// Array that for each BodyID keeps track of where it is located in which tree
@@ -688,31 +688,31 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 	/// <summary>
 	/// This index indicates which lock is currently active, it alternates between 0 and 1
 	/// </summary>
-	private uint32 _queryLockIdx = 0;
+	private uint _queryLockIdx = 0;
 
 	/// <summary>
 	/// This is the next tree to update in UpdatePrepare()
 	/// </summary>
-	private uint32 _nextLayerToUpdate = 0;
+	private uint _nextLayerToUpdate = 0;
 
 	// The sort lambdas of this class, as structs so that QuickSort is compiled for each (see ILess)
 	// The source's std::upper_bound lambdas: is the layer before the body's layer
-	private readonly struct BodyBroadPhaseLayer_UpperLess : ILess<uint8, BodyID>
+	private readonly struct BodyBroadPhaseLayer_UpperLess : ILess<byte, BodyID>
 	{
 		private readonly BodyVector _bodies;
 		public BodyBroadPhaseLayer_UpperLess(BodyVector bodies) { _bodies = bodies; }
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public bool Invoke(uint8 layer, BodyID bodyID) => layer < (uint8)_bodies[(int)bodyID.GetIndex()].GetBroadPhaseLayer();
+		public bool Invoke(byte layer, BodyID bodyID) => layer < (byte)_bodies[(int)bodyID.GetIndex()].GetBroadPhaseLayer();
 	}
 
-	private readonly struct TrackingBroadPhaseLayer_UpperLess : ILess<uint8, BodyID>
+	private readonly struct TrackingBroadPhaseLayer_UpperLess : ILess<byte, BodyID>
 	{
 		private readonly List<Tracking> _tracking;
 		public TrackingBroadPhaseLayer_UpperLess(List<Tracking> tracking) { _tracking = tracking; }
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public bool Invoke(uint8 layer, BodyID bodyID) => layer < _tracking[(int)bodyID.GetIndex()].mBroadPhaseLayer;
+		public bool Invoke(byte layer, BodyID bodyID) => layer < _tracking[(int)bodyID.GetIndex()].mBroadPhaseLayer;
 	}
 
 	private readonly struct TrackingObjectLayer_UpperLess : ILess<ObjectLayer, BodyID>

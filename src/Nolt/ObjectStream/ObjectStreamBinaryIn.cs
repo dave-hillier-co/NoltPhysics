@@ -26,7 +26,7 @@ public class ObjectStreamBinaryIn : ObjectStreamIn
 	public override bool ReadDataType(out OSDataType outType)
 	{
 		outType = OSDataType.Invalid;
-		uint32 type;
+		uint type;
 		if (!ReadUInt32(out type)) return false;
 		outType = (OSDataType)type;
 		return true;
@@ -34,11 +34,11 @@ public class ObjectStreamBinaryIn : ObjectStreamIn
 
 	public override bool ReadName(out string name) => ReadPrimitiveData(out name);
 
-	public override bool ReadIdentifier(out uint32 identifier) => ReadUInt32(out identifier);
+	public override bool ReadIdentifier(out uint identifier) => ReadUInt32(out identifier);
 
-	public override bool ReadCount(out uint32 count) => ReadUInt32(out count);
+	public override bool ReadCount(out uint count) => ReadUInt32(out count);
 
-	public override bool ReadPrimitiveData(out uint8 primitive)
+	public override bool ReadPrimitiveData(out byte primitive)
 	{
 		primitive = 0;
 		Span<byte> b = stackalloc byte[1];
@@ -47,10 +47,10 @@ public class ObjectStreamBinaryIn : ObjectStreamIn
 		return true;
 	}
 
-	public override bool ReadPrimitiveData(out uint16 primitive)
+	public override bool ReadPrimitiveData(out ushort primitive)
 	{
 		primitive = 0;
-		Span<byte> b = stackalloc byte[sizeof(uint16)];
+		Span<byte> b = stackalloc byte[sizeof(ushort)];
 		if (!StreamRead(b)) return false;
 		primitive = BinaryPrimitives.ReadUInt16LittleEndian(b);
 		return true;
@@ -65,12 +65,12 @@ public class ObjectStreamBinaryIn : ObjectStreamIn
 		return true;
 	}
 
-	public override bool ReadPrimitiveData(out uint32 primitive) => ReadUInt32(out primitive);
+	public override bool ReadPrimitiveData(out uint primitive) => ReadUInt32(out primitive);
 
-	public override bool ReadPrimitiveData(out uint64 primitive)
+	public override bool ReadPrimitiveData(out ulong primitive)
 	{
 		primitive = 0;
-		Span<byte> b = stackalloc byte[sizeof(uint64)];
+		Span<byte> b = stackalloc byte[sizeof(ulong)];
 		if (!StreamRead(b)) return false;
 		primitive = BinaryPrimitives.ReadUInt64LittleEndian(b);
 		return true;
@@ -108,7 +108,7 @@ public class ObjectStreamBinaryIn : ObjectStreamIn
 		primitive = "";
 
 		// Read length or ID of string
-		uint32 len;
+		uint len;
 		if (!ReadPrimitiveData(out len))
 			return false;
 
@@ -197,7 +197,7 @@ public class ObjectStreamBinaryIn : ObjectStreamIn
 	public override bool ReadPrimitiveData(out UVec4 primitive)
 	{
 		primitive = new UVec4();
-		uint32 x, y, z, w;
+		uint x, y, z, w;
 		if (!ReadUInt32(out x) || !ReadUInt32(out y) || !ReadUInt32(out z) || !ReadUInt32(out w)) return false;
 		primitive = new UVec4(x, y, z, w);
 		return true;
@@ -232,10 +232,10 @@ public class ObjectStreamBinaryIn : ObjectStreamIn
 		return true;
 	}
 
-	private bool ReadUInt32(out uint32 value)
+	private bool ReadUInt32(out uint value)
 	{
 		value = 0;
-		Span<byte> b = stackalloc byte[sizeof(uint32)];
+		Span<byte> b = stackalloc byte[sizeof(uint)];
 		if (!StreamRead(b)) return false;
 		value = BinaryPrimitives.ReadUInt32LittleEndian(b);
 		return true;
@@ -243,6 +243,6 @@ public class ObjectStreamBinaryIn : ObjectStreamIn
 
 	// using StringTable = UnorderedMap<uint32, String>;
 
-	private readonly Dictionary<uint32, string> _stringTable = new();
-	private uint32 _nextStringID = 0x80000000;
+	private readonly Dictionary<uint, string> _stringTable = new();
+	private uint _nextStringID = 0x80000000;
 }

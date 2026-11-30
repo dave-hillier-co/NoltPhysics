@@ -35,7 +35,7 @@ public struct RotationEulerConstraintPart
 	/// Internal helper function to update velocities of bodies after Lagrange multiplier is calculated
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private readonly bool ApplyVelocityStep(Body body1, Body body2, Vec3Arg lambda)
+	private readonly bool ApplyVelocityStep(Body body1, Body body2, Vec3 lambda)
 	{
 		// Apply impulse if delta is not zero
 		if (lambda != Vec3.Zero())
@@ -79,7 +79,7 @@ public struct RotationEulerConstraintPart
 	/// @param inAxisX2 Reference axis X for body 2
 	/// @param inAxisY2 Reference axis Y for body 2
 	/// </summary>
-	public static Quat GetInvInitialOrientationXY(Vec3Arg axisX1, Vec3Arg axisY1, Vec3Arg axisX2, Vec3Arg axisY2)
+	public static Quat GetInvInitialOrientationXY(Vec3 axisX1, Vec3 axisY1, Vec3 axisX2, Vec3 axisY2)
 	{
 		// Store inverse of initial rotation from body 1 to body 2 in body 1 space:
 		//
@@ -122,7 +122,7 @@ public struct RotationEulerConstraintPart
 	/// @param inAxisX2 Reference axis X for body 2
 	/// @param inAxisZ2 Reference axis Z for body 2
 	/// </summary>
-	public static Quat GetInvInitialOrientationXZ(Vec3Arg axisX1, Vec3Arg axisZ1, Vec3Arg axisX2, Vec3Arg axisZ2)
+	public static Quat GetInvInitialOrientationXZ(Vec3 axisX1, Vec3 axisZ1, Vec3 axisX2, Vec3 axisZ2)
 	{
 		// See comment at sGetInvInitialOrientationXY
 		if (axisX1 == axisX2 && axisZ1 == axisZ2)
@@ -140,7 +140,7 @@ public struct RotationEulerConstraintPart
 	/// <summary>
 	/// Calculate properties used during the functions below
 	/// </summary>
-	public void CalculateConstraintProperties(Body body1, Mat44Arg rotation1, Body body2, Mat44Arg rotation2)
+	public void CalculateConstraintProperties(Body body1, Mat44 rotation1, Body body2, Mat44 rotation2)
 	{
 		// Calculate properties used during constraint solving
 		_invI1 = body1.IsDynamic() ? body1.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation1) : Mat44.Zero();
@@ -203,7 +203,7 @@ public struct RotationEulerConstraintPart
 	/// <summary>
 	/// Iteratively update the position constraint. Makes sure C(...) = 0.
 	/// </summary>
-	public readonly bool SolvePositionConstraint(Body body1, Body body2, QuatArg invInitialOrientation, float baumgarte)
+	public readonly bool SolvePositionConstraint(Body body1, Body body2, Quat invInitialOrientation, float baumgarte)
 	{
 		// Calculate difference in rotation
 		//

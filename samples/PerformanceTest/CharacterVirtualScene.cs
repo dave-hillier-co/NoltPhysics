@@ -43,14 +43,14 @@ public class CharacterVirtualScene : PerformanceTestScene
 			{
 				int start = (n + 1) * z + x;
 
-				nextSpan[next].mIdx[0] = (uint32)start;
-				nextSpan[next].mIdx[1] = (uint32)(start + n + 1);
-				nextSpan[next].mIdx[2] = (uint32)(start + 1);
+				nextSpan[next].mIdx[0] = (uint)start;
+				nextSpan[next].mIdx[1] = (uint)(start + n + 1);
+				nextSpan[next].mIdx[2] = (uint)(start + 1);
 				next++;
 
-				nextSpan[next].mIdx[0] = (uint32)(start + 1);
-				nextSpan[next].mIdx[1] = (uint32)(start + n + 1);
-				nextSpan[next].mIdx[2] = (uint32)(start + n + 2);
+				nextSpan[next].mIdx[0] = (uint)(start + 1);
+				nextSpan[next].mIdx[1] = (uint)(start + n + 1);
+				nextSpan[next].mIdx[2] = (uint)(start + n + 2);
 				next++;
 			}
 
@@ -129,7 +129,7 @@ public class CharacterVirtualScene : PerformanceTestScene
 	{
 		// Change direction every 2 seconds
 		_time += deltaTime;
-		uint64 count = (uint64)(_time / 2.0f) * (uint64)NumCharactersX * (uint64)NumCharactersY;
+		ulong count = (ulong)(_time / 2.0f) * (ulong)NumCharactersX * (ulong)NumCharactersY;
 
 		foreach (CharacterVirtual ch in _characters)
 		{
@@ -143,7 +143,7 @@ public class CharacterVirtualScene : PerformanceTestScene
 			newVelocity += physicsSystem.GetGravity() * deltaTime;
 
 			// Deterministic random input
-			uint64 hash = Hash(count);
+			ulong hash = Hash(count);
 			int x = (int)(hash % 10);
 			int y = (int)((hash / 10) % 10);
 			int speed = (int)((hash / 100) % 10);
@@ -172,7 +172,7 @@ public class CharacterVirtualScene : PerformanceTestScene
 		}
 	}
 
-	public override void UpdateHash(ref uint64 hash)
+	public override void UpdateHash(ref ulong hash)
 	{
 		// Hash the contact callback hash
 		HashCombine(ref hash, _hash);
@@ -267,7 +267,7 @@ public class CharacterVirtualScene : PerformanceTestScene
 
 	private readonly CharacterContactListener _listener;
 	private float _time = 0.0f;
-	private uint64 _hash = 0;
+	private ulong _hash = 0;
 	private readonly List<BodyCreationSettings> _world = new();
 	private readonly List<CharacterVirtual> _characters = new();
 	private readonly CharacterVsCharacterCollisionSimple _characterVsCharacterCollision = new();

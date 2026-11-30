@@ -12,7 +12,7 @@ namespace Nolt;
 // that has one, with the same signature and constraint.
 public interface ISupportingFace
 {
-	void GetSupportingFace<VERTEX_ARRAY>(Vec3Arg direction, ref VERTEX_ARRAY vertices)
+	void GetSupportingFace<VERTEX_ARRAY>(Vec3 direction, ref VERTEX_ARRAY vertices)
 		where VERTEX_ARRAY : IList<Vec3>, allows ref struct;
 }
 
@@ -29,7 +29,7 @@ public ref struct TransformedConvexObject<ConvexObject> : ISupport
 	/// <summary>
 	/// Create transformed convex object.
 	/// </summary>
-	public TransformedConvexObject(Mat44Arg transform, in ConvexObject inObject)
+	public TransformedConvexObject(Mat44 transform, in ConvexObject inObject)
 	{
 		mTransform = transform;
 		// Port: the source's Multiply3x3Transposed transposes the matrix on every call and clang hoists that out of the GJK loop;
@@ -41,7 +41,7 @@ public ref struct TransformedConvexObject<ConvexObject> : ISupport
 	/// <summary>
 	/// Calculate the support vector for this convex shape.
 	/// </summary>
-	public readonly Vec3 GetSupport(Vec3Arg direction)
+	public readonly Vec3 GetSupport(Vec3 direction)
 	{
 		// Port: the object's support is evaluated into a local first so the matrix columns are read after the call rather than
 		// held in registers across it (the source's expression evaluates the matrix first, which costs spills around the call)
@@ -70,7 +70,7 @@ public static class TransformedConvexObject_GetSupportingFace
 		/// <summary>
 		/// Get the vertices of the face that faces inDirection the most
 		/// </summary>
-		public void GetSupportingFace<VERTEX_ARRAY>(Vec3Arg direction, ref VERTEX_ARRAY vertices)
+		public void GetSupportingFace<VERTEX_ARRAY>(Vec3 direction, ref VERTEX_ARRAY vertices)
 			where VERTEX_ARRAY : IList<Vec3>, allows ref struct
 		{
 			self.mObject.GetSupportingFace(self.mTransformTransposed3x3.Multiply3x3(direction), ref vertices);
@@ -100,7 +100,7 @@ public ref struct AddConvexRadius<ConvexObject> : ISupport
 	/// <summary>
 	/// Calculate the support vector for this convex shape.
 	/// </summary>
-	public readonly Vec3 GetSupport(Vec3Arg direction)
+	public readonly Vec3 GetSupport(Vec3 direction)
 	{
 		float length = direction.Length();
 		return length > 0.0f ? mObject.GetSupport(direction) + (mRadius / length) * direction : mObject.GetSupport(direction);
@@ -127,7 +127,7 @@ public ref struct MinkowskiDifference<ConvexObjectA, ConvexObjectB> : ISupport
 	/// <summary>
 	/// Calculate the support vector for this convex shape.
 	/// </summary>
-	public readonly Vec3 GetSupport(Vec3Arg direction) => mObjectA.GetSupport(direction) - mObjectB.GetSupport(-direction);
+	public readonly Vec3 GetSupport(Vec3 direction) => mObjectA.GetSupport(direction) - mObjectB.GetSupport(-direction);
 
 	public ConvexObjectA mObjectA;
 	public ConvexObjectB mObjectB;
@@ -141,7 +141,7 @@ public struct PointConvexSupport : ISupport
 	/// <summary>
 	/// Calculate the support vector for this convex shape.
 	/// </summary>
-	public readonly Vec3 GetSupport(Vec3Arg direction) => mPoint;
+	public readonly Vec3 GetSupport(Vec3 direction) => mPoint;
 
 	public Vec3 mPoint;
 }
@@ -154,7 +154,7 @@ public struct TriangleConvexSupport : ISupport, ISupportingFace
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public TriangleConvexSupport(Vec3Arg v1, Vec3Arg v2, Vec3Arg v3)
+	public TriangleConvexSupport(Vec3 v1, Vec3 v2, Vec3 v3)
 	{
 		mV1 = v1;
 		mV2 = v2;
@@ -165,7 +165,7 @@ public struct TriangleConvexSupport : ISupport, ISupportingFace
 	/// Calculate the support vector for this convex shape.
 	/// </summary>
 	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-	public readonly Vec3 GetSupport(Vec3Arg direction)
+	public readonly Vec3 GetSupport(Vec3 direction)
 	{
 		// Project vertices on inDirection
 		float d1 = mV1.Dot(direction);
@@ -186,7 +186,7 @@ public struct TriangleConvexSupport : ISupport, ISupportingFace
 	/// <summary>
 	/// Get the vertices of the face that faces inDirection the most
 	/// </summary>
-	public readonly void GetSupportingFace<VERTEX_ARRAY>(Vec3Arg direction, ref VERTEX_ARRAY vertices)
+	public readonly void GetSupportingFace<VERTEX_ARRAY>(Vec3 direction, ref VERTEX_ARRAY vertices)
 		where VERTEX_ARRAY : IList<Vec3>, allows ref struct
 	{
 		vertices.Add(mV1);
@@ -219,7 +219,7 @@ public struct PolygonConvexSupport<VERTEX_ARRAY> : ISupport, ISupportingFace
 	/// <summary>
 	/// Calculate the support vector for this convex shape.
 	/// </summary>
-	public readonly Vec3 GetSupport(Vec3Arg direction)
+	public readonly Vec3 GetSupport(Vec3 direction)
 	{
 		// Port: branch-free compare mask and selects instead of "if (dot > best_dot)", see ConvexHullShape.HullNoConvex
 		Vector128<float> supportPoint = mVertices[0].mValue;
@@ -240,7 +240,7 @@ public struct PolygonConvexSupport<VERTEX_ARRAY> : ISupport, ISupportingFace
 	/// <summary>
 	/// Get the vertices of the face that faces inDirection the most
 	/// </summary>
-	public readonly void GetSupportingFace<VERTEX_ARRAY_ARG>(Vec3Arg direction, ref VERTEX_ARRAY_ARG vertices)
+	public readonly void GetSupportingFace<VERTEX_ARRAY_ARG>(Vec3 direction, ref VERTEX_ARRAY_ARG vertices)
 		where VERTEX_ARRAY_ARG : IList<Vec3>, allows ref struct
 	{
 		foreach (Vec3 v in mVertices)

@@ -87,7 +87,7 @@ public class CharacterVirtualTests
 		}
 
 		// Get the number of active contacts
-		public size_t GetNumContacts() => (size_t)mCharacter.GetActiveContacts().Count;
+		public nuint GetNumContacts() => (nuint)mCharacter.GetActiveContacts().Count;
 
 		// Check if the character is in contact with another body
 		public bool HasCollidedWith(in BodyID body) => mCharacter.HasCollidedWith(body);
@@ -138,7 +138,7 @@ public class CharacterVirtualTests
 
 		public override void OnCharacterContactRemoved(CharacterVirtual character, in CharacterID otherCharacterID, in SubShapeID subShapeID2) => mContactLog.OnCharacterContactRemoved(character, otherCharacterID, subShapeID2);
 
-		public override void OnContactSolve(CharacterVirtual character, in BodyID bodyID2, in SubShapeID subShapeID2, RVec3Arg contactPosition, Vec3Arg contactNormal, Vec3Arg contactVelocity, PhysicsMaterial contactMaterial, Vec3Arg characterVelocity, ref Vec3 newCharacterVelocity)
+		public override void OnContactSolve(CharacterVirtual character, in BodyID bodyID2, in SubShapeID subShapeID2, RVec3Arg contactPosition, Vec3 contactNormal, Vec3 contactVelocity, PhysicsMaterial contactMaterial, Vec3 characterVelocity, ref Vec3 newCharacterVelocity)
 		{
 			// Don't allow sliding if the character doesn't want to move
 			if (mHorizontalSpeed.IsNearZero() && contactVelocity.IsNearZero() && !character.IsSlopeTooSteep(contactNormal))
@@ -608,7 +608,7 @@ public class CharacterVirtualTests
 		for (int pos = 0; pos < PosSegments; ++pos)
 			for (int angle = 0; angle < AngleSegments; ++angle)
 			{
-				uint32 start = (uint32)vertices.Count;
+				uint start = (uint)vertices.Count;
 
 				float radius = characterRadius + 0.01f;
 				float angleRad = (-0.5f + (float)angle / AngleSegments) * JPH_PI;
@@ -621,17 +621,17 @@ public class CharacterVirtualTests
 
 				if (pos > 0 && angle > 0)
 				{
-					triangles.Add(new IndexedTriangle(start, (uint32)(start - 1), (uint32)(start - AngleSegments)));
-					triangles.Add(new IndexedTriangle((uint32)(start - 1), (uint32)(start - AngleSegments - 1), (uint32)(start - AngleSegments)));
+					triangles.Add(new IndexedTriangle(start, (uint)(start - 1), (uint)(start - AngleSegments)));
+					triangles.Add(new IndexedTriangle((uint)(start - 1), (uint)(start - AngleSegments - 1), (uint)(start - AngleSegments)));
 				}
 			}
 
 		// Add end caps
-		uint32 end = (uint32)(AngleSegments * (PosSegments - 1));
+		uint end = (uint)(AngleSegments * (PosSegments - 1));
 		for (int angle = 0; angle < AngleSegments - 1; ++angle)
 		{
-			triangles.Add(new IndexedTriangle(0, (uint32)(angle + 1), (uint32)angle));
-			triangles.Add(new IndexedTriangle(end, (uint32)(end + angle), (uint32)(end + angle + 1)));
+			triangles.Add(new IndexedTriangle(0, (uint)(angle + 1), (uint)angle));
+			triangles.Add(new IndexedTriangle(end, (uint)(end + angle), (uint)(end + angle + 1)));
 		}
 
 		// Create test body

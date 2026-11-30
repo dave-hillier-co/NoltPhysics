@@ -14,7 +14,7 @@ public struct CharacterID : IHashable
 	/// <summary>
 	/// The value for an invalid character ID
 	/// </summary>
-	public const uint32 InvalidCharacterID = 0xffffffff;
+	public const uint InvalidCharacterID = 0xffffffff;
 
 	/// <summary>
 	/// Construct invalid character ID
@@ -27,7 +27,7 @@ public struct CharacterID : IHashable
 	/// <summary>
 	/// Construct with specific value, make sure you don't use the same value twice!
 	/// </summary>
-	public CharacterID(uint32 id)
+	public CharacterID(uint id)
 	{
 		_id = id;
 	}
@@ -35,7 +35,7 @@ public struct CharacterID : IHashable
 	/// <summary>
 	/// Get the numeric value of the ID
 	/// </summary>
-	public readonly uint32 GetValue() => _id;
+	public readonly uint GetValue() => _id;
 
 	/// <summary>
 	/// Check if the ID is valid
@@ -69,7 +69,7 @@ public struct CharacterID : IHashable
 	/// <summary>
 	/// Get the hash for this character ID
 	/// </summary>
-	public readonly uint64 GetHash() => Hash(_id);
+	public readonly ulong GetHash() => Hash(_id);
 
 	/// <summary>
 	/// Generate the next available character ID
@@ -78,7 +78,7 @@ public struct CharacterID : IHashable
 	{
 		for (;;)
 		{
-			uint32 next = Interlocked.Add(ref s_nextID, 1) - 1;
+			uint next = Interlocked.Add(ref s_nextID, 1) - 1;
 			if (next != InvalidCharacterID)
 				return new CharacterID(next);
 		}
@@ -87,15 +87,15 @@ public struct CharacterID : IHashable
 	/// <summary>
 	/// Set the next available character ID, can be used after destroying all character to prepare for a second deterministic run
 	/// </summary>
-	public static void SetNextCharacterID(uint32 nextValue = 1) => Volatile.Write(ref s_nextID, nextValue);
+	public static void SetNextCharacterID(uint nextValue = 1) => Volatile.Write(ref s_nextID, nextValue);
 
 	/// <summary>
 	/// Next character ID to be assigned
 	/// </summary>
-	private static uint32 s_nextID = 1;
+	private static uint s_nextID = 1;
 
 	/// <summary>
 	/// ID value
 	/// </summary>
-	private readonly uint32 _id;
+	private readonly uint _id;
 }

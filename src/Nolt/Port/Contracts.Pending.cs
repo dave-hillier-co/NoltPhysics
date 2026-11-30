@@ -8,7 +8,7 @@ namespace Nolt;
 #if NOLT_HAS_ISupport
 public interface ISupport
 {
-	Vec3 GetSupport(Vec3Arg direction);
+	Vec3 GetSupport(Vec3 direction);
 }
 #endif
 
@@ -17,9 +17,9 @@ public interface IQuadTreeVisitor
 {
 	bool ShouldAbort();
 	bool ShouldVisitNode(int stackTop);
-	int VisitNodes(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ, ref UVec4 childNodeIDs, int stackTop);
+	int VisitNodes(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ, ref UVec4 childNodeIDs, int stackTop);
 	void VisitBody(in BodyID bodyID, int stackTop);
-	void OnStackResized(size_t newStackSize);
+	void OnStackResized(nuint newStackSize);
 }
 #endif
 
@@ -28,8 +28,8 @@ public interface IHeightFieldVisitor
 {
 	bool ShouldAbort();
 	bool ShouldVisitRangeBlock(int stackTop);
-	int VisitRangeBlock(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ, ref UVec4 properties, int stackTop);
-	void VisitTriangle(uint x, uint y, uint triangle, Vec3Arg v0, Vec3Arg v1, Vec3Arg v2);
+	int VisitRangeBlock(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ, ref UVec4 properties, int stackTop);
+	void VisitTriangle(uint x, uint y, uint triangle, Vec3 v0, Vec3 v1, Vec3 v2);
 }
 #endif
 
@@ -38,7 +38,7 @@ public interface INodeCodecVisitor<TTriangleContext>
 {
 	bool ShouldAbort();
 	bool ShouldVisitNode(int stackTop);
-	int VisitNodes(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ, ref UVec4 properties, int stackTop);
+	int VisitNodes(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ, ref UVec4 properties, int stackTop);
 	void VisitTriangles(in TTriangleContext context, ReadOnlySpan<byte> triangles, int numTriangles, uint triangleBlockID);
 }
 #endif
@@ -48,8 +48,8 @@ public interface IMeshTriangleVisitor
 {
 	bool ShouldAbort();
 	bool ShouldVisitNode(int stackTop);
-	int VisitNodes(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ, ref UVec4 properties, int stackTop);
-	void VisitTriangle(Vec3Arg v0, Vec3Arg v1, Vec3Arg v2, uint8 activeEdges, SubShapeID subShapeID2);
+	int VisitNodes(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ, ref UVec4 properties, int stackTop);
+	void VisitTriangle(Vec3 v0, Vec3 v1, Vec3 v2, byte activeEdges, SubShapeID subShapeID2);
 }
 #endif
 
@@ -58,8 +58,8 @@ public interface IStaticCompoundVisitor
 {
 	bool ShouldAbort();
 	bool ShouldVisitNode(int stackTop);
-	int VisitNodes(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ, ref UVec4 properties, int stackTop);
-	void VisitShape(in CompoundShape.SubShape subShape, uint32 subShapeIndex);
+	int VisitNodes(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ, ref UVec4 properties, int stackTop);
+	void VisitShape(in CompoundShape.SubShape subShape, uint subShapeIndex);
 }
 #endif
 
@@ -67,10 +67,10 @@ public interface IStaticCompoundVisitor
 public interface IMutableCompoundVisitor<TResult>
 {
 	bool ShouldAbort();
-	TResult TestBlock(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ);
+	TResult TestBlock(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ);
 	bool ShouldVisitBlock(TResult result);
 	bool ShouldVisitSubShape(TResult result, uint indexInBlock);
-	void VisitShape(in CompoundShape.SubShape subShape, uint32 subShapeIndex);
+	void VisitShape(in CompoundShape.SubShape subShape, uint subShapeIndex);
 }
 #endif
 

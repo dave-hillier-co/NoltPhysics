@@ -20,9 +20,9 @@ public struct TransformedShape
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public TransformedShape(RVec3Arg positionCOM, QuatArg rotation, Shape shape, in BodyID bodyID) : this(positionCOM, rotation, shape, bodyID, new SubShapeIDCreator()) { }
+	public TransformedShape(RVec3Arg positionCOM, Quat rotation, Shape shape, in BodyID bodyID) : this(positionCOM, rotation, shape, bodyID, new SubShapeIDCreator()) { }
 
-	public TransformedShape(RVec3Arg positionCOM, QuatArg rotation, Shape shape, in BodyID bodyID, in SubShapeIDCreator subShapeIDCreator)
+	public TransformedShape(RVec3Arg positionCOM, Quat rotation, Shape shape, in BodyID bodyID, in SubShapeIDCreator subShapeIDCreator)
 	{
 		mShapePositionCOM = positionCOM;
 		mShapeRotation = rotation;
@@ -124,7 +124,7 @@ public struct TransformedShape
 	/// @param ioCollector Collector that receives the hits
 	/// @param inShapeFilter Filter that allows you to reject collisions
 	/// </summary>
-	public readonly void CollideShape(Shape shape, Vec3Arg shapeScale, RMat44Arg centerOfMassTransform, in CollideShapeSettings collideShapeSettings, RVec3Arg baseOffset, CollideShapeCollector collector, ShapeFilter shapeFilter = null)
+	public readonly void CollideShape(Shape shape, Vec3 shapeScale, RMat44Arg centerOfMassTransform, in CollideShapeSettings collideShapeSettings, RVec3Arg baseOffset, CollideShapeCollector collector, ShapeFilter shapeFilter = null)
 	{
 		shapeFilter ??= new ShapeFilter();
 
@@ -266,7 +266,7 @@ public struct TransformedShape
 	/// Get/set the scale of the shape as a Vec3
 	/// </summary>
 	public readonly Vec3 GetShapeScale() => Vec3.LoadFloat3Unsafe(mShapeScale);
-	public void SetShapeScale(Vec3Arg scale) => scale.StoreFloat3(out mShapeScale);
+	public void SetShapeScale(Vec3 scale) => scale.StoreFloat3(out mShapeScale);
 
 	/// <summary>
 	/// Calculates the transform for this shape's center of mass (excluding scale)
@@ -281,7 +281,7 @@ public struct TransformedShape
 	/// <summary>
 	/// Sets the world transform (including scale) of this transformed shape (not from the center of mass but in the space the shape was created)
 	/// </summary>
-	public void SetWorldTransform(RVec3Arg position, QuatArg rotation, Vec3Arg scale)
+	public void SetWorldTransform(RVec3Arg position, Quat rotation, Vec3 scale)
 	{
 		mShapePositionCOM = position + rotation * (scale * mShape.GetCenterOfMass());
 		mShapeRotation = rotation;
@@ -322,7 +322,7 @@ public struct TransformedShape
 		SubShapeID subShapeId = new();
 		uint numBitsWritten = mSubShapeIDCreator.GetNumBitsWritten();
 #if JPH_ENABLE_ASSERTS
-		uint32 rootId = subShapeID.PopID(numBitsWritten, out subShapeId);
+		uint rootId = subShapeID.PopID(numBitsWritten, out subShapeId);
 		JPH.Assert(rootId == (mSubShapeIDCreator.GetID().GetValue() & (uint)((1 << (int)numBitsWritten) - 1)));
 #else
 		subShapeID.PopID(numBitsWritten, out subShapeId);
@@ -349,7 +349,7 @@ public struct TransformedShape
 	/// @param inBaseOffset The vertices will be returned relative to this offset, can be zero to get results in world position, but when you're testing far from the origin you get better precision by picking a position that's closer e.g. mShapePositionCOM since floats are most accurate near the origin
 	/// @param outVertices Resulting face. Note the returned face can have a single point if the shape doesn't have polygons to return (e.g. because it's a sphere). The face will be returned in world space.
 	/// </summary>
-	public readonly void GetSupportingFace(in SubShapeID subShapeID, Vec3Arg direction, RVec3Arg baseOffset, ref StaticArray<Vec3, Storage_32<Vec3>> vertices)
+	public readonly void GetSupportingFace(in SubShapeID subShapeID, Vec3 direction, RVec3Arg baseOffset, ref StaticArray<Vec3, Storage_32<Vec3>> vertices)
 	{
 		Mat44 com = GetCenterOfMassTransform().PostTranslated(-baseOffset).ToMat44();
 		mShape.GetSupportingFace(MakeSubShapeIDRelativeToShape(subShapeID), com.Multiply3x3Transposed(direction), GetShapeScale(), com, ref vertices);
@@ -363,7 +363,7 @@ public struct TransformedShape
 	/// <summary>
 	/// Get the user data of a particular sub shape
 	/// </summary>
-	public readonly uint64 GetSubShapeUserData(in SubShapeID subShapeID) => mShape.GetSubShapeUserData(MakeSubShapeIDRelativeToShape(subShapeID));
+	public readonly ulong GetSubShapeUserData(in SubShapeID subShapeID) => mShape.GetSubShapeUserData(MakeSubShapeIDRelativeToShape(subShapeID));
 
 	/// <summary>
 	/// Get the direct child sub shape and its transform for a sub shape ID.

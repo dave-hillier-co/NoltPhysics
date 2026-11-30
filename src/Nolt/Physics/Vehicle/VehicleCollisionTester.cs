@@ -56,7 +56,7 @@ public abstract class VehicleCollisionTester
 	/// @param outSuspensionLength New length of the suspension [0, inSuspensionMaxLength]
 	/// @return True when collision found, false if not
 	/// </summary>
-	public abstract bool Collide(PhysicsSystem physicsSystem, VehicleConstraint vehicleConstraint, uint wheelIndex, RVec3Arg origin, Vec3Arg direction, in BodyID vehicleBodyID, out Body body, out SubShapeID subShapeID, out RVec3 contactPosition, out Vec3 contactNormal, out float suspensionLength);
+	public abstract bool Collide(PhysicsSystem physicsSystem, VehicleConstraint vehicleConstraint, uint wheelIndex, RVec3Arg origin, Vec3 direction, in BodyID vehicleBodyID, out Body body, out SubShapeID subShapeID, out RVec3 contactPosition, out Vec3 contactNormal, out float suspensionLength);
 
 	/// <summary>
 	/// Do a cheap contact properties prediction based on the contact properties from the last collision test (provided as input parameters)
@@ -72,7 +72,7 @@ public abstract class VehicleCollisionTester
 	/// @param ioContactNormal Contact normal between wheel and floor during the last check, pointing away from the floor
 	/// @param ioSuspensionLength New length of the suspension [0, inSuspensionMaxLength]
 	/// </summary>
-	public abstract void PredictContactProperties(PhysicsSystem physicsSystem, VehicleConstraint vehicleConstraint, uint wheelIndex, RVec3Arg origin, Vec3Arg direction, in BodyID vehicleBodyID, ref Body body, ref SubShapeID subShapeID, ref RVec3 contactPosition, ref Vec3 contactNormal, ref float suspensionLength);
+	public abstract void PredictContactProperties(PhysicsSystem physicsSystem, VehicleConstraint vehicleConstraint, uint wheelIndex, RVec3Arg origin, Vec3 direction, in BodyID vehicleBodyID, ref Body body, ref SubShapeID subShapeID, ref RVec3 contactPosition, ref Vec3 contactNormal, ref float suspensionLength);
 
 	protected BroadPhaseLayerFilter? mBroadPhaseLayerFilter = null;
 	protected ObjectLayerFilter? mObjectLayerFilter = null;
@@ -92,13 +92,13 @@ public class VehicleCollisionTesterRay : VehicleCollisionTester
 	/// @param inMaxSlopeAngle Max angle (rad) that is considered for colliding wheels. This is to avoid colliding with vertical walls.
 	/// </summary>
 	public VehicleCollisionTesterRay(ObjectLayer objectLayer) : this(objectLayer, Vec3.AxisY(), DegreesToRadians(80.0f)) { }
-	public VehicleCollisionTesterRay(ObjectLayer objectLayer, Vec3Arg up) : this(objectLayer, up, DegreesToRadians(80.0f)) { }
-	public VehicleCollisionTesterRay(ObjectLayer objectLayer, Vec3Arg up, float maxSlopeAngle) : base(objectLayer) { _up = up; _cosMaxSlopeAngle = Cos(maxSlopeAngle); }
+	public VehicleCollisionTesterRay(ObjectLayer objectLayer, Vec3 up) : this(objectLayer, up, DegreesToRadians(80.0f)) { }
+	public VehicleCollisionTesterRay(ObjectLayer objectLayer, Vec3 up, float maxSlopeAngle) : base(objectLayer) { _up = up; _cosMaxSlopeAngle = Cos(maxSlopeAngle); }
 
 	// See: VehicleCollisionTester
 	private class Collide_MyCollector : CastRayCollector
 	{
-		public Collide_MyCollector(PhysicsSystem physicsSystem, in RRayCast ray, Vec3Arg upDirection, float cosMaxSlopeAngle)
+		public Collide_MyCollector(PhysicsSystem physicsSystem, in RRayCast ray, Vec3 upDirection, float cosMaxSlopeAngle)
 		{
 			mPhysicsSystem = physicsSystem;
 			mRay = ray;
@@ -149,7 +149,7 @@ public class VehicleCollisionTesterRay : VehicleCollisionTester
 		public Vec3 mContactNormal;
 	}
 
-	public override bool Collide(PhysicsSystem physicsSystem, VehicleConstraint vehicleConstraint, uint wheelIndex, RVec3Arg origin, Vec3Arg direction, in BodyID vehicleBodyID, out Body body, out SubShapeID subShapeID, out RVec3 contactPosition, out Vec3 contactNormal, out float suspensionLength)
+	public override bool Collide(PhysicsSystem physicsSystem, VehicleConstraint vehicleConstraint, uint wheelIndex, RVec3Arg origin, Vec3 direction, in BodyID vehicleBodyID, out Body body, out SubShapeID subShapeID, out RVec3 contactPosition, out Vec3 contactNormal, out float suspensionLength)
 	{
 		body = default;
 		subShapeID = default;
@@ -187,7 +187,7 @@ public class VehicleCollisionTesterRay : VehicleCollisionTester
 		return true;
 	}
 
-	public override void PredictContactProperties(PhysicsSystem physicsSystem, VehicleConstraint vehicleConstraint, uint wheelIndex, RVec3Arg origin, Vec3Arg direction, in BodyID vehicleBodyID, ref Body body, ref SubShapeID subShapeID, ref RVec3 contactPosition, ref Vec3 contactNormal, ref float suspensionLength)
+	public override void PredictContactProperties(PhysicsSystem physicsSystem, VehicleConstraint vehicleConstraint, uint wheelIndex, RVec3Arg origin, Vec3 direction, in BodyID vehicleBodyID, ref Body body, ref SubShapeID subShapeID, ref RVec3 contactPosition, ref Vec3 contactNormal, ref float suspensionLength)
 	{
 		// Recalculate the contact points assuming the contact point is on an infinite plane
 		WheelSettings wheelSettings = vehicleConstraint.GetWheel(wheelIndex).GetSettings();
@@ -224,13 +224,13 @@ public class VehicleCollisionTesterCastSphere : VehicleCollisionTester
 	/// @param inMaxSlopeAngle Max angle (rad) that is considered for colliding wheels. This is to avoid colliding with vertical walls.
 	/// </summary>
 	public VehicleCollisionTesterCastSphere(ObjectLayer objectLayer, float radius) : this(objectLayer, radius, Vec3.AxisY(), DegreesToRadians(80.0f)) { }
-	public VehicleCollisionTesterCastSphere(ObjectLayer objectLayer, float radius, Vec3Arg up) : this(objectLayer, radius, up, DegreesToRadians(80.0f)) { }
-	public VehicleCollisionTesterCastSphere(ObjectLayer objectLayer, float radius, Vec3Arg up, float maxSlopeAngle) : base(objectLayer) { _radius = radius; _up = up; _cosMaxSlopeAngle = Cos(maxSlopeAngle); }
+	public VehicleCollisionTesterCastSphere(ObjectLayer objectLayer, float radius, Vec3 up) : this(objectLayer, radius, up, DegreesToRadians(80.0f)) { }
+	public VehicleCollisionTesterCastSphere(ObjectLayer objectLayer, float radius, Vec3 up, float maxSlopeAngle) : base(objectLayer) { _radius = radius; _up = up; _cosMaxSlopeAngle = Cos(maxSlopeAngle); }
 
 	// See: VehicleCollisionTester
 	private class Collide_MyCollector : CastShapeCollector
 	{
-		public Collide_MyCollector(PhysicsSystem physicsSystem, in RShapeCast shapeCast, Vec3Arg upDirection, float cosMaxSlopeAngle)
+		public Collide_MyCollector(PhysicsSystem physicsSystem, in RShapeCast shapeCast, Vec3 upDirection, float cosMaxSlopeAngle)
 		{
 			mPhysicsSystem = physicsSystem;
 			mShapeCast = shapeCast;
@@ -283,7 +283,7 @@ public class VehicleCollisionTesterCastSphere : VehicleCollisionTester
 		public float mFraction;
 	}
 
-	public override bool Collide(PhysicsSystem physicsSystem, VehicleConstraint vehicleConstraint, uint wheelIndex, RVec3Arg origin, Vec3Arg direction, in BodyID vehicleBodyID, out Body body, out SubShapeID subShapeID, out RVec3 contactPosition, out Vec3 contactNormal, out float suspensionLength)
+	public override bool Collide(PhysicsSystem physicsSystem, VehicleConstraint vehicleConstraint, uint wheelIndex, RVec3Arg origin, Vec3 direction, in BodyID vehicleBodyID, out Body body, out SubShapeID subShapeID, out RVec3 contactPosition, out Vec3 contactNormal, out float suspensionLength)
 	{
 		body = default;
 		subShapeID = default;
@@ -325,7 +325,7 @@ public class VehicleCollisionTesterCastSphere : VehicleCollisionTester
 		return true;
 	}
 
-	public override void PredictContactProperties(PhysicsSystem physicsSystem, VehicleConstraint vehicleConstraint, uint wheelIndex, RVec3Arg origin, Vec3Arg direction, in BodyID vehicleBodyID, ref Body body, ref SubShapeID subShapeID, ref RVec3 contactPosition, ref Vec3 contactNormal, ref float suspensionLength)
+	public override void PredictContactProperties(PhysicsSystem physicsSystem, VehicleConstraint vehicleConstraint, uint wheelIndex, RVec3Arg origin, Vec3 direction, in BodyID vehicleBodyID, ref Body body, ref SubShapeID subShapeID, ref RVec3 contactPosition, ref Vec3 contactNormal, ref float suspensionLength)
 	{
 		// Recalculate the contact points assuming the contact point is on an infinite plane
 		WheelSettings wheelSettings = vehicleConstraint.GetWheel(wheelIndex).GetSettings();
@@ -412,7 +412,7 @@ public class VehicleCollisionTesterCastCylinder : VehicleCollisionTester
 		public float mFraction;
 	}
 
-	public override bool Collide(PhysicsSystem physicsSystem, VehicleConstraint vehicleConstraint, uint wheelIndex, RVec3Arg origin, Vec3Arg direction, in BodyID vehicleBodyID, out Body body, out SubShapeID subShapeID, out RVec3 contactPosition, out Vec3 contactNormal, out float suspensionLength)
+	public override bool Collide(PhysicsSystem physicsSystem, VehicleConstraint vehicleConstraint, uint wheelIndex, RVec3Arg origin, Vec3 direction, in BodyID vehicleBodyID, out Body body, out SubShapeID subShapeID, out RVec3 contactPosition, out Vec3 contactNormal, out float suspensionLength)
 	{
 		body = default;
 		subShapeID = default;
@@ -460,7 +460,7 @@ public class VehicleCollisionTesterCastCylinder : VehicleCollisionTester
 		return true;
 	}
 
-	public override void PredictContactProperties(PhysicsSystem physicsSystem, VehicleConstraint vehicleConstraint, uint wheelIndex, RVec3Arg inOrigin, Vec3Arg direction, in BodyID vehicleBodyID, ref Body body, ref SubShapeID subShapeID, ref RVec3 contactPosition, ref Vec3 contactNormal, ref float suspensionLength)
+	public override void PredictContactProperties(PhysicsSystem physicsSystem, VehicleConstraint vehicleConstraint, uint wheelIndex, RVec3Arg inOrigin, Vec3 direction, in BodyID vehicleBodyID, ref Body body, ref SubShapeID subShapeID, ref RVec3 contactPosition, ref Vec3 contactNormal, ref float suspensionLength)
 	{
 		// Recalculate the contact points assuming the contact point is on an infinite plane
 		WheelSettings wheelSettings = vehicleConstraint.GetWheel(wheelIndex).GetSettings();

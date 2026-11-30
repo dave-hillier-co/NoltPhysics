@@ -68,7 +68,7 @@ public struct PhysicsTestContext : IDisposable
 	/// <summary>
 	/// Create a body and add it to the world
 	/// </summary>
-	public Body CreateBody(ShapeSettings shapeSettings, RVec3Arg position, QuatArg rotation, MotionType motionType, MotionQuality motionQuality, ObjectLayer layer, Activation activation)
+	public Body CreateBody(ShapeSettings shapeSettings, RVec3Arg position, Quat rotation, MotionType motionType, MotionQuality motionQuality, ObjectLayer layer, Activation activation)
 	{
 		BodyCreationSettings settings = new();
 		settings.SetShapeSettings(shapeSettings);
@@ -84,7 +84,7 @@ public struct PhysicsTestContext : IDisposable
 	}
 
 	// Create a box and add it to the world
-	public Body CreateBox(RVec3Arg position, QuatArg rotation, MotionType motionType, MotionQuality motionQuality, ObjectLayer layer, Vec3Arg halfExtent, Activation activation = Activation.Activate) => CreateBody(new BoxShapeSettings(halfExtent), position, rotation, motionType, motionQuality, layer, activation);
+	public Body CreateBox(RVec3Arg position, Quat rotation, MotionType motionType, MotionQuality motionQuality, ObjectLayer layer, Vec3 halfExtent, Activation activation = Activation.Activate) => CreateBody(new BoxShapeSettings(halfExtent), position, rotation, motionType, motionQuality, layer, activation);
 
 	// Create a sphere and add it to the world
 	public Body CreateSphere(RVec3Arg position, float radius, MotionType motionType, MotionQuality motionQuality, ObjectLayer layer, Activation activation = Activation.Activate) => CreateBody(new SphereShapeSettings(radius), position, Quat.Identity(), motionType, motionQuality, layer, activation);
@@ -141,7 +141,7 @@ public struct PhysicsTestContext : IDisposable
 	}
 
 	// Predict position assuming ballistic motion using initial position, velocity acceleration and time
-	public readonly RVec3 PredictPosition(RVec3Arg position, Vec3Arg velocity, Vec3Arg acceleration, float totalTime)
+	public readonly RVec3 PredictPosition(RVec3Arg position, Vec3 velocity, Vec3 acceleration, float totalTime)
 	{
 		// Integrate position using a Symplectic Euler step (just like the PhysicsSystem)
 		RVec3 pos = position;
@@ -158,7 +158,7 @@ public struct PhysicsTestContext : IDisposable
 	}
 
 	// Predict rotation assuming ballistic motion using initial orientation, angular velocity angular acceleration and time
-	public readonly Quat PredictOrientation(QuatArg rotation, Vec3Arg angularVelocity, Vec3Arg angularAcceleration, float totalTime)
+	public readonly Quat PredictOrientation(Quat rotation, Vec3 angularVelocity, Vec3 angularAcceleration, float totalTime)
 	{
 		// Integrate position using a Symplectic Euler step (just like the PhysicsSystem)
 		Quat rot = rotation;

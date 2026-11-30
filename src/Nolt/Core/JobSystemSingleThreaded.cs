@@ -27,7 +27,7 @@ public sealed class JobSystemSingleThreaded : JobSystem
 	public override int GetMaxConcurrency() => 1;
 
 	// See JobSystem
-	public override JobHandle CreateJob(string jobName, ColorArg color, Action jobFunction, uint32 numDependencies = 0)
+	public override JobHandle CreateJob(string jobName, Color color, Action jobFunction, uint numDependencies = 0)
 	{
 		Job job = new(jobName, color, this, jobFunction, numDependencies);
 
@@ -43,9 +43,9 @@ public sealed class JobSystemSingleThreaded : JobSystem
 	}
 
 	// See JobSystem
-	public override void CreateJobs(string name, ColorArg color, Action jobFunction, Span<JobHandle> jobs, uint32 numDependencies = 0)
+	public override void CreateJobs(string name, Color color, Action jobFunction, Span<JobHandle> jobs, uint numDependencies = 0)
 	{
-		for (uint32 i = 0; i < (uint32)jobs.Length; ++i)
+		for (uint i = 0; i < (uint)jobs.Length; ++i)
 			jobs[(int)i] = CreateJob(name, color, jobFunction, numDependencies);
 	}
 

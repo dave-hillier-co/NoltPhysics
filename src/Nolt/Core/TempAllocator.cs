@@ -46,14 +46,14 @@ public sealed unsafe class TempAllocatorImpl : TempAllocator, IDisposable
 	/// <summary>
 	/// Constructs the allocator with a maximum allocatable size of inSize
 	/// </summary>
-	public TempAllocatorImpl(size_t size)
+	public TempAllocatorImpl(nuint size)
 	{
 		_size = size;
 #pragma warning disable CS0162 // needs_aligned_allocate is a constant, as in the source
 		if (needs_aligned_allocate)
-			_base = (uint8 *)NativeMemory.AlignedAlloc(size, JPH_RVECTOR_ALIGNMENT);
+			_base = (byte *)NativeMemory.AlignedAlloc(size, JPH_RVECTOR_ALIGNMENT);
 		else
-			_base = (uint8 *)NativeMemory.Alloc(size);
+			_base = (byte *)NativeMemory.Alloc(size);
 #pragma warning restore CS0162
 		GC.AddMemoryPressure((long)size);
 	}
@@ -100,7 +100,7 @@ public sealed unsafe class TempAllocatorImpl : TempAllocator, IDisposable
 		}
 		else
 		{
-			size_t newTop = _top + AlignUp(size, JPH_RVECTOR_ALIGNMENT);
+			nuint newTop = _top + AlignUp(size, JPH_RVECTOR_ALIGNMENT);
 			if (newTop > _size)
 			{
 				Trace($"TempAllocator: Out of memory trying to allocate {size} bytes");
@@ -138,12 +138,12 @@ public sealed unsafe class TempAllocatorImpl : TempAllocator, IDisposable
 	/// <summary>
 	/// Get the total size of the fixed buffer
 	/// </summary>
-	public size_t GetSize() => _size;
+	public nuint GetSize() => _size;
 
 	/// <summary>
 	/// Get current usage in bytes of the buffer
 	/// </summary>
-	public size_t GetUsage() => _top;
+	public nuint GetUsage() => _top;
 
 	/// <summary>
 	/// Check if an allocation of inSize can be made in this fixed buffer allocator
@@ -155,9 +155,9 @@ public sealed unsafe class TempAllocatorImpl : TempAllocator, IDisposable
 	/// </summary>
 	public bool OwnsMemory(void* address) => address >= _base && address < _base + _size;
 
-	private uint8 *_base;							///< Base address of the memory block
-	private readonly size_t _size;							///< Size of the memory block
-	private size_t _top = 0;						///< End of currently allocated area
+	private byte *_base;							///< Base address of the memory block
+	private readonly nuint _size;							///< Size of the memory block
+	private nuint _top = 0;						///< End of currently allocated area
 }
 
 /// <summary>

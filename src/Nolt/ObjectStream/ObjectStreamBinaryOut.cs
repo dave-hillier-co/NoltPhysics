@@ -29,37 +29,37 @@ public class ObjectStreamBinaryOut : ObjectStreamOut
 	///@name Output type specific operations
 	public override void WriteDataType(OSDataType type)
 	{
-		Span<byte> b = stackalloc byte[sizeof(uint32)];
-		BinaryPrimitives.WriteUInt32LittleEndian(b, (uint32)type);
+		Span<byte> b = stackalloc byte[sizeof(uint)];
+		BinaryPrimitives.WriteUInt32LittleEndian(b, (uint)type);
 		StreamWrite(b);
 	}
 
 	public override void WriteName(string name) => WritePrimitiveData(name);
 
-	public override void WriteIdentifier(uint32 identifier)
+	public override void WriteIdentifier(uint identifier)
 	{
-		Span<byte> b = stackalloc byte[sizeof(uint32)];
+		Span<byte> b = stackalloc byte[sizeof(uint)];
 		BinaryPrimitives.WriteUInt32LittleEndian(b, identifier);
 		StreamWrite(b);
 	}
 
-	public override void WriteCount(uint32 count)
+	public override void WriteCount(uint count)
 	{
-		Span<byte> b = stackalloc byte[sizeof(uint32)];
+		Span<byte> b = stackalloc byte[sizeof(uint)];
 		BinaryPrimitives.WriteUInt32LittleEndian(b, count);
 		StreamWrite(b);
 	}
 
-	public override void WritePrimitiveData(uint8 primitive)
+	public override void WritePrimitiveData(byte primitive)
 	{
 		Span<byte> b = stackalloc byte[1];
 		b[0] = primitive;
 		StreamWrite(b);
 	}
 
-	public override void WritePrimitiveData(uint16 primitive)
+	public override void WritePrimitiveData(ushort primitive)
 	{
-		Span<byte> b = stackalloc byte[sizeof(uint16)];
+		Span<byte> b = stackalloc byte[sizeof(ushort)];
 		BinaryPrimitives.WriteUInt16LittleEndian(b, primitive);
 		StreamWrite(b);
 	}
@@ -71,16 +71,16 @@ public class ObjectStreamBinaryOut : ObjectStreamOut
 		StreamWrite(b);
 	}
 
-	public override void WritePrimitiveData(uint32 primitive)
+	public override void WritePrimitiveData(uint primitive)
 	{
-		Span<byte> b = stackalloc byte[sizeof(uint32)];
+		Span<byte> b = stackalloc byte[sizeof(uint)];
 		BinaryPrimitives.WriteUInt32LittleEndian(b, primitive);
 		StreamWrite(b);
 	}
 
-	public override void WritePrimitiveData(uint64 primitive)
+	public override void WritePrimitiveData(ulong primitive)
 	{
-		Span<byte> b = stackalloc byte[sizeof(uint64)];
+		Span<byte> b = stackalloc byte[sizeof(ulong)];
 		BinaryPrimitives.WriteUInt64LittleEndian(b, primitive);
 		StreamWrite(b);
 	}
@@ -111,12 +111,12 @@ public class ObjectStreamBinaryOut : ObjectStreamOut
 		// Empty strings are trivial
 		if (string.IsNullOrEmpty(primitive))
 		{
-			WritePrimitiveData((uint32)0);
+			WritePrimitiveData((uint)0);
 			return;
 		}
 
 		// Check if we've already written this string
-		if (_stringTable.TryGetValue(primitive, out uint32 i))
+		if (_stringTable.TryGetValue(primitive, out uint i))
 		{
 			WritePrimitiveData(i);
 			return;
@@ -128,7 +128,7 @@ public class ObjectStreamBinaryOut : ObjectStreamOut
 
 		// Write string (the bytes of a String are UTF-8)
 		byte[] bytes = Encoding.UTF8.GetBytes(primitive);
-		uint32 len = Math.Min((uint32)bytes.Length, (uint32)0x7fffffff);
+		uint len = Math.Min((uint)bytes.Length, (uint)0x7fffffff);
 		WritePrimitiveData(len);
 		StreamWrite(bytes.AsSpan(0, (int)len));
 	}
@@ -214,6 +214,6 @@ public class ObjectStreamBinaryOut : ObjectStreamOut
 
 	// using StringTable = UnorderedMap<String, uint32>;
 
-	private readonly Dictionary<string, uint32> _stringTable = new(StringComparer.Ordinal);
-	private uint32 _nextStringID = 0x80000000;
+	private readonly Dictionary<string, uint> _stringTable = new(StringComparer.Ordinal);
+	private uint _nextStringID = 0x80000000;
 }

@@ -61,7 +61,7 @@ public abstract class JobSystemManaged : JobSystemWithBarrier
 		ObjectDisposedException.ThrowIf(mDisposed || (mStopping && t_executingSystem != this), this);
 	}
 
-	public override JobHandle CreateJob(string name, ColorArg color, Action jobFunction, uint numDependencies = 0)
+	public override JobHandle CreateJob(string name, Color color, Action jobFunction, uint numDependencies = 0)
 	{
 		ArgumentNullException.ThrowIfNull(jobFunction);
 		lock (mLifecycleLock)
@@ -78,7 +78,7 @@ public abstract class JobSystemManaged : JobSystemWithBarrier
 		}
 	}
 
-	public override void CreateJobs(string name, ColorArg color, Action jobFunction, Span<JobHandle> jobs, uint numDependencies = 0)
+	public override void CreateJobs(string name, Color color, Action jobFunction, Span<JobHandle> jobs, uint numDependencies = 0)
 	{
 		ArgumentNullException.ThrowIfNull(jobFunction);
 		lock (mLifecycleLock)

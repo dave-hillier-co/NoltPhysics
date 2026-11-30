@@ -16,7 +16,7 @@ public static partial class ActiveEdges
 	/// @param inEdgeDirection Vector that points along the edge
 	/// @param inCosThresholdAngle Cosine of the threshold angle (if the angle between the two triangles is bigger than this, the edge is active, note that a concave edge is always inactive)
 	/// </summary>
-	public static bool IsEdgeActive(Vec3Arg normal1, Vec3Arg normal2, Vec3Arg edgeDirection, float cosThresholdAngle)
+	public static bool IsEdgeActive(Vec3 normal1, Vec3 normal2, Vec3 edgeDirection, float cosThresholdAngle)
 	{
 		// If normals are opposite the edges are active (the triangles are back to back)
 		float cosAngleNormals = normal1.Dot(normal2);
@@ -41,7 +41,7 @@ public static partial class ActiveEdges
 	/// @param inMovementDirection Can be zero. This gives an indication of in which direction the motion is to determine if when we hit an inactive edge/triangle we should return the triangle normal.
 	/// @return Returns inNormal if an active edge was hit, otherwise returns inTriangleNormal
 	/// </summary>
-	public static Vec3 FixNormal(Vec3Arg v0, Vec3Arg v1, Vec3Arg v2, Vec3Arg triangleNormal, uint8 activeEdges, Vec3Arg point, Vec3Arg normal, Vec3Arg movementDirection)
+	public static Vec3 FixNormal(Vec3 v0, Vec3 v1, Vec3 v2, Vec3 triangleNormal, byte activeEdges, Vec3 point, Vec3 normal, Vec3 movementDirection)
 	{
 		// Check: All of the edges are active, we have the correct normal already. No need to call this function!
 		JPH.Assert(activeEdges != 0b111);

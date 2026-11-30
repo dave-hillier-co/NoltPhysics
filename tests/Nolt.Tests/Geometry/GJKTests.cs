@@ -135,7 +135,7 @@ public class GJKTests
 					|| new Sphere(sphereA.GetCenter(), sphereA.GetRadius() + tolerance).Overlaps(boxB) == isIntersecting);
 	}
 
-	private static void TestRay<A, Context>(in A a, in Context context, Func<Context, Vec3Arg, Vec3Arg, float> compareFunc)
+	private static void TestRay<A, Context>(in A a, in Context context, Func<Context, Vec3, Vec3, float> compareFunc)
 		where A : ISupport, allows ref struct
 	{
 		UnitTestRandom random = new(12345);
@@ -171,7 +171,7 @@ public class GJKTests
 	public void TestGJKRaySphere()
 	{
 		Sphere sphere = new(new Vec3(0.1f, 0.2f, 0.3f), 1.1f);
-		TestRay<Sphere, Sphere>(sphere, sphere, (Sphere inSphere, Vec3Arg rayOrigin, Vec3Arg rayDirection) => RaySphere(rayOrigin, rayDirection, inSphere.GetCenter(), inSphere.GetRadius()));
+		TestRay<Sphere, Sphere>(sphere, sphere, (Sphere inSphere, Vec3 rayOrigin, Vec3 rayDirection) => RaySphere(rayOrigin, rayDirection, inSphere.GetCenter(), inSphere.GetRadius()));
 	}
 
 	[Fact]
@@ -180,14 +180,14 @@ public class GJKTests
 		SphereShape sphereShape = new(1.1f);
 		ConvexShape.SupportBuffer buffer = new();
 		ConvexShape.Support support = sphereShape.GetSupportFunction(ConvexShape.SupportMode.IncludeConvexRadius, ref buffer, Vec3.One());
-		TestRay<ConvexShape.Support, SphereShape>(support, sphereShape, (SphereShape sphere, Vec3Arg rayOrigin, Vec3Arg rayDirection) => RaySphere(rayOrigin, rayDirection, Vec3.Zero(), sphere.GetRadius()));
+		TestRay<ConvexShape.Support, SphereShape>(support, sphereShape, (SphereShape sphere, Vec3 rayOrigin, Vec3 rayDirection) => RaySphere(rayOrigin, rayDirection, Vec3.Zero(), sphere.GetRadius()));
 	}
 
 	[Fact]
 	public void TestGJKRayBox()
 	{
 		AABox box = new(new Vec3(-0.9f, -1.0f, -1.1f), new Vec3(0.8f, 0.9f, 1.0f));
-		TestRay<AABox, AABox>(box, box, (AABox inBox, Vec3Arg rayOrigin, Vec3Arg rayDirection) => {
+		TestRay<AABox, AABox>(box, box, (AABox inBox, Vec3 rayOrigin, Vec3 rayDirection) => {
 			float fraction = RayAABox(rayOrigin, new RayInvDirection(rayDirection), inBox.mMin, inBox.mMax);
 			return (fraction < 0.0f ? 0.0f : fraction);
 		});
@@ -199,7 +199,7 @@ public class GJKTests
 		BoxShape boxShape = new(new Vec3(0.9f, 1.0f, 1.1f), 0.0f);
 		ConvexShape.SupportBuffer buffer = new();
 		ConvexShape.Support support = boxShape.GetSupportFunction(ConvexShape.SupportMode.IncludeConvexRadius, ref buffer, Vec3.One());
-		TestRay<ConvexShape.Support, BoxShape>(support, boxShape, (BoxShape box, Vec3Arg rayOrigin, Vec3Arg rayDirection) => {
+		TestRay<ConvexShape.Support, BoxShape>(support, boxShape, (BoxShape box, Vec3 rayOrigin, Vec3 rayDirection) => {
 			float fraction = RayAABox(rayOrigin, new RayInvDirection(rayDirection), -box.GetHalfExtent(), box.GetHalfExtent());
 			return (fraction < 0.0f ? 0.0f : fraction);
 		});
@@ -211,7 +211,7 @@ public class GJKTests
 		CapsuleShape capsuleShape = new(1.1f, 0.6f);
 		ConvexShape.SupportBuffer buffer = new();
 		ConvexShape.Support support = capsuleShape.GetSupportFunction(ConvexShape.SupportMode.IncludeConvexRadius, ref buffer, Vec3.One());
-		TestRay<ConvexShape.Support, CapsuleShape>(support, capsuleShape, (CapsuleShape capsule, Vec3Arg rayOrigin, Vec3Arg rayDirection) => RayCapsule(rayOrigin, rayDirection, capsule.GetHalfHeightOfCylinder(), capsule.GetRadius()));
+		TestRay<ConvexShape.Support, CapsuleShape>(support, capsuleShape, (CapsuleShape capsule, Vec3 rayOrigin, Vec3 rayDirection) => RayCapsule(rayOrigin, rayDirection, capsule.GetHalfHeightOfCylinder(), capsule.GetRadius()));
 	}
 
 	[Fact]
@@ -220,13 +220,13 @@ public class GJKTests
 		CylinderShape cylinderShape = new(1.5f, 0.6f, 0.0f);
 		ConvexShape.SupportBuffer buffer = new();
 		ConvexShape.Support support = cylinderShape.GetSupportFunction(ConvexShape.SupportMode.IncludeConvexRadius, ref buffer, Vec3.One());
-		TestRay<ConvexShape.Support, CylinderShape>(support, cylinderShape, (CylinderShape cylinder, Vec3Arg rayOrigin, Vec3Arg rayDirection) => RayCylinder(rayOrigin, rayDirection, cylinder.GetHalfHeight(), cylinder.GetRadius()));
+		TestRay<ConvexShape.Support, CylinderShape>(support, cylinderShape, (CylinderShape cylinder, Vec3 rayOrigin, Vec3 rayDirection) => RayCylinder(rayOrigin, rayDirection, cylinder.GetHalfHeight(), cylinder.GetRadius()));
 	}
 
 	[Fact]
 	public void TestGJKRayTriangle()
 	{
 		TriangleConvexSupport triangle = new(new Vec3(0.1f, 0.9f, 0.3f), new Vec3(-0.9f, -0.5f, 0.2f), new Vec3(0.7f, -0.3f, -0.1f));
-		TestRay<TriangleConvexSupport, TriangleConvexSupport>(triangle, triangle, (TriangleConvexSupport inTriangle, Vec3Arg rayOrigin, Vec3Arg rayDirection) => RayTriangle(rayOrigin, rayDirection, inTriangle.mV1, inTriangle.mV2, inTriangle.mV3));
+		TestRay<TriangleConvexSupport, TriangleConvexSupport>(triangle, triangle, (TriangleConvexSupport inTriangle, Vec3 rayOrigin, Vec3 rayDirection) => RayTriangle(rayOrigin, rayDirection, inTriangle.mV1, inTriangle.mV2, inTriangle.mV3));
 	}
 }

@@ -52,19 +52,19 @@ public class MutexArray<MutexType> : IDisposable where MutexType : new()
 	/// <summary>
 	/// Convert an object index to a mutex index
 	/// </summary>
-	public uint32 GetMutexIndex(uint32 objectIndex) =>
+	public uint GetMutexIndex(uint objectIndex) =>
 		// Hash<uint32> hasher;
-		(uint32)(Hash(objectIndex) & (_numMutexes - 1));
+		(uint)(Hash(objectIndex) & (_numMutexes - 1));
 
 	/// <summary>
 	/// Get the mutex belonging to a certain object by index
 	/// </summary>
-	public ref MutexType GetMutexByObjectIndex(uint32 objectIndex) => ref _mutexStorage[GetMutexIndex(objectIndex)].mMutex;
+	public ref MutexType GetMutexByObjectIndex(uint objectIndex) => ref _mutexStorage[GetMutexIndex(objectIndex)].mMutex;
 
 	/// <summary>
 	/// Get a mutex by index in the array
 	/// </summary>
-	public ref MutexType GetMutexByIndex(uint32 mutexIndex) => ref _mutexStorage[mutexIndex].mMutex;
+	public ref MutexType GetMutexByIndex(uint mutexIndex) => ref _mutexStorage[mutexIndex].mMutex;
 
 	/// <summary>
 	/// Lock all mutexes

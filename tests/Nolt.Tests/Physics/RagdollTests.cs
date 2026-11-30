@@ -163,7 +163,7 @@ public class RagdollTests
 		RagdollSettings settings = CreateRagdollSettings(MotionType.Dynamic);
 		settings.mAdditionalConstraints.Add(new RagdollSettings.AdditionalConstraint(1, 3, new DistanceConstraintSettings()));
 
-		uint32 basePriority = 10;
+		uint basePriority = 10;
 		settings.CalculateConstraintPriorities(basePriority);
 
 		// Constraints closer to the root should have a higher priority
@@ -185,7 +185,7 @@ public class RagdollTests
 			{
 				// All parts should share the same filter and have their joint index as sub group ID
 				CHECK(inSettings.mParts[p].mCollisionGroup.GetGroupFilter() == filter);
-				CHECK(inSettings.mParts[p].mCollisionGroup.GetSubGroupID() == (uint32)p);
+				CHECK(inSettings.mParts[p].mCollisionGroup.GetSubGroupID() == (uint)p);
 			}
 			return filter;
 		};
@@ -342,7 +342,7 @@ public class RagdollTests
 		settings.mAdditionalConstraints.Add(new RagdollSettings.AdditionalConstraint(2, 3, new DistanceConstraintSettings()));
 		settings.CalculateConstraintIndexToBodyIdxPair();
 
-		uint64 userData = 0x1234567890abcdefUL;
+		ulong userData = 0x1234567890abcdefUL;
 		Ragdoll ragdoll = settings.CreateRagdoll(5, userData, system);
 		CHECK(ragdoll.GetRagdollSettings() == settings);
 		CHECK(ragdoll.GetBodyCount() == NumParts);

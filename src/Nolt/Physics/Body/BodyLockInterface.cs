@@ -30,15 +30,15 @@ public abstract class BodyLockInterface
 	/// <summary>
 	/// Get the mask needed to lock all bodies
 	/// </summary>
-	public uint64 GetAllBodiesMutexMask() => mBodyManager.GetAllBodiesMutexMask();
+	public ulong GetAllBodiesMutexMask() => mBodyManager.GetAllBodiesMutexMask();
 
 	// @name Batch locking functions
 	// @{
-	public abstract uint64 GetMutexMask(ReadOnlySpan<BodyID> bodies);
-	public abstract void LockRead(uint64 mutexMask);
-	public abstract void UnlockRead(uint64 mutexMask);
-	public abstract void LockWrite(uint64 mutexMask);
-	public abstract void UnlockWrite(uint64 mutexMask);
+	public abstract ulong GetMutexMask(ReadOnlySpan<BodyID> bodies);
+	public abstract void LockRead(ulong mutexMask);
+	public abstract void UnlockRead(ulong mutexMask);
+	public abstract void LockWrite(ulong mutexMask);
+	public abstract void UnlockWrite(ulong mutexMask);
 	// @}
 
 	/// <summary>
@@ -66,12 +66,12 @@ public sealed class BodyLockInterfaceNoLock : BodyLockInterface
 	public override void UnlockWrite(SharedMutex? mutex) { /* Nothing to do */ }
 
 	// @name Batch locking functions
-	public override uint64 GetMutexMask(ReadOnlySpan<BodyID> bodies) => 0;
+	public override ulong GetMutexMask(ReadOnlySpan<BodyID> bodies) => 0;
 
-	public override void LockRead(uint64 mutexMask) { /* Nothing to do */ }
-	public override void UnlockRead(uint64 mutexMask) { /* Nothing to do */ }
-	public override void LockWrite(uint64 mutexMask) { /* Nothing to do */ }
-	public override void UnlockWrite(uint64 mutexMask) { /* Nothing to do */ }
+	public override void LockRead(ulong mutexMask) { /* Nothing to do */ }
+	public override void UnlockRead(ulong mutexMask) { /* Nothing to do */ }
+	public override void LockWrite(ulong mutexMask) { /* Nothing to do */ }
+	public override void UnlockWrite(ulong mutexMask) { /* Nothing to do */ }
 }
 
 /// <summary>
@@ -124,13 +124,13 @@ public sealed class BodyLockInterfaceLocking : BodyLockInterface
 	}
 
 	// @name Batch locking functions
-	public override uint64 GetMutexMask(ReadOnlySpan<BodyID> bodies) => mBodyManager.GetMutexMask(bodies);
+	public override ulong GetMutexMask(ReadOnlySpan<BodyID> bodies) => mBodyManager.GetMutexMask(bodies);
 
-	public override void LockRead(uint64 mutexMask) => mBodyManager.LockRead(mutexMask);
+	public override void LockRead(ulong mutexMask) => mBodyManager.LockRead(mutexMask);
 
-	public override void UnlockRead(uint64 mutexMask) => mBodyManager.UnlockRead(mutexMask);
+	public override void UnlockRead(ulong mutexMask) => mBodyManager.UnlockRead(mutexMask);
 
-	public override void LockWrite(uint64 mutexMask) => mBodyManager.LockWrite(mutexMask);
+	public override void LockWrite(ulong mutexMask) => mBodyManager.LockWrite(mutexMask);
 
-	public override void UnlockWrite(uint64 mutexMask) => mBodyManager.UnlockWrite(mutexMask);
+	public override void UnlockWrite(ulong mutexMask) => mBodyManager.UnlockWrite(mutexMask);
 }

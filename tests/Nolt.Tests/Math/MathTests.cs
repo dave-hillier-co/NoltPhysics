@@ -46,7 +46,7 @@ public class MathTests
 
 		for (int i = 0; i < 31; ++i)
 		{
-			uint32 pow = (uint32)1 << i;
+			uint pow = (uint)1 << i;
 			if (pow > 2)
 				CHECK(GetNextPowerOf2(pow - 1) == pow);
 			CHECK(GetNextPowerOf2(pow) == pow);
@@ -76,7 +76,7 @@ public class MathTests
 	public void TestIsPowerOf2()
 	{
 		for (int i = 0; i < 63; ++i)
-			CHECK(IsPowerOf2((uint64)1 << 1));
+			CHECK(IsPowerOf2((ulong)1 << 1));
 		CHECK(!IsPowerOf2(-2));
 		CHECK(!IsPowerOf2(0));
 		CHECK(!IsPowerOf2(3));

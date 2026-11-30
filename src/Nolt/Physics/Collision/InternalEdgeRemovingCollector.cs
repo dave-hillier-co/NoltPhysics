@@ -237,7 +237,7 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 	/// <summary>
 	/// Version of CollisionDispatch::sCollideShapeVsShape that removes internal edges
 	/// </summary>
-	public static void CollideShapeVsShape(Shape shape1, Shape shape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, ref CollideShapeCollector collector, ShapeFilter shapeFilter = null)
+	public static void CollideShapeVsShape(Shape shape1, Shape shape2, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, ref CollideShapeCollector collector, ShapeFilter shapeFilter = null)
 	{
 		// The C++ default argument is a default constructed ShapeFilter
 		shapeFilter ??= new ShapeFilter();

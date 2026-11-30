@@ -43,7 +43,7 @@ public struct Double3 : IHashable
 	public double y;
 	public double z;
 
-	public readonly uint64 GetHash() => HashCombineArgs(x, y, z);
+	public readonly ulong GetHash() => HashCombineArgs(x, y, z);
 
 	public readonly override int GetHashCode() => (int)GetHash();
 }

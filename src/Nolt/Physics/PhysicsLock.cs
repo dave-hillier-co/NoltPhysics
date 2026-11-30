@@ -37,9 +37,9 @@ public struct PhysicsLock
 	/// </summary>
 	public static void CheckLock(PhysicsLockContext context, PhysicsLockTypes type)
 	{
-		ref uint32 mutexes = ref GetLockedMutexes(context);
-		JPH.Assert((uint32)type > mutexes, "A lock of same or higher priority was already taken, this can create a deadlock!");
-		mutexes |= (uint32)type;
+		ref uint mutexes = ref GetLockedMutexes(context);
+		JPH.Assert((uint)type > mutexes, "A lock of same or higher priority was already taken, this can create a deadlock!");
+		mutexes |= (uint)type;
 	}
 
 	/// <summary>
@@ -47,9 +47,9 @@ public struct PhysicsLock
 	/// </summary>
 	public static void CheckUnlock(PhysicsLockContext context, PhysicsLockTypes type)
 	{
-		ref uint32 mutexes = ref GetLockedMutexes(context);
-		JPH.Assert((mutexes & (uint32)type) != 0, "Mutex was not locked!");
-		mutexes &= ~(uint32)type;
+		ref uint mutexes = ref GetLockedMutexes(context);
+		JPH.Assert((mutexes & (uint)type) != 0, "Mutex was not locked!");
+		mutexes &= ~(uint)type;
 	}
 #endif // !JPH_ENABLE_ASSERTS
 
@@ -128,7 +128,7 @@ public struct PhysicsLock
 #if JPH_ENABLE_ASSERTS
 	private struct LockData
 	{
-		public uint32 mLockedMutexes;
+		public uint mLockedMutexes;
 		public PhysicsLockContext mContext;
 
 		public LockData()
@@ -154,7 +154,7 @@ public struct PhysicsLock
 	}
 
 	// Helper function to find the locked mutexes for a particular context
-	private static ref uint32 GetLockedMutexes(PhysicsLockContext context)
+	private static ref uint GetLockedMutexes(PhysicsLockContext context)
 	{
 		LockData[] sLocks = sGetLockedMutexes_sLocks;
 

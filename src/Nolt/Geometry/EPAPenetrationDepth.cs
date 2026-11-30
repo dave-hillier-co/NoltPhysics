@@ -92,7 +92,7 @@ public struct EPAPenetrationDepth
 		/// <summary>
 		/// Calculate and add new support point to the list of points
 		/// </summary>
-		public Vec3 Add<A, B>(ref A a, ref B b, Vec3Arg direction, out int index)
+		public Vec3 Add<A, B>(ref A a, ref B b, Vec3 direction, out int index)
 			where A : ISupport, allows ref struct
 			where B : ISupport, allows ref struct
 		{
@@ -567,7 +567,7 @@ public struct EPAPenetrationDepth
 	///
 	/// @return true if the a hit was found, in which case ioLambda, outPointA, outPointB and outSurfaceNormal are updated.
 	/// </summary>
-	public bool CastShape<A, B>(Mat44Arg start, Vec3Arg direction, float collisionTolerance, float penetrationTolerance, ref A a, ref B b, float convexRadiusA, float convexRadiusB, bool returnDeepestPoint, ref float lambda, ref Vec3 pointA, ref Vec3 pointB, ref Vec3 contactNormal)
+	public bool CastShape<A, B>(Mat44 start, Vec3 direction, float collisionTolerance, float penetrationTolerance, ref A a, ref B b, float convexRadiusA, float convexRadiusB, bool returnDeepestPoint, ref float lambda, ref Vec3 pointA, ref Vec3 pointB, ref Vec3 contactNormal)
 		where A : ISupport, allows ref struct
 		where B : ISupport, allows ref struct
 	{
@@ -614,7 +614,7 @@ public struct EPAPenetrationDepth
 	}
 
 	// Port: CastShape for a ConvexShape.Support vs a triangle, calling the GJK CastShape specialised for them (see GJKClosestPoint.CastShape for a triangle)
-	public bool CastShape(Mat44Arg start, Vec3Arg direction, float collisionTolerance, float penetrationTolerance, ConvexShape.Support a, ref TriangleConvexSupport b, float convexRadiusA, float convexRadiusB, bool returnDeepestPoint, ref float lambda, ref Vec3 pointA, ref Vec3 pointB, ref Vec3 contactNormal)
+	public bool CastShape(Mat44 start, Vec3 direction, float collisionTolerance, float penetrationTolerance, ConvexShape.Support a, ref TriangleConvexSupport b, float convexRadiusA, float convexRadiusB, bool returnDeepestPoint, ref float lambda, ref Vec3 pointA, ref Vec3 pointB, ref Vec3 contactNormal)
 	{
 #if JPH_ENABLE_ASSERTS
 		_gjkTolerance = collisionTolerance;

@@ -134,14 +134,14 @@ public sealed class PlaneShape : Shape
 	}
 
 	// See Shape::GetSurfaceNormal
-	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3Arg localSurfacePosition)
+	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3 localSurfacePosition)
 	{
 		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
 		return _plane.GetNormal();
 	}
 
 	// See Shape::GetSupportingFace
-	public override void GetSupportingFace(in SubShapeID subShapeID, Vec3Arg direction, Vec3Arg scale, Mat44Arg centerOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> outVertices)
+	public override void GetSupportingFace(in SubShapeID subShapeID, Vec3 direction, Vec3 scale, Mat44 centerOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> outVertices)
 	{
 		// Get the vertices of the plane
 		Span<Vec3> vertices = stackalloc Vec3[4];
@@ -163,7 +163,7 @@ public sealed class PlaneShape : Shape
 
 #if JPH_DEBUG_RENDERER
 	// See Shape::Draw
-	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale, ColorArg inColor, bool useMaterialColors, bool drawWireframe)
+	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3 scale, Color inColor, bool useMaterialColors, bool drawWireframe)
 	{
 		// Get the vertices of the plane
 		Span<Vec3> localVertices = stackalloc Vec3[4];
@@ -267,7 +267,7 @@ public sealed class PlaneShape : Shape
 	}
 
 	// See: Shape::CollidePoint
-	public override void CollidePoint(Vec3Arg point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null)
+	public override void CollidePoint(Vec3 point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null)
 	{
 		shapeFilter ??= new ShapeFilter();
 		// Test shape filter
@@ -280,7 +280,7 @@ public sealed class PlaneShape : Shape
 	}
 
 	// See: Shape::CollideSoftBodyVertices
-	public override void CollideSoftBodyVertices(Mat44Arg centerOfMassTransform, Vec3Arg scale, in CollideSoftBodyVertexIterator vertices, uint numVertices, int collidingShapeIndex)
+	public override void CollideSoftBodyVertices(Mat44 centerOfMassTransform, Vec3 scale, in CollideSoftBodyVertexIterator vertices, uint numVertices, int collidingShapeIndex)
 	{
 		// Convert plane to world space
 		Plane plane = _plane.Scaled(scale).GetTransformed(centerOfMassTransform);
@@ -296,7 +296,7 @@ public sealed class PlaneShape : Shape
 	}
 
 	// See Shape::GetTrianglesStart
-	public override void GetTrianglesStart(ref GetTrianglesContext ioContext, in AABox box, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale)
+	public override void GetTrianglesStart(ref GetTrianglesContext ioContext, in AABox box, Vec3 positionCOM, Quat rotation, Vec3 scale)
 	{
 		// static_assert(sizeof(PSGetTrianglesContext) <= sizeof(GetTrianglesContext), "GetTrianglesContext too small");
 		// JPH.Assert(IsAligned(&ioContext, alignof(PSGetTrianglesContext)));
@@ -355,7 +355,7 @@ public sealed class PlaneShape : Shape
 	}
 
 	// See Shape::GetSubmergedVolume
-	public override void GetSubmergedVolume(Mat44Arg centerOfMassTransform, Vec3Arg scale, in Plane surface, out float totalVolume, out float submergedVolume, out Vec3 centerOfBuoyancy
+	public override void GetSubmergedVolume(Mat44 centerOfMassTransform, Vec3 scale, in Plane surface, out float totalVolume, out float submergedVolume, out Vec3 centerOfBuoyancy
 #if JPH_DEBUG_RENDERER
 		, RVec3Arg baseOffset
 #endif
@@ -389,7 +389,7 @@ public sealed class PlaneShape : Shape
 	}
 
 	// See Shape::GetStats
-	public override Stats GetStats() => new Stats((size_t)Unsafe.SizeOf<PlaneShape>(), 0);
+	public override Stats GetStats() => new Stats((nuint)Unsafe.SizeOf<PlaneShape>(), 0);
 
 	// See Shape::GetVolume
 	public override float GetVolume() => 0;
@@ -484,7 +484,7 @@ public sealed class PlaneShape : Shape
 	}
 
 	// Helper functions called by CollisionDispatch
-	private static void CollideConvexVsPlane(Shape inShape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
+	private static void CollideConvexVsPlane(Shape inShape1, Shape inShape2, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		// Get the shapes
 		JPH.Assert(inShape1.GetType() == ShapeType.Convex);
@@ -533,7 +533,7 @@ public sealed class PlaneShape : Shape
 	}
 
 	// Helper functions called by CollisionDispatch
-	private static void CastConvexVsPlane(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape shape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
+	private static void CastConvexVsPlane(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape shape, Vec3 scale, ShapeFilter shapeFilter, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
 		// Get the shapes
 		JPH.Assert(shapeCast.mShape.GetType() == ShapeType.Convex);
@@ -628,7 +628,7 @@ public sealed class PlaneShape : Shape
 	private AABox _localBounds = new();
 
 	// Static helper functions private to this file
-	private static void PlaneGetOrthogonalBasis(Vec3Arg normal, out Vec3 perp1, out Vec3 perp2)
+	private static void PlaneGetOrthogonalBasis(Vec3 normal, out Vec3 perp1, out Vec3 perp2)
 	{
 		perp1 = normal.Cross(Vec3.AxisY()).NormalizedOr(Vec3.AxisX());
 		perp2 = perp1.Cross(normal).Normalized();
@@ -636,7 +636,7 @@ public sealed class PlaneShape : Shape
 	}
 
 	// This is a version of GetSupportingFace that returns a face that is large enough to cover the shape we're colliding with but not as large as the regular GetSupportedFace to avoid numerical precision issues
-	private static void sGetSupportingFace(ConvexShape shape, Vec3Arg shapeCOM, in Plane plane, Mat44Arg planeToWorld, ref StaticArray<Vec3, Storage_32<Vec3>> planeFace)
+	private static void sGetSupportingFace(ConvexShape shape, Vec3 shapeCOM, in Plane plane, Mat44 planeToWorld, ref StaticArray<Vec3, Storage_32<Vec3>> planeFace)
 	{
 		// Project COM of shape onto plane
 		Plane worldPlane = plane.GetTransformed(planeToWorld);

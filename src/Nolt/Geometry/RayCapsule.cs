@@ -16,7 +16,7 @@ public static partial class JPH
 	/// @param inCapsuleRadius Radius of the top/bottom sphere
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static float RayCapsule(Vec3Arg rayOrigin, Vec3Arg rayDirection, float capsuleHalfHeight, float capsuleRadius)
+	public static float RayCapsule(Vec3 rayOrigin, Vec3 rayDirection, float capsuleHalfHeight, float capsuleRadius)
 	{
 		// Test infinite cylinder
 		float cylinder = RayCylinder(rayOrigin, rayDirection, capsuleRadius);

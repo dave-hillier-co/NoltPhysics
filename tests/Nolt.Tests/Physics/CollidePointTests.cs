@@ -56,7 +56,7 @@ public class CollidePointTests
 		new( 1.0f,  1.0f,  1.0f)
 	};
 
-	private static void TestHit(Shape shape, Vec3Arg position)
+	private static void TestHit(Shape shape, Vec3 position)
 	{
 		AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new();
 		shape.CollidePoint(position - shape.GetCenterOfMass(), new SubShapeIDCreator(), collector);
@@ -71,7 +71,7 @@ public class CollidePointTests
 		CHECK(collector.mHits[0].mBodyID == bodyID);
 	}
 
-	private static void TestMiss(Shape shape, Vec3Arg position)
+	private static void TestMiss(Shape shape, Vec3 position)
 	{
 		AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new();
 		shape.CollidePoint(position - shape.GetCenterOfMass(), new SubShapeIDCreator(), collector);

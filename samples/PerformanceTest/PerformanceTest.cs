@@ -379,15 +379,15 @@ public static class Program
 
 							// Write to file
 							string data = recorder.GetData();
-							uint32 size = (uint32)data.Length;
-							recordStateFile.Write(MemoryMarshal.AsBytes(new Span<uint32>(ref size)));
+							uint size = (uint)data.Length;
+							recordStateFile.Write(MemoryMarshal.AsBytes(new Span<uint>(ref size)));
 							recordStateFile.Write(System.Text.Encoding.Latin1.GetBytes(data));
 						}
 						else if (validateState)
 						{
 							// Read state
-							uint32 size = 0;
-							validateStateFile.ReadExactly(MemoryMarshal.AsBytes(new Span<uint32>(ref size)));
+							uint size = 0;
+							validateStateFile.ReadExactly(MemoryMarshal.AsBytes(new Span<uint>(ref size)));
 							string data;
 							// data.resize(size);
 							byte[] dataBytes = new byte[size];
@@ -406,7 +406,7 @@ public static class Program
 					}
 
 					// Calculate hash of all positions and rotations of the bodies
-					uint64 hash = HashBytes(ReadOnlySpan<byte>.Empty); // Ensure we start with the proper seed
+					ulong hash = HashBytes(ReadOnlySpan<byte>.Empty); // Ensure we start with the proper seed
 					BodyInterface bi = physicsSystem.GetBodyInterfaceNoLock();
 					// C#: renamed, body_ids is already declared in a nested scope above
 					BodyIDVector bodyIds2 = new();

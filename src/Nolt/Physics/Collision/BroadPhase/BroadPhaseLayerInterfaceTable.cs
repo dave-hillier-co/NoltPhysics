@@ -19,7 +19,7 @@ public class BroadPhaseLayerInterfaceTable : BroadPhaseLayerInterface
 
 	public void MapObjectToBroadPhaseLayer(ObjectLayer objectLayer, BroadPhaseLayer broadPhaseLayer)
 	{
-		JPH.Assert((uint8)broadPhaseLayer < _numBroadPhaseLayers);
+		JPH.Assert((byte)broadPhaseLayer < _numBroadPhaseLayers);
 		_objectToBroadPhase[objectLayer] = broadPhaseLayer;
 	}
 

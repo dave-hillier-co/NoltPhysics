@@ -179,18 +179,18 @@ public static partial class PortRTTI
 	public static object? CreateObject(Type rtti) => FindDeclared(rtti)?.CreateObject();
 
 	/// RTTI::GetHash: the FNV-1a 64 bit hash of the class name, folded to 32 bits. Written to binary state, so bit-identical to the source.
-	public static uint32 GetHash(string name)
+	public static uint GetHash(string name)
 	{
 		// Perform diffusion step to get from 64 to 32 bits (see https://en.wikipedia.org/wiki/Fowler%E2%80%93Noll%E2%80%93Vo_hash_function)
-		uint64 hash = HashString(name);
-		return (uint32)(hash ^ (hash >> 32));
+		ulong hash = HashString(name);
+		return (uint)(hash ^ (hash >> 32));
 	}
 
 	/// RTTI::GetHash: the C# type name equals the Jolt class name
 	/// The class name as the source's RTTI gives it: a nested type is Outer::Inner
 	public static string GetName(Type type) => type.IsNested && !type.IsGenericParameter ? GetName(type.DeclaringType!) + "::" + type.Name : type.Name;
 
-	public static uint32 GetHash(Type type) => GetHash(GetName(type));
+	public static uint GetHash(Type type) => GetHash(GetName(type));
 
 	/// RTTI::GetBaseClassCount: 1 when the type derives from another model class, otherwise 0 (C# has single inheritance).
 	/// A base class of the runtime library (object, ValueType, Enum, or List<T> for RagdollSettings::PartVector) has no RTTI in the source.

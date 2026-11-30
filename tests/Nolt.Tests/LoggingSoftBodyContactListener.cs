@@ -59,14 +59,14 @@ public class LoggingSoftBodyContactListener : SoftBodyContactListener
 
 	public void Clear() => _log.Clear();
 
-	public size_t GetEntryCount() => (size_t)_log.Count;
+	public nuint GetEntryCount() => (nuint)_log.Count;
 
-	public ref readonly LogEntry GetEntry(size_t idx) => ref CollectionsMarshal.AsSpan(_log)[(int)idx];
+	public ref readonly LogEntry GetEntry(nuint idx) => ref CollectionsMarshal.AsSpan(_log)[(int)idx];
 
 	// Find the first event of a given type involving the specified soft body and other body
 	public int Find(EType type, in BodyID softBodyID, in BodyID otherBodyID)
 	{
-		for (size_t i = 0; i < (size_t)_log.Count; ++i)
+		for (nuint i = 0; i < (nuint)_log.Count; ++i)
 		{
 			ref readonly LogEntry e = ref CollectionsMarshal.AsSpan(_log)[(int)i];
 			if (e.mType == type && e.mSoftBodyID == softBodyID && e.mOtherBodyID == otherBodyID)

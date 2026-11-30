@@ -97,7 +97,7 @@ public class ConstraintSettings : SerializableObject
 	/// Note that if you want a deterministic simulation and you cannot guarantee the order in which constraints are added/removed, you can make the priority for all constraints unique to get a deterministic ordering.
 	/// </summary>
 	[Serialize(2)]
-	public uint32 mConstraintPriority = 0;
+	public uint mConstraintPriority = 0;
 
 	/// <summary>
 	/// Used only when the constraint is active. Override for the number of solver velocity iterations to run, 0 means use the default in PhysicsSettings::mNumVelocitySteps. The number of iterations to use is the max of all contacts and constraints in the island.
@@ -121,7 +121,7 @@ public class ConstraintSettings : SerializableObject
 	/// User data value (can be used by application)
 	/// </summary>
 	[Serialize(5)]
-	public uint64 mUserData = 0;
+	public ulong mUserData = 0;
 
 	/// <summary>
 	/// Don't allow (copy) constructing this base class, but allow derived classes to (copy) construct themselves
@@ -163,8 +163,8 @@ public abstract class Constraint
 		_drawConstraintSize = settings.mDrawConstraintSize;
 #endif // JPH_DEBUG_RENDERER
 		_constraintPriority = settings.mConstraintPriority;
-		_numVelocityStepsOverride = (uint8)settings.mNumVelocityStepsOverride;
-		_numPositionStepsOverride = (uint8)settings.mNumPositionStepsOverride;
+		_numVelocityStepsOverride = (byte)settings.mNumVelocityStepsOverride;
+		_numPositionStepsOverride = (byte)settings.mNumPositionStepsOverride;
 		_enabled = settings.mEnabled;
 		_userData = settings.mUserData;
 
@@ -188,9 +188,9 @@ public abstract class Constraint
 	/// Priority of the constraint when solving. Higher numbers have are more likely to be solved correctly.
 	/// Note that if you want a deterministic simulation and you cannot guarantee the order in which constraints are added/removed, you can make the priority for all constraints unique to get a deterministic ordering.
 	/// </summary>
-	public uint32 GetConstraintPriority() => _constraintPriority;
+	public uint GetConstraintPriority() => _constraintPriority;
 
-	public void SetConstraintPriority(uint32 priority) => _constraintPriority = priority;
+	public void SetConstraintPriority(uint priority) => _constraintPriority = priority;
 
 	/// <summary>
 	/// Used only when the constraint is active. Override for the number of solver velocity iterations to run, 0 means use the default in PhysicsSettings::mNumVelocitySteps. The number of iterations to use is the max of all contacts and constraints in the island.
@@ -198,7 +198,7 @@ public abstract class Constraint
 	public void SetNumVelocityStepsOverride(uint n)
 	{
 		JPH.Assert(n < 256);
-		_numVelocityStepsOverride = (uint8)n;
+		_numVelocityStepsOverride = (byte)n;
 	}
 
 	public uint GetNumVelocityStepsOverride() => _numVelocityStepsOverride;
@@ -209,7 +209,7 @@ public abstract class Constraint
 	public void SetNumPositionStepsOverride(uint n)
 	{
 		JPH.Assert(n < 256);
-		_numPositionStepsOverride = (uint8)n;
+		_numPositionStepsOverride = (byte)n;
 	}
 
 	public uint GetNumPositionStepsOverride() => _numPositionStepsOverride;
@@ -230,9 +230,9 @@ public abstract class Constraint
 	/// <summary>
 	/// Access to the user data, can be used for anything by the application
 	/// </summary>
-	public uint64 GetUserData() => _userData;
+	public ulong GetUserData() => _userData;
 
-	public void SetUserData(uint64 userData) => _userData = userData;
+	public void SetUserData(ulong userData) => _userData = userData;
 
 	/// <summary>
 	/// Notify the constraint that the shape of a body has changed and that its center of mass has moved by inDeltaCOM.
@@ -240,7 +240,7 @@ public abstract class Constraint
 	/// @param inBodyID ID of the body that has changed
 	/// @param inDeltaCOM The delta of the center of mass of the body (shape-&gt;GetCenterOfMass() - shape_before_change-&gt;GetCenterOfMass())
 	/// </summary>
-	public abstract void NotifyShapeChanged(in BodyID bodyID, Vec3Arg deltaCOM);
+	public abstract void NotifyShapeChanged(in BodyID bodyID, Vec3 deltaCOM);
 
 	/// <summary>
 	/// Notify the system that the configuration of the bodies and/or constraint has changed enough so that the warm start impulses should not be applied the next frame.
@@ -273,7 +273,7 @@ public abstract class Constraint
 	/// <summary>
 	/// Link bodies that are connected by this constraint in the island builder
 	/// </summary>
-	public abstract void BuildIslands(uint32 constraintIndex, ref IslandBuilder builder, BodyManager bodyManager);
+	public abstract void BuildIslands(uint constraintIndex, ref IslandBuilder builder, BodyManager bodyManager);
 
 	/// <summary>
 	/// Link bodies that are connected by this constraint in the same split. Returns the split index.
@@ -342,27 +342,27 @@ public abstract class Constraint
 	/// <summary>
 	/// Index that indicates this constraint is not in the constraint manager
 	/// </summary>
-	internal const uint32 InvalidConstraintIndex = 0xffffffff;
+	internal const uint InvalidConstraintIndex = 0xffffffff;
 
 	/// <summary>
 	/// Index in the mConstraints list of the ConstraintManager for easy finding
 	/// </summary>
-	internal uint32 _constraintIndex = InvalidConstraintIndex;
+	internal uint _constraintIndex = InvalidConstraintIndex;
 
 	/// <summary>
 	/// Priority of the constraint when solving. Higher numbers have are more likely to be solved correctly.
 	/// </summary>
-	internal uint32 _constraintPriority = 0;
+	internal uint _constraintPriority = 0;
 
 	/// <summary>
 	/// Used only when the constraint is active. Override for the number of solver velocity iterations to run, 0 means use the default in PhysicsSettings::mNumVelocitySteps. The number of iterations to use is the max of all contacts and constraints in the island.
 	/// </summary>
-	internal uint8 _numVelocityStepsOverride = 0;
+	internal byte _numVelocityStepsOverride = 0;
 
 	/// <summary>
 	/// Used only when the constraint is active. Override for the number of solver position iterations to run, 0 means use the default in PhysicsSettings::mNumPositionSteps. The number of iterations to use is the max of all contacts and constraints in the island.
 	/// </summary>
-	internal uint8 _numPositionStepsOverride = 0;
+	internal byte _numPositionStepsOverride = 0;
 
 	/// <summary>
 	/// If this constraint is currently enabled
@@ -372,5 +372,5 @@ public abstract class Constraint
 	/// <summary>
 	/// User data value (can be used by application)
 	/// </summary>
-	internal uint64 _userData;
+	internal ulong _userData;
 }

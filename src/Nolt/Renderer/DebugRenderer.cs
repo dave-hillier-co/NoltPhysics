@@ -66,12 +66,12 @@ public abstract class DebugRenderer : IDisposable
 	/// <summary>
 	/// Draw line
 	/// </summary>
-	public abstract void DrawLine(RVec3Arg from, RVec3Arg to, ColorArg color);
+	public abstract void DrawLine(RVec3Arg from, RVec3Arg to, Color color);
 
 	/// <summary>
 	/// Draw wireframe box
 	/// </summary>
-	public void DrawWireBox(in AABox box, ColorArg color)
+	public void DrawWireBox(in AABox box, Color color)
 	{
 		// 8 vertices
 		RVec3 v1 = new RVec3((Real)box.mMin.GetX(), (Real)box.mMin.GetY(), (Real)box.mMin.GetZ());
@@ -98,7 +98,7 @@ public abstract class DebugRenderer : IDisposable
 		DrawLine(v7, v8, color);
 	}
 
-	public void DrawWireBox(in OrientedBox box, ColorArg color)
+	public void DrawWireBox(in OrientedBox box, Color color)
 	{
 		// 8 vertices
 		RVec3 v1 = box.mOrientation * new Vec3(-box.mHalfExtents.GetX(), -box.mHalfExtents.GetY(), -box.mHalfExtents.GetZ());
@@ -125,7 +125,7 @@ public abstract class DebugRenderer : IDisposable
 		DrawLine(v7, v8, color);
 	}
 
-	public void DrawWireBox(RMat44Arg matrix, in AABox box, ColorArg color)
+	public void DrawWireBox(RMat44Arg matrix, in AABox box, Color color)
 	{
 		// 8 vertices
 		RVec3 v1 = matrix * new Vec3(box.mMin.GetX(), box.mMin.GetY(), box.mMin.GetZ());
@@ -155,7 +155,7 @@ public abstract class DebugRenderer : IDisposable
 	/// <summary>
 	/// Draw a marker on a position
 	/// </summary>
-	public void DrawMarker(RVec3Arg position, ColorArg color, float size)
+	public void DrawMarker(RVec3Arg position, Color color, float size)
 	{
 		Vec3 dx = new Vec3(size, 0, 0);
 		Vec3 dy = new Vec3(0, size, 0);
@@ -168,7 +168,7 @@ public abstract class DebugRenderer : IDisposable
 	/// <summary>
 	/// Draw an arrow
 	/// </summary>
-	public void DrawArrow(RVec3Arg from, RVec3Arg to, ColorArg color, float size)
+	public void DrawArrow(RVec3Arg from, RVec3Arg to, Color color, float size)
 	{
 		// Draw base line
 		DrawLine(from, to, color);
@@ -201,7 +201,7 @@ public abstract class DebugRenderer : IDisposable
 	/// <summary>
 	/// Draw a plane through inPoint with normal inNormal
 	/// </summary>
-	public void DrawPlane(RVec3Arg point, Vec3Arg normal, ColorArg color, float size)
+	public void DrawPlane(RVec3Arg point, Vec3 normal, Color color, float size)
 	{
 		// Create orthogonal basis
 		Vec3 perp1 = normal.Cross(Vec3.AxisY()).NormalizedOr(Vec3.AxisX());
@@ -231,7 +231,7 @@ public abstract class DebugRenderer : IDisposable
 	/// <summary>
 	/// Draw wireframe triangle
 	/// </summary>
-	public void DrawWireTriangle(RVec3Arg v1, RVec3Arg v2, RVec3Arg v3, ColorArg color)
+	public void DrawWireTriangle(RVec3Arg v1, RVec3Arg v2, RVec3Arg v3, Color color)
 	{
 		DrawLine(v1, v2, color);
 		DrawLine(v2, v3, color);
@@ -241,7 +241,7 @@ public abstract class DebugRenderer : IDisposable
 	/// <summary>
 	/// Draw a wireframe polygon
 	/// </summary>
-	public void DrawWirePolygon<VERTEX_ARRAY>(RMat44Arg transform, ref VERTEX_ARRAY vertices, ColorArg color, float arrowSize = 0.0f) where VERTEX_ARRAY : IList<Vec3>, allows ref struct
+	public void DrawWirePolygon<VERTEX_ARRAY>(RMat44Arg transform, ref VERTEX_ARRAY vertices, Color color, float arrowSize = 0.0f) where VERTEX_ARRAY : IList<Vec3>, allows ref struct
 	{
 		for (int i = 0; i < vertices.Count; ++i)
 			DrawArrow(transform * vertices[i], transform * vertices[(i + 1) % vertices.Count], color, arrowSize);
@@ -250,14 +250,14 @@ public abstract class DebugRenderer : IDisposable
 	/// <summary>
 	/// Draw wireframe sphere
 	/// </summary>
-	public void DrawWireSphere(RVec3Arg center, float radius, ColorArg color, int level = 3)
+	public void DrawWireSphere(RVec3Arg center, float radius, Color color, int level = 3)
 	{
 		RMat44 matrix = RMat44.Translation(center) * Mat44.Scale(radius);
 
 		DrawWireUnitSphere(matrix, color, level);
 	}
 
-	public void DrawWireUnitSphere(RMat44Arg matrix, ColorArg color, int level = 3)
+	public void DrawWireUnitSphere(RMat44Arg matrix, Color color, int level = 3)
 	{
 		DrawWireUnitSphereRecursive(matrix, color, Vec3.AxisX(), Vec3.AxisY(), Vec3.AxisZ(), level);
 		DrawWireUnitSphereRecursive(matrix, color, -Vec3.AxisX(), Vec3.AxisY(), Vec3.AxisZ(), level);
@@ -302,19 +302,19 @@ public abstract class DebugRenderer : IDisposable
 	/// <summary>
 	/// Draw a single back face culled triangle
 	/// </summary>
-	public abstract void DrawTriangle(RVec3Arg v1, RVec3Arg v2, RVec3Arg v3, ColorArg color, CastShadow castShadow = CastShadow.Off);
+	public abstract void DrawTriangle(RVec3Arg v1, RVec3Arg v2, RVec3Arg v3, Color color, CastShadow castShadow = CastShadow.Off);
 
 	/// <summary>
 	/// Draw a box
 	/// </summary>
-	public void DrawBox(in AABox box, ColorArg color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
+	public void DrawBox(in AABox box, Color color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
 	{
 		RMat44 m = RMat44.Scale(Vec3.Max(box.GetExtent(), Vec3.Replicate(1.0e-6f))); // Prevent div by zero when one of the edges has length 0
 		m.SetTranslation((RVec3)box.GetCenter());
 		DrawGeometry(m, color, _box, CullMode.CullBackFace, castShadow, drawMode);
 	}
 
-	public void DrawBox(RMat44Arg matrix, in AABox box, ColorArg color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
+	public void DrawBox(RMat44Arg matrix, in AABox box, Color color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
 	{
 		Mat44 m = Mat44.Scale(Vec3.Max(box.GetExtent(), Vec3.Replicate(1.0e-6f))); // Prevent div by zero when one of the edges has length 0
 		m.SetTranslation(box.GetCenter());
@@ -324,14 +324,14 @@ public abstract class DebugRenderer : IDisposable
 	/// <summary>
 	/// Draw a sphere
 	/// </summary>
-	public void DrawSphere(RVec3Arg center, float radius, ColorArg color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
+	public void DrawSphere(RVec3Arg center, float radius, Color color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
 	{
 		RMat44 matrix = RMat44.Translation(center) * Mat44.Scale(radius);
 
 		DrawUnitSphere(matrix, color, castShadow, drawMode);
 	}
 
-	public void DrawUnitSphere(RMat44Arg matrix, ColorArg color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
+	public void DrawUnitSphere(RMat44Arg matrix, Color color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
 	{
 		DrawGeometry(matrix, color, _sphere, CullMode.CullBackFace, castShadow, drawMode);
 	}
@@ -340,7 +340,7 @@ public abstract class DebugRenderer : IDisposable
 	/// Draw a capsule with one half sphere at (0, -inHalfHeightOfCylinder, 0) and the other half sphere at (0, inHalfHeightOfCylinder, 0) and radius inRadius.
 	/// The capsule will be transformed by inMatrix.
 	/// </summary>
-	public void DrawCapsule(RMat44Arg matrix, float halfHeightOfCylinder, float radius, ColorArg color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
+	public void DrawCapsule(RMat44Arg matrix, float halfHeightOfCylinder, float radius, Color color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
 	{
 		Mat44 scaleMatrix = Mat44.Scale(radius);
 
@@ -366,7 +366,7 @@ public abstract class DebugRenderer : IDisposable
 	/// Draw a cylinder with top (0, inHalfHeight, 0) and bottom (0, -inHalfHeight, 0) and radius inRadius.
 	/// The cylinder will be transformed by inMatrix
 	/// </summary>
-	public void DrawCylinder(RMat44Arg matrix, float halfHeight, float radius, ColorArg color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
+	public void DrawCylinder(RMat44Arg matrix, float halfHeight, float radius, Color color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
 	{
 		Mat44 localTransform = new Mat44(new Vec4(radius, 0, 0, 0), new Vec4(0, halfHeight, 0, 0), new Vec4(0, 0, radius, 0), new Vec4(0, 0, 0, 1));
 		RMat44 transform = matrix * localTransform;
@@ -385,7 +385,7 @@ public abstract class DebugRenderer : IDisposable
 	/// @param inCastShadow determines if this geometry should cast a shadow or not.
 	/// @param inDrawMode determines if we draw the geometry solid or in wireframe.
 	/// </summary>
-	public void DrawOpenCone(RVec3Arg top, Vec3Arg inAxis, Vec3Arg perpendicular, float halfAngle, float length, ColorArg color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
+	public void DrawOpenCone(RVec3Arg top, Vec3 inAxis, Vec3 perpendicular, float halfAngle, float length, Color color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
 	{
 		JPH.Assert(inAxis.IsNormalized(1.0e-4f));
 		JPH.Assert(perpendicular.IsNormalized(1.0e-4f));
@@ -412,7 +412,7 @@ public abstract class DebugRenderer : IDisposable
 	/// @param inCastShadow determines if this geometry should cast a shadow or not.
 	/// @param inDrawMode determines if we draw the geometry solid or in wireframe.
 	/// </summary>
-	public void DrawSwingConeLimits(RMat44Arg matrix, float swingYHalfAngle, float swingZHalfAngle, float edgeLength, ColorArg color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
+	public void DrawSwingConeLimits(RMat44Arg matrix, float swingYHalfAngle, float swingZHalfAngle, float edgeLength, Color color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
 	{
 		// Assert sane input
 		JPH.Assert(swingYHalfAngle >= 0.0f && swingYHalfAngle <= JPH_PI);
@@ -506,7 +506,7 @@ public abstract class DebugRenderer : IDisposable
 	/// @param inCastShadow determines if this geometry should cast a shadow or not.
 	/// @param inDrawMode determines if we draw the geometry solid or in wireframe.
 	/// </summary>
-	public void DrawSwingPyramidLimits(RMat44Arg matrix, float minSwingYAngle, float maxSwingYAngle, float minSwingZAngle, float maxSwingZAngle, float edgeLength, ColorArg color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
+	public void DrawSwingPyramidLimits(RMat44Arg matrix, float minSwingYAngle, float maxSwingYAngle, float minSwingZAngle, float maxSwingZAngle, float edgeLength, Color color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
 	{
 		// Assert sane input
 		JPH.Assert(minSwingYAngle <= maxSwingYAngle && minSwingZAngle <= maxSwingZAngle);
@@ -567,7 +567,7 @@ public abstract class DebugRenderer : IDisposable
 	/// @param inCastShadow determines if this geometry should cast a shadow or not.
 	/// @param inDrawMode determines if we draw the geometry solid or in wireframe.
 	/// </summary>
-	public void DrawPie(RVec3Arg inCenter, float radius, Vec3Arg inNormal, Vec3Arg axis, float minAngle, float maxAngle, ColorArg color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
+	public void DrawPie(RVec3Arg inCenter, float radius, Vec3 inNormal, Vec3 axis, float minAngle, float maxAngle, Color color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
 	{
 		if (minAngle >= maxAngle)
 			return;
@@ -613,16 +613,16 @@ public abstract class DebugRenderer : IDisposable
 
 			// Allocate space for indices
 			int numIndices = numParts * 3;
-			Span<uint32> indicesStart = stackalloc uint32[numIndices];
-			Span<uint32> indices = indicesStart;
+			Span<uint> indicesStart = stackalloc uint[numIndices];
+			Span<uint> indices = indicesStart;
 
 			for (int i = 0; i < numParts; ++i)
 			{
 				indices[0] = 0;
 				indices = indices.Slice(1);
-				indices[0] = (uint32)(i + 1);
+				indices[0] = (uint)(i + 1);
 				indices = indices.Slice(1);
-				indices[0] = (uint32)(i + 2);
+				indices[0] = (uint)(i + 2);
 				indices = indices.Slice(1);
 			}
 
@@ -647,7 +647,7 @@ public abstract class DebugRenderer : IDisposable
 	/// @param inCastShadow determines if this geometry should cast a shadow or not.
 	/// @param inDrawMode determines if we draw the geometry solid or in wireframe.
 	/// </summary>
-	public void DrawTaperedCylinder(RMat44Arg matrix, float top, float bottom, float topRadius, float bottomRadius, ColorArg color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
+	public void DrawTaperedCylinder(RMat44Arg matrix, float top, float bottom, float topRadius, float bottomRadius, Color color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
 	{
 		TaperedCylinder taperedCylinder = new TaperedCylinder { mTop = top, mBottom = bottom, mTopRadius = topRadius, mBottomRadius = bottomRadius };
 
@@ -697,7 +697,7 @@ public abstract class DebugRenderer : IDisposable
 	/// </summary>
 	public struct Triangle
 	{
-		public Triangle(Vec3Arg v1, Vec3Arg v2, Vec3Arg v3, ColorArg color)
+		public Triangle(Vec3 v1, Vec3 v2, Vec3 v3, Color color)
 		{
 			// Set position
 			v1.StoreFloat3(out mV[0].mPosition);
@@ -720,7 +720,7 @@ public abstract class DebugRenderer : IDisposable
 			mV[0].mUV = mV[1].mUV = mV[2].mUV = new Float2(0, 0);
 		}
 
-		public Triangle(Vec3Arg v1, Vec3Arg v2, Vec3Arg v3, ColorArg color, Vec3Arg uvOrigin, Vec3Arg uvDirection)
+		public Triangle(Vec3 v1, Vec3 v2, Vec3 v3, Color color, Vec3 uvOrigin, Vec3 uvDirection)
 		{
 			// Set position
 			v1.StoreFloat3(out mV[0].mPosition);
@@ -792,7 +792,7 @@ public abstract class DebugRenderer : IDisposable
 		/// @param inLODScaleSq is the squared scale of the model matrix, it is multiplied with the LOD distances in inGeometry to calculate the real LOD distance (so a number &gt; 1 will force a higher LOD).
 		/// @return The selected LOD.
 		/// </summary>
-		public ref readonly LOD GetLOD(Vec3Arg cameraPosition, in AABox worldSpaceBounds, float lodScaleSq)
+		public ref readonly LOD GetLOD(Vec3 cameraPosition, in AABox worldSpaceBounds, float lodScaleSq)
 		{
 			float distSq = worldSpaceBounds.GetSqDistanceTo(cameraPosition);
 			foreach (ref readonly LOD lod in CollectionsMarshal.AsSpan(mLODs))
@@ -838,9 +838,9 @@ public abstract class DebugRenderer : IDisposable
 	/// Create a batch of triangles that can be drawn efficiently
 	/// </summary>
 	public abstract RefTargetVirtual CreateTriangleBatch(ReadOnlySpan<Triangle> triangles);
-	public abstract RefTargetVirtual CreateTriangleBatch(ReadOnlySpan<Vertex> vertices, ReadOnlySpan<uint32> indices);
+	public abstract RefTargetVirtual CreateTriangleBatch(ReadOnlySpan<Vertex> vertices, ReadOnlySpan<uint> indices);
 	public RefTargetVirtual CreateTriangleBatch(List<Triangle> triangles) { return CreateTriangleBatch(CollectionsMarshal.AsSpan(triangles)); }
-	public RefTargetVirtual CreateTriangleBatch(List<Vertex> vertices, List<uint32> indices) { return CreateTriangleBatch(CollectionsMarshal.AsSpan(vertices), CollectionsMarshal.AsSpan(indices)); }
+	public RefTargetVirtual CreateTriangleBatch(List<Vertex> vertices, List<uint> indices) { return CreateTriangleBatch(CollectionsMarshal.AsSpan(vertices), CollectionsMarshal.AsSpan(indices)); }
 	public RefTargetVirtual CreateTriangleBatch(ReadOnlySpan<Float3> inVertices, ReadOnlySpan<IndexedTriangleNoMaterial> triangles)
 	{
 		List<Vertex> vertices = new List<Vertex>();
@@ -872,19 +872,19 @@ public abstract class DebugRenderer : IDisposable
 		}
 
 		// Renormalize vertex normals
-		for (size_t i = 0; i < (size_t)vertices.Count; ++i)
+		for (nuint i = 0; i < (nuint)vertices.Count; ++i)
 			Vec3.LoadFloat3Unsafe(vertices[(int)i].mNormal).Normalized().StoreFloat3(out CollectionsMarshal.AsSpan(vertices)[(int)i].mNormal);
 
-		return CreateTriangleBatch(CollectionsMarshal.AsSpan(vertices), MemoryMarshal.Cast<IndexedTriangleNoMaterial, uint32>(triangles));
+		return CreateTriangleBatch(CollectionsMarshal.AsSpan(vertices), MemoryMarshal.Cast<IndexedTriangleNoMaterial, uint>(triangles));
 	}
 	public RefTargetVirtual CreateTriangleBatch(VertexList vertices, IndexedTriangleNoMaterialList triangles) { return CreateTriangleBatch(CollectionsMarshal.AsSpan(vertices), CollectionsMarshal.AsSpan(triangles)); }
 
 	// Create a primitive for a convex shape using its support function
 	// using SupportFunction = function<Vec3 (Vec3Arg inDirection)>;
-	public RefTargetVirtual CreateTriangleBatchForConvex(Func<Vec3Arg, Vec3> getSupport, int level, ref AABox bounds /* = nullptr */)
+	public RefTargetVirtual CreateTriangleBatchForConvex(Func<Vec3, Vec3> getSupport, int level, ref AABox bounds /* = nullptr */)
 	{
 		List<Vertex> vertices = new List<Vertex>();
-		List<uint32> indices = new List<uint32>();
+		List<uint> indices = new List<uint>();
 		Create8thSphere(ref indices, ref vertices, Vec3.AxisX(), Vec3.AxisY(), Vec3.AxisZ(), new Float2(0.25f, 0.25f), getSupport, level);
 		Create8thSphere(ref indices, ref vertices, Vec3.AxisY(), -Vec3.AxisX(), Vec3.AxisZ(), new Float2(0.25f, 0.75f), getSupport, level);
 		Create8thSphere(ref indices, ref vertices, -Vec3.AxisY(), Vec3.AxisX(), Vec3.AxisZ(), new Float2(0.25f, 0.75f), getSupport, level);
@@ -900,7 +900,7 @@ public abstract class DebugRenderer : IDisposable
 		return CreateTriangleBatch(vertices, indices);
 	}
 
-	public Geometry CreateTriangleGeometryForConvex(Func<Vec3Arg, Vec3> getSupport)
+	public Geometry CreateTriangleGeometryForConvex(Func<Vec3, Vec3> getSupport)
 	{
 		Geometry geometry = null;
 
@@ -955,8 +955,8 @@ public abstract class DebugRenderer : IDisposable
 	/// @param inCastShadow determines if this geometry should cast a shadow or not.
 	/// @param inDrawMode determines if we draw the geometry solid or in wireframe.
 	/// </summary>
-	public abstract void DrawGeometry(RMat44Arg modelMatrix, in AABox worldSpaceBounds, float lodScaleSq, ColorArg modelColor, Geometry geometry, CullMode cullMode = CullMode.CullBackFace, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid);
-	public void DrawGeometry(RMat44Arg modelMatrix, ColorArg modelColor, Geometry geometry, CullMode cullMode = CullMode.CullBackFace, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
+	public abstract void DrawGeometry(RMat44Arg modelMatrix, in AABox worldSpaceBounds, float lodScaleSq, Color modelColor, Geometry geometry, CullMode cullMode = CullMode.CullBackFace, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid);
+	public void DrawGeometry(RMat44Arg modelMatrix, Color modelColor, Geometry geometry, CullMode cullMode = CullMode.CullBackFace, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
 	{
 		DrawGeometry(modelMatrix, geometry.mBounds.Transformed(modelMatrix),
 			// max(max(x, y), z) expanded as (a < b ? b : a) at each level
@@ -967,7 +967,7 @@ public abstract class DebugRenderer : IDisposable
 	}
 
 	// Draw text
-	public abstract void DrawText3D(RVec3Arg position, string inString, ColorArg color /* = Color::sWhite */, float height = 0.5f);
+	public abstract void DrawText3D(RVec3Arg position, string inString, Color color /* = Color::sWhite */, float height = 0.5f);
 	public void DrawText3D(RVec3Arg position, string inString) { DrawText3D(position, inString, Color.White); } // Required by C#: Color.sWhite is not a constant, so the default of inColor is an overload
 
 	/// <summary>
@@ -978,7 +978,7 @@ public abstract class DebugRenderer : IDisposable
 		// Box
 		{
 			List<Vertex> boxVertices = new List<Vertex>();
-			List<uint32> boxIndices = new List<uint32>();
+			List<uint> boxIndices = new List<uint>();
 
 			// Get corner points
 			Vec3 v0 = new Vec3(-1, 1, -1);
@@ -1012,7 +1012,7 @@ public abstract class DebugRenderer : IDisposable
 		}
 
 		// Support function that returns a unit sphere
-		var sphereSupport = (Vec3Arg direction) => { return direction; };
+		var sphereSupport = (Vec3 direction) => { return direction; };
 
 		// Construct geometries
 		_sphere = new Geometry(new AABox(new Vec3(-1, -1, -1), new Vec3(1, 1, 1)));
@@ -1034,7 +1034,7 @@ public abstract class DebugRenderer : IDisposable
 			// Capsule bottom half sphere
 			{
 				List<Vertex> capsuleBottomVertices = new List<Vertex>();
-				List<uint32> capsuleBottomIndices = new List<uint32>();
+				List<uint> capsuleBottomIndices = new List<uint>();
 				Create8thSphere(ref capsuleBottomIndices, ref capsuleBottomVertices, -Vec3.AxisX(), -Vec3.AxisY(), Vec3.AxisZ(), new Float2(0.25f, 0.25f), sphereSupport, level);
 				Create8thSphere(ref capsuleBottomIndices, ref capsuleBottomVertices, -Vec3.AxisY(), Vec3.AxisX(), Vec3.AxisZ(), new Float2(0.25f, 0.75f), sphereSupport, level);
 				Create8thSphere(ref capsuleBottomIndices, ref capsuleBottomVertices, Vec3.AxisX(), -Vec3.AxisY(), -Vec3.AxisZ(), new Float2(0.25f, 0.25f), sphereSupport, level);
@@ -1045,7 +1045,7 @@ public abstract class DebugRenderer : IDisposable
 			// Capsule top half sphere
 			{
 				List<Vertex> capsuleTopVertices = new List<Vertex>();
-				List<uint32> capsuleTopIndices = new List<uint32>();
+				List<uint> capsuleTopIndices = new List<uint>();
 				Create8thSphere(ref capsuleTopIndices, ref capsuleTopVertices, Vec3.AxisX(), Vec3.AxisY(), Vec3.AxisZ(), new Float2(0.25f, 0.75f), sphereSupport, level);
 				Create8thSphere(ref capsuleTopIndices, ref capsuleTopVertices, Vec3.AxisY(), -Vec3.AxisX(), Vec3.AxisZ(), new Float2(0.25f, 0.25f), sphereSupport, level);
 				Create8thSphere(ref capsuleTopIndices, ref capsuleTopVertices, Vec3.AxisY(), Vec3.AxisX(), -Vec3.AxisZ(), new Float2(0.25f, 0.25f), sphereSupport, level);
@@ -1056,12 +1056,12 @@ public abstract class DebugRenderer : IDisposable
 			// Capsule middle part
 			{
 				List<Vertex> capsuleMidVertices = new List<Vertex>();
-				List<uint32> capsuleMidIndices = new List<uint32>();
+				List<uint> capsuleMidIndices = new List<uint>();
 				for (int q = 0; q < 4; ++q)
 				{
 					Float2 uv = (q & 1) == 0 ? new Float2(0.25f, 0.25f) : new Float2(0.25f, 0.75f);
 
-					uint32 startIdx = (uint32)capsuleMidVertices.Count;
+					uint startIdx = (uint)capsuleMidVertices.Count;
 
 					int numParts = 1 << level;
 					for (int i = 0; i <= numParts; ++i)
@@ -1079,7 +1079,7 @@ public abstract class DebugRenderer : IDisposable
 
 					for (int i = 0; i < numParts; ++i)
 					{
-						uint32 start = startIdx + (uint32)(2 * i);
+						uint start = startIdx + (uint)(2 * i);
 
 						capsuleMidIndices.Add(start);
 						capsuleMidIndices.Add(start + 1);
@@ -1096,12 +1096,12 @@ public abstract class DebugRenderer : IDisposable
 			// Open cone
 			{
 				List<Vertex> openConeVertices = new List<Vertex>();
-				List<uint32> openConeIndices = new List<uint32>();
+				List<uint> openConeIndices = new List<uint>();
 				for (int q = 0; q < 4; ++q)
 				{
 					Float2 uv = (q & 1) == 0 ? new Float2(0.25f, 0.25f) : new Float2(0.25f, 0.75f);
 
-					uint32 startIdx = (uint32)openConeVertices.Count;
+					uint startIdx = (uint)openConeVertices.Count;
 
 					int numParts = 2 << level;
 					Float3 vt = new Float3(0, 0, 0);
@@ -1125,7 +1125,7 @@ public abstract class DebugRenderer : IDisposable
 
 					for (int i = 0; i < numParts; ++i)
 					{
-						uint32 start = startIdx + (uint32)(2 * i);
+						uint start = startIdx + (uint)(2 * i);
 
 						openConeIndices.Add(start);
 						openConeIndices.Add(start + 1);
@@ -1143,7 +1143,7 @@ public abstract class DebugRenderer : IDisposable
 	/// <summary>
 	/// Recursive helper function for DrawWireUnitSphere
 	/// </summary>
-	private void DrawWireUnitSphereRecursive(RMat44Arg matrix, ColorArg color, Vec3Arg dir1, Vec3Arg dir2, Vec3Arg dir3, int level)
+	private void DrawWireUnitSphereRecursive(RMat44Arg matrix, Color color, Vec3 dir1, Vec3 dir2, Vec3 dir3, int level)
 	{
 		if (level == 0)
 		{
@@ -1171,10 +1171,10 @@ public abstract class DebugRenderer : IDisposable
 	/// <summary>
 	/// Helper functions to create a box
 	/// </summary>
-	private void CreateQuad(ref List<uint32> indices, ref List<Vertex> ioVertices, Vec3Arg v1, Vec3Arg v2, Vec3Arg v3, Vec3Arg v4)
+	private void CreateQuad(ref List<uint> indices, ref List<Vertex> ioVertices, Vec3 v1, Vec3 v2, Vec3 v3, Vec3 v4)
 	{
 		// Make room
-		uint32 startIdx = (uint32)ioVertices.Count;
+		uint startIdx = (uint)ioVertices.Count;
 		ioVertices.Resize((int)(startIdx + 4));
 		Span<Vertex> vertices = CollectionsMarshal.AsSpan(ioVertices).Slice((int)startIdx);
 
@@ -1212,13 +1212,13 @@ public abstract class DebugRenderer : IDisposable
 	/// <summary>
 	/// Helper functions to create a vertex and index buffer for a sphere
 	/// </summary>
-	private void Create8thSphereRecursive(ref List<uint32> indices, ref List<Vertex> vertices, Vec3Arg dir1, ref uint32 ioIdx1, Vec3Arg dir2, ref uint32 ioIdx2, Vec3Arg dir3, ref uint32 ioIdx3, in Float2 uv, Func<Vec3Arg, Vec3> getSupport, int level)
+	private void Create8thSphereRecursive(ref List<uint> indices, ref List<Vertex> vertices, Vec3 dir1, ref uint ioIdx1, Vec3 dir2, ref uint ioIdx2, Vec3 dir3, ref uint ioIdx3, in Float2 uv, Func<Vec3, Vec3> getSupport, int level)
 	{
 		if (level == 0)
 		{
 			if (ioIdx1 == 0xffffffff)
 			{
-				ioIdx1 = (uint32)vertices.Count;
+				ioIdx1 = (uint)vertices.Count;
 				Float3 position, normal;
 				getSupport(dir1).StoreFloat3(out position);
 				dir1.StoreFloat3(out normal);
@@ -1227,7 +1227,7 @@ public abstract class DebugRenderer : IDisposable
 
 			if (ioIdx2 == 0xffffffff)
 			{
-				ioIdx2 = (uint32)vertices.Count;
+				ioIdx2 = (uint)vertices.Count;
 				Float3 position, normal;
 				getSupport(dir2).StoreFloat3(out position);
 				dir2.StoreFloat3(out normal);
@@ -1236,7 +1236,7 @@ public abstract class DebugRenderer : IDisposable
 
 			if (ioIdx3 == 0xffffffff)
 			{
-				ioIdx3 = (uint32)vertices.Count;
+				ioIdx3 = (uint)vertices.Count;
 				Float3 position, normal;
 				getSupport(dir3).StoreFloat3(out position);
 				dir3.StoreFloat3(out normal);
@@ -1253,9 +1253,9 @@ public abstract class DebugRenderer : IDisposable
 			Vec3 center2 = (dir2 + dir3).Normalized();
 			Vec3 center3 = (dir3 + dir1).Normalized();
 
-			uint32 idx1 = 0xffffffff;
-			uint32 idx2 = 0xffffffff;
-			uint32 idx3 = 0xffffffff;
+			uint idx1 = 0xffffffff;
+			uint idx2 = 0xffffffff;
+			uint idx3 = 0xffffffff;
 
 			Create8thSphereRecursive(ref indices, ref vertices, dir1, ref ioIdx1, center1, ref idx1, center3, ref idx3, uv, getSupport, level - 1);
 			Create8thSphereRecursive(ref indices, ref vertices, center1, ref idx1, center2, ref idx2, center3, ref idx3, uv, getSupport, level - 1);
@@ -1264,11 +1264,11 @@ public abstract class DebugRenderer : IDisposable
 		}
 	}
 
-	private void Create8thSphere(ref List<uint32> indices, ref List<Vertex> vertices, Vec3Arg dir1, Vec3Arg dir2, Vec3Arg dir3, in Float2 uv, Func<Vec3Arg, Vec3> getSupport, int level)
+	private void Create8thSphere(ref List<uint> indices, ref List<Vertex> vertices, Vec3 dir1, Vec3 dir2, Vec3 dir3, in Float2 uv, Func<Vec3, Vec3> getSupport, int level)
 	{
-		uint32 idx1 = 0xffffffff;
-		uint32 idx2 = 0xffffffff;
-		uint32 idx3 = 0xffffffff;
+		uint idx1 = 0xffffffff;
+		uint idx2 = 0xffffffff;
+		uint idx3 = 0xffffffff;
 
 		Create8thSphereRecursive(ref indices, ref vertices, dir1, ref idx1, dir2, ref idx2, dir3, ref idx3, uv, getSupport, level);
 	}
@@ -1279,20 +1279,20 @@ public abstract class DebugRenderer : IDisposable
 	private RefTargetVirtual CreateCylinder(float top, float bottom, float topRadius, float bottomRadius, int level)
 	{
 		List<Vertex> cylinderVertices = new List<Vertex>();
-		List<uint32> cylinderIndices = new List<uint32>();
+		List<uint> cylinderIndices = new List<uint>();
 
 		for (int q = 0; q < 4; ++q)
 		{
 			Float2 uv = (q & 1) == 0 ? new Float2(0.25f, 0.75f) : new Float2(0.25f, 0.25f);
 
-			uint32 centerStartIdx = (uint32)cylinderVertices.Count;
+			uint centerStartIdx = (uint)cylinderVertices.Count;
 
 			Float3 nt = new Float3(0.0f, 1.0f, 0.0f);
 			Float3 nb = new Float3(0.0f, -1.0f, 0.0f);
 			cylinderVertices.Add(new Vertex { mPosition = new Float3(0.0f, top, 0.0f), mNormal = nt, mUV = uv, mColor = Color.White });
 			cylinderVertices.Add(new Vertex { mPosition = new Float3(0.0f, bottom, 0.0f), mNormal = nb, mUV = uv, mColor = Color.White });
 
-			uint32 vtxStartIdx = (uint32)cylinderVertices.Count;
+			uint vtxStartIdx = (uint)cylinderVertices.Count;
 
 			int numParts = 1 << level;
 			for (int i = 0; i <= numParts; ++i)
@@ -1317,7 +1317,7 @@ public abstract class DebugRenderer : IDisposable
 
 			for (int i = 0; i < numParts; ++i)
 			{
-				uint32 start = vtxStartIdx + (uint32)(4 * i);
+				uint start = vtxStartIdx + (uint)(4 * i);
 
 				// Top
 				cylinderIndices.Add(centerStartIdx);
@@ -1384,8 +1384,8 @@ public abstract class DebugRenderer : IDisposable
 
 		// Allocate space for indices
 		int numIndices = 3 * numSegments;
-		Span<uint32> indicesStart = stackalloc uint32[numIndices];
-		Span<uint32> indices = indicesStart;
+		Span<uint> indicesStart = stackalloc uint[numIndices];
+		Span<uint> indices = indicesStart;
 
 		// Calculate indices
 		for (int i = 0; i < numSegments; ++i)
@@ -1395,11 +1395,11 @@ public abstract class DebugRenderer : IDisposable
 			int third = first + 1;
 
 			// Triangle
-			indices[0] = (uint32)first;
+			indices[0] = (uint)first;
 			indices = indices.Slice(1);
-			indices[0] = (uint32)second;
+			indices[0] = (uint)second;
 			indices = indices.Slice(1);
-			indices[0] = (uint32)third;
+			indices[0] = (uint)third;
 			indices = indices.Slice(1);
 		}
 
@@ -1449,7 +1449,7 @@ public abstract class DebugRenderer : IDisposable
 		public float mSwingZHalfAngle;
 	}
 
-	private readonly struct SwingConeLimitsHasher : IHashFunction<SwingConeLimits> { public uint64 Invoke(in SwingConeLimits t) { return HashCombineArgs(t.mSwingYHalfAngle, t.mSwingZHalfAngle); } }
+	private readonly struct SwingConeLimitsHasher : IHashFunction<SwingConeLimits> { public ulong Invoke(in SwingConeLimits t) { return HashCombineArgs(t.mSwingYHalfAngle, t.mSwingZHalfAngle); } }
 
 	// using SwingConeBatches = UnorderedMap<SwingConeLimits, GeometryRef, SwingConeLimitsHasher>;
 	private UnorderedMap<SwingConeLimits, Geometry, SwingConeLimitsHasher, DefaultKeyEqual<SwingConeLimits>> _swingConeLimits = new UnorderedMap<SwingConeLimits, Geometry, SwingConeLimitsHasher, DefaultKeyEqual<SwingConeLimits>>();
@@ -1492,7 +1492,7 @@ public abstract class DebugRenderer : IDisposable
 		public float mMaxSwingZAngle;
 	}
 
-	private readonly struct SwingPyramidLimitsHasher : IHashFunction<SwingPyramidLimits> { public uint64 Invoke(in SwingPyramidLimits t) { return HashCombineArgs(t.mMinSwingYAngle, t.mMaxSwingYAngle, t.mMinSwingZAngle, t.mMaxSwingZAngle); } }
+	private readonly struct SwingPyramidLimitsHasher : IHashFunction<SwingPyramidLimits> { public ulong Invoke(in SwingPyramidLimits t) { return HashCombineArgs(t.mMinSwingYAngle, t.mMaxSwingYAngle, t.mMinSwingZAngle, t.mMaxSwingZAngle); } }
 
 	// using SwingPyramidBatches = UnorderedMap<SwingPyramidLimits, GeometryRef, SwingPyramidLimitsHasher>;
 	private UnorderedMap<SwingPyramidLimits, Geometry, SwingPyramidLimitsHasher, DefaultKeyEqual<SwingPyramidLimits>> _swingPyramidLimits = new UnorderedMap<SwingPyramidLimits, Geometry, SwingPyramidLimitsHasher, DefaultKeyEqual<SwingPyramidLimits>>();
@@ -1539,7 +1539,7 @@ public abstract class DebugRenderer : IDisposable
 		public float mBottomRadius;
 	}
 
-	private readonly struct TaperedCylinderHasher : IHashFunction<TaperedCylinder> { public uint64 Invoke(in TaperedCylinder t) { return HashCombineArgs(t.mTop, t.mBottom, t.mTopRadius, t.mBottomRadius); } }
+	private readonly struct TaperedCylinderHasher : IHashFunction<TaperedCylinder> { public ulong Invoke(in TaperedCylinder t) { return HashCombineArgs(t.mTop, t.mBottom, t.mTopRadius, t.mBottomRadius); } }
 
 	// using TaperedCylinderBatces = UnorderedMap<TaperedCylinder, GeometryRef, TaperedCylinderHasher>;
 	private UnorderedMap<TaperedCylinder, Geometry, TaperedCylinderHasher, DefaultKeyEqual<TaperedCylinder>> _taperedCylinders = new UnorderedMap<TaperedCylinder, Geometry, TaperedCylinderHasher, DefaultKeyEqual<TaperedCylinder>>();

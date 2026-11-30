@@ -31,14 +31,14 @@ public abstract class StreamOut
 	/// </summary>
 	public void Write<T>(List<T> t) where T : unmanaged
 	{
-		uint32 len = (uint32)t.Count;
+		uint len = (uint)t.Count;
 		Write(len);
 		if (!IsFailed())
 		{
 			if (typeof(T) == typeof(Vec3) || typeof(T) == typeof(DVec3) || typeof(T) == typeof(DMat44))
 			{
 				// These types have unused components that we don't want to write
-				for (size_t i = 0; i < len; ++i)
+				for (nuint i = 0; i < len; ++i)
 					{
 						if (typeof(T) == typeof(Vec3))
 							Write((Vec3)(object)t[(int)i]);
@@ -61,7 +61,7 @@ public abstract class StreamOut
 	/// </summary>
 	public void Write(string inString)
 	{
-		uint32 len = (uint32)inString.Length;
+		uint len = (uint)inString.Length;
 		Write(len);
 		if (!IsFailed())
 			WriteBytes(System.Text.Encoding.Latin1.GetBytes(inString));
@@ -72,10 +72,10 @@ public abstract class StreamOut
 	/// </summary>
 	public void Write<T>(List<T> t, StreamWriteElement<T> writeElement)
 	{
-		uint32 len = (uint32)t.Count;
+		uint len = (uint)t.Count;
 		Write(len);
 		if (!IsFailed())
-			for (size_t i = 0; i < len; ++i)
+			for (nuint i = 0; i < len; ++i)
 				writeElement(t[(int)i], this);
 	}
 

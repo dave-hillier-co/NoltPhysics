@@ -40,7 +40,7 @@ public class SoftBodyMotionProperties : MotionProperties
 		// Initialize vertices
 		_vertices.Resize(settings.mSettings.mVertices.Count);
 		Mat44 rotation = settings.mMakeRotationIdentity ? Mat44.Rotation(settings.mRotation) : Mat44.Identity();
-		for (size_t v = 0, s = (size_t)_vertices.Count; v < s; ++v)
+		for (nuint v = 0, s = (nuint)_vertices.Count; v < s; ++v)
 		{
 			ref readonly SoftBodySharedSettings.Vertex inVertex = ref CollectionsMarshal.AsSpan(settings.mSettings.mVertices)[(int)v];
 			ref SoftBodyVertex outVertex = ref CollectionsMarshal.AsSpan(_vertices)[(int)v];
@@ -56,7 +56,7 @@ public class SoftBodyMotionProperties : MotionProperties
 		{
 			_rodStates.Resize(settings.mSettings.mRodStretchShearConstraints.Count);
 			Quat rotationQ = rotation.GetQuaternion();
-			for (size_t r = 0, s = (size_t)_rodStates.Count; r < s; ++r)
+			for (nuint r = 0, s = (nuint)_rodStates.Count; r < s; ++r)
 			{
 				ref readonly SoftBodySharedSettings.RodStretchShear inRod = ref CollectionsMarshal.AsSpan(settings.mSettings.mRodStretchShearConstraints)[(int)r];
 				ref RodState outRod = ref CollectionsMarshal.AsSpan(_rodStates)[(int)r];
@@ -116,8 +116,8 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Get the number of solver iterations
 	/// </summary>
-	public uint32 GetNumIterations() => _numIterations;
-	public void SetNumIterations(uint32 numIterations) => _numIterations = numIterations;
+	public uint GetNumIterations() => _numIterations;
+	public void SetNumIterations(uint numIterations) => _numIterations = numIterations;
 
 	/// <summary>
 	/// Get the pressure of the soft body
@@ -225,7 +225,7 @@ public class SoftBodyMotionProperties : MotionProperties
 			(in SoftBodySharedSettings.UpdateGroup group) => {
 				return group.mEdgeEndIndex;
 			},
-			(uint index, ColorArg color) => {
+			(uint index, Color color) => {
 				ref readonly SoftBodySharedSettings.Edge e = ref CollectionsMarshal.AsSpan(_settings.mEdgeConstraints)[(int)index];
 				renderer.DrawLine(centerOfMassTransform * _vertices[(int)e.mVertex[0]].mPosition, centerOfMassTransform * _vertices[(int)e.mVertex[1]].mPosition, color);
 			},
@@ -238,7 +238,7 @@ public class SoftBodyMotionProperties : MotionProperties
 			(in SoftBodySharedSettings.UpdateGroup group) => {
 				return group.mRodStretchShearEndIndex;
 			},
-			(uint index, ColorArg color) => {
+			(uint index, Color color) => {
 				ref readonly SoftBodySharedSettings.RodStretchShear r = ref CollectionsMarshal.AsSpan(_settings.mRodStretchShearConstraints)[(int)index];
 				renderer.DrawLine(centerOfMassTransform * _vertices[(int)r.mVertex[0]].mPosition, centerOfMassTransform * _vertices[(int)r.mVertex[1]].mPosition, color);
 			},
@@ -251,7 +251,7 @@ public class SoftBodyMotionProperties : MotionProperties
 			(in SoftBodySharedSettings.UpdateGroup group) => {
 				return group.mRodStretchShearEndIndex;
 			},
-			(uint index, ColorArg color) => {
+			(uint index, Color color) => {
 				ref readonly RodState state = ref CollectionsMarshal.AsSpan(_rodStates)[(int)index];
 				ref readonly SoftBodySharedSettings.RodStretchShear rod = ref CollectionsMarshal.AsSpan(_settings.mRodStretchShearConstraints)[(int)index];
 
@@ -274,7 +274,7 @@ public class SoftBodyMotionProperties : MotionProperties
 			(in SoftBodySharedSettings.UpdateGroup group) => {
 				return group.mRodBendTwistEndIndex;
 			},
-			(uint index, ColorArg color) => {
+			(uint index, Color color) => {
 				uint r1 = _settings.mRodBendTwistConstraints[(int)index].mRod[0];
 				uint r2 = _settings.mRodBendTwistConstraints[(int)index].mRod[1];
 				ref readonly SoftBodySharedSettings.RodStretchShear rod1 = ref CollectionsMarshal.AsSpan(_settings.mRodStretchShearConstraints)[(int)r1];
@@ -294,7 +294,7 @@ public class SoftBodyMotionProperties : MotionProperties
 			(in SoftBodySharedSettings.UpdateGroup group) => {
 				return group.mDihedralBendEndIndex;
 			},
-			(uint index, ColorArg color) => {
+			(uint index, Color color) => {
 				ref readonly SoftBodySharedSettings.DihedralBend b = ref CollectionsMarshal.AsSpan(_settings.mDihedralBendConstraints)[(int)index];
 
 				RVec3 x0 = centerOfMassTransform * _vertices[(int)b.mVertex[0]].mPosition;
@@ -318,7 +318,7 @@ public class SoftBodyMotionProperties : MotionProperties
 			(in SoftBodySharedSettings.UpdateGroup group) => {
 				return group.mVolumeEndIndex;
 			},
-			(uint index, ColorArg color) => {
+			(uint index, Color color) => {
 				ref readonly SoftBodySharedSettings.Volume v = ref CollectionsMarshal.AsSpan(_settings.mVolumeConstraints)[(int)index];
 
 				RVec3 x1 = centerOfMassTransform * _vertices[(int)v.mVertex[0]].mPosition;
@@ -340,7 +340,7 @@ public class SoftBodyMotionProperties : MotionProperties
 			(in SoftBodySharedSettings.UpdateGroup group) => {
 				return group.mSkinnedEndIndex;
 			},
-			(uint index, ColorArg color) => {
+			(uint index, Color color) => {
 				ref readonly SoftBodySharedSettings.Skinned s = ref CollectionsMarshal.AsSpan(_settings.mSkinnedConstraints)[(int)index];
 				ref readonly SkinState skinState = ref CollectionsMarshal.AsSpan(_skinState)[(int)s.mVertex];
 				renderer.DrawArrow(_skinStateTransform * skinState.mPosition, _skinStateTransform * (skinState.mPosition + 0.1f * skinState.mNormal), color, 0.01f);
@@ -355,7 +355,7 @@ public class SoftBodyMotionProperties : MotionProperties
 			(in SoftBodySharedSettings.UpdateGroup group) => {
 				return group.mLRAEndIndex;
 			},
-			(uint index, ColorArg color) => {
+			(uint index, Color color) => {
 				ref readonly SoftBodySharedSettings.LRA l = ref CollectionsMarshal.AsSpan(_settings.mLRAConstraints)[(int)index];
 				renderer.DrawLine(centerOfMassTransform * _vertices[(int)l.mVertex[0]].mPosition, centerOfMassTransform * _vertices[(int)l.mVertex[1]].mPosition, color);
 			},
@@ -492,11 +492,11 @@ public class SoftBodyMotionProperties : MotionProperties
 			foreach (ref readonly SoftBodySharedSettings.Skinned s in CollectionsMarshal.AsSpan(_settings.mSkinnedConstraints))
 			{
 				Vec3 normal = Vec3.Zero();
-				uint32 numFaces = s.mNormalInfo >> 24;
+				uint numFaces = s.mNormalInfo >> 24;
 				if (numFaces > 0)
 				{
 					// Calculate normal
-					ReadOnlySpan<uint32> fData = CollectionsMarshal.AsSpan(_settings._skinnedConstraintNormals);
+					ReadOnlySpan<uint> fData = CollectionsMarshal.AsSpan(_settings._skinnedConstraintNormals);
 					int f = (int)(s.mNormalInfo & 0xffffff);
 					int fEnd = f + (int)numFaces;
 					while (f < fEnd)
@@ -858,7 +858,7 @@ public class SoftBodyMotionProperties : MotionProperties
 	internal struct LeafShape
 	{
 		// LeafShape() = default;
-		public LeafShape(Mat44Arg transform, Vec3Arg scale, Shape shape)
+		public LeafShape(Mat44 transform, Vec3 scale, Shape shape)
 		{
 			mTransform = transform;
 			mScale = scale;
@@ -907,7 +907,7 @@ public class SoftBodyMotionProperties : MotionProperties
 		/// <summary>
 		/// Get the velocity of a point on this body
 		/// </summary>
-		public Vec3 GetPointVelocity(Vec3Arg pointRelativeToCOM) => mLinearVelocity + mAngularVelocity.Cross(pointRelativeToCOM);
+		public Vec3 GetPointVelocity(Vec3 pointRelativeToCOM) => mLinearVelocity + mAngularVelocity.Cross(pointRelativeToCOM);
 
 		/// <summary>
 		/// Transform of the body relative to the soft body
@@ -1114,7 +1114,7 @@ public class SoftBodyMotionProperties : MotionProperties
 					Vec3 x3 = _vertices[(int)f.mVertex[2]].mPosition;
 
 					Vec3 impulse = coefficient * (x2 - x1).Cross(x3 - x1); // Area is half the cross product so need to still divide by 2
-					foreach (uint32 i in f.mVertex)
+					foreach (uint i in f.mVertex)
 					{
 						ref SoftBodyVertex v = ref CollectionsMarshal.AsSpan(_vertices)[(int)i];
 						v.mVelocity += v.mInvMass * impulse; // Want to divide by 3 because we spread over 3 vertices
@@ -1454,8 +1454,8 @@ public class SoftBodyMotionProperties : MotionProperties
 
 		foreach (ref readonly SoftBodySharedSettings.RodBendTwist r in CollectionsMarshal.AsSpan(_settings.mRodBendTwistConstraints)[(int)startIndex..(int)endIndex])
 		{
-			uint32 rod1Index = r.mRod[0];
-			uint32 rod2Index = r.mRod[1];
+			uint rod1Index = r.mRod[0];
+			uint rod2Index = r.mRod[1];
 			ref readonly SoftBodySharedSettings.RodStretchShear rod1 = ref CollectionsMarshal.AsSpan(rods)[(int)rod1Index];
 			ref readonly SoftBodySharedSettings.RodStretchShear rod2 = ref CollectionsMarshal.AsSpan(rods)[(int)rod2Index];
 			ref RodState rod1State = ref CollectionsMarshal.AsSpan(_rodStates)[(int)rod1Index];
@@ -1933,7 +1933,7 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Helper function to draw constraints
 	/// </summary>
-	internal void DrawConstraints(SoftBodyConstraintColor constraintColor, GetEndIndex getEndIndex, Action<uint, Color> drawConstraint, ColorArg baseColor)
+	internal void DrawConstraints(SoftBodyConstraintColor constraintColor, GetEndIndex getEndIndex, Action<uint, Color> drawConstraint, Color baseColor)
 	{
 		uint start = 0;
 		for (uint i = 0; i < (uint)_settings._updateGroups.Count; ++i)
@@ -1996,7 +1996,7 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Number of solver iterations
 	/// </summary>
-	internal uint32 _numIterations;
+	internal uint _numIterations;
 	/// <summary>
 	/// Workaround for TSAN false positive: store mCollidingSensors.size() in a separate variable.
 	/// </summary>

@@ -149,7 +149,7 @@ public class ContactListenerTests
 
 		// We're not moving, we should have persisted contacts only
 		CHECK(listener.GetEntryCount() == 10);
-		for (size_t i = 0; i < listener.GetEntryCount(); ++i)
+		for (nuint i = 0; i < listener.GetEntryCount(); ++i)
 		{
 			// Check persist callback
 			ref readonly LoggingContactListener.LogEntry persistContact = ref listener.GetEntry(i);
@@ -176,7 +176,7 @@ public class ContactListenerTests
 		// Check it went to sleep and that we received a contact removal callback
 		CHECK(!body.IsActive());
 		CHECK(listener.GetEntryCount() > 0);
-		for (size_t i = 0; i < listener.GetEntryCount(); ++i)
+		for (nuint i = 0; i < listener.GetEntryCount(); ++i)
 		{
 			// Check persist / removed callbacks
 			ref readonly LoggingContactListener.LogEntry entry = ref listener.GetEntry(i);
@@ -211,7 +211,7 @@ public class ContactListenerTests
 		// We should have 10 persisted contacts events
 		int validateCount = 0;
 		int persisted = 0;
-		for (size_t i = 0; i < listener.GetEntryCount(); ++i)
+		for (nuint i = 0; i < listener.GetEntryCount(); ++i)
 		{
 			ref readonly LoggingContactListener.LogEntry entry = ref listener.GetEntry(i);
 			switch (entry.mType)
@@ -418,7 +418,7 @@ public class ContactListenerTests
 
 	private static float GetInvMassScale(Body body)
 	{
-		uint64 ud = body.GetUserData();
+		ulong ud = body.GetUserData();
 		int index = (int)(((ud & 1) != 0 ? (ud >> 1) : (ud >> 3)) & 0b11);
 		float[] massOverrides = new float[] { 1.0f, 0.0f, 0.5f, 2.0f };
 		return massOverrides[index];
@@ -464,7 +464,7 @@ public class ContactListenerTests
 						bcs.mLinearDamping = 0.0f;
 						bcs.mPosition = new RVec3(-2, 0, 0);
 						bcs.mLinearVelocity = new Vec3(initialVelocity1, 0, 0);
-						bcs.mUserData = (uint64)(i << 1);
+						bcs.mUserData = (ulong)(i << 1);
 						Body body1 = c.GetBodyInterface().CreateBody(bcs);
 						c.GetBodyInterface().AddBody(body1.GetID(), Activation.Activate);
 

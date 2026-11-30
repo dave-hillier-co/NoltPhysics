@@ -16,7 +16,7 @@ public struct OrientedBox
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public OrientedBox(Mat44Arg orientation, Vec3Arg halfExtents)
+	public OrientedBox(Mat44 orientation, Vec3 halfExtents)
 	{
 		mOrientation = orientation;
 		mHalfExtents = halfExtents;
@@ -25,7 +25,7 @@ public struct OrientedBox
 	/// <summary>
 	/// Construct from axis aligned box and transform. Only works for rotation/translation matrix (no scaling / shearing).
 	/// </summary>
-	public OrientedBox(Mat44Arg orientation, in AABox box) : this(orientation.PreTranslated(box.GetCenter()), box.GetExtent())
+	public OrientedBox(Mat44 orientation, in AABox box) : this(orientation.PreTranslated(box.GetCenter()), box.GetExtent())
 	{
 	}
 
@@ -61,7 +61,7 @@ public struct OrientedBox
 	/// Taken from: Real Time Collision Detection - Christer Ericson, Chapter 4.4.1, page 103-105.
 	/// The 15 axes are tested 3 at a time.
 	/// </summary>
-	private static bool sOverlaps(Mat44Arg rot, Vec3Arg halfExtentsA, Vec3Arg halfExtentsB, float inEpsilon)
+	private static bool sOverlaps(Mat44 rot, Vec3 halfExtentsA, Vec3 halfExtentsB, float inEpsilon)
 	{
 		// Add in an epsilon term to counteract arithmetic errors when two edges are parallel and their cross product is (near) null (see text for details)
 		Vec3 epsilon = Vec3.Replicate(inEpsilon);

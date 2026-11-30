@@ -55,7 +55,7 @@ public class UnitTestFrameworkTests
 	{
 		// The 10000th output of a default constructed std::mt19937 is 4123659995
 		var random = new UnitTestRandom();
-		uint32 v = 0;
+		uint v = 0;
 		for (int i = 0; i < 10000; ++i)
 			v = random.Invoke();
 		CHECK(v == 4123659995u);

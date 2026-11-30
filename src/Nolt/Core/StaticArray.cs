@@ -513,10 +513,10 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 	public override readonly int GetHashCode() => (int)GetHash();
 
 	/// <summary>Get hash for this array</summary>
-	public readonly uint64 GetHash()
+	public readonly ulong GetHash()
 	{
 		// Hash length first
-		uint64 ret = Hash<uint32>((uint32)size());
+		ulong ret = Hash<uint>((uint)size());
 
 		// Then hash elements
 		for (int i = 0; i < (int)_size; ++i)

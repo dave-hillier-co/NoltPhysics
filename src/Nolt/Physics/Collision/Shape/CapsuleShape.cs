@@ -147,7 +147,7 @@ public sealed class CapsuleShape : ConvexShape
 	}
 
 	// See Shape::GetWorldSpaceBounds
-	public override AABox GetWorldSpaceBounds(Mat44Arg centerOfMassTransform, Vec3Arg inScale)
+	public override AABox GetWorldSpaceBounds(Mat44 centerOfMassTransform, Vec3 inScale)
 	{
 		JPH.Assert(IsValidScale(inScale));
 
@@ -199,7 +199,7 @@ public sealed class CapsuleShape : ConvexShape
 	}
 
 	// See Shape::GetSurfaceNormal
-	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3Arg localSurfacePosition)
+	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3 localSurfacePosition)
 	{
 		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
 
@@ -212,7 +212,7 @@ public sealed class CapsuleShape : ConvexShape
 	}
 
 	// See Shape::GetSupportingFace
-	public override void GetSupportingFace(in SubShapeID subShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg centerOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> vertices)
+	public override void GetSupportingFace(in SubShapeID subShapeID, Vec3 inDirection, Vec3 inScale, Mat44 centerOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> vertices)
 	{
 		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
 		JPH.Assert(IsValidScale(inScale));
@@ -252,7 +252,7 @@ public sealed class CapsuleShape : ConvexShape
 	}
 
 	// See ConvexShape::GetSupportFunction
-	public override Support GetSupportFunction(SupportMode mode, ref SupportBuffer buffer, Vec3Arg inScale)
+	public override Support GetSupportFunction(SupportMode mode, ref SupportBuffer buffer, Vec3 inScale)
 	{
 		JPH.Assert(IsValidScale(inScale));
 
@@ -278,7 +278,7 @@ public sealed class CapsuleShape : ConvexShape
 
 #if JPH_DEBUG_RENDERER
 	// See Shape::Draw
-	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale, ColorArg color, bool useMaterialColors, bool drawWireframe)
+	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3 scale, Color color, bool useMaterialColors, bool drawWireframe)
 	{
 		DebugRenderer.DrawMode drawMode = drawWireframe ? DebugRenderer.DrawMode.Wireframe : DebugRenderer.DrawMode.Solid;
 		renderer.DrawCapsule(centerOfMassTransform * Mat44.Scale(scale.Abs().GetX()), _halfHeightOfCylinder, _radius, useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.CastShadow.On, drawMode);
@@ -301,7 +301,7 @@ public sealed class CapsuleShape : ConvexShape
 	}
 
 	// See: Shape::CollidePoint
-	public override void CollidePoint(Vec3Arg point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter? shapeFilter = null)
+	public override void CollidePoint(Vec3 point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter? shapeFilter = null)
 	{
 		shapeFilter ??= new ShapeFilter();
 
@@ -328,7 +328,7 @@ public sealed class CapsuleShape : ConvexShape
 	}
 
 	// See: Shape::CollideSoftBodyVertices
-	public override void CollideSoftBodyVertices(Mat44Arg centerOfMassTransform, Vec3Arg inScale, in CollideSoftBodyVertexIterator vertices, uint numVertices, int collidingShapeIndex)
+	public override void CollideSoftBodyVertices(Mat44 centerOfMassTransform, Vec3 inScale, in CollideSoftBodyVertexIterator vertices, uint numVertices, int collidingShapeIndex)
 	{
 		JPH.Assert(IsValidScale(inScale));
 
@@ -382,7 +382,7 @@ public sealed class CapsuleShape : ConvexShape
 	}
 
 	// See Shape::GetTrianglesStart
-	public override void GetTrianglesStart(ref GetTrianglesContext ioContext, in AABox box, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg inScale)
+	public override void GetTrianglesStart(ref GetTrianglesContext ioContext, in AABox box, Vec3 positionCOM, Quat rotation, Vec3 inScale)
 	{
 		JPH.Assert(IsValidScale(inScale));
 
@@ -417,16 +417,16 @@ public sealed class CapsuleShape : ConvexShape
 	}
 
 	// See Shape::GetStats
-	public override Stats GetStats() => new Stats((size_t)Unsafe.SizeOf<CapsuleShape>(), 0);
+	public override Stats GetStats() => new Stats((nuint)Unsafe.SizeOf<CapsuleShape>(), 0);
 
 	// See Shape::GetVolume
 	public override float GetVolume() => 4.0f / 3.0f * JPH_PI * Cubed(_radius) + 2.0f * JPH_PI * _halfHeightOfCylinder * Square(_radius);
 
 	// See Shape::IsValidScale
-	public override bool IsValidScale(Vec3Arg scale) => base.IsValidScale(scale) && ScaleHelpers.IsUniformScale(scale.Abs());
+	public override bool IsValidScale(Vec3 scale) => base.IsValidScale(scale) && ScaleHelpers.IsUniformScale(scale.Abs());
 
 	// See Shape::MakeScaleValid
-	public override Vec3 MakeScaleValid(Vec3Arg inScale)
+	public override Vec3 MakeScaleValid(Vec3 inScale)
 	{
 		Vec3 scale = ScaleHelpers.MakeNonZeroScale(inScale);
 
@@ -455,7 +455,7 @@ public sealed class CapsuleShape : ConvexShape
 	internal sealed class CapsuleNoConvex : ConvexShape.Support
 	{
 		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
-		public CapsuleNoConvex Init(Vec3Arg halfHeightOfCylinder, float convexRadius)
+		public CapsuleNoConvex Init(Vec3 halfHeightOfCylinder, float convexRadius)
 		{
 			_halfHeightOfCylinder = halfHeightOfCylinder;
 			_convexRadius = convexRadius;
@@ -464,7 +464,7 @@ public sealed class CapsuleShape : ConvexShape
 			return this;
 		}
 
-		public override Vec3 GetSupport(Vec3Arg direction)
+		public override Vec3 GetSupport(Vec3 direction)
 		{
 			if (direction.GetY() > 0)
 				return _halfHeightOfCylinder;
@@ -485,10 +485,10 @@ public sealed class CapsuleShape : ConvexShape
 	// a triangle) calls it directly and inlined instead of through a virtual call, and keeps the half height in a register. Same value as CapsuleNoConvex.GetSupport.
 	internal readonly struct CapsuleNoConvexSupport : ISupport
 	{
-		public CapsuleNoConvexSupport(Vec3Arg halfHeightOfCylinder) { _halfHeightOfCylinder = halfHeightOfCylinder; }
+		public CapsuleNoConvexSupport(Vec3 halfHeightOfCylinder) { _halfHeightOfCylinder = halfHeightOfCylinder; }
 
 		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-		public Vec3 GetSupport(Vec3Arg direction)
+		public Vec3 GetSupport(Vec3 direction)
 		{
 			if (direction.GetY() > 0)
 				return _halfHeightOfCylinder;
@@ -502,7 +502,7 @@ public sealed class CapsuleShape : ConvexShape
 	private sealed class CapsuleWithConvex : ConvexShape.Support
 	{
 		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
-		public CapsuleWithConvex Init(Vec3Arg halfHeightOfCylinder, float radius)
+		public CapsuleWithConvex Init(Vec3 halfHeightOfCylinder, float radius)
 		{
 			_halfHeightOfCylinder = halfHeightOfCylinder;
 			_radius = radius;
@@ -511,7 +511,7 @@ public sealed class CapsuleShape : ConvexShape
 			return this;
 		}
 
-		public override Vec3 GetSupport(Vec3Arg direction)
+		public override Vec3 GetSupport(Vec3 direction)
 		{
 			float len = direction.Length();
 			Vec3 radius = len > 0.0f ? direction * (_radius / len) : Vec3.Zero();

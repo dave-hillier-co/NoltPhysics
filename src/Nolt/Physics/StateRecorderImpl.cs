@@ -64,7 +64,7 @@ public sealed class StateRecorderImpl : StateRecorder
 			{
 				// Mismatch, print error
 				Trace($"Mismatch reading {(uint)outData.Length} bytes");
-				for (size_t i = 0; i < (size_t)outData.Length; ++i)
+				for (nuint i = 0; i < (nuint)outData.Length; ++i)
 				{
 					int b1 = outData[(int)i];
 					int b2 = data[(int)i];
@@ -136,7 +136,7 @@ public sealed class StateRecorderImpl : StateRecorder
 	/// <summary>
 	/// Get size of the binary data in bytes
 	/// </summary>
-	public size_t GetDataSize() => (size_t)_stream.Length;
+	public nuint GetDataSize() => (nuint)_stream.Length;
 
 	private readonly MemoryStream _stream = new();
 	private long _readPosition = 0;

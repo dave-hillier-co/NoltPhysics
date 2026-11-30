@@ -9,7 +9,7 @@ namespace Nolt;
 /// </summary>
 public struct CollideSoftBodyVerticesVsTriangles
 {
-	public CollideSoftBodyVerticesVsTriangles(Mat44Arg centerOfMassTransform, Vec3Arg scale)
+	public CollideSoftBodyVerticesVsTriangles(Mat44 centerOfMassTransform, Vec3 scale)
 	{
 		mTransform = centerOfMassTransform;
 		mInvTransform = mTransform.InversedRotationTranslation();
@@ -25,7 +25,7 @@ public struct CollideSoftBodyVerticesVsTriangles
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void ProcessTriangle(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2)
+	public void ProcessTriangle(Vec3 inV0, Vec3 inV1, Vec3 inV2)
 	{
 		// Apply the scale to the triangle
 		Vec3 v0 = mScale * inV0;
@@ -33,7 +33,7 @@ public struct CollideSoftBodyVerticesVsTriangles
 		Vec3 v2 = mScale * inV2;
 
 		// Get the closest point from the vertex to the triangle
-		uint32 set;
+		uint set;
 		Vec3 closestPoint = ClosestPoint.GetClosestPointOnTriangle(v0 - mLocalPosition, v1 - mLocalPosition, v2 - mLocalPosition, out set);
 		float distSq = closestPoint.LengthSq();
 		if (distSq < mClosestDistanceSq)
@@ -97,5 +97,5 @@ public struct CollideSoftBodyVerticesVsTriangles
 	public Vec3 mClosestPoint;
 	public float mNormalSign;
 	public float mClosestDistanceSq;
-	public uint32 mSet;
+	public uint mSet;
 }

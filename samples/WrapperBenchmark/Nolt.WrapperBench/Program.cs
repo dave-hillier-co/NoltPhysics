@@ -97,7 +97,7 @@ public static class Program
 	// body in GetBodies order, seeded with the empty hash. The scene's own UpdateHash adds nothing for the pyramid.
 	private static string PerformanceTestHash(PhysicsSystem physicsSystem)
 	{
-		uint64 hash = HashBytes(ReadOnlySpan<byte>.Empty);
+		ulong hash = HashBytes(ReadOnlySpan<byte>.Empty);
 		BodyInterface bi = physicsSystem.GetBodyInterfaceNoLock();
 		BodyIDVector bodyIds = new BodyIDVector();
 		physicsSystem.GetBodies(ref bodyIds);

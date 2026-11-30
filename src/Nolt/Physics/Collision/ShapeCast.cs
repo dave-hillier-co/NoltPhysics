@@ -121,7 +121,7 @@ public readonly struct ShapeCast
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public ShapeCast(Shape shape, Vec3Arg scale, Mat44Arg centerOfMassStart, Vec3Arg direction, in AABox worldSpaceBounds)
+	public ShapeCast(Shape shape, Vec3 scale, Mat44 centerOfMassStart, Vec3 direction, in AABox worldSpaceBounds)
 	{
 		mShape = shape;
 		mScale = scale;
@@ -133,7 +133,7 @@ public readonly struct ShapeCast
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public ShapeCast(Shape shape, Vec3Arg scale, Mat44Arg centerOfMassStart, Vec3Arg direction)
+	public ShapeCast(Shape shape, Vec3 scale, Mat44 centerOfMassStart, Vec3 direction)
 	{
 		// Inlined from ShapeCastT(inShape, inScale, inCenterOfMassStart, inDirection, inShape->GetWorldSpaceBounds(inCenterOfMassStart, inScale))
 		mShape = shape;
@@ -146,7 +146,7 @@ public readonly struct ShapeCast
 	/// <summary>
 	/// Transform this shape cast using inTransform. Multiply transform on the left left hand side.
 	/// </summary>
-	public readonly ShapeCast PostTransformed(Mat44Arg transform)
+	public readonly ShapeCast PostTransformed(Mat44 transform)
 	{
 		Mat44 start = transform * mCenterOfMassStart;
 		Vec3 direction = transform.Multiply3x3(mDirection);
@@ -156,7 +156,7 @@ public readonly struct ShapeCast
 	/// <summary>
 	/// Translate this shape cast by inTranslation.
 	/// </summary>
-	public readonly ShapeCast PostTranslated(Vec3Arg translation) => new ShapeCast(mShape, mScale, mCenterOfMassStart.PostTranslated(translation), mDirection);
+	public readonly ShapeCast PostTranslated(Vec3 translation) => new ShapeCast(mShape, mScale, mCenterOfMassStart.PostTranslated(translation), mDirection);
 
 	/// <summary>
 	/// Get point with fraction inFraction on ray from mCenterOfMassStart to mCenterOfMassStart + mDirection (0 = start of ray, 1 = end of ray)
@@ -166,7 +166,7 @@ public readonly struct ShapeCast
 	/// <summary>
 	/// Construct a shape cast using a world transform for a shape instead of a center of mass transform
 	/// </summary>
-	public static ShapeCast FromWorldTransform(Shape shape, Vec3Arg scale, Mat44Arg worldTransform, Vec3Arg direction) => new ShapeCast(shape, scale, worldTransform.PreTranslated(shape.GetCenterOfMass()), direction);
+	public static ShapeCast FromWorldTransform(Shape shape, Vec3 scale, Mat44 worldTransform, Vec3 direction) => new ShapeCast(shape, scale, worldTransform.PreTranslated(shape.GetCenterOfMass()), direction);
 
 	// 	/// <summary>
 	// 	/// Implicit conversion to the flattened base ShapeCastT, a copy of the repeated fields
@@ -211,7 +211,7 @@ public readonly struct RShapeCast
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public RShapeCast(Shape shape, Vec3Arg scale, Mat44Arg centerOfMassStart, Vec3Arg direction, in AABox worldSpaceBounds)
+	public RShapeCast(Shape shape, Vec3 scale, Mat44 centerOfMassStart, Vec3 direction, in AABox worldSpaceBounds)
 	{
 		mShape = shape;
 		mScale = scale;
@@ -223,7 +223,7 @@ public readonly struct RShapeCast
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public RShapeCast(Shape shape, Vec3Arg scale, Mat44Arg centerOfMassStart, Vec3Arg direction)
+	public RShapeCast(Shape shape, Vec3 scale, Mat44 centerOfMassStart, Vec3 direction)
 	{
 		// Inlined from ShapeCastT(inShape, inScale, inCenterOfMassStart, inDirection, inShape->GetWorldSpaceBounds(inCenterOfMassStart, inScale))
 		mShape = shape;
@@ -236,7 +236,7 @@ public readonly struct RShapeCast
 	/// <summary>
 	/// Transform this shape cast using inTransform. Multiply transform on the left left hand side.
 	/// </summary>
-	public readonly RShapeCast PostTransformed(Mat44Arg transform)
+	public readonly RShapeCast PostTransformed(Mat44 transform)
 	{
 		Mat44 start = transform * mCenterOfMassStart;
 		Vec3 direction = transform.Multiply3x3(mDirection);
@@ -246,7 +246,7 @@ public readonly struct RShapeCast
 	/// <summary>
 	/// Translate this shape cast by inTranslation.
 	/// </summary>
-	public readonly RShapeCast PostTranslated(Vec3Arg translation) => new RShapeCast(mShape, mScale, mCenterOfMassStart.PostTranslated(translation), mDirection);
+	public readonly RShapeCast PostTranslated(Vec3 translation) => new RShapeCast(mShape, mScale, mCenterOfMassStart.PostTranslated(translation), mDirection);
 
 	/// <summary>
 	/// Get point with fraction inFraction on ray from mCenterOfMassStart to mCenterOfMassStart + mDirection (0 = start of ray, 1 = end of ray)
@@ -256,7 +256,7 @@ public readonly struct RShapeCast
 	/// <summary>
 	/// Construct a shape cast using a world transform for a shape instead of a center of mass transform
 	/// </summary>
-	public static RShapeCast FromWorldTransform(Shape shape, Vec3Arg scale, Mat44Arg worldTransform, Vec3Arg direction) => new RShapeCast(shape, scale, worldTransform.PreTranslated(shape.GetCenterOfMass()), direction);
+	public static RShapeCast FromWorldTransform(Shape shape, Vec3 scale, Mat44 worldTransform, Vec3 direction) => new RShapeCast(shape, scale, worldTransform.PreTranslated(shape.GetCenterOfMass()), direction);
 
 	// 	/// <summary>
 	// 	/// Implicit conversion to the flattened base ShapeCastT, a copy of the repeated fields
@@ -446,7 +446,7 @@ public struct ShapeCastResult : ICollisionCollectorResult
 	/// @param inBodyID2 BodyID that was hit
 	/// </summary>
 	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-	public ShapeCastResult(float fraction, Vec3Arg contactPoint1, Vec3Arg contactPoint2, Vec3Arg contactNormalOrPenetrationDepth, bool backFaceHit, SubShapeID subShapeID1, SubShapeID subShapeID2, BodyID bodyID2)
+	public ShapeCastResult(float fraction, Vec3 contactPoint1, Vec3 contactPoint2, Vec3 contactNormalOrPenetrationDepth, bool backFaceHit, SubShapeID subShapeID1, SubShapeID subShapeID2, BodyID bodyID2)
 	{
 		// Perf: the C++ constructor default constructs the two faces (size 0, storage uninitialised). All fields are unmanaged, so the
 		// struct is not cleared (1 KB per cast otherwise): the face storage is left uninitialised and only the face sizes are set. The IDs are
@@ -475,7 +475,7 @@ public struct ShapeCastResult : ICollisionCollectorResult
 	/// Reverses the hit result, swapping contact point 1 with contact point 2 etc.
 	/// @param inWorldSpaceCastDirection Direction of the shape cast in world space
 	/// </summary>
-	public readonly ShapeCastResult Reversed(Vec3Arg worldSpaceCastDirection)
+	public readonly ShapeCastResult Reversed(Vec3 worldSpaceCastDirection)
 	{
 		// Calculate by how much to shift the contact points
 		Vec3 delta = mFraction * worldSpaceCastDirection;

@@ -70,12 +70,12 @@ public unsafe class ByteBufferTests
 	{
 		using var buffer = new ByteBuffer();
 		buffer.Allocate<byte>(5).Fill(0xff);
-		Xunit.Assert.Equal((size_t)16, buffer.Align(16));
+		Xunit.Assert.Equal((nuint)16, buffer.Align(16));
 		Xunit.Assert.Equal(16, buffer.Count);
 		Xunit.Assert.Equal(0, buffer[5]);
 		Xunit.Assert.Equal(0xff, buffer[4]);
-		Xunit.Assert.Equal((size_t)16, buffer.Align(8));
-		Xunit.Assert.Equal((size_t)16, buffer.Align(16));
+		Xunit.Assert.Equal((nuint)16, buffer.Align(8));
+		Xunit.Assert.Equal((nuint)16, buffer.Align(16));
 	}
 
 	[Fact]
@@ -129,7 +129,7 @@ public unsafe class ByteBufferTests
 		for (int i = 0; i < 1000; ++i)
 			buffer.Allocate<int>() = i;
 		for (int i = 0; i < 1000; ++i)
-			Xunit.Assert.Equal(i, buffer.Get<int>((size_t)(i * 4)));
+			Xunit.Assert.Equal(i, buffer.Get<int>((nuint)(i * 4)));
 		Xunit.Assert.Equal(0, (long)buffer.Data % 64);
 	}
 

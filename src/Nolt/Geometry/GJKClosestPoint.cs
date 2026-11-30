@@ -38,13 +38,13 @@ public struct GJKClosestPoint
 	// Port: GetClosest is inlined into GetClosestPoints, CastRay and CastShape as the source's in-class definition is; Intersects
 	// calls a non-inlined copy so its code does not grow
 	[MethodImpl(MethodImplOptions.NoInlining)]
-	private bool GetClosest(float prevVLenSq, ref Vec3 v, ref float vLenSq, ref uint32 set, bool LastPointPartOfClosestFeature) => GetClosestInline(prevVLenSq, ref v, ref vLenSq, ref set, LastPointPartOfClosestFeature);
+	private bool GetClosest(float prevVLenSq, ref Vec3 v, ref float vLenSq, ref uint set, bool LastPointPartOfClosestFeature) => GetClosestInline(prevVLenSq, ref v, ref vLenSq, ref set, LastPointPartOfClosestFeature);
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private readonly bool GetClosestInline(float prevVLenSq, ref Vec3 outV, ref float vLenSq, ref uint32 outSet, bool LastPointPartOfClosestFeature)
+	private readonly bool GetClosestInline(float prevVLenSq, ref Vec3 outV, ref float vLenSq, ref uint outSet, bool LastPointPartOfClosestFeature)
 	{
 
-		uint32 set;
+		uint set;
 		Vec3 v;
 
 		switch (_numPoints)
@@ -92,10 +92,10 @@ public struct GJKClosestPoint
 
 	// Port: GetClosestInline with the line and triangle closest point functions inlined too, for CastShape vs a triangle
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private readonly bool GetClosestForCast(float prevVLenSq, ref Vec3 outV, ref float vLenSq, ref uint32 outSet, bool LastPointPartOfClosestFeature)
+	private readonly bool GetClosestForCast(float prevVLenSq, ref Vec3 outV, ref float vLenSq, ref uint outSet, bool LastPointPartOfClosestFeature)
 	{
 
-		uint32 set;
+		uint set;
 		Vec3 v;
 
 		switch (_numPoints)
@@ -167,7 +167,7 @@ public struct GJKClosestPoint
 
 	// Remove points that are not in the set, only updates mY
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private void UpdatePointSetY(uint32 set)
+	private void UpdatePointSetY(uint set)
 	{
 		int numPoints = 0;
 		int oldNumPoints = _numPoints;
@@ -182,7 +182,7 @@ public struct GJKClosestPoint
 
 	// Remove points that are not in the set, only updates mP
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private void UpdatePointSetP(uint32 set)
+	private void UpdatePointSetP(uint set)
 	{
 		int numPoints = 0;
 		int oldNumPoints = _numPoints;
@@ -197,7 +197,7 @@ public struct GJKClosestPoint
 
 	// Remove points that are not in the set, only updates mP and mQ
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private void UpdatePointSetPQ(uint32 set)
+	private void UpdatePointSetPQ(uint set)
 	{
 		int numPoints = 0;
 		int oldNumPoints = _numPoints;
@@ -213,7 +213,7 @@ public struct GJKClosestPoint
 
 	// Remove points that are not in the set, updates mY, mP and mQ
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private void UpdatePointSetYPQ(uint32 set)
+	private void UpdatePointSetYPQ(uint set)
 	{
 		int numPoints = 0;
 		int oldNumPoints = _numPoints;
@@ -318,7 +318,7 @@ public struct GJKClosestPoint
 
 			// Determine the new closest point
 			float vLenSq = 0.0f;			// Length^2 of v
-			uint32 set = 0;				// Set of points that form the new simplex
+			uint set = 0;				// Set of points that form the new simplex
 			if (!GetClosest(prevVLenSq, ref v, ref vLenSq, ref set, true))
 				return false;
 
@@ -430,7 +430,7 @@ public struct GJKClosestPoint
 			++_numPoints;
 
 
-			uint32 set = 0;
+			uint set = 0;
 			if (!GetClosestInline(prevVLenSq, ref v, ref vLenSq, ref set, true))
 			{
 				--_numPoints; // Undo add last point
@@ -549,7 +549,7 @@ public struct GJKClosestPoint
 			++_numPoints;
 
 
-			uint32 set = 0;
+			uint set = 0;
 			if (!GetClosestForCast(prevVLenSq, ref v, ref vLenSq, ref set, true))
 			{
 				--_numPoints; // Undo add last point
@@ -631,7 +631,7 @@ public struct GJKClosestPoint
 	///
 	///	@return true if a hit was found, ioLambda is the solution for lambda.
 	/// </summary>
-	public bool CastRay<A>(Vec3Arg rayOrigin, Vec3Arg rayDirection, float tolerance, ref A a, ref float ioLambda)
+	public bool CastRay<A>(Vec3 rayOrigin, Vec3 rayDirection, float tolerance, ref A a, ref float ioLambda)
 		where A : ISupport, allows ref struct
 	{
 		float toleranceSq = Square(tolerance);
@@ -695,7 +695,7 @@ public struct GJKClosestPoint
 				At(ref _y, i) = x - At(ref _p, i);
 
 			// Determine the new closest point from Y to origin
-			uint32 set = 0;						// Set of points that form the new simplex
+			uint set = 0;						// Set of points that form the new simplex
 			if (!GetClosestInline(vLenSq, ref v, ref vLenSq, ref set, false))
 			{
 
@@ -748,7 +748,7 @@ public struct GJKClosestPoint
 	///
 	/// @return true if a hit was found, ioLambda is the solution for lambda.
 	/// </summary>
-	public bool CastShape<A, B>(Mat44Arg start, Vec3Arg direction, float tolerance, ref A a, ref B b, ref float lambda)
+	public bool CastShape<A, B>(Mat44 start, Vec3 direction, float tolerance, ref A a, ref B b, ref float lambda)
 		where A : ISupport, allows ref struct
 		where B : ISupport, allows ref struct
 	{
@@ -782,7 +782,7 @@ public struct GJKClosestPoint
 	///
 	///	@return true if a hit was found, ioLambda is the solution for lambda and outPoint and outSeparatingAxis are valid.
 	/// </summary>
-	public bool CastShape<A, B>(Mat44Arg start, Vec3Arg direction, float tolerance, ref A a, ref B b, float convexRadiusA, float convexRadiusB, ref float ioLambda, out Vec3 pointA, out Vec3 pointB, out Vec3 separatingAxis)
+	public bool CastShape<A, B>(Mat44 start, Vec3 direction, float tolerance, ref A a, ref B b, float convexRadiusA, float convexRadiusB, ref float ioLambda, out Vec3 pointA, out Vec3 pointB, out Vec3 separatingAxis)
 		where A : ISupport, allows ref struct
 		where B : ISupport, allows ref struct
 	{
@@ -876,7 +876,7 @@ public struct GJKClosestPoint
 				At(ref _y, i) = x - (At(ref _q, i) - At(ref _p, i));
 
 			// Determine the new closest point from Y to origin
-			uint32 set = 0;						// Set of points that form the new simplex
+			uint set = 0;						// Set of points that form the new simplex
 			if (!GetClosestInline(vLenSq, ref v, ref vLenSq, ref set, false))
 			{
 
@@ -971,7 +971,7 @@ public struct GJKClosestPoint
 	// Port: the contact point calculation at the end of CastShape for a triangle, outlined (it runs once per hit, not per iteration) so that
 	// the loop's function is small enough for the closest point functions to be inlined into it
 	[MethodImpl(MethodImplOptions.NoInlining)]
-	private void CalculateCastContactPoints(Vec3Arg x, float lambda, Vec3Arg v, float convexRadiusA, float convexRadiusB, out Vec3 pointA, out Vec3 pointB)
+	private void CalculateCastContactPoints(Vec3 x, float lambda, Vec3 v, float convexRadiusA, float convexRadiusB, out Vec3 pointA, out Vec3 pointB)
 	{
 		pointA = default;
 		pointB = default;
@@ -1018,7 +1018,7 @@ public struct GJKClosestPoint
 	// Port: CastShape of GJK specialised for the cast of a ConvexShape.Support vs a triangle (CastConvexVsTriangles.Cast, the per triangle
 	// cast of a mesh), with the transform of A held in local variables and GetClosest inlined, so that the loop compiles to one
 	// function as the source's template instantiation does. Same arithmetic in the same order as the generic CastShape above.
-	public bool CastShape(Mat44Arg start, Vec3Arg direction, float tolerance, ConvexShape.Support a, ref TriangleConvexSupport b, float convexRadiusA, float convexRadiusB, ref float lambda, out Vec3 pointA, out Vec3 pointB, out Vec3 separatingAxis)
+	public bool CastShape(Mat44 start, Vec3 direction, float tolerance, ConvexShape.Support a, ref TriangleConvexSupport b, float convexRadiusA, float convexRadiusB, ref float lambda, out Vec3 pointA, out Vec3 pointB, out Vec3 separatingAxis)
 	{
 		// Port: one instantiation of the loop for the capsule without convex radius (the character of CharacterVirtual), whose support is then inlined, and one for any other support (virtual call)
 		if (a is CapsuleShape.CapsuleNoConvex capsule)
@@ -1028,7 +1028,7 @@ public struct GJKClosestPoint
 
 	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
 	[System.Runtime.CompilerServices.SkipLocalsInit]
-	private bool CastShapeTriangle<A>(Mat44Arg start, Vec3Arg direction, float tolerance, A a, ref TriangleConvexSupport b, float convexRadiusA, float convexRadiusB, ref float ioLambda, out Vec3 pointA, out Vec3 pointB, out Vec3 separatingAxis)
+	private bool CastShapeTriangle<A>(Mat44 start, Vec3 direction, float tolerance, A a, ref TriangleConvexSupport b, float convexRadiusA, float convexRadiusB, ref float ioLambda, out Vec3 pointA, out Vec3 pointB, out Vec3 separatingAxis)
 		where A : struct, ISupport
 	{
 		pointA = default;
@@ -1123,7 +1123,7 @@ public struct GJKClosestPoint
 				At(ref _y, i) = x - (At(ref _q, i) - At(ref _p, i));
 
 			// Determine the new closest point from Y to origin
-			uint32 set = 0;						// Set of points that form the new simplex
+			uint set = 0;						// Set of points that form the new simplex
 			if (!GetClosestForCast(vLenSq, ref v, ref vLenSq, ref set, false))
 			{
 

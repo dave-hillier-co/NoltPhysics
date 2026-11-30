@@ -60,7 +60,7 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 	public override Barrier CreateBarrier()
 	{
 		// Find the first unused barrier
-		for (uint32 index = 0; index < _maxBarriers; ++index)
+		for (uint index = 0; index < _maxBarriers; ++index)
 		{
 			bool expected = false;
 			if (PortAtomic.CompareExchange(ref _barriers[index].mInUse, ref expected, true))

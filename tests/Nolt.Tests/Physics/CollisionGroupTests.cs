@@ -31,21 +31,21 @@ public class CollisionGroupTests
 
 		// Disable some pairs
 		// using SubGroupPair = pair<CollisionGroup::SubGroupID, CollisionGroup::SubGroupID>;
-		List<ValueTuple<uint32, uint32>> pairs = [
-			new ValueTuple<uint32, uint32>((uint32)1, (uint32)2),
-			new ValueTuple<uint32, uint32>((uint32)9, (uint32)5),
-			new ValueTuple<uint32, uint32>((uint32)3, (uint32)7),
-			new ValueTuple<uint32, uint32>((uint32)6, (uint32)1),
-			new ValueTuple<uint32, uint32>((uint32)8, (uint32)1)
+		List<ValueTuple<uint, uint>> pairs = [
+			new ValueTuple<uint, uint>((uint)1, (uint)2),
+			new ValueTuple<uint, uint>((uint)9, (uint)5),
+			new ValueTuple<uint, uint>((uint)3, (uint)7),
+			new ValueTuple<uint, uint>((uint)6, (uint)1),
+			new ValueTuple<uint, uint>((uint)8, (uint)1)
 		];
-		foreach (ValueTuple<uint32, uint32> p in pairs)
+		foreach (ValueTuple<uint, uint> p in pairs)
 		{
 			groupFilter1.DisableCollision(p.Item1, p.Item2);
 			groupFilter2.DisableCollision(p.Item1, p.Item2);
 		}
 
-		for (uint32 i = 0; i < 10; ++i)
-			for (uint32 j = 0; j < 10; ++j)
+		for (uint i = 0; i < 10; ++i)
+			for (uint j = 0; j < 10; ++j)
 			{
 				// Check that doesn't collide with self
 				CollisionGroup g1 = new(groupFilter1, 0, i);
@@ -54,8 +54,8 @@ public class CollisionGroupTests
 				// Same filter, same group, check if pairs collide
 				CollisionGroup g2 = new(groupFilter1, 0, j);
 				if (i == j
-					|| pairs.Contains(new ValueTuple<uint32, uint32>(i, j))
-					|| pairs.Contains(new ValueTuple<uint32, uint32>(j, i)))
+					|| pairs.Contains(new ValueTuple<uint, uint>(i, j))
+					|| pairs.Contains(new ValueTuple<uint, uint>(j, i)))
 				{
 					CHECK(!g1.CanCollide(g2));
 					CHECK(!g2.CanCollide(g1));

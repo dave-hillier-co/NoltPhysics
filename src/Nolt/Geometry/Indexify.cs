@@ -7,12 +7,12 @@ namespace Nolt;
 public static partial class JPH
 {
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private static Float3 IndexifyGetFloat3(TriangleList triangles, uint32 vertexIndex) => triangles[(int)(vertexIndex / 3)].mV[(int)(vertexIndex % 3)];
+	private static Float3 IndexifyGetFloat3(TriangleList triangles, uint vertexIndex) => triangles[(int)(vertexIndex / 3)].mV[(int)(vertexIndex % 3)];
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private static Vec3 IndexifyGetVec3(TriangleList triangles, uint32 vertexIndex) => Vec3.LoadFloat3Unsafe(IndexifyGetFloat3(triangles, vertexIndex));
+	private static Vec3 IndexifyGetVec3(TriangleList triangles, uint vertexIndex) => Vec3.LoadFloat3Unsafe(IndexifyGetFloat3(triangles, vertexIndex));
 
-	private static void IndexifyVerticesBruteForce(TriangleList triangles, ReadOnlySpan<uint32> vertexIndices, ref List<uint32> weldedVertices, float vertexWeldDistance)
+	private static void IndexifyVerticesBruteForce(TriangleList triangles, ReadOnlySpan<uint> vertexIndices, ref List<uint> weldedVertices, float vertexWeldDistance)
 	{
 		float weldDistSq = Square(vertexWeldDistance);
 
@@ -30,26 +30,26 @@ public static partial class JPH
 				if ((v2 - v1).LengthSq() <= weldDistSq)
 				{
 					// Find the lowest indices both indices link to
-					uint32 idx1 = vertexIndices[v1Idx];
+					uint idx1 = vertexIndices[v1Idx];
 					for (;;)
 					{
-						uint32 newIdx1 = weldedVertices[(int)idx1];
+						uint newIdx1 = weldedVertices[(int)idx1];
 						if (newIdx1 >= idx1)
 							break;
 						idx1 = newIdx1;
 					}
-					uint32 idx2 = vertexIndices[v2Idx];
+					uint idx2 = vertexIndices[v2Idx];
 					for (;;)
 					{
-						uint32 newIdx2 = weldedVertices[(int)idx2];
+						uint newIdx2 = weldedVertices[(int)idx2];
 						if (newIdx2 >= idx2)
 							break;
 						idx2 = newIdx2;
 					}
 
 					// Order the vertices
-					uint32 lowest = (idx2 < idx1 ? idx2 : idx1);
-					uint32 highest = (idx1 < idx2 ? idx2 : idx1);
+					uint lowest = (idx2 < idx1 ? idx2 : idx1);
+					uint highest = (idx1 < idx2 ? idx2 : idx1);
 
 					// Link highest to lowest
 					weldedVertices[(int)highest] = lowest;
@@ -63,7 +63,7 @@ public static partial class JPH
 		}
 	}
 
-	private static void IndexifyVerticesRecursively(TriangleList triangles, Span<uint32> vertexIndices, Span<uint32> ioScratch, ref List<uint32> weldedVertices, float vertexWeldDistance, uint maxRecursion)
+	private static void IndexifyVerticesRecursively(TriangleList triangles, Span<uint> vertexIndices, Span<uint> ioScratch, ref List<uint> weldedVertices, float vertexWeldDistance, uint maxRecursion)
 	{
 		// Check if we have few enough vertices to do a brute force search
 		// Or if we've recursed too deep (this means we chipped off a few vertices each iteration because all points are very close)
@@ -139,13 +139,13 @@ public static partial class JPH
 		uint numVertices = numTriangles * 3;
 
 		// Create a list of all vertex indices
-		List<uint32> vertexIndices = new();
+		List<uint> vertexIndices = new();
 		vertexIndices.Resize((int)numVertices);
 		for (uint i = 0; i < numVertices; ++i)
 			vertexIndices[(int)i] = i;
 
 		// Link each vertex to itself
-		List<uint32> weldedVertices = new();
+		List<uint> weldedVertices = new();
 		weldedVertices.Resize((int)numVertices);
 		for (uint i = 0; i < numVertices; ++i)
 			weldedVertices[(int)i] = i;
@@ -153,7 +153,7 @@ public static partial class JPH
 		// A scope to free memory used by the scratch array
 		{
 			// Some scratch memory, used for the vertices that fall in both partitions
-			List<uint32> scratch = new();
+			List<uint> scratch = new();
 			scratch.Resize((int)numVertices);
 
 			// Recursively split the vertices
@@ -178,7 +178,7 @@ public static partial class JPH
 			if (weldedVertices[(int)i] == i)
 			{
 				// New vertex
-				weldedVertices[(int)i] = (uint32)vertices.Count;
+				weldedVertices[(int)i] = (uint)vertices.Count;
 				vertices.Add(IndexifyGetFloat3(inTriangles, i));
 			}
 			else
@@ -208,7 +208,7 @@ public static partial class JPH
 	public static void Deindexify(VertexList vertices, IndexedTriangleList inTriangles, ref TriangleList outTriangles)
 	{
 		outTriangles.Resize(inTriangles.Count);
-		for (size_t t = 0; t < (size_t)inTriangles.Count; ++t)
+		for (nuint t = 0; t < (nuint)inTriangles.Count; ++t)
 		{
 			ref readonly IndexedTriangle @in = ref CollectionsMarshal.AsSpan(inTriangles)[(int)t];
 			ref Triangle @out = ref CollectionsMarshal.AsSpan(outTriangles)[(int)t];

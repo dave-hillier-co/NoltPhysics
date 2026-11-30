@@ -39,7 +39,7 @@ public struct BVec16
 	/// Create a vector from 16 bytes
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public BVec16(uint8 b0, uint8 b1, uint8 b2, uint8 b3, uint8 b4, uint8 b5, uint8 b6, uint8 b7, uint8 b8, uint8 b9, uint8 b10, uint8 b11, uint8 b12, uint8 b13, uint8 b14, uint8 b15)
+	public BVec16(byte b0, byte b1, byte b2, byte b3, byte b4, byte b5, byte b6, byte b7, byte b8, byte b9, byte b10, byte b11, byte b12, byte b13, byte b14, byte b15)
 	{
 #if JPH_USE_SSE
 		{
@@ -47,8 +47,8 @@ public struct BVec16
 		}
 #elif JPH_USE_NEON
 		{
-			Vector64<byte> v1 = Vector64.Create((uint64)b0 | ((uint64)b1 << 8) | ((uint64)b2 << 16) | ((uint64)b3 << 24) | ((uint64)b4 << 32) | ((uint64)b5 << 40) | ((uint64)b6 << 48) | ((uint64)b7 << 56)).AsByte();
-			Vector64<byte> v2 = Vector64.Create((uint64)b8 | ((uint64)b9 << 8) | ((uint64)b10 << 16) | ((uint64)b11 << 24) | ((uint64)b12 << 32) | ((uint64)b13 << 40) | ((uint64)b14 << 48) | ((uint64)b15 << 56)).AsByte();
+			Vector64<byte> v1 = Vector64.Create((ulong)b0 | ((ulong)b1 << 8) | ((ulong)b2 << 16) | ((ulong)b3 << 24) | ((ulong)b4 << 32) | ((ulong)b5 << 40) | ((ulong)b6 << 48) | ((ulong)b7 << 56)).AsByte();
+			Vector64<byte> v2 = Vector64.Create((ulong)b8 | ((ulong)b9 << 8) | ((ulong)b10 << 16) | ((ulong)b11 << 24) | ((ulong)b12 << 32) | ((ulong)b13 << 40) | ((ulong)b14 << 48) | ((ulong)b15 << 56)).AsByte();
 			mValue = Vector128.Create(v1, v2);
 		}
 #else
@@ -77,7 +77,7 @@ public struct BVec16
 	/// Create a vector from two uint64's
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public BVec16(uint64 v0, uint64 v1)
+	public BVec16(ulong v0, ulong v1)
 	{
 		mValue = mValue.AsUInt64().WithElement(0, v0).AsByte();
 		mValue = mValue.AsUInt64().WithElement(1, v1).AsByte();
@@ -87,10 +87,10 @@ public struct BVec16
 	/// Comparison
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool operator ==(BVec16 lhs, BVec16Arg v2) => sEquals(lhs, v2).TestAllTrue();
+	public static bool operator ==(BVec16 lhs, BVec16 v2) => sEquals(lhs, v2).TestAllTrue();
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool operator !=(BVec16 lhs, BVec16Arg v2) => !(lhs == v2);
+	public static bool operator !=(BVec16 lhs, BVec16 v2) => !(lhs == v2);
 
 	public override readonly bool Equals(object obj) => obj is BVec16 other && this == other;
 
@@ -121,7 +121,7 @@ public struct BVec16
 	/// Replicate int inV across all components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static BVec16 Replicate(uint8 inV)
+	public static BVec16 Replicate(byte inV)
 	{
 #if JPH_USE_SSE
 		{
@@ -133,7 +133,7 @@ public struct BVec16
 		}
 #else
 		{
-			uint64 v = inV;
+			ulong v = inV;
 			v |= v << 8;
 			v |= v << 16;
 			v |= v << 32;
@@ -146,7 +146,7 @@ public struct BVec16
 	/// Load 16 bytes from memory
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static BVec16 LoadByte16(ReadOnlySpan<uint8> v)
+	public static BVec16 LoadByte16(ReadOnlySpan<byte> v)
 	{
 #if JPH_USE_SSE
 		{
@@ -167,7 +167,7 @@ public struct BVec16
 	/// Equals (component wise), highest bit of each component that is set is considered true
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static BVec16 sEquals(BVec16Arg v1, BVec16Arg v2)
+	public static BVec16 sEquals(BVec16 v1, BVec16 v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -179,8 +179,8 @@ public struct BVec16
 		}
 #else
 		{
-			Func<uint64, uint64, uint64> equals = (v1, v2) => {
-				uint64 r = v1 ^ ~v2; // Bits that are equal are 1
+			Func<ulong, ulong, ulong> equals = (v1, v2) => {
+				ulong r = v1 ^ ~v2; // Bits that are equal are 1
 				r &= r << 1; // Combine bit 0 through 1
 				r &= r << 2; // Combine bit 0 through 3
 				r &= r << 4; // Combine bit 0 through 7
@@ -196,7 +196,7 @@ public struct BVec16
 	/// Logical or (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static BVec16 Or(BVec16Arg v1, BVec16Arg v2)
+	public static BVec16 Or(BVec16 v1, BVec16 v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -217,7 +217,7 @@ public struct BVec16
 	/// Logical xor (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static BVec16 Xor(BVec16Arg v1, BVec16Arg v2)
+	public static BVec16 Xor(BVec16 v1, BVec16 v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -238,7 +238,7 @@ public struct BVec16
 	/// Logical and (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static BVec16 And(BVec16Arg v1, BVec16Arg v2)
+	public static BVec16 And(BVec16 v1, BVec16 v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -259,7 +259,7 @@ public struct BVec16
 	/// Logical not (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static BVec16 Not(BVec16Arg v1)
+	public static BVec16 Not(BVec16 v1)
 	{
 #if JPH_USE_SSE
 		{
@@ -279,7 +279,7 @@ public struct BVec16
 	/// <summary>
 	/// Get component by index
 	/// </summary>
-	public uint8 this[uint coordinate]
+	public byte this[uint coordinate]
 	{
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		readonly get { JPH.Assert(coordinate < 16); return mValue.GetElement((int)coordinate); }

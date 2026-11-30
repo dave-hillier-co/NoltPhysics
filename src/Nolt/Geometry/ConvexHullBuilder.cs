@@ -164,7 +164,7 @@ public class ConvexHullBuilder : IDisposable
 		/// <summary>
 		/// Check if face inFace is facing inPosition
 		/// </summary>
-		public bool IsFacing(Vec3Arg position)
+		public bool IsFacing(Vec3 position)
 		{
 			JPH.Assert(!mRemoved);
 			return mNormal.Dot(position - mCentroid) > 0.0f;
@@ -398,8 +398,8 @@ public class ConvexHullBuilder : IDisposable
 			edgesF2[^1].mNextEdge = f2.mFirstEdge;
 
 			// Link edges
-			for (size_t i = 0; i < (size_t)edges2d.Count; ++i)
-				LinkFace(edgesF1[(int)i], edgesF2[(int)((2 * (size_t)edges2d.Count - 2 - i) % (size_t)edges2d.Count)]);
+			for (nuint i = 0; i < (nuint)edges2d.Count; ++i)
+				LinkFace(edgesF1[(int)i], edgesF2[(int)((2 * (nuint)edges2d.Count - 2 - i) % (nuint)edges2d.Count)]);
 
 			// Calculate the plane for both faces
 			f1.CalculateNormalAndCentroid(CollectionsMarshal.AsSpan(_positions));
@@ -478,9 +478,9 @@ public class ConvexHullBuilder : IDisposable
 				do
 				{
 					// Find the vertex that is furthest from the hull
-					size_t bestIdx = 0;
+					nuint bestIdx = 0;
 					float bestDistSq = _coplanarList[0].mDistanceSq;
-					for (size_t idx = 1; idx < (size_t)_coplanarList.Count; ++idx)
+					for (nuint idx = 1; idx < (nuint)_coplanarList.Count; ++idx)
 					{
 						Coplanar c = _coplanarList[(int)idx];
 						if (c.mDistanceSq > bestDistSq)
@@ -555,7 +555,7 @@ public class ConvexHullBuilder : IDisposable
 	public int GetNumVerticesUsed()
 	{
 		UnorderedSet<int> usedVerts = new();
-		usedVerts.reserve((uint32)_positions.Count);
+		usedVerts.reserve((uint)_positions.Count);
 		foreach (Face f in _faces)
 		{
 			Edge e = f.mFirstEdge;
@@ -579,7 +579,7 @@ public class ConvexHullBuilder : IDisposable
 			int index = indices.IndexOf(e.mStartIdx);
 			if (index != -1)
 			{
-				size_t matches = 0;
+				nuint matches = 0;
 
 				do
 				{
@@ -599,7 +599,7 @@ public class ConvexHullBuilder : IDisposable
 					e = e.mNextEdge;
 				} while (e != f.mFirstEdge);
 
-				if (matches == (size_t)indices.Count)
+				if (matches == (nuint)indices.Count)
 					return true;
 			}
 		}
@@ -782,7 +782,7 @@ public class ConvexHullBuilder : IDisposable
 	/// @param outFace Returns the best face
 	/// @param outDistSq Returns the squared distance how much inPoint is in front of the plane of the face
 	/// </summary>
-	private void GetFaceForPoint(Vec3Arg point, List<Face> faces, out Face face, out float distSq)
+	private void GetFaceForPoint(Vec3 point, List<Face> faces, out Face face, out float distSq)
 	{
 		face = null;
 		distSq = 0.0f;
@@ -810,7 +810,7 @@ public class ConvexHullBuilder : IDisposable
 	/// @param inPoint Point to test
 	/// @return If the projection of the point on the plane is interior to the face 0, otherwise the squared distance to the closest edge
 	/// </summary>
-	private float GetDistanceToEdgeSq(Vec3Arg point, Face face)
+	private float GetDistanceToEdgeSq(Vec3 point, Face face)
 	{
 		bool allInside = true;
 		float edgeDistSq = FLT_MAX;
@@ -827,7 +827,7 @@ public class ConvexHullBuilder : IDisposable
 				allInside = false;
 
 				// Measure distance to this edge
-				uint32 s;
+				uint s;
 				edgeDistSq = (ClosestPoint.GetClosestPointOnLine(p1 - point, p2 - point, out s).LengthSq() < edgeDistSq ? ClosestPoint.GetClosestPointOnLine(p1 - point, p2 - point, out s).LengthSq() : edgeDistSq);
 			}
 			p1 = p2;
@@ -917,10 +917,10 @@ public class ConvexHullBuilder : IDisposable
 		}
 
 		// Link edges
-		for (size_t i = 0; i < (size_t)newFaces.Count; ++i)
+		for (nuint i = 0; i < (nuint)newFaces.Count; ++i)
 		{
 			LinkFace(newFaces[(int)i].mFirstEdge, edges[(int)i].mNeighbourEdge);
-			LinkFace(newFaces[(int)i].mFirstEdge.mNextEdge, newFaces[(int)((i + 1) % (size_t)newFaces.Count)].mFirstEdge.mNextEdge.mNextEdge);
+			LinkFace(newFaces[(int)i].mFirstEdge.mNextEdge, newFaces[(int)((i + 1) % (nuint)newFaces.Count)].mFirstEdge.mNextEdge.mNextEdge);
 		}
 
 		// Loop on faces that were modified until nothing needs to be checked anymore
@@ -1075,7 +1075,7 @@ public class ConvexHullBuilder : IDisposable
 	/// Given one face that faces inVertex, find the edges of the faces that are not facing inVertex.
 	/// Will flag all those faces for removal.
 	/// </summary>
-	private void FindEdge(Face facingFace, Vec3Arg vertex, ref List<FullEdge> edges)
+	private void FindEdge(Face facingFace, Vec3 vertex, ref List<FullEdge> edges)
 	{
 		// Assert that we were given an empty array
 		JPH.Assert(edges.Count == 0);

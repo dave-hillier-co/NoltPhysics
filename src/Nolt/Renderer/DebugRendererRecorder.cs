@@ -23,14 +23,14 @@ public sealed class DebugRendererRecorder : DebugRenderer
 	/// <summary>
 	/// Implementation of DebugRenderer interface
 	/// </summary>
-	public override void DrawLine(RVec3Arg from, RVec3Arg to, ColorArg color)
+	public override void DrawLine(RVec3Arg from, RVec3Arg to, Color color)
 	{
 		using var @lock = _mutex.EnterScope();
 
 		_currentFrame.mLines.Add(new LineBlob { mFrom = from, mTo = to, mColor = color });
 	}
 
-	public override void DrawTriangle(RVec3Arg v1, RVec3Arg v2, RVec3Arg v3, ColorArg color, CastShadow castShadow)
+	public override void DrawTriangle(RVec3Arg v1, RVec3Arg v2, RVec3Arg v3, Color color, CastShadow castShadow)
 	{
 		using var @lock = _mutex.EnterScope();
 
@@ -46,16 +46,16 @@ public sealed class DebugRendererRecorder : DebugRenderer
 
 		_stream.Write(Command.CreateBatch);
 
-		uint32 batchId = _nextBatchID++;
+		uint batchId = _nextBatchID++;
 		JPH.Assert(batchId != 0);
 		_stream.Write(batchId);
-		_stream.Write((uint32)triangles.Length);
+		_stream.Write((uint)triangles.Length);
 		_stream.WriteBytes(MemoryMarshal.AsBytes(triangles));
 
 		return new BatchImpl(batchId);
 	}
 
-	public override RefTargetVirtual CreateTriangleBatch(ReadOnlySpan<Vertex> vertices, ReadOnlySpan<uint32> indices)
+	public override RefTargetVirtual CreateTriangleBatch(ReadOnlySpan<Vertex> vertices, ReadOnlySpan<uint> indices)
 	{
 		if (vertices.Length == 0 || indices.Length == 0)
 			return new BatchImpl(0);
@@ -64,23 +64,23 @@ public sealed class DebugRendererRecorder : DebugRenderer
 
 		_stream.Write(Command.CreateBatchIndexed);
 
-		uint32 batchId = _nextBatchID++;
+		uint batchId = _nextBatchID++;
 		JPH.Assert(batchId != 0);
 		_stream.Write(batchId);
-		_stream.Write((uint32)vertices.Length);
+		_stream.Write((uint)vertices.Length);
 		_stream.WriteBytes(MemoryMarshal.AsBytes(vertices));
-		_stream.Write((uint32)indices.Length);
+		_stream.Write((uint)indices.Length);
 		_stream.WriteBytes(MemoryMarshal.AsBytes(indices));
 
 		return new BatchImpl(batchId);
 	}
 
-	public override void DrawGeometry(RMat44Arg modelMatrix, in AABox worldSpaceBounds, float lodScaleSq, ColorArg modelColor, Geometry geometry, CullMode cullMode, CastShadow castShadow, DrawMode drawMode)
+	public override void DrawGeometry(RMat44Arg modelMatrix, in AABox worldSpaceBounds, float lodScaleSq, Color modelColor, Geometry geometry, CullMode cullMode, CastShadow castShadow, DrawMode drawMode)
 	{
 		using var @lock = _mutex.EnterScope();
 
 		// See if this geometry was used before
-		ref uint32 geometryId = ref CollectionsMarshal.GetValueRefOrAddDefault(_geometries, geometry, out _);
+		ref uint geometryId = ref CollectionsMarshal.GetValueRefOrAddDefault(_geometries, geometry, out _);
 		if (geometryId == 0)
 		{
 			_stream.Write(Command.CreateGeometry);
@@ -95,7 +95,7 @@ public sealed class DebugRendererRecorder : DebugRenderer
 			_stream.Write(geometry.mBounds.mMax);
 
 			// Save the LODs
-			_stream.Write((uint32)geometry.mLODs.Count);
+			_stream.Write((uint)geometry.mLODs.Count);
 			foreach (LOD lod in geometry.mLODs)
 			{
 				_stream.Write(lod.mDistance);
@@ -106,7 +106,7 @@ public sealed class DebugRendererRecorder : DebugRenderer
 		_currentFrame.mGeometries.Add(new GeometryBlob { mModelMatrix = modelMatrix, mModelColor = modelColor, mGeometryID = geometryId, mCullMode = cullMode, mCastShadow = castShadow, mDrawMode = drawMode });
 	}
 
-	public override void DrawText3D(RVec3Arg position, string inString, ColorArg color, float height)
+	public override void DrawText3D(RVec3Arg position, string inString, Color color, float height)
 	{
 		using var @lock = _mutex.EnterScope();
 
@@ -123,7 +123,7 @@ public sealed class DebugRendererRecorder : DebugRenderer
 		_stream.Write(Command.EndFrame);
 
 		// Write all lines
-		_stream.Write((uint32)_currentFrame.mLines.Count);
+		_stream.Write((uint)_currentFrame.mLines.Count);
 		foreach (LineBlob line in _currentFrame.mLines)
 		{
 			_stream.Write(line.mFrom);
@@ -133,7 +133,7 @@ public sealed class DebugRendererRecorder : DebugRenderer
 		_currentFrame.mLines.Clear();
 
 		// Write all triangles
-		_stream.Write((uint32)_currentFrame.mTriangles.Count);
+		_stream.Write((uint)_currentFrame.mTriangles.Count);
 		foreach (TriangleBlob triangle in _currentFrame.mTriangles)
 		{
 			_stream.Write(triangle.mV1);
@@ -145,7 +145,7 @@ public sealed class DebugRendererRecorder : DebugRenderer
 		_currentFrame.mTriangles.Clear();
 
 		// Write all texts
-		_stream.Write((uint32)_currentFrame.mTexts.Count);
+		_stream.Write((uint)_currentFrame.mTexts.Count);
 		foreach (TextBlob text in _currentFrame.mTexts)
 		{
 			_stream.Write(text.mPosition);
@@ -156,7 +156,7 @@ public sealed class DebugRendererRecorder : DebugRenderer
 		_currentFrame.mTexts.Clear();
 
 		// Write all geometries
-		_stream.Write((uint32)_currentFrame.mGeometries.Count);
+		_stream.Write((uint)_currentFrame.mGeometries.Count);
 		foreach (GeometryBlob geom in _currentFrame.mGeometries)
 		{
 			_stream.Write(geom.mModelMatrix);
@@ -172,7 +172,7 @@ public sealed class DebugRendererRecorder : DebugRenderer
 	/// <summary>
 	/// Control commands written into the stream
 	/// </summary>
-	public enum Command : uint8
+	public enum Command : byte
 	{
 		CreateBatch,
 		CreateBatchIndexed,
@@ -207,7 +207,7 @@ public sealed class DebugRendererRecorder : DebugRenderer
 	/// </summary>
 	public struct TextBlob
 	{
-		public TextBlob(RVec3Arg position, string inString, ColorArg color, float height)
+		public TextBlob(RVec3Arg position, string inString, Color color, float height)
 		{
 			mPosition = position;
 			mString = inString;
@@ -228,7 +228,7 @@ public sealed class DebugRendererRecorder : DebugRenderer
 	{
 		public RMat44 mModelMatrix;
 		public Color mModelColor;
-		public uint32 mGeometryID;
+		public uint mGeometryID;
 		public CullMode mCullMode;
 		public CastShadow mCastShadow;
 		public DrawMode mDrawMode;
@@ -250,12 +250,12 @@ public sealed class DebugRendererRecorder : DebugRenderer
 	/// </summary>
 	private class BatchImpl : RefTargetVirtual
 	{
-		public BatchImpl(uint32 id)
+		public BatchImpl(uint id)
 		{
 			mID = id;
 		}
 
-		public uint32 mID;
+		public uint mID;
 	}
 
 	/// <summary>
@@ -271,13 +271,13 @@ public sealed class DebugRendererRecorder : DebugRenderer
 	/// <summary>
 	/// Next available ID
 	/// </summary>
-	private uint32 _nextBatchID = 1;
-	private uint32 _nextGeometryID = 1;
+	private uint _nextBatchID = 1;
+	private uint _nextGeometryID = 1;
 
 	/// <summary>
 	/// Cached geometries and their IDs
 	/// </summary>
-	private Dictionary<Geometry, uint32> _geometries = new Dictionary<Geometry, uint32>();
+	private Dictionary<Geometry, uint> _geometries = new Dictionary<Geometry, uint>();
 
 	/// <summary>
 	/// Data that is being accumulated for the current frame

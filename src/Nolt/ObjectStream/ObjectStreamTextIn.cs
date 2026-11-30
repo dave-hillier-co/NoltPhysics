@@ -88,7 +88,7 @@ public class ObjectStreamTextIn : ObjectStreamIn
 
 	public override bool ReadName(out string name) => ReadWord(out name);
 
-	public override bool ReadIdentifier(out uint32 identifier)
+	public override bool ReadIdentifier(out uint identifier)
 	{
 		identifier = NullIdentifier;
 		string token;
@@ -96,40 +96,40 @@ public class ObjectStreamTextIn : ObjectStreamIn
 			return false;
 
 		// std::strtoul(token, nullptr, 16): an overflow (ERANGE) fails
-		if (!StrToUL(token, 16, out uint64 value))
+		if (!StrToUL(token, 16, out ulong value))
 		{
 			identifier = NullIdentifier;
 			return false;
 		}
-		identifier = (uint32)value;
+		identifier = (uint)value;
 		return true;
 	}
 
-	public override bool ReadCount(out uint32 count) => ReadPrimitiveData(out count);
+	public override bool ReadCount(out uint count) => ReadPrimitiveData(out count);
 
-	public override bool ReadPrimitiveData(out uint8 primitive)
+	public override bool ReadPrimitiveData(out byte primitive)
 	{
 		primitive = 0;
 		string token;
 		if (!ReadWord(out token))
 			return false;
-		if (ParseUnsigned(token, uint32.MaxValue, out uint64 temporary))
+		if (ParseUnsigned(token, uint.MaxValue, out ulong temporary))
 		{
-			primitive = (uint8)temporary;
+			primitive = (byte)temporary;
 			return true;
 		}
 		return false;
 	}
 
-	public override bool ReadPrimitiveData(out uint16 primitive)
+	public override bool ReadPrimitiveData(out ushort primitive)
 	{
 		primitive = 0;
 		string token;
 		if (!ReadWord(out token))
 			return false;
-		if (ParseUnsigned(token, uint32.MaxValue, out uint64 temporary))
+		if (ParseUnsigned(token, uint.MaxValue, out ulong temporary))
 		{
-			primitive = (uint16)temporary;
+			primitive = (ushort)temporary;
 			return true;
 		}
 		return false;
@@ -141,31 +141,31 @@ public class ObjectStreamTextIn : ObjectStreamIn
 		string token;
 		if (!ReadWord(out token))
 			return false;
-		if (!ParseSigned(token, out int64 value) || value < int.MinValue || value > int.MaxValue)
+		if (!ParseSigned(token, out long value) || value < int.MinValue || value > int.MaxValue)
 			return false;
 		primitive = (int)value;
 		return true;
 	}
 
-	public override bool ReadPrimitiveData(out uint32 primitive)
+	public override bool ReadPrimitiveData(out uint primitive)
 	{
 		primitive = 0;
 		string token;
 		if (!ReadWord(out token))
 			return false;
-		if (!ParseUnsigned(token, uint32.MaxValue, out uint64 value))
+		if (!ParseUnsigned(token, uint.MaxValue, out ulong value))
 			return false;
-		primitive = (uint32)value;
+		primitive = (uint)value;
 		return true;
 	}
 
-	public override bool ReadPrimitiveData(out uint64 primitive)
+	public override bool ReadPrimitiveData(out ulong primitive)
 	{
 		primitive = 0;
 		string token;
 		if (!ReadWord(out token))
 			return false;
-		return ParseUnsigned(token, uint64.MaxValue, out primitive);
+		return ParseUnsigned(token, ulong.MaxValue, out primitive);
 	}
 
 	public override bool ReadPrimitiveData(out float primitive)
@@ -364,7 +364,7 @@ public class ObjectStreamTextIn : ObjectStreamIn
 	public override bool ReadPrimitiveData(out UVec4 primitive)
 	{
 		primitive = new UVec4();
-		uint32 x, y, z, w;
+		uint x, y, z, w;
 		if (!ReadPrimitiveData(out x) || !ReadPrimitiveData(out y) || !ReadPrimitiveData(out z) || !ReadPrimitiveData(out w))
 			return false;
 		primitive = new UVec4(x, y, z, w);
@@ -459,7 +459,7 @@ public class ObjectStreamTextIn : ObjectStreamIn
 	}
 
 	// strtoul: optional sign, optional 0x for base 16, the longest run of digits; no digits gives 0, an overflow of 64 bits fails
-	private static bool StrToUL(string token, int inBase, out uint64 outValue)
+	private static bool StrToUL(string token, int inBase, out ulong outValue)
 	{
 		outValue = 0;
 		int i = 0;
@@ -468,20 +468,20 @@ public class ObjectStreamTextIn : ObjectStreamIn
 			negative = token[i++] == '-';
 		if (inBase == 16 && i + 2 < token.Length && token[i] == '0' && (token[i + 1] == 'x' || token[i + 1] == 'X') && DigitValue(token[i + 2]) < 16)
 			i += 2;
-		uint64 value = 0;
+		ulong value = 0;
 		for (; i < token.Length && DigitValue(token[i]) < inBase; ++i)
 		{
-			uint64 digit = (uint64)DigitValue(token[i]);
-			if (value > (uint64.MaxValue - digit) / (uint64)inBase)
+			ulong digit = (ulong)DigitValue(token[i]);
+			if (value > (ulong.MaxValue - digit) / (ulong)inBase)
 				return false;
-			value = value * (uint64)inBase + digit;
+			value = value * (ulong)inBase + digit;
 		}
-		outValue = negative ? (uint64)(-(int64)value) : value;
+		outValue = negative ? (ulong)(-(long)value) : value;
 		return true;
 	}
 
 	// istream >> unsigned: optional sign and at least one decimal digit; a minus negates modulo the type, out of range fails
-	private static bool ParseUnsigned(string token, uint64 max, out uint64 outValue)
+	private static bool ParseUnsigned(string token, ulong max, out ulong outValue)
 	{
 		outValue = 0;
 		int i = 0;
@@ -490,10 +490,10 @@ public class ObjectStreamTextIn : ObjectStreamIn
 			negative = token[i++] == '-';
 		if (i >= token.Length || token[i] < '0' || token[i] > '9')
 			return false;
-		uint64 value = 0;
+		ulong value = 0;
 		for (; i < token.Length && token[i] >= '0' && token[i] <= '9'; ++i)
 		{
-			uint64 digit = (uint64)(token[i] - '0');
+			ulong digit = (ulong)(token[i] - '0');
 			if (value > (max - digit) / 10)
 			{
 				outValue = max;
@@ -501,12 +501,12 @@ public class ObjectStreamTextIn : ObjectStreamIn
 			}
 			value = value * 10 + digit;
 		}
-		outValue = negative ? (uint64)(-(int64)value) & max : value;
+		outValue = negative ? (ulong)(-(long)value) & max : value;
 		return true;
 	}
 
 	// istream >> int: optional sign and at least one decimal digit
-	private static bool ParseSigned(string token, out int64 outValue)
+	private static bool ParseSigned(string token, out long outValue)
 	{
 		outValue = 0;
 		int i = 0;
@@ -515,11 +515,11 @@ public class ObjectStreamTextIn : ObjectStreamIn
 			negative = token[i++] == '-';
 		if (i >= token.Length || token[i] < '0' || token[i] > '9')
 			return false;
-		int64 value = 0;
+		long value = 0;
 		for (; i < token.Length && token[i] >= '0' && token[i] <= '9'; ++i)
 		{
 			value = value * 10 + (token[i] - '0');
-			if (value > (int64)uint32.MaxValue + 1)
+			if (value > (long)uint.MaxValue + 1)
 				return false;
 		}
 		outValue = negative ? -value : value;

@@ -26,7 +26,7 @@ public struct CollideConvexVsTriangles
 	/// @param inCollideShapeSettings Settings for the collide shape query
 	/// @param ioCollector The collector that will receive the results
 	/// </summary>
-	public CollideConvexVsTriangles(ConvexShape shape1, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeID subShapeID1, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector)
+	public CollideConvexVsTriangles(ConvexShape shape1, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, in SubShapeID subShapeID1, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector)
 	{
 		_collideShapeSettings = collideShapeSettings;
 		_collector = collector;
@@ -59,7 +59,7 @@ public struct CollideConvexVsTriangles
 	/// </summary>
 	// Perf: locals are not zeroed on entry (the source leaves them uninitialised); every local is written before it is read, and the method has no stackalloc
 	[System.Runtime.CompilerServices.SkipLocalsInit]
-	public void Collide(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 activeEdges, in SubShapeID subShapeID2)
+	public void Collide(Vec3 inV0, Vec3 inV1, Vec3 inV2, byte activeEdges, in SubShapeID subShapeID2)
 	{
 		// Scale triangle and transform it to the space of 1
 		Vec3 v0 = _transform2To1 * (_scale2 * inV0);

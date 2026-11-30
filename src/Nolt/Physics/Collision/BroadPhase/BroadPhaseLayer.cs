@@ -24,7 +24,7 @@ public readonly struct BroadPhaseLayer
 	/// Constructor
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public BroadPhaseLayer(uint8 value)
+	public BroadPhaseLayer(byte value)
 	{
 		_value = value;
 	}
@@ -56,12 +56,12 @@ public readonly struct BroadPhaseLayer
 	public static bool operator >(in BroadPhaseLayer lhs, in BroadPhaseLayer rhs) => lhs._value > rhs._value;
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static explicit operator uint8(in BroadPhaseLayer lhs) => lhs._value;
+	public static explicit operator byte(in BroadPhaseLayer lhs) => lhs._value;
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly uint8 GetValue() => _value;
+	public readonly byte GetValue() => _value;
 
-	private readonly uint8 _value;
+	private readonly byte _value;
 }
 
 public static partial class JPH

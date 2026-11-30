@@ -21,7 +21,7 @@ public struct BodyPair : IEquatable<BodyPair>, IHashable
 	/// <summary>
 	/// Equals operator
 	/// </summary>
-	public static bool operator ==(in BodyPair lhs, in BodyPair rhs) => Unsafe.As<BodyPair, uint64>(ref Unsafe.AsRef(in lhs)) == Unsafe.As<BodyPair, uint64>(ref Unsafe.AsRef(in rhs));
+	public static bool operator ==(in BodyPair lhs, in BodyPair rhs) => Unsafe.As<BodyPair, ulong>(ref Unsafe.AsRef(in lhs)) == Unsafe.As<BodyPair, ulong>(ref Unsafe.AsRef(in rhs));
 
 	// Required by C#: not in the source
 	public static bool operator !=(in BodyPair lhs, in BodyPair rhs) => !(lhs == rhs);
@@ -38,7 +38,7 @@ public struct BodyPair : IEquatable<BodyPair>, IHashable
 	/// <summary>
 	/// Smaller than operator, used for consistently ordering body pairs
 	/// </summary>
-	public static bool operator <(in BodyPair lhs, in BodyPair rhs) => Unsafe.As<BodyPair, uint64>(ref Unsafe.AsRef(in lhs)) < Unsafe.As<BodyPair, uint64>(ref Unsafe.AsRef(in rhs));
+	public static bool operator <(in BodyPair lhs, in BodyPair rhs) => Unsafe.As<BodyPair, ulong>(ref Unsafe.AsRef(in lhs)) < Unsafe.As<BodyPair, ulong>(ref Unsafe.AsRef(in rhs));
 
 	// Required by C#: not in the source
 	public static bool operator >(in BodyPair lhs, in BodyPair rhs) => rhs < lhs;
@@ -47,7 +47,7 @@ public struct BodyPair : IEquatable<BodyPair>, IHashable
 	/// Get the hash value of this object
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly uint64 GetHash() => Hash64(Unsafe.As<BodyPair, uint64>(ref Unsafe.AsRef(in this)));
+	public readonly ulong GetHash() => Hash64(Unsafe.As<BodyPair, ulong>(ref Unsafe.AsRef(in this)));
 
 	public BodyID mBodyA = new();
 	public BodyID mBodyB = new();

@@ -14,7 +14,7 @@ public class SkeletonMapper
 	/// </summary>
 	public struct Mapping
 	{
-		public Mapping(int jointIdx1, int jointIdx2, Mat44Arg joint1To2)
+		public Mapping(int jointIdx1, int jointIdx2, Mat44 joint1To2)
 		{
 			mJointIdx1 = jointIdx1;
 			mJointIdx2 = jointIdx2;

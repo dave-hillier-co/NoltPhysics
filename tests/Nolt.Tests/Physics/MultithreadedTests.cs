@@ -126,8 +126,8 @@ public class MultithreadedTests
 			if (bodies.Count != 0 && chance.Invoke(random) < 0.5f)
 			{
 				// Pick random body
-				var element = new UniformIntDistribution<size_t>(0, (size_t)(bodies.Count - 1));
-				size_t index = element.Invoke(random);
+				var element = new UniformIntDistribution<nuint>(0, (nuint)(bodies.Count - 1));
+				nuint index = element.Invoke(random);
 				BodyID bodyId = bodies[(int)index];
 				bodies.RemoveAt((int)index);
 
@@ -169,7 +169,7 @@ public class MultithreadedTests
 			ragdollPose.CalculateJointStates();
 		}
 
-		uint32 groupId = 1;
+		uint groupId = 1;
 
 		List<Ragdoll> ragdolls = new();
 
@@ -207,8 +207,8 @@ public class MultithreadedTests
 			if (ragdolls.Count != 0 && chance.Invoke(random) < 0.1f)
 			{
 				// Pick random ragdoll
-				var element = new UniformIntDistribution<size_t>(0, (size_t)(ragdolls.Count - 1));
-				size_t index = element.Invoke(random);
+				var element = new UniformIntDistribution<nuint>(0, (nuint)(ragdolls.Count - 1));
+				nuint index = element.Invoke(random);
 				using Ragdoll ragdoll = ragdolls[(int)index];
 				ragdolls.RemoveAt((int)index);
 

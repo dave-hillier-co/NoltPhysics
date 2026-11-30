@@ -21,10 +21,10 @@ public class BroadPhaseLayerInterfaceMask : BroadPhaseLayerInterface
 	}
 
 	// Configures a broadphase layer.
-	public void ConfigureLayer(BroadPhaseLayer broadPhaseLayer, uint32 groupsToInclude, uint32 groupsToExclude)
+	public void ConfigureLayer(BroadPhaseLayer broadPhaseLayer, uint groupsToInclude, uint groupsToExclude)
 	{
-		JPH.Assert((uint8)broadPhaseLayer < (uint)_mapping.Count);
-		ref Mapping m = ref CollectionsMarshal.AsSpan(_mapping)[(uint8)broadPhaseLayer];
+		JPH.Assert((byte)broadPhaseLayer < (uint)_mapping.Count);
+		ref Mapping m = ref CollectionsMarshal.AsSpan(_mapping)[(byte)broadPhaseLayer];
 		m.mGroupsToInclude = groupsToInclude;
 		m.mGroupsToExclude = groupsToExclude;
 	}
@@ -34,16 +34,16 @@ public class BroadPhaseLayerInterfaceMask : BroadPhaseLayerInterface
 	public override BroadPhaseLayer GetBroadPhaseLayer(ObjectLayer layer)
 	{
 		// Try to find the first broadphase layer that matches
-		uint32 group = ObjectLayerPairFilterMask.GetGroup(layer);
+		uint group = ObjectLayerPairFilterMask.GetGroup(layer);
 		for (int i = 0; i < _mapping.Count; i++)
 		{
 			Mapping m = _mapping[i];
 			if ((group & m.mGroupsToInclude) != 0 && (group & m.mGroupsToExclude) == 0)
-				return new BroadPhaseLayer((uint8)i);
+				return new BroadPhaseLayer((byte)i);
 		}
 
 		// Fall back to the last broadphase layer
-		return new BroadPhaseLayer((uint8)(_mapping.Count - 1));
+		return new BroadPhaseLayer((byte)(_mapping.Count - 1));
 	}
 
 	/// <summary>
@@ -51,16 +51,16 @@ public class BroadPhaseLayerInterfaceMask : BroadPhaseLayerInterface
 	/// </summary>
 	public bool ShouldCollide(ObjectLayer layer1, BroadPhaseLayer layer2)
 	{
-		uint32 mask = ObjectLayerPairFilterMask.GetMask(layer1);
-		ref Mapping m = ref CollectionsMarshal.AsSpan(_mapping)[(uint8)layer2];
+		uint mask = ObjectLayerPairFilterMask.GetMask(layer1);
+		ref Mapping m = ref CollectionsMarshal.AsSpan(_mapping)[(byte)layer2];
 		return Unsafe.AreSame(ref m, ref CollectionsMarshal.AsSpan(_mapping)[^1]) // Last layer may collide with anything
 			|| (m.mGroupsToInclude & mask) != 0; // Mask allows it to collide with objects that could reside in this layer
 	}
 
 	private struct Mapping
 	{
-		public uint32 mGroupsToInclude = 0;
-		public uint32 mGroupsToExclude = ~(uint32)0;
+		public uint mGroupsToInclude = 0;
+		public uint mGroupsToExclude = ~(uint)0;
 
 		public Mapping() { }
 	}

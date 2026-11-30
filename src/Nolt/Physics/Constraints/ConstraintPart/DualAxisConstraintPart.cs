@@ -50,7 +50,7 @@ public struct DualAxisConstraintPart
 
 	/// Internal helper function to update velocities of bodies after Lagrange multiplier is calculated
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private readonly bool ApplyVelocityStep(Body body1, Body body2, Vec3Arg n1, Vec3Arg n2, in Vector_2 lambda)
+	private readonly bool ApplyVelocityStep(Body body1, Body body2, Vec3 n1, Vec3 n2, in Vector_2 lambda)
 	{
 		// Apply impulse if delta is not zero
 		if (!lambda.IsZero())
@@ -83,7 +83,7 @@ public struct DualAxisConstraintPart
 
 	/// Internal helper function to calculate the lagrange multiplier
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private readonly void CalculateLagrangeMultiplier(Body body1, Body body2, Vec3Arg n1, Vec3Arg n2, out Vector_2 lambda)
+	private readonly void CalculateLagrangeMultiplier(Body body1, Body body2, Vec3 n1, Vec3 n2, out Vector_2 lambda)
 	{
 		// Calculate lagrange multiplier:
 		//
@@ -98,7 +98,7 @@ public struct DualAxisConstraintPart
 	/// Calculate properties used during the functions below
 	/// All input vectors are in world space
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void CalculateConstraintProperties(Body body1, Mat44Arg rotation1, Vec3Arg r1PlusU, Body body2, Mat44Arg rotation2, Vec3Arg r2, Vec3Arg n1, Vec3Arg n2)
+	public void CalculateConstraintProperties(Body body1, Mat44 rotation1, Vec3 r1PlusU, Body body2, Mat44 rotation2, Vec3 r2, Vec3 n1, Vec3 n2)
 	{
 		JPH.Assert(n1.IsNormalized(1.0e-5f));
 		JPH.Assert(n2.IsNormalized(1.0e-5f));
@@ -176,7 +176,7 @@ public struct DualAxisConstraintPart
 	/// Must be called from the WarmStartVelocityConstraint call to apply the previous frame's impulses
 	/// All input vectors are in world space
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void WarmStart(Body body1, Body body2, Vec3Arg n1, Vec3Arg n2, float warmStartImpulseRatio)
+	public void WarmStart(Body body1, Body body2, Vec3 n1, Vec3 n2, float warmStartImpulseRatio)
 	{
 		_totalLambda *= warmStartImpulseRatio;
 		ApplyVelocityStep(body1, body2, n1, n2, _totalLambda);
@@ -185,7 +185,7 @@ public struct DualAxisConstraintPart
 	/// Iteratively update the velocity constraint. Makes sure d/dt C(...) = 0, where C is the constraint equation.
 	/// All input vectors are in world space
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public bool SolveVelocityConstraint(Body body1, Body body2, Vec3Arg n1, Vec3Arg n2)
+	public bool SolveVelocityConstraint(Body body1, Body body2, Vec3 n1, Vec3 n2)
 	{
 		Vector_2 lambda;
 		CalculateLagrangeMultiplier(body1, body2, n1, n2, out lambda);
@@ -199,7 +199,7 @@ public struct DualAxisConstraintPart
 	/// Iteratively update the position constraint. Makes sure C(...) = 0.
 	/// All input vectors are in world space
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool SolvePositionConstraint(Body body1, Body body2, Vec3Arg u, Vec3Arg n1, Vec3Arg n2, float baumgarte)
+	public readonly bool SolvePositionConstraint(Body body1, Body body2, Vec3 u, Vec3 n1, Vec3 n2, float baumgarte)
 	{
 		Vector_2 c = new();
 		c[0] = u.Dot(n1);

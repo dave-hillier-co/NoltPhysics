@@ -38,7 +38,7 @@ public sealed class SliderConstraintSettings : TwoBodyConstraintSettings
 	/// <summary>
 	/// Simple way of setting the slider and normal axis in world space (assumes the bodies are already oriented correctly when the constraint is created)
 	/// </summary>
-	public void SetSliderAxis(Vec3Arg sliderAxis)
+	public void SetSliderAxis(Vec3 sliderAxis)
 	{
 		JPH.Assert(mSpace == ConstraintSpace.WorldSpace);
 
@@ -213,7 +213,7 @@ public sealed class SliderConstraint : TwoBodyConstraint
 	// Generic interface of a constraint
 	public override ConstraintSubType GetSubType() => ConstraintSubType.Slider;
 
-	public override void NotifyShapeChanged(in BodyID bodyID, Vec3Arg deltaCOM)
+	public override void NotifyShapeChanged(in BodyID bodyID, Vec3 deltaCOM)
 	{
 		if (mBody1.GetID() == bodyID)
 			_localSpacePosition1 -= deltaCOM;
@@ -538,7 +538,7 @@ public sealed class SliderConstraint : TwoBodyConstraint
 	public float GetTotalLambdaMotor() => _motorConstraintPart.GetTotalLambda();
 
 	// Internal helper function to calculate the values below
-	private void CalculateR1R2U(Mat44Arg rotation1, Mat44Arg rotation2)
+	private void CalculateR1R2U(Mat44 rotation1, Mat44 rotation2)
 	{
 		// Calculate points relative to body
 		_r1 = rotation1 * _localSpacePosition1;
@@ -548,7 +548,7 @@ public sealed class SliderConstraint : TwoBodyConstraint
 		_u = (Vec3)(mBody2.GetCenterOfMassPosition() - mBody1.GetCenterOfMassPosition()) + _r2 - _r1;
 	}
 
-	private void CalculateSlidingAxisAndPosition(Mat44Arg rotation1)
+	private void CalculateSlidingAxisAndPosition(Mat44 rotation1)
 	{
 		if (_hasLimits || _motorState != MotorState.Off || _maxFrictionForce > 0.0f)
 		{
@@ -560,7 +560,7 @@ public sealed class SliderConstraint : TwoBodyConstraint
 		}
 	}
 
-	private void CalculatePositionConstraintProperties(Mat44Arg rotation1, Mat44Arg rotation2)
+	private void CalculatePositionConstraintProperties(Mat44 rotation1, Mat44 rotation2)
 	{
 		// Calculate world space normals
 		_n1 = rotation1 * _localSpaceNormal1;

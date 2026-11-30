@@ -72,7 +72,7 @@ public struct RackAndPinionConstraintPart
 	/// @param inRatio The ratio between rotation and translation
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void CalculateConstraintProperties(Body body1, Vec3Arg worldSpaceHingeAxis, Body body2, Vec3Arg worldSpaceSliderAxis, float ratio)
+	public void CalculateConstraintProperties(Body body1, Vec3 worldSpaceHingeAxis, Body body2, Vec3 worldSpaceSliderAxis, float ratio)
 	{
 		JPH.Assert(worldSpaceHingeAxis.IsNormalized(1.0e-4f));
 		JPH.Assert(worldSpaceSliderAxis.IsNormalized(1.0e-4f));
@@ -130,7 +130,7 @@ public struct RackAndPinionConstraintPart
 	/// @param inRatio The ratio between rotation and translation
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public bool SolveVelocityConstraint(Body body1, Vec3Arg worldSpaceHingeAxis, Body body2, Vec3Arg worldSpaceSliderAxis, float ratio)
+	public bool SolveVelocityConstraint(Body body1, Vec3 worldSpaceHingeAxis, Body body2, Vec3 worldSpaceSliderAxis, float ratio)
 	{
 		// Lagrange multiplier is:
 		//

@@ -35,7 +35,7 @@ public struct Vec3 : IHashable
 	/// Constructor
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public Vec3(Vec4Arg rhs)
+	public Vec3(Vec4 rhs)
 	{
 		mValue = FixW(rhs.mValue);
 	}
@@ -196,7 +196,7 @@ public struct Vec3 : IHashable
 	/// Return the minimum value of each of the components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 Min(Vec3Arg v1, Vec3Arg v2)
+	public static Vec3 Min(Vec3 v1, Vec3 v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -219,7 +219,7 @@ public struct Vec3 : IHashable
 	/// Return the maximum of each of the components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 Max(Vec3Arg v1, Vec3Arg v2)
+	public static Vec3 Max(Vec3 v1, Vec3 v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -242,13 +242,13 @@ public struct Vec3 : IHashable
 	/// Clamp a vector between min and max (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 Clamp(Vec3Arg v, Vec3Arg min, Vec3Arg max) => Max(Min(v, max), min);
+	public static Vec3 Clamp(Vec3 v, Vec3 min, Vec3 max) => Max(Min(v, max), min);
 
 	/// <summary>
 	/// Equals (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 sEquals(Vec3Arg v1, Vec3Arg v2)
+	public static UVec4 sEquals(Vec3 v1, Vec3 v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -260,7 +260,7 @@ public struct Vec3 : IHashable
 		}
 #else
 		{
-			uint32 z = v1.mValue.GetElement(2) == v2.mValue.GetElement(2) ? 0xffffffffu : 0;
+			uint z = v1.mValue.GetElement(2) == v2.mValue.GetElement(2) ? 0xffffffffu : 0;
 			return new UVec4(v1.mValue.GetElement(0) == v2.mValue.GetElement(0) ? 0xffffffffu : 0,
 							 v1.mValue.GetElement(1) == v2.mValue.GetElement(1) ? 0xffffffffu : 0,
 							 z,
@@ -273,7 +273,7 @@ public struct Vec3 : IHashable
 	/// Less than (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 Less(Vec3Arg v1, Vec3Arg v2)
+	public static UVec4 Less(Vec3 v1, Vec3 v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -285,7 +285,7 @@ public struct Vec3 : IHashable
 		}
 #else
 		{
-			uint32 z = v1.mValue.GetElement(2) < v2.mValue.GetElement(2) ? 0xffffffffu : 0;
+			uint z = v1.mValue.GetElement(2) < v2.mValue.GetElement(2) ? 0xffffffffu : 0;
 			return new UVec4(v1.mValue.GetElement(0) < v2.mValue.GetElement(0) ? 0xffffffffu : 0,
 							 v1.mValue.GetElement(1) < v2.mValue.GetElement(1) ? 0xffffffffu : 0,
 							 z,
@@ -298,7 +298,7 @@ public struct Vec3 : IHashable
 	/// Less than or equal (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 LessOrEqual(Vec3Arg v1, Vec3Arg v2)
+	public static UVec4 LessOrEqual(Vec3 v1, Vec3 v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -310,7 +310,7 @@ public struct Vec3 : IHashable
 		}
 #else
 		{
-			uint32 z = v1.mValue.GetElement(2) <= v2.mValue.GetElement(2) ? 0xffffffffu : 0;
+			uint z = v1.mValue.GetElement(2) <= v2.mValue.GetElement(2) ? 0xffffffffu : 0;
 			return new UVec4(v1.mValue.GetElement(0) <= v2.mValue.GetElement(0) ? 0xffffffffu : 0,
 							 v1.mValue.GetElement(1) <= v2.mValue.GetElement(1) ? 0xffffffffu : 0,
 							 z,
@@ -323,7 +323,7 @@ public struct Vec3 : IHashable
 	/// Greater than (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 Greater(Vec3Arg v1, Vec3Arg v2)
+	public static UVec4 Greater(Vec3 v1, Vec3 v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -335,7 +335,7 @@ public struct Vec3 : IHashable
 		}
 #else
 		{
-			uint32 z = v1.mValue.GetElement(2) > v2.mValue.GetElement(2) ? 0xffffffffu : 0;
+			uint z = v1.mValue.GetElement(2) > v2.mValue.GetElement(2) ? 0xffffffffu : 0;
 			return new UVec4(v1.mValue.GetElement(0) > v2.mValue.GetElement(0) ? 0xffffffffu : 0,
 							 v1.mValue.GetElement(1) > v2.mValue.GetElement(1) ? 0xffffffffu : 0,
 							 z,
@@ -348,7 +348,7 @@ public struct Vec3 : IHashable
 	/// Greater than or equal (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 GreaterOrEqual(Vec3Arg v1, Vec3Arg v2)
+	public static UVec4 GreaterOrEqual(Vec3 v1, Vec3 v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -360,7 +360,7 @@ public struct Vec3 : IHashable
 		}
 #else
 		{
-			uint32 z = v1.mValue.GetElement(2) >= v2.mValue.GetElement(2) ? 0xffffffffu : 0;
+			uint z = v1.mValue.GetElement(2) >= v2.mValue.GetElement(2) ? 0xffffffffu : 0;
 			return new UVec4(v1.mValue.GetElement(0) >= v2.mValue.GetElement(0) ? 0xffffffffu : 0,
 							 v1.mValue.GetElement(1) >= v2.mValue.GetElement(1) ? 0xffffffffu : 0,
 							 z,
@@ -373,7 +373,7 @@ public struct Vec3 : IHashable
 	/// Calculates inMul1 * inMul2 + inAdd
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 FusedMultiplyAdd(Vec3Arg mul1, Vec3Arg mul2, Vec3Arg add)
+	public static Vec3 FusedMultiplyAdd(Vec3 mul1, Vec3 mul2, Vec3 add)
 	{
 #if JPH_USE_FMADD
 #if JPH_USE_AVX2
@@ -402,7 +402,7 @@ public struct Vec3 : IHashable
 	/// Component wise select, returns inNotSet when highest bit of inControl = 0 and inSet when highest bit of inControl = 1
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 Select(Vec3Arg notSet, Vec3Arg set, UVec4Arg control)
+	public static Vec3 Select(Vec3 notSet, Vec3 set, UVec4 control)
 	{
 #if JPH_USE_SSE4_1
 		{
@@ -434,7 +434,7 @@ public struct Vec3 : IHashable
 	/// Logical or (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 Or(Vec3Arg v1, Vec3Arg v2)
+	public static Vec3 Or(Vec3 v1, Vec3 v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -455,7 +455,7 @@ public struct Vec3 : IHashable
 	/// Logical xor (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 Xor(Vec3Arg v1, Vec3Arg v2)
+	public static Vec3 Xor(Vec3 v1, Vec3 v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -476,7 +476,7 @@ public struct Vec3 : IHashable
 	/// Logical and (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 And(Vec3Arg v1, Vec3Arg v2)
+	public static Vec3 And(Vec3 v1, Vec3 v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -506,7 +506,7 @@ public struct Vec3 : IHashable
 		return new Vec3(s.GetX() * c.GetY(), s.GetX() * s.GetY(), c.GetX());
 	}
 
-	private static void AddVertex(ref StaticArray<Vec3, Storage_1026<Vec3>> vertices, Vec3Arg vertex)
+	private static void AddVertex(ref StaticArray<Vec3, Storage_1026<Vec3>> vertices, Vec3 vertex)
 	{
 		bool found = false;
 		foreach (ref readonly Vec3 v in vertices.AsSpan())
@@ -519,7 +519,7 @@ public struct Vec3 : IHashable
 			vertices.push_back(vertex);
 	}
 
-	private static void CreateVertices(ref StaticArray<Vec3, Storage_1026<Vec3>> vertices, Vec3Arg dir1, Vec3Arg dir2, Vec3Arg dir3, int level)
+	private static void CreateVertices(ref StaticArray<Vec3, Storage_1026<Vec3>> vertices, Vec3 dir1, Vec3 dir2, Vec3 dir3, int level)
 	{
 		Vec3 center1 = (dir1 + dir2).Normalized();
 		Vec3 center2 = (dir2 + dir3).Normalized();
@@ -677,10 +677,10 @@ public struct Vec3 : IHashable
 	/// Comparison
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool operator ==(Vec3 lhs, Vec3Arg v2) => sEquals(lhs, v2).TestAllXYZTrue();
+	public static bool operator ==(Vec3 lhs, Vec3 v2) => sEquals(lhs, v2).TestAllXYZTrue();
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool operator !=(Vec3 lhs, Vec3Arg v2) => !(lhs == v2);
+	public static bool operator !=(Vec3 lhs, Vec3 v2) => !(lhs == v2);
 
 	public override readonly bool Equals(object obj) => obj is Vec3 other && this == other;
 
@@ -690,7 +690,7 @@ public struct Vec3 : IHashable
 	/// Test if two vectors are close
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool IsClose(Vec3Arg v2, float maxDistSq = 1.0e-12f) => (v2 - this).LengthSq() <= maxDistSq;
+	public readonly bool IsClose(Vec3 v2, float maxDistSq = 1.0e-12f) => (v2 - this).LengthSq() <= maxDistSq;
 
 	/// <summary>
 	/// Test if vector is near zero
@@ -735,7 +735,7 @@ public struct Vec3 : IHashable
 	/// Multiply two float vectors (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 operator *(Vec3 lhs, Vec3Arg v2)
+	public static Vec3 operator *(Vec3 lhs, Vec3 v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -777,7 +777,7 @@ public struct Vec3 : IHashable
 	/// Multiply vector with float
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 operator *(float v1, Vec3Arg v2)
+	public static Vec3 operator *(float v1, Vec3 v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -828,7 +828,7 @@ public struct Vec3 : IHashable
 	/// Add two float vectors (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 operator +(Vec3 lhs, Vec3Arg v2)
+	public static Vec3 operator +(Vec3 lhs, Vec3 v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -889,7 +889,7 @@ public struct Vec3 : IHashable
 	/// Subtract two float vectors (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 operator -(Vec3 lhs, Vec3Arg v2)
+	public static Vec3 operator -(Vec3 lhs, Vec3 v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -913,7 +913,7 @@ public struct Vec3 : IHashable
 	/// Divide (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 operator /(Vec3 lhs, Vec3Arg v2)
+	public static Vec3 operator /(Vec3 lhs, Vec3 v2)
 	{
 		v2.CheckW(); // Check W equals Z to avoid div by zero
 #if JPH_USE_SSE
@@ -935,7 +935,7 @@ public struct Vec3 : IHashable
 	/// Swizzle the elements in inV
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec3 Swizzle(uint32 SwizzleX, uint32 SwizzleY, uint32 SwizzleZ)
+	public readonly Vec3 Swizzle(uint SwizzleX, uint SwizzleY, uint SwizzleZ)
 	{
 		// static_assert(SwizzleX <= 3, "SwizzleX template parameter out of range");
 		// static_assert(SwizzleY <= 3, "SwizzleY template parameter out of range");
@@ -1066,7 +1066,7 @@ public struct Vec3 : IHashable
 	/// Calculates inA * inB - inC * inD with more precision when FMA instructions are available. See DifferenceOfProducts.
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 DifferenceOfProducts(Vec3Arg a, Vec3Arg b, Vec3Arg c, Vec3Arg d)
+	public static Vec3 DifferenceOfProducts(Vec3 a, Vec3 b, Vec3 c, Vec3 d)
 	{
 #if JPH_USE_FMADD
 		{
@@ -1086,7 +1086,7 @@ public struct Vec3 : IHashable
 	/// Cross product
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec3 Cross(Vec3Arg v2)
+	public readonly Vec3 Cross(Vec3 v2)
 	{
 #if JPH_USE_SSE
 		{
@@ -1119,25 +1119,25 @@ public struct Vec3 : IHashable
 	/// Cross product (more precise version when FMA is available)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec3 CrossPrecise(Vec3Arg v2) => DifferenceOfProducts(this, v2.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X), Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X), v2).Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X);
+	public readonly Vec3 CrossPrecise(Vec3 v2) => DifferenceOfProducts(this, v2.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X), Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X), v2).Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X);
 
 	/// <summary>
 	/// Dot product, returns the dot product in X, Y and Z components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec3 DotV(Vec3Arg v2) => Vec3.Replicate(Dot(v2));
+	public readonly Vec3 DotV(Vec3 v2) => Vec3.Replicate(Dot(v2));
 
 	/// <summary>
 	/// Dot product, returns the dot product in X, Y, Z and W components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec4 DotV4(Vec3Arg v2) => Vec4.Replicate(Dot(v2));
+	public readonly Vec4 DotV4(Vec3 v2) => Vec4.Replicate(Dot(v2));
 
 	/// <summary>
 	/// Dot product
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly float Dot(Vec3Arg v2) => (this * v2).ReduceSum();
+	public readonly float Dot(Vec3 v2) => (this * v2).ReduceSum();
 
 	/// <summary>
 	/// Squared length of vector
@@ -1161,7 +1161,7 @@ public struct Vec3 : IHashable
 	/// Normalize vector or return inZeroValue if the length of the vector is zero
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec3 NormalizedOr(Vec3Arg zeroValue)
+	public readonly Vec3 NormalizedOr(Vec3 zeroValue)
 	{
 #if JPH_USE_SSE4_1
 		{
@@ -1244,7 +1244,7 @@ public struct Vec3 : IHashable
 		}
 #else
 		{
-			return new UVec4((uint32)mValue.GetElement(0), (uint32)mValue.GetElement(1), (uint32)mValue.GetElement(2), (uint32)mValue.GetElement(3));
+			return new UVec4((uint)mValue.GetElement(0), (uint)mValue.GetElement(1), (uint)mValue.GetElement(2), (uint)mValue.GetElement(3));
 		}
 #endif
 	}
@@ -1475,7 +1475,7 @@ public struct Vec3 : IHashable
 	/// Compress a unit vector to a 32 bit value, precision is around 10^-4
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly uint32 CompressUnitVector()
+	public readonly uint CompressUnitVector()
 	{
 		const float OneOverSqrt2 = 0.70710678f;
 		const uint NumBits = 14;
@@ -1485,8 +1485,8 @@ public struct Vec3 : IHashable
 
 		// Store sign bit
 		Vec3 v = this;
-		uint32 maxElement = (uint32)v.Abs().GetHighestComponentIndex();
-		uint32 value = 0;
+		uint maxElement = (uint)v.Abs().GetHighestComponentIndex();
+		uint value = 0;
 		if (v[maxElement] < 0.0f)
 		{
 			value = 0x80000000u;
@@ -1518,7 +1518,7 @@ public struct Vec3 : IHashable
 	/// Decompress a unit vector from a 32 bit value
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 DecompressUnitVector(uint32 value)
+	public static Vec3 DecompressUnitVector(uint value)
 	{
 		const float OneOverSqrt2 = 0.70710678f;
 		const uint NumBits = 14;
@@ -1592,5 +1592,5 @@ public struct Vec3 : IHashable
 	// mF32[i] is accessed through mValue.GetElement(i) and mValue.WithElement(i, v)
 	public Vector128<float> mValue;
 
-	public readonly uint64 GetHash() => HashCombineArgs(GetX(), GetY(), GetZ());
+	public readonly ulong GetHash() => HashCombineArgs(GetX(), GetY(), GetZ());
 }

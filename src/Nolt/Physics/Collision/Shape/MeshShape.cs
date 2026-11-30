@@ -45,7 +45,7 @@ public sealed class MeshShapeSettings : ShapeSettings
 	{
 		// Remove degenerate and duplicate triangles
 		UnorderedSet<IndexedTriangle> triangles = new();
-		triangles.reserve((uint32)mIndexedTriangles.Count);
+		triangles.reserve((uint)mIndexedTriangles.Count);
 		TriangleCodec.ValidationContext validationCtx = new(mIndexedTriangles, mTriangleVertices);
 		for (int t = (int)mIndexedTriangles.Count - 1; t >= 0; --t)
 		{
@@ -151,7 +151,7 @@ public sealed class MeshShape : Shape
 
 	// Get header for triangles
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private static ref readonly TriangleCodec.TriangleHeader GetTriangleHeader(ByteBuffer tree) => ref tree.Get<TriangleCodec.TriangleHeader>((size_t)NodeCodec.HeaderSize);
+	private static ref readonly TriangleCodec.TriangleHeader GetTriangleHeader(ByteBuffer tree) => ref tree.Get<TriangleCodec.TriangleHeader>((nuint)NodeCodec.HeaderSize);
 
 	/// <summary>
 	/// Constructor
@@ -191,7 +191,7 @@ public sealed class MeshShape : Shape
 			else
 			{
 				// Check vertex indices
-				foreach (uint32 idx in triangle.mIdx)
+				foreach (uint idx in triangle.mIdx)
 					if (idx >= settings.mTriangleVertices.Count)
 					{
 						result.SetError($"Vertex index {idx} is beyond vertex list (size: {(uint)settings.mTriangleVertices.Count})");
@@ -339,20 +339,20 @@ public sealed class MeshShape : Shape
 	{
 		// Decode ID
 		ReadOnlySpan<byte> blockStart;
-		uint32 triangleIdx;
+		uint triangleIdx;
 		DecodeSubShapeID(subShapeID, out blockStart, out triangleIdx);
 
 		// Fetch the flags
-		uint8 flags = TriangleCodec.DecodingContext.GetFlags(blockStart, (int)triangleIdx);
+		byte flags = TriangleCodec.DecodingContext.GetFlags(blockStart, (int)triangleIdx);
 		return (uint)(flags & FLAGS_MATERIAL_MASK);
 	}
 
 	// See Shape::GetSurfaceNormal
-	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3Arg localSurfacePosition)
+	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3 localSurfacePosition)
 	{
 		// Decode ID
 		ReadOnlySpan<byte> blockStart;
-		uint32 triangleIdx;
+		uint triangleIdx;
 		DecodeSubShapeID(subShapeID, out blockStart, out triangleIdx);
 
 		// Decode triangle
@@ -365,11 +365,11 @@ public sealed class MeshShape : Shape
 	}
 
 	// See Shape::GetSupportingFace
-	public override void GetSupportingFace(in SubShapeID subShapeID, Vec3Arg direction, Vec3Arg scale, Mat44Arg centerOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> vertices)
+	public override void GetSupportingFace(in SubShapeID subShapeID, Vec3 direction, Vec3 scale, Mat44 centerOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> vertices)
 	{
 		// Decode ID
 		ReadOnlySpan<byte> blockStart;
-		uint32 triangleIdx;
+		uint triangleIdx;
 		DecodeSubShapeID(subShapeID, out blockStart, out triangleIdx);
 
 		// Decode triangle
@@ -413,18 +413,18 @@ public sealed class MeshShape : Shape
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public int VisitNodes(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ, ref UVec4 properties, int stackTop)
+		public int VisitNodes(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ, ref UVec4 properties, int stackTop)
 		{
 			UVec4 valid = UVec4.Or(UVec4.Or(Vec4.Less(boundsMinX, boundsMaxX), Vec4.Less(boundsMinY, boundsMaxY)), Vec4.Less(boundsMinZ, boundsMaxZ));
 			return CountAndSortTrues(valid, ref properties);
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void VisitTriangles(in TriangleCodec.DecodingContext context, ReadOnlySpan<byte> triangles, int numTriangles, uint32 triangleBlockID)
+		public void VisitTriangles(in TriangleCodec.DecodingContext context, ReadOnlySpan<byte> triangles, int numTriangles, uint triangleBlockID)
 		{
 			JPH.Assert(numTriangles <= MaxTrianglesPerLeaf);
 			Span<Vec3> vertices = stackalloc Vec3[MaxTrianglesPerLeaf * 3];
-			context.Unpack(triangles, (uint32)numTriangles, vertices);
+			context.Unpack(triangles, (uint)numTriangles, vertices);
 
 			if (mDrawTriangleGroups || !mUseMaterialColors || mMaterials.Count == 0)
 			{
@@ -436,8 +436,8 @@ public sealed class MeshShape : Shape
 			else
 			{
 				// Per triangle color
-				Span<uint8> flags = stackalloc uint8[MaxTrianglesPerLeaf];
-				TriangleCodec.DecodingContext.GetFlags(triangles, (uint32)numTriangles, flags);
+				Span<byte> flags = stackalloc byte[MaxTrianglesPerLeaf];
+				TriangleCodec.DecodingContext.GetFlags(triangles, (uint)numTriangles, flags);
 
 				int f = 0;
 				for (int v = 0, vEnd = numTriangles * 3; v < vEnd; v += 3, f++)
@@ -474,20 +474,20 @@ public sealed class MeshShape : Shape
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public int VisitNodes(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ, ref UVec4 properties, int stackTop)
+		public int VisitNodes(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ, ref UVec4 properties, int stackTop)
 		{
 			UVec4 valid = UVec4.Or(UVec4.Or(Vec4.Less(boundsMinX, boundsMaxX), Vec4.Less(boundsMinY, boundsMaxY)), Vec4.Less(boundsMinZ, boundsMaxZ));
 			return CountAndSortTrues(valid, ref properties);
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void VisitTriangles(in TriangleCodec.DecodingContext context, ReadOnlySpan<byte> triangles, int numTriangles, uint32 triangleBlockID)
+		public void VisitTriangles(in TriangleCodec.DecodingContext context, ReadOnlySpan<byte> triangles, int numTriangles, uint triangleBlockID)
 		{
 			// Decode vertices and flags
 			JPH.Assert(numTriangles <= MaxTrianglesPerLeaf);
 			Span<Vec3> vertices = stackalloc Vec3[MaxTrianglesPerLeaf * 3];
-			Span<uint8> flags = stackalloc uint8[MaxTrianglesPerLeaf];
-			context.Unpack(triangles, (uint32)numTriangles, vertices, flags);
+			Span<byte> flags = stackalloc byte[MaxTrianglesPerLeaf];
+			context.Unpack(triangles, (uint)numTriangles, vertices, flags);
 
 			// Loop through triangles
 			int f = 0;
@@ -513,7 +513,7 @@ public sealed class MeshShape : Shape
 	}
 
 	// See Shape::Draw
-	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale, ColorArg color, bool useMaterialColors, bool drawWireframe)
+	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3 scale, Color color, bool useMaterialColors, bool drawWireframe)
 	{
 		// Reset the batch if we switch coloring mode
 		if (_cachedTrianglesColoredPerGroup != DrawTriangleGroups || _cachedUseMaterialColors != useMaterialColors)
@@ -563,7 +563,7 @@ public sealed class MeshShape : Shape
 		public readonly bool ShouldVisitNode(int stackTop) => mDistanceStack[stackTop] < mHit.mFraction;
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public int VisitNodes(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ, ref UVec4 properties, int stackTop)
+		public int VisitNodes(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ, ref UVec4 properties, int stackTop)
 		{
 			// Test bounds of 4 children
 			Vec4 distance = RayAABox4(mRayOrigin, mRayInvDirection, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
@@ -573,11 +573,11 @@ public sealed class MeshShape : Shape
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void VisitTriangles(in TriangleCodec.DecodingContext context, ReadOnlySpan<byte> triangles, int numTriangles, uint32 triangleBlockID)
+		public void VisitTriangles(in TriangleCodec.DecodingContext context, ReadOnlySpan<byte> triangles, int numTriangles, uint triangleBlockID)
 		{
 			// Test against triangles
-			uint32 triangleIdx;
-			float fraction = context.TestRay(mRayOrigin, mRayDirection, triangles, (uint32)numTriangles, mHit.mFraction, out triangleIdx);
+			uint triangleIdx;
+			float fraction = context.TestRay(mRayOrigin, mRayDirection, triangles, (uint)numTriangles, mHit.mFraction, out triangleIdx);
 			if (fraction < mHit.mFraction)
 			{
 				mHit.mFraction = fraction;
@@ -627,7 +627,7 @@ public sealed class MeshShape : Shape
 		public readonly bool ShouldVisitNode(int stackTop) => mDistanceStack[stackTop] < mCollector.GetEarlyOutFraction();
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public int VisitNodes(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ, ref UVec4 properties, int stackTop)
+		public int VisitNodes(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ, ref UVec4 properties, int stackTop)
 		{
 			// Test bounds of 4 children
 			Vec4 distance = RayAABox4(mRayOrigin, mRayInvDirection, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
@@ -637,7 +637,7 @@ public sealed class MeshShape : Shape
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly void VisitTriangle(Vec3Arg v0, Vec3Arg v1, Vec3Arg v2, uint8 activeEdges, SubShapeID subShapeID2)
+		public readonly void VisitTriangle(Vec3 v0, Vec3 v1, Vec3 v2, byte activeEdges, SubShapeID subShapeID2)
 		{
 			// Back facing check
 			if (mBackFaceMode == BackFaceMode.IgnoreBackFaces && (v2 - v0).Cross(v1 - v0).Dot(mRayDirection) < 0)
@@ -687,7 +687,7 @@ public sealed class MeshShape : Shape
 	/// Note that for CollidePoint to work for a mesh shape, the mesh needs to be closed (a manifold) or multiple non-intersecting manifolds. Triangles may be facing the interior of the manifold.
 	/// Insideness is tested by counting the amount of triangles encountered when casting an infinite ray from inPoint. If the number of hits is odd we're inside, if it's even we're outside.
 	/// </summary>
-	public override void CollidePoint(Vec3Arg point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null)
+	public override void CollidePoint(Vec3 point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null)
 	{
 		shapeFilter ??= new ShapeFilter();
 		CollidePointUsingRayCast(this, point, subShapeIDCreator, collector, shapeFilter);
@@ -696,7 +696,7 @@ public sealed class MeshShape : Shape
 	private struct CollideSoftBodyVertices_Visitor : IMeshTriangleVisitor
 	{
 		// Members of CollideSoftBodyVerticesVsTriangles
-		public CollideSoftBodyVertices_Visitor(Mat44Arg centerOfMassTransform, Vec3Arg scale)
+		public CollideSoftBodyVertices_Visitor(Mat44 centerOfMassTransform, Vec3 scale)
 		{
 			mTransform = centerOfMassTransform;
 			mInvTransform = mTransform.InversedRotationTranslation();
@@ -712,7 +712,7 @@ public sealed class MeshShape : Shape
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void ProcessTriangle(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2)
+		public void ProcessTriangle(Vec3 inV0, Vec3 inV1, Vec3 inV2)
 		{
 			// Apply the scale to the triangle
 			Vec3 v0 = mScale * inV0;
@@ -720,7 +720,7 @@ public sealed class MeshShape : Shape
 			Vec3 v2 = mScale * inV2;
 
 			// Get the closest point from the vertex to the triangle
-			uint32 set;
+			uint set;
 			Vec3 closestPoint = ClosestPoint.GetClosestPointOnTriangle(v0 - mLocalPosition, v1 - mLocalPosition, v2 - mLocalPosition, out set);
 			float distSq = closestPoint.LengthSq();
 			if (distSq < mClosestDistanceSq)
@@ -784,7 +784,7 @@ public sealed class MeshShape : Shape
 		public Vec3 mClosestPoint;
 		public float mNormalSign;
 		public float mClosestDistanceSq;
-		public uint32 mSet;
+		public uint mSet;
 
 		public static implicit operator CollideSoftBodyVerticesVsTriangles(in CollideSoftBodyVertices_Visitor value)
 		{
@@ -811,7 +811,7 @@ public sealed class MeshShape : Shape
 		public readonly bool ShouldVisitNode(int stackTop) => mDistanceStack[stackTop] < mClosestDistanceSq;
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public int VisitNodes(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ, ref UVec4 properties, int stackTop)
+		public int VisitNodes(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ, ref UVec4 properties, int stackTop)
 		{
 			// Scale the bounding boxes of this node
 			Vec4 bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z;
@@ -825,7 +825,7 @@ public sealed class MeshShape : Shape
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void VisitTriangle(Vec3Arg v0, Vec3Arg v1, Vec3Arg v2, uint8 activeEdges, SubShapeID subShapeID2) => ProcessTriangle(v0, v1, v2);
+		public void VisitTriangle(Vec3 v0, Vec3 v1, Vec3 v2, byte activeEdges, SubShapeID subShapeID2) => ProcessTriangle(v0, v1, v2);
 
 		[System.Runtime.CompilerServices.InlineArray(NodeCodec.StackSize)]
 		public struct mDistanceStack_Array { private float _element0; }
@@ -833,7 +833,7 @@ public sealed class MeshShape : Shape
 	}
 
 	// See: Shape::CollideSoftBodyVertices
-	public override void CollideSoftBodyVertices(Mat44Arg centerOfMassTransform, Vec3Arg scale, in CollideSoftBodyVertexIterator vertices, uint numVertices, int collidingShapeIndex)
+	public override void CollideSoftBodyVertices(Mat44 centerOfMassTransform, Vec3 scale, in CollideSoftBodyVertexIterator vertices, uint numVertices, int collidingShapeIndex)
 	{
 		CollideSoftBodyVertices_Visitor visitor = new(centerOfMassTransform, scale);
 
@@ -847,7 +847,7 @@ public sealed class MeshShape : Shape
 	}
 
 	// See Shape::GetTrianglesStart
-	public override void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale) =>
+	public override void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3 positionCOM, Quat rotation, Vec3 scale) =>
 		// static_assert(sizeof(MSGetTrianglesContext) <= sizeof(GetTrianglesContext), "GetTrianglesContext too small");
 		// JPH_ASSERT(IsAligned(&ioContext, alignof(MSGetTrianglesContext)));
 
@@ -893,7 +893,7 @@ public sealed class MeshShape : Shape
 	}
 
 	// See Shape::GetSubmergedVolume
-	public override void GetSubmergedVolume(Mat44Arg centerOfMassTransform, Vec3Arg scale, in Plane surface, out float totalVolume, out float submergedVolume, out Vec3 centerOfBuoyancy
+	public override void GetSubmergedVolume(Mat44 centerOfMassTransform, Vec3 scale, in Plane surface, out float totalVolume, out float submergedVolume, out Vec3 centerOfBuoyancy
 #if JPH_DEBUG_RENDERER
 		, RVec3Arg baseOffset
 #endif
@@ -910,7 +910,7 @@ public sealed class MeshShape : Shape
 	{
 		base.SaveBinaryState(stream);
 
-		uint32 len = (uint32)_tree.Count;
+		uint len = (uint)_tree.Count;
 		stream.Write(len);
 		if (!stream.IsFailed())
 			stream.WriteBytes(_tree.AsSpan());
@@ -931,7 +931,7 @@ public sealed class MeshShape : Shape
 		public readonly bool ShouldVisitNode(int stackTop) => true;
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly int VisitNodes(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ, ref UVec4 properties, int stackTop)
+		public readonly int VisitNodes(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ, ref UVec4 properties, int stackTop)
 		{
 			// Visit all valid children
 			UVec4 valid = UVec4.Or(UVec4.Or(Vec4.Less(boundsMinX, boundsMaxX), Vec4.Less(boundsMinY, boundsMaxY)), Vec4.Less(boundsMinZ, boundsMaxZ));
@@ -939,7 +939,7 @@ public sealed class MeshShape : Shape
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void VisitTriangles(in TriangleCodec.DecodingContext context, ReadOnlySpan<byte> triangles, int numTriangles, uint32 triangleBlockID) => mNumTriangles += (uint)numTriangles;
+		public void VisitTriangles(in TriangleCodec.DecodingContext context, ReadOnlySpan<byte> triangles, int numTriangles, uint triangleBlockID) => mNumTriangles += (uint)numTriangles;
 
 		public uint				mNumTriangles = 0;
 	}
@@ -951,18 +951,18 @@ public sealed class MeshShape : Shape
 		GetStats_Visitor visitor = new();
 		WalkTree(ref visitor);
 
-		return new Stats((size_t)(Unsafe.SizeOf<MeshShape>() + _materials.Count * Unsafe.SizeOf<PhysicsMaterial>() + _tree.Count * 1), visitor.mNumTriangles);
+		return new Stats((nuint)(Unsafe.SizeOf<MeshShape>() + _materials.Count * Unsafe.SizeOf<PhysicsMaterial>() + _tree.Count * 1), visitor.mNumTriangles);
 	}
 
 	// See Shape::GetVolume
 	public override float GetVolume() => 0;
 
 	// When MeshShape::mPerTriangleUserData is true, this function can be used to retrieve the user data that was stored in the mesh shape.
-	public uint32 GetTriangleUserData(in SubShapeID subShapeID)
+	public uint GetTriangleUserData(in SubShapeID subShapeID)
 	{
 		// Decode ID
 		ReadOnlySpan<byte> blockStart;
-		uint32 triangleIdx;
+		uint triangleIdx;
 		DecodeSubShapeID(subShapeID, out blockStart, out triangleIdx);
 
 		// Decode triangle
@@ -1002,7 +1002,7 @@ public sealed class MeshShape : Shape
 	{
 		base.RestoreBinaryState(stream);
 
-		uint32 len = (uint32)_tree.Count; // Initialize to previous size, this is used for validation in the StateRecorder class
+		uint len = (uint)_tree.Count; // Initialize to previous size, this is used for validation in the StateRecorder class
 		stream.Read(ref len);
 		if (!stream.IsEOF() && !stream.IsFailed())
 		{
@@ -1015,7 +1015,7 @@ public sealed class MeshShape : Shape
 	private struct MSGetTrianglesContext : INodeCodecVisitor<TriangleCodec.DecodingContext>
 	{
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public MSGetTrianglesContext(MeshShape shape, in AABox box, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale)
+		public MSGetTrianglesContext(MeshShape shape, in AABox box, Vec3 positionCOM, Quat rotation, Vec3 scale)
 		{
 			mDecodeCtx = new NodeCodec.DecodingContext(GetNodeHeader(shape._tree));
 			mShape = shape;
@@ -1032,7 +1032,7 @@ public sealed class MeshShape : Shape
 		public readonly bool ShouldVisitNode(int stackTop) => true;
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly int VisitNodes(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ, ref UVec4 properties, int stackTop)
+		public readonly int VisitNodes(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ, ref UVec4 properties, int stackTop)
 		{
 			// Scale the bounding boxes of this node
 			Vec4 bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z;
@@ -1045,7 +1045,7 @@ public sealed class MeshShape : Shape
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		[SkipLocalsInit] // Perf: the decode buffers are uninitialised locals in the source; Unpack writes every element that is read
-		public void VisitTriangles(in TriangleCodec.DecodingContext context, ReadOnlySpan<byte> triangles, int numTriangles, uint32 triangleBlockID)
+		public void VisitTriangles(in TriangleCodec.DecodingContext context, ReadOnlySpan<byte> triangles, int numTriangles, uint triangleBlockID)
 		{
 			// When the buffer is full and we cannot process the triangles, abort the tree walk. The next time GetTrianglesNext is called we will continue here.
 			if (mNumTrianglesFound + numTriangles > mMaxTrianglesRequested)
@@ -1057,7 +1057,7 @@ public sealed class MeshShape : Shape
 			// Decode vertices
 			JPH.Assert(numTriangles <= MaxTrianglesPerLeaf);
 			Span<Vec3> vertices = stackalloc Vec3[MaxTrianglesPerLeaf * 3];
-			context.Unpack(triangles, (uint32)numTriangles, vertices);
+			context.Unpack(triangles, (uint)numTriangles, vertices);
 
 			// Store vertices as Float3
 			if (mIsInsideOut)
@@ -1093,8 +1093,8 @@ public sealed class MeshShape : Shape
 				else
 				{
 					// Decode triangle flags
-					Span<uint8> flags = stackalloc uint8[MaxTrianglesPerLeaf];
-					TriangleCodec.DecodingContext.GetFlags(triangles, (uint32)numTriangles, flags);
+					Span<byte> flags = stackalloc byte[MaxTrianglesPerLeaf];
+					TriangleCodec.DecodingContext.GetFlags(triangles, (uint)numTriangles, flags);
 
 					// Store materials
 					for (int f = 0, fEnd = numTriangles; f < fEnd; ++f)
@@ -1159,7 +1159,7 @@ public sealed class MeshShape : Shape
 
 		public override readonly int GetHashCode() => (int)GetHash();
 
-		public readonly uint64 GetHash() =>
+		public readonly ulong GetHash() =>
 			// static_assert(sizeof(*this) == 2 * sizeof(int), "No padding expected");
 			HashBytes(in this);
 
@@ -1194,7 +1194,7 @@ public sealed class MeshShape : Shape
 		// Build a list of edge to triangles
 		// using EdgeToTriangle = UnorderedMap<Edge, TriangleIndices>;
 		UnorderedMap<sFindActiveEdges_Edge, sFindActiveEdges_TriangleIndices> edgeToTriangle = new();
-		edgeToTriangle.reserve((uint32)(ioIndices.Count * 3));
+		edgeToTriangle.reserve((uint)(ioIndices.Count * 3));
 		for (uint triangleIdx = 0; triangleIdx < ioIndices.Count; ++triangleIdx)
 		{
 			ref IndexedTriangle triangle = ref CollectionsMarshal.AsSpan(ioIndices)[(int)triangleIdx];
@@ -1212,7 +1212,7 @@ public sealed class MeshShape : Shape
 				else
 				{
 					// 3 or more triangles share an edge, mark this edge as active
-					uint32 mask = (uint32)(1 << (int)(edgeIdx + FLAGS_ACTIVE_EGDE_SHIFT));
+					uint mask = (uint)(1 << (int)(edgeIdx + FLAGS_ACTIVE_EGDE_SHIFT));
 					JPH.Assert((triangle.mMaterialIndex & mask) == 0);
 					triangle.mMaterialIndex |= mask;
 					indices.mNumTriangles = 3; // Indicate that we have 3 or more triangles
@@ -1266,7 +1266,7 @@ public sealed class MeshShape : Shape
 				uint triangleIdx = edge.Value.mTriangleIndices[(int)i];
 				ref IndexedTriangle triangle = ref CollectionsMarshal.AsSpan(ioIndices)[(int)triangleIdx];
 				uint edgeIdx = edge.Key.GetIndexInTriangle(triangle);
-				uint32 mask = (uint32)(1 << (int)(edgeIdx + FLAGS_ACTIVE_EGDE_SHIFT));
+				uint mask = (uint)(1 << (int)(edgeIdx + FLAGS_ACTIVE_EGDE_SHIFT));
 				JPH.Assert((triangle.mMaterialIndex & mask) == 0);
 				triangle.mMaterialIndex |= mask;
 			}
@@ -1305,11 +1305,11 @@ public sealed class MeshShape : Shape
 		public readonly bool ShouldVisitNode(int stackTop) => mVisitor.ShouldVisitNode(stackTop);
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public int VisitNodes(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ, ref UVec4 properties, int stackTop) => mVisitor.VisitNodes(boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ, ref properties, stackTop);
+		public int VisitNodes(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ, ref UVec4 properties, int stackTop) => mVisitor.VisitNodes(boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ, ref properties, stackTop);
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		[SkipLocalsInit] // Perf: the decode buffers are uninitialised locals in the source; Unpack writes every element that is read
-		public void VisitTriangles(in TriangleCodec.DecodingContext context, ReadOnlySpan<byte> triangles, int numTriangles, uint32 triangleBlockID)
+		public void VisitTriangles(in TriangleCodec.DecodingContext context, ReadOnlySpan<byte> triangles, int numTriangles, uint triangleBlockID)
 		{
 			// Create ID for triangle block
 			SubShapeIDCreator blockSubShapeId = mSubShapeIDCreator2.PushID(triangleBlockID, mTriangleBlockIDBits);
@@ -1317,14 +1317,14 @@ public sealed class MeshShape : Shape
 			// Decode vertices and flags
 			JPH.Assert(numTriangles <= MaxTrianglesPerLeaf);
 			Span<Vec3> vertices = stackalloc Vec3[MaxTrianglesPerLeaf * 3];
-			Span<uint8> flags = stackalloc uint8[MaxTrianglesPerLeaf];
-			context.Unpack(triangles, (uint32)numTriangles, vertices, flags);
+			Span<byte> flags = stackalloc byte[MaxTrianglesPerLeaf];
+			context.Unpack(triangles, (uint)numTriangles, vertices, flags);
 
 			int triangleIdx = 0;
 			for (int v = 0, vEnd = numTriangles * 3; v < vEnd; v += 3, triangleIdx++)
 			{
 				// Determine active edges
-				uint8 activeEdges = (uint8)((flags[triangleIdx] >> FLAGS_ACTIVE_EGDE_SHIFT) & FLAGS_ACTIVE_EDGE_MASK);
+				byte activeEdges = (byte)((flags[triangleIdx] >> FLAGS_ACTIVE_EGDE_SHIFT) & FLAGS_ACTIVE_EDGE_MASK);
 
 				// Create ID for triangle
 				SubShapeIDCreator triangleSubShapeId = blockSubShapeId.PushID((uint)triangleIdx, NumTriangleBits);
@@ -1355,11 +1355,11 @@ public sealed class MeshShape : Shape
 	/// <summary>
 	/// Decode a sub shape ID
 	/// </summary>
-	private void DecodeSubShapeID(scoped in SubShapeID subShapeID, out ReadOnlySpan<byte> triangleBlock, out uint32 triangleIndex)
+	private void DecodeSubShapeID(scoped in SubShapeID subShapeID, out ReadOnlySpan<byte> triangleBlock, out uint triangleIndex)
 	{
 		// Get block
 		SubShapeID triangleIdxSubshapeId = new();
-		uint32 blockId = subShapeID.PopID(NodeCodec.DecodingContext.TriangleBlockIDBits(GetNodeHeader(_tree)), out triangleIdxSubshapeId);
+		uint blockId = subShapeID.PopID(NodeCodec.DecodingContext.TriangleBlockIDBits(GetNodeHeader(_tree)), out triangleIdxSubshapeId);
 		triangleBlock = NodeCodec.DecodingContext.GetTriangleBlockStart(_tree.Get(0), blockId);
 
 		// Fetch the triangle index
@@ -1385,7 +1385,7 @@ public sealed class MeshShape : Shape
 		/// </summary>
 		// Perf: Init instead of a constructor, so the visitor local is filled in place instead of in a temporary that is copied; struct parameters by value, not `in`
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void Init(ConvexShape shape1, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, SubShapeID subShapeID1, CollideShapeSettings collideShapeSettings, CollideShapeCollector collector)
+		public void Init(ConvexShape shape1, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, SubShapeID subShapeID1, CollideShapeSettings collideShapeSettings, CollideShapeCollector collector)
 		{
 			_collideShapeSettings = collideShapeSettings;
 			_collector = collector;
@@ -1421,7 +1421,7 @@ public sealed class MeshShape : Shape
 		// Perf: locals are not zeroed on entry (the source leaves them uninitialised); every local is written before it is read, and the method has no stackalloc
 		[System.Runtime.CompilerServices.SkipLocalsInit]
 		[MethodImpl(MethodImplOptions.AggressiveInlining)] // Port: only the early outs (transform, back face, bounds) are inlined into the caller's triangle loop, the narrow phase is CollideTriangle
-		public void Collide(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 activeEdges, in SubShapeID subShapeID2)
+		public void Collide(Vec3 inV0, Vec3 inV1, Vec3 inV2, byte activeEdges, in SubShapeID subShapeID2)
 		{
 			// Scale triangle and transform it to the space of 1
 			Vec3 v0 = _transform2To1 * (_scale2 * inV0);
@@ -1450,7 +1450,7 @@ public sealed class MeshShape : Shape
 		/// <summary>Port: the part of Collide after the early outs, split out so that the early outs are inlined into the triangle loop and this part is called only for triangles that pass them</summary>
 		[MethodImpl(MethodImplOptions.NoInlining)]
 		[System.Runtime.CompilerServices.SkipLocalsInit]
-		private void CollideTriangle(Vec3Arg v0, Vec3Arg v1, Vec3Arg v2, Vec3Arg triangleNormal, bool backFacing, uint8 activeEdges, in SubShapeID subShapeID2)
+		private void CollideTriangle(Vec3 v0, Vec3 v1, Vec3 v2, Vec3 triangleNormal, bool backFacing, byte activeEdges, in SubShapeID subShapeID2)
 		{
 			// Create triangle support function
 			TriangleConvexSupport triangle = new(v0, v1, v2);
@@ -1653,7 +1653,7 @@ public sealed class MeshShape : Shape
 		public readonly bool ShouldVisitNode(int stackTop) => true;
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly int VisitNodes(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ, ref UVec4 properties, int stackTop)
+		public readonly int VisitNodes(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ, ref UVec4 properties, int stackTop)
 		{
 			// Scale the bounding boxes of this node
 			Vec4 bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z;
@@ -1665,11 +1665,11 @@ public sealed class MeshShape : Shape
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void VisitTriangle(Vec3Arg v0, Vec3Arg v1, Vec3Arg v2, uint8 activeEdges, SubShapeID subShapeID2) => Collide(v0, v1, v2, activeEdges, subShapeID2);
+		public void VisitTriangle(Vec3 v0, Vec3 v1, Vec3 v2, byte activeEdges, SubShapeID subShapeID2) => Collide(v0, v1, v2, activeEdges, subShapeID2);
 	}
 
 	[SkipLocalsInit]
-	private static void CollideConvexVsMesh(Shape inShape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
+	private static void CollideConvexVsMesh(Shape inShape1, Shape inShape2, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		// Get the shapes
 		JPH.Assert(inShape1.GetType() == ShapeType.Convex);
@@ -1693,7 +1693,7 @@ public sealed class MeshShape : Shape
 	private struct sCollideSphereVsMesh_Visitor : IMeshTriangleVisitor
 	{
 		// Members from CollideSphereVsTriangles.cpp
-		private static readonly uint8[] s_closestFeatureToActiveEdgesMask = {
+		private static readonly byte[] s_closestFeatureToActiveEdgesMask = {
 			0b000,		// 0b000: Invalid, guarded by an assert
 			0b101,		// 0b001: Vertex 1 -> edge 1 or 3
 			0b011,		// 0b010: Vertex 2 -> edge 1 or 2
@@ -1717,7 +1717,7 @@ public sealed class MeshShape : Shape
 		/// @param ioCollector The collector that will receive the results
 		/// </summary>
 		// Perf: struct parameters by value, not `in`, so the visitor local is constructed in place instead of in a temporary that is copied
-		public sCollideSphereVsMesh_Visitor(SphereShape shape1, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, SubShapeID subShapeID1, CollideShapeSettings collideShapeSettings, CollideShapeCollector collector)
+		public sCollideSphereVsMesh_Visitor(SphereShape shape1, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, SubShapeID subShapeID1, CollideShapeSettings collideShapeSettings, CollideShapeCollector collector)
 		{
 			_collideShapeSettings = collideShapeSettings;
 			_collector = collector;
@@ -1747,7 +1747,7 @@ public sealed class MeshShape : Shape
 		/// </summary>
 		// Perf: locals are not zeroed on entry (the source leaves them uninitialised); every local is written before it is read, and the method has no stackalloc
 		[System.Runtime.CompilerServices.SkipLocalsInit]
-		public readonly void Collide(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 activeEdges, in SubShapeID subShapeID2)
+		public readonly void Collide(Vec3 inV0, Vec3 inV1, Vec3 inV2, byte activeEdges, in SubShapeID subShapeID2)
 		{
 			// Scale triangle and make it relative to the center of the sphere
 			Vec3 v0 = _scale2 * inV0 - _sphereCenterIn2;
@@ -1763,7 +1763,7 @@ public sealed class MeshShape : Shape
 				return;
 
 			// Check if we collide with the sphere
-			uint32 closestFeature;
+			uint closestFeature;
 			Vec3 point2 = ClosestPoint.GetClosestPointOnTriangle(v0, v1, v2, out closestFeature);
 			float point2LenSq = point2.LengthSq();
 			if (point2LenSq > _radiusPlusMaxSeparationSq)
@@ -1869,7 +1869,7 @@ public sealed class MeshShape : Shape
 		public readonly bool ShouldVisitNode(int stackTop) => true;
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly int VisitNodes(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ, ref UVec4 properties, int stackTop)
+		public readonly int VisitNodes(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ, ref UVec4 properties, int stackTop)
 		{
 			// Scale the bounding boxes of this node
 			Vec4 bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z;
@@ -1881,11 +1881,11 @@ public sealed class MeshShape : Shape
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void VisitTriangle(Vec3Arg v0, Vec3Arg v1, Vec3Arg v2, uint8 activeEdges, SubShapeID subShapeID2) => Collide(v0, v1, v2, activeEdges, subShapeID2);
+		public void VisitTriangle(Vec3 v0, Vec3 v1, Vec3 v2, byte activeEdges, SubShapeID subShapeID2) => Collide(v0, v1, v2, activeEdges, subShapeID2);
 	}
 
 	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: locals are not zeroed on entry (the source leaves them uninitialised); C# definite assignment guarantees each is written before it is read, and the method has no stackalloc
-	private static void CollideSphereVsMesh(Shape inShape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
+	private static void CollideSphereVsMesh(Shape inShape1, Shape inShape2, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		// Get the shapes
 		JPH.Assert(inShape1.GetSubType() == ShapeSubType.Sphere);
@@ -1911,7 +1911,7 @@ public sealed class MeshShape : Shape
 		/// </summary>
 		// Perf: Init instead of a constructor, called on a visitor that is not zeroed (the distance stack is uninitialised in the source), so every field except mInvDirection, mBoxCenter and mBoxExtent (set by the caller) is written here
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void Init(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Vec3Arg scale, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, CastShapeCollector collector)
+		public void Init(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Vec3 scale, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, CastShapeCollector collector)
 		{
 			_supportBuffer = ConvexShape.SupportBuffer.FromThreadPool(); // Port: field initialisers do not run for an uninitialised struct
 			_support = null;
@@ -1936,7 +1936,7 @@ public sealed class MeshShape : Shape
 		/// @param inSubShapeID2 The sub shape ID for the triangle
 		/// </summary>
 		[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: locals are not zeroed on entry (the source leaves them uninitialised); C# definite assignment guarantees each is written before it is read, and the method has no stackalloc
-		public void Cast(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 activeEdges, in SubShapeID subShapeID2)
+		public void Cast(Vec3 inV0, Vec3 inV1, Vec3 inV2, byte activeEdges, in SubShapeID subShapeID2)
 		{
 			// Scale triangle
 			Vec3 v0 = _scale * inV0;
@@ -2056,7 +2056,7 @@ public sealed class MeshShape : Shape
 		public readonly bool ShouldVisitNode(int stackTop) => mDistanceStack[stackTop] < _collector.GetPositiveEarlyOutFraction();
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public int VisitNodes(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ, ref UVec4 properties, int stackTop)
+		public int VisitNodes(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ, ref UVec4 properties, int stackTop)
 		{
 			// Scale the bounding boxes of this node
 			Vec4 bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z;
@@ -2073,7 +2073,7 @@ public sealed class MeshShape : Shape
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void VisitTriangle(Vec3Arg v0, Vec3Arg v1, Vec3Arg v2, uint8 activeEdges, SubShapeID subShapeID2) => Cast(v0, v1, v2, activeEdges, subShapeID2);
+		public void VisitTriangle(Vec3 v0, Vec3 v1, Vec3 v2, byte activeEdges, SubShapeID subShapeID2) => Cast(v0, v1, v2, activeEdges, subShapeID2);
 
 		public RayInvDirection		mInvDirection;
 		public Vec3					mBoxCenter;
@@ -2084,7 +2084,7 @@ public sealed class MeshShape : Shape
 	}
 
 	[SkipLocalsInit]
-	private static void CastConvexVsMesh(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
+	private static void CastConvexVsMesh(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3 scale, ShapeFilter shapeFilter, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
 		JPH.Assert(inShape.GetSubType() == ShapeSubType.Mesh);
 		MeshShape shape = JPH.StaticCast<MeshShape>(inShape);
@@ -2117,7 +2117,7 @@ public sealed class MeshShape : Shape
 		/// @param inSubShapeIDCreator1 Class that tracks the current sub shape ID for the casting shape
 		/// @param ioCollector The collector that receives the results.
 		/// </summary>
-		public sCastSphereVsMesh_Visitor(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Vec3Arg scale, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, CastShapeCollector collector)
+		public sCastSphereVsMesh_Visitor(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Vec3 scale, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, CastShapeCollector collector)
 		{
 			_start = shapeCast.mCenterOfMassStart.GetTranslation();
 			_direction = shapeCast.mDirection;
@@ -2146,7 +2146,7 @@ public sealed class MeshShape : Shape
 		/// @param inSubShapeID2 The sub shape ID for the triangle
 		/// </summary>
 		[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: locals are not zeroed on entry (the source leaves them uninitialised); C# definite assignment guarantees each is written before it is read, and the method has no stackalloc
-		public void Cast(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 activeEdges, in SubShapeID subShapeID2)
+		public void Cast(Vec3 inV0, Vec3 inV1, Vec3 inV2, byte activeEdges, in SubShapeID subShapeID2)
 		{
 			// Scale triangle and make it relative to the start of the cast
 			Vec3 v0 = _scale * inV0 - _start;
@@ -2171,7 +2171,7 @@ public sealed class MeshShape : Shape
 			if (MathF.Abs(v0.Dot(triangleNormal)) <= _radius || triangleDegenerate)
 			{
 				// Check if the sphere intersects at the start of the cast
-				uint32 closestFeature;
+				uint closestFeature;
 				Vec3 q = ClosestPoint.GetClosestPointOnTriangle(v0, v1, v2, out closestFeature);
 				float qLenSq = q.LengthSq();
 				if (qLenSq <= Square(_radius))
@@ -2242,7 +2242,7 @@ public sealed class MeshShape : Shape
 				Vec3 p = fraction * _direction;
 
 				// Get contact point and normal
-				uint32 closestFeature;
+				uint closestFeature;
 				Vec3 q = ClosestPoint.GetClosestPointOnTriangle(v0 - p, v1 - p, v2 - p, out closestFeature);
 				// The distance between p and the triangle should be mRadius, but for very long casts,
 				// floating point accuracy can become low enough so that p is on the plane and q is zero.
@@ -2278,7 +2278,7 @@ public sealed class MeshShape : Shape
 
 		internal CastShapeCollector _collector;
 
-		private readonly void AddHit(bool backFacing, in SubShapeID subShapeID2, float fraction, Vec3Arg contactPointA, Vec3Arg contactPointB, Vec3Arg contactNormal)
+		private readonly void AddHit(bool backFacing, in SubShapeID subShapeID2, float fraction, Vec3 contactPointA, Vec3 contactPointB, Vec3 contactNormal)
 		{
 			// Convert to world space
 			Vec3 contact_point_a = _centerOfMassTransform2 * (_start + contactPointA);
@@ -2294,7 +2294,7 @@ public sealed class MeshShape : Shape
 		}
 
 		[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: locals are not zeroed on entry (the source leaves them uninitialised); C# definite assignment guarantees each is written before it is read, and the method has no stackalloc
-		private void AddHitWithActiveEdgeDetection(Vec3Arg v0, Vec3Arg v1, Vec3Arg v2, bool backFacing, Vec3Arg triangleNormal, uint8 activeEdges, in SubShapeID subShapeID2, float fraction, Vec3Arg contactPointA, Vec3Arg contactPointB, Vec3Arg contactNormal)
+		private void AddHitWithActiveEdgeDetection(Vec3 v0, Vec3 v1, Vec3 v2, bool backFacing, Vec3 triangleNormal, byte activeEdges, in SubShapeID subShapeID2, float fraction, Vec3 contactPointA, Vec3 contactPointB, Vec3 contactNormal)
 		{
 			// Check if we have enabled active edge detection
 			Vec3 contact_normal = contactNormal;
@@ -2316,7 +2316,7 @@ public sealed class MeshShape : Shape
 		// This is a simplified version of the ray cylinder test from: Real Time Collision Detection - Christer Ericson
 		// Chapter 5.3.7, page 194-197. Some conditions have been removed as we're not interested in hitting the caps of the cylinder.
 		// Note that the ray origin is assumed to be the origin here.
-		private readonly float RayCylinder(Vec3Arg rayDirection, Vec3Arg cylinderA, Vec3Arg cylinderB, float radius)
+		private readonly float RayCylinder(Vec3 rayDirection, Vec3 cylinderA, Vec3 cylinderB, float radius)
 		{
 			// Calculate cylinder axis
 			Vec3 axis = cylinderB - cylinderA;
@@ -2372,7 +2372,7 @@ public sealed class MeshShape : Shape
 		public readonly bool ShouldVisitNode(int stackTop) => mDistanceStack[stackTop] < _collector.GetPositiveEarlyOutFraction();
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public int VisitNodes(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ, ref UVec4 properties, int stackTop)
+		public int VisitNodes(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ, ref UVec4 properties, int stackTop)
 		{
 			// Scale the bounding boxes of this node
 			Vec4 bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z;
@@ -2389,7 +2389,7 @@ public sealed class MeshShape : Shape
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void VisitTriangle(Vec3Arg v0, Vec3Arg v1, Vec3Arg v2, uint8 activeEdges, SubShapeID subShapeID2) => Cast(v0, v1, v2, activeEdges, subShapeID2);
+		public void VisitTriangle(Vec3 v0, Vec3 v1, Vec3 v2, byte activeEdges, SubShapeID subShapeID2) => Cast(v0, v1, v2, activeEdges, subShapeID2);
 
 		public RayInvDirection		mInvDirection;
 		[System.Runtime.CompilerServices.InlineArray(NodeCodec.StackSize)]
@@ -2398,7 +2398,7 @@ public sealed class MeshShape : Shape
 	}
 
 	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: locals are not zeroed on entry (the source leaves them uninitialised); C# definite assignment guarantees each is written before it is read, and the method has no stackalloc
-	private static void CastSphereVsMesh(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
+	private static void CastSphereVsMesh(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3 scale, ShapeFilter shapeFilter, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
 		JPH.Assert(inShape.GetSubType() == ShapeSubType.Mesh);
 		MeshShape shape = JPH.StaticCast<MeshShape>(inShape);

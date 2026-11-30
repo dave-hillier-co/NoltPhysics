@@ -7,7 +7,7 @@ namespace Nolt;
 /// <summary>
 /// Enum used in BodyCreationSettings to indicate how mass and inertia should be calculated
 /// </summary>
-public enum OverrideMassProperties : uint8
+public enum OverrideMassProperties : byte
 {
 	/// <summary>
 	/// Tells the system to calculate the mass and inertia based on density
@@ -35,7 +35,7 @@ public class BodyCreationSettings
 	/// </summary>
 	public BodyCreationSettings() { }
 
-	public BodyCreationSettings(ShapeSettings? shape, RVec3Arg position, QuatArg rotation, MotionType motionType, ObjectLayer objectLayer)
+	public BodyCreationSettings(ShapeSettings? shape, RVec3Arg position, Quat rotation, MotionType motionType, ObjectLayer objectLayer)
 	{
 		mPosition = position;
 		mRotation = rotation;
@@ -44,7 +44,7 @@ public class BodyCreationSettings
 		_shape = shape;
 	}
 
-	public BodyCreationSettings(Shape? shape, RVec3Arg position, QuatArg rotation, MotionType motionType, ObjectLayer objectLayer)
+	public BodyCreationSettings(Shape? shape, RVec3Arg position, Quat rotation, MotionType motionType, ObjectLayer objectLayer)
 	{
 		mPosition = position;
 		mRotation = rotation;
@@ -361,7 +361,7 @@ public class BodyCreationSettings
 	/// Pass nullptr to ioShapeMap and ioMaterial map to skip saving shapes
 	/// Pass nullptr to ioGroupFilterMap to skip saving group filters
 	/// </summary>
-	public void SaveWithChildren(StreamOut stream, Dictionary<Shape, uint32>? shapeMap, Dictionary<PhysicsMaterial, uint32>? materialMap, Dictionary<GroupFilter, uint32>? groupFilterMap)
+	public void SaveWithChildren(StreamOut stream, Dictionary<Shape, uint>? shapeMap, Dictionary<PhysicsMaterial, uint>? materialMap, Dictionary<GroupFilter, uint>? groupFilterMap)
 	{
 		// Save creation settings
 		SaveBinaryState(stream);
@@ -370,7 +370,7 @@ public class BodyCreationSettings
 		if (shapeMap != null && materialMap != null)
 			GetShape().SaveWithChildren(stream, ref shapeMap, ref materialMap);
 		else
-			stream.Write(~(uint32)0);
+			stream.Write(~(uint)0);
 
 		// Save group filter
 		StreamUtils.SaveObjectReference(stream, mCollisionGroup.GetGroupFilter(), groupFilterMap);
@@ -446,7 +446,7 @@ public class BodyCreationSettings
 	/// User data value (can be used by application)
 	/// </summary>
 	[Serialize(4)]
-	public uint64 mUserData = 0;
+	public ulong mUserData = 0;
 
 	/// <summary>
 	/// The collision layer this body belongs to (determines if two objects can collide)

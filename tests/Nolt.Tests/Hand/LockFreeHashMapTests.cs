@@ -20,7 +20,7 @@ public unsafe class LockFreeHashMapTests
 		public override readonly bool Equals(object obj) => obj is TestKey other && this == other;
 		public override int GetHashCode() => throw new System.NotSupportedException();
 
-		public readonly uint64 GetHash() => ((uint64)mA * 0x9E3779B97F4A7C15UL) ^ mB;
+		public readonly ulong GetHash() => ((ulong)mA * 0x9E3779B97F4A7C15UL) ^ mB;
 
 		public uint mA;
 		public uint mB;
@@ -50,7 +50,7 @@ public unsafe class LockFreeHashMapTests
 		LFHMAllocatorContext context = new(allocator, 1024);
 
 		const int Num = 200;
-		List<uint32> handles = new();
+		List<uint> handles = new();
 		for (uint i = 0; i < Num; ++i)
 		{
 			TestKey key = new(i, i * 7);

@@ -25,13 +25,13 @@ public class LoggingBodyActivationListener : BodyActivationListener
 		public BodyID mBodyID = new();
 	}
 
-	public override void OnBodyActivated(in BodyID bodyID, uint64 bodyUserData)
+	public override void OnBodyActivated(in BodyID bodyID, ulong bodyUserData)
 	{
 		using var @lock = _logMutex.EnterScope();
 		_log.Add(new LogEntry { mType = EType.Activated, mBodyID = bodyID });
 	}
 
-	public override void OnBodyDeactivated(in BodyID bodyID, uint64 bodyUserData)
+	public override void OnBodyDeactivated(in BodyID bodyID, ulong bodyUserData)
 	{
 		using var @lock = _logMutex.EnterScope();
 		_log.Add(new LogEntry { mType = EType.Deactivated, mBodyID = bodyID });
@@ -39,7 +39,7 @@ public class LoggingBodyActivationListener : BodyActivationListener
 
 	public void Clear() => _log.Clear();
 
-	public size_t GetEntryCount() => (size_t)_log.Count;
+	public nuint GetEntryCount() => (nuint)_log.Count;
 
 	// Check if we have logged an event with a particular type and involving a particular body
 	public bool Contains(EType type, in BodyID bodyID)

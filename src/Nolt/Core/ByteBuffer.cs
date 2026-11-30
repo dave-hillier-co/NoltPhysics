@@ -70,7 +70,7 @@ public unsafe class ByteBuffer : IDisposable
 	public Span<byte> AsSpan() => new(_data, (int)_size);
 
 	/// A tail of the buffer from inPosition (an offset in bytes), the source's Get<void>(inPosition)
-	public Span<byte> Get(size_t position)
+	public Span<byte> Get(nuint position)
 	{
 		Assert(position <= _size);
 		return new Span<byte>(_data + position, (int)(_size - position));
@@ -138,13 +138,13 @@ public unsafe class ByteBuffer : IDisposable
 	}
 
 	/// Align the size to a multiple of inSize, returns the length after alignment
-	public size_t Align(size_t size)
+	public nuint Align(nuint size)
 	{
 		// Assert power of 2
 		Assert(size != 0 && (size & (size - 1)) == 0);
 
 		// Calculate new size and resize buffer
-		size_t s = (nuint)((_size + size - 1) & ~(size - 1));
+		nuint s = (nuint)((_size + size - 1) & ~(size - 1));
 		Resize((int)s, 0);
 
 		return s;
@@ -159,7 +159,7 @@ public unsafe class ByteBuffer : IDisposable
 	}
 
 	/// Allocate block of data of inSize elements and return it as a span (zeroed)
-	public Span<Type> Allocate<Type>(size_t size) where Type : unmanaged
+	public Span<Type> Allocate<Type>(nuint size) where Type : unmanaged
 	{
 		nuint s = _size;
 		Resize((int)(s + size * (nuint)sizeof(Type)));
@@ -176,7 +176,7 @@ public unsafe class ByteBuffer : IDisposable
 	}
 
 	/// Get object at inPosition (an offset in bytes)
-	public ref Type Get<Type>(size_t position) where Type : unmanaged
+	public ref Type Get<Type>(nuint position) where Type : unmanaged
 	{
 		Assert(position + (nuint)sizeof(Type) <= _size);
 		return ref *(Type*)(_data + position);

@@ -157,7 +157,7 @@ public sealed class PathConstraint : TwoBodyConstraint
 	// Generic interface of a constraint
 	public override ConstraintSubType GetSubType() => ConstraintSubType.Path;
 
-	public override void NotifyShapeChanged(in BodyID bodyID, Vec3Arg deltaCOM)
+	public override void NotifyShapeChanged(in BodyID bodyID, Vec3 deltaCOM)
 	{
 		if (mBody1.GetID() == bodyID)
 			_pathToBody1.SetTranslation(_pathToBody1.GetTranslation() - deltaCOM);

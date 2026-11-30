@@ -18,11 +18,11 @@ public struct GetTrianglesContextVertexList
 	/// <summary>
 	/// Constructor, to be called in GetTrianglesStart
 	/// </summary>
-	public GetTrianglesContextVertexList(Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale, Mat44Arg localTransform, ReadOnlySpan<Vec3> triangleVertices, PhysicsMaterial material)
+	public GetTrianglesContextVertexList(Vec3 positionCOM, Quat rotation, Vec3 scale, Mat44 localTransform, ReadOnlySpan<Vec3> triangleVertices, PhysicsMaterial material)
 	{
 		_localToWorld = Mat44.RotationTranslation(rotation, positionCOM) * Mat44.Scale(scale) * localTransform;
 		_triangleVertices = triangleVertices.ToArray();
-		_numTriangleVertices = (size_t)triangleVertices.Length;
+		_numTriangleVertices = (nuint)triangleVertices.Length;
 		_material = material;
 		_isInsideOut = ScaleHelpers.IsInsideOut(scale);
 		// static_assert(sizeof(GetTrianglesContextVertexList) <= sizeof(Shape::GetTrianglesContext), "GetTrianglesContext too small");
@@ -62,7 +62,7 @@ public struct GetTrianglesContextVertexList
 		}
 
 		// Update the current vertex to point to the next vertex to get
-		_currentVertex += (size_t)totalNumVertices;
+		_currentVertex += (nuint)totalNumVertices;
 		int totalNumTriangles = totalNumVertices / 3;
 
 		// Store materials
@@ -128,7 +128,7 @@ public struct GetTrianglesContextVertexList
 	/// <summary>
 	/// Recursive helper function for creating a sphere
 	/// </summary>
-	private static void CreateUnitSphereHelper<A>(ref A vertices, Vec3Arg v1, Vec3Arg v2, Vec3Arg v3, int level)
+	private static void CreateUnitSphereHelper<A>(ref A vertices, Vec3 v1, Vec3 v2, Vec3 v3, int level)
 		where A : IList<Vec3>, allows ref struct
 	{
 		Vec3 center1 = (v1 + v2).Normalized();
@@ -153,8 +153,8 @@ public struct GetTrianglesContextVertexList
 
 	private Mat44 _localToWorld;
 	private readonly Vec3[] _triangleVertices;
-	private readonly size_t _numTriangleVertices;
-	private size_t _currentVertex = 0;
+	private readonly nuint _numTriangleVertices;
+	private nuint _currentVertex = 0;
 	private readonly PhysicsMaterial _material;
 	private readonly bool _isInsideOut;
 }
@@ -182,11 +182,11 @@ public struct GetTrianglesContextMultiVertexList
 	/// <summary>
 	/// Add a mesh part and its transform
 	/// </summary>
-	public void AddPart(Mat44Arg localToWorld, ReadOnlySpan<Vec3> triangleVertices)
+	public void AddPart(Mat44 localToWorld, ReadOnlySpan<Vec3> triangleVertices)
 	{
 		JPH.Assert(triangleVertices.Length % 3 == 0);
 
-		_parts.push_back(new Part { mLocalToWorld = localToWorld, mTriangleVertices = triangleVertices.ToArray(), mNumTriangleVertices = (size_t)triangleVertices.Length });
+		_parts.push_back(new Part { mLocalToWorld = localToWorld, mTriangleVertices = triangleVertices.ToArray(), mNumTriangleVertices = (nuint)triangleVertices.Length });
 	}
 
 	/// <summary>
@@ -235,7 +235,7 @@ public struct GetTrianglesContextMultiVertexList
 			}
 
 			// Update the current vertex to point to the next vertex to get
-			_currentVertex += (size_t)partNumVertices;
+			_currentVertex += (nuint)partNumVertices;
 
 			// Check if we completed this part
 			if (_currentVertex < part.mNumTriangleVertices)
@@ -259,12 +259,12 @@ public struct GetTrianglesContextMultiVertexList
 	{
 		public Mat44 mLocalToWorld;
 		public Vec3[] mTriangleVertices;
-		public size_t mNumTriangleVertices;
+		public nuint mNumTriangleVertices;
 	}
 
 	private StaticArray<Part, Storage_3<Part>> _parts;
 	private uint _currentPart = 0;
-	private size_t _currentVertex = 0;
+	private nuint _currentVertex = 0;
 	private readonly PhysicsMaterial _material;
 	private readonly bool _isInsideOut;
 }

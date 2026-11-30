@@ -7,7 +7,7 @@ namespace Nolt;
 /// <summary>
 /// Type of body
 /// </summary>
-public enum BodyType : uint8
+public enum BodyType : byte
 {
 	/// <summary>
 	/// Rigid body consisting of a rigid shape

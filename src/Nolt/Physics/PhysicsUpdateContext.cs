@@ -39,7 +39,7 @@ public class PhysicsUpdateContext : IDisposable
 	[InlineArray(JPH_CACHE_LINE_SIZE - 4)]
 	public struct CacheLinePadding
 	{
-		private uint8 _element0;
+		private byte _element0;
 	}
 
 	public struct BodyPairQueue
@@ -47,12 +47,12 @@ public class PhysicsUpdateContext : IDisposable
 		public BodyPairQueue() { }
 
 		/// <summary>Next index to write in mBodyPair array (need to add thread index * mMaxBodyPairsPerQueue and modulo mMaxBodyPairsPerQueue)</summary>
-		public uint32 mWriteIdx = 0;
+		public uint mWriteIdx = 0;
 		/// <summary>Moved to own cache line to avoid conflicts with consumer jobs</summary>
 		public CacheLinePadding mPadding1;
 
 		/// <summary>Next index to read in mBodyPair array (need to add thread index * mMaxBodyPairsPerQueue and modulo mMaxBodyPairsPerQueue)</summary>
-		public uint32 mReadIdx = 0;
+		public uint mReadIdx = 0;
 		/// <summary>Moved to own cache line to avoid conflicts with producer/consumer jobs</summary>
 		public CacheLinePadding mPadding2;
 	}
@@ -85,7 +85,7 @@ public class PhysicsUpdateContext : IDisposable
 		public BroadPhase.UpdateState mBroadPhaseUpdateState;
 
 		/// <summary>Number of bodies that were active at the start of the physics update step. Only these bodies will receive gravity (they are the first N in the active body list).</summary>
-		public uint32 mNumActiveBodiesAtStepStart;
+		public uint mNumActiveBodiesAtStepStart;
 
 		// Port: Step holds references, so the runtime lays its fields out automatically and would pack these six counters next
 		// to each other, defeating the source's padding. They are kept with their padding in one sequential block without
@@ -93,53 +93,53 @@ public class PhysicsUpdateContext : IDisposable
 		public struct PaddedAtomics
 		{
 			/// <summary>Next constraint for determine active constraints</summary>
-			public uint32 mDetermineActiveConstraintReadIdx;
+			public uint mDetermineActiveConstraintReadIdx;
 			/// <summary>Padding to avoid sharing cache line with the next atomic</summary>
 			public CacheLinePadding mPadding1;
 
 			/// <summary>Number of constraints in the mActiveConstraints array</summary>
-			public uint32 mNumActiveConstraints;
+			public uint mNumActiveConstraints;
 			/// <summary>Padding to avoid sharing cache line with the next atomic</summary>
 			public CacheLinePadding mPadding2;
 
 			/// <summary>Next constraint for setting up velocity constraints</summary>
-			public uint32 mSetupVelocityConstraintsReadIdx;
+			public uint mSetupVelocityConstraintsReadIdx;
 			/// <summary>Padding to avoid sharing cache line with the next atomic</summary>
 			public CacheLinePadding mPadding3;
 
 			/// <summary>Next step listener to call</summary>
-			public uint32 mStepListenerReadIdx;
+			public uint mStepListenerReadIdx;
 			/// <summary>Padding to avoid sharing cache line with the next atomic</summary>
 			public CacheLinePadding mPadding4;
 
 			/// <summary>Next body to apply gravity to</summary>
-			public uint32 mApplyGravityReadIdx;
+			public uint mApplyGravityReadIdx;
 			/// <summary>Padding to avoid sharing cache line with the next atomic</summary>
 			public CacheLinePadding mPadding5;
 
 			/// <summary>Index of fist active body that has not yet been processed by the broadphase</summary>
-			public uint32 mActiveBodyReadIdx;
+			public uint mActiveBodyReadIdx;
 			/// <summary>Padding to avoid sharing cache line with the next atomic</summary>
 			public CacheLinePadding mPadding6;
 		}
 
 		private PaddedAtomics _paddedAtomics;
 
-		[UnscopedRef] public ref uint32 mDetermineActiveConstraintReadIdx => ref _paddedAtomics.mDetermineActiveConstraintReadIdx;
-		[UnscopedRef] public ref uint32 mNumActiveConstraints => ref _paddedAtomics.mNumActiveConstraints;
-		[UnscopedRef] public ref uint32 mSetupVelocityConstraintsReadIdx => ref _paddedAtomics.mSetupVelocityConstraintsReadIdx;
-		[UnscopedRef] public ref uint32 mStepListenerReadIdx => ref _paddedAtomics.mStepListenerReadIdx;
-		[UnscopedRef] public ref uint32 mApplyGravityReadIdx => ref _paddedAtomics.mApplyGravityReadIdx;
-		[UnscopedRef] public ref uint32 mActiveBodyReadIdx => ref _paddedAtomics.mActiveBodyReadIdx;
+		[UnscopedRef] public ref uint mDetermineActiveConstraintReadIdx => ref _paddedAtomics.mDetermineActiveConstraintReadIdx;
+		[UnscopedRef] public ref uint mNumActiveConstraints => ref _paddedAtomics.mNumActiveConstraints;
+		[UnscopedRef] public ref uint mSetupVelocityConstraintsReadIdx => ref _paddedAtomics.mSetupVelocityConstraintsReadIdx;
+		[UnscopedRef] public ref uint mStepListenerReadIdx => ref _paddedAtomics.mStepListenerReadIdx;
+		[UnscopedRef] public ref uint mApplyGravityReadIdx => ref _paddedAtomics.mApplyGravityReadIdx;
+		[UnscopedRef] public ref uint mActiveBodyReadIdx => ref _paddedAtomics.mActiveBodyReadIdx;
 
 		/// <summary>Queues in which to put body pairs that need to be tested by the narrowphase</summary>
 		public StaticArray<BodyPairQueue, Storage_32<BodyPairQueue>> mBodyPairQueues;
 
 		/// <summary>Amount of body pairs that we can queue per queue</summary>
-		public uint32 mMaxBodyPairsPerQueue;
+		public uint mMaxBodyPairsPerQueue;
 
 		/// <summary>A bitmask that indicates which jobs are still active</summary>
-		public uint32 mActiveFindCollisionJobs;
+		public uint mActiveFindCollisionJobs;
 
 		/// <summary>The number of body pairs found in this step (used to size the contact cache in the next step)</summary>
 		public uint mNumBodyPairs = 0;
@@ -147,16 +147,16 @@ public class PhysicsUpdateContext : IDisposable
 		public uint mNumManifolds = 0;
 
 		/// <summary>Next island that needs to be processed for the solve velocity constraints step (doesn't need own cache line since position jobs don't run at same time)</summary>
-		public uint32 mSolveVelocityConstraintsNextIsland = 0;
+		public uint mSolveVelocityConstraintsNextIsland = 0;
 		/// <summary>Next island that needs to be processed for the solve position constraints step (doesn't need own cache line since velocity jobs don't run at same time)</summary>
-		public uint32 mSolvePositionConstraintsNextIsland = 0;
+		public uint mSolvePositionConstraintsNextIsland = 0;
 
 		/// <summary>Contains the information needed to cast a body through the scene to do continuous collision detection</summary>
 		public struct CCDBody
 		{
 			public CCDBody() { }
 
-			public CCDBody(BodyID bodyID1, Vec3Arg deltaPosition, float linearCastThresholdSq, float maxPenetration)
+			public CCDBody(BodyID bodyID1, Vec3 deltaPosition, float linearCastThresholdSq, float maxPenetration)
 			{
 				mDeltaPosition = deltaPosition;
 				mBodyID1 = bodyID1;
@@ -189,19 +189,19 @@ public class PhysicsUpdateContext : IDisposable
 		}
 
 		/// <summary>Next active body index to take when integrating velocities</summary>
-		public uint32 mIntegrateVelocityReadIdx = 0;
+		public uint mIntegrateVelocityReadIdx = 0;
 		/// <summary>List of bodies that need to do continuous collision detection</summary>
 		public CCDBody[]? mCCDBodies = null;
 		/// <summary>Capacity of the mCCDBodies list</summary>
-		public uint32 mCCDBodiesCapacity = 0;
+		public uint mCCDBodiesCapacity = 0;
 		/// <summary>Number of CCD bodies in mCCDBodies</summary>
-		public uint32 mNumCCDBodies = 0;
+		public uint mNumCCDBodies = 0;
 		/// <summary>Next unprocessed body index in mCCDBodies</summary>
-		public uint32 mNextCCDBody = 0;
+		public uint mNextCCDBody = 0;
 		/// <summary>A mapping between an index in BodyManager::mActiveBodies and the index in mCCDBodies</summary>
 		public int[]? mActiveBodyToCCDBody = null;
 		/// <summary>Number of indices in mActiveBodyToCCDBody</summary>
-		public uint32 mNumActiveBodyToCCDBody = 0;
+		public uint mNumActiveBodyToCCDBody = 0;
 
 		// Jobs in order of execution (some run in parallel)
 		/// <summary>Prepares the new tree in the background</summary>
@@ -273,7 +273,7 @@ public class PhysicsUpdateContext : IDisposable
 	/// <summary>Ratio of this step delta time vs last step</summary>
 	public float mWarmStartImpulseRatio;
 	/// <summary>Errors that occurred during the update, actual type is EPhysicsUpdateError</summary>
-	public uint32 mErrors = 0;
+	public uint mErrors = 0;
 
 	/// <summary>Constraints that were active at the start of the physics update step (activating bodies can activate constraints and we need a consistent snapshot). Only these constraints will be resolved.</summary>
 	public Constraint[]? mActiveConstraints = null;

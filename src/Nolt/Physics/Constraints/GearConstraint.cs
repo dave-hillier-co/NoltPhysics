@@ -95,7 +95,7 @@ public sealed class GearConstraint : TwoBodyConstraint
 	// Generic interface of a constraint
 	public override ConstraintSubType GetSubType() => ConstraintSubType.Gear;
 
-	public override void NotifyShapeChanged(in BodyID bodyID, Vec3Arg deltaCOM)
+	public override void NotifyShapeChanged(in BodyID bodyID, Vec3 deltaCOM)
 	{
 		/* Do nothing */
 	}
@@ -219,7 +219,7 @@ public sealed class GearConstraint : TwoBodyConstraint
 	public float GetTotalLambda() => _gearConstraintPart.GetTotalLambda();
 
 	// Internal helper function to calculate the values below
-	private void CalculateConstraintProperties(Mat44Arg rotation1, Mat44Arg rotation2)
+	private void CalculateConstraintProperties(Mat44 rotation1, Mat44 rotation2)
 	{
 		// Calculate world space normals
 		_worldSpaceHingeAxis1 = rotation1 * _localSpaceHingeAxis1;

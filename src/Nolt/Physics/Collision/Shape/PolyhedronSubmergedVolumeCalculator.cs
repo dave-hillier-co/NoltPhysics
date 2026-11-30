@@ -17,7 +17,7 @@ public struct PolyhedronSubmergedVolumeCalculator
 
 	// Calculate submerged volume * 6 and center of mass * 4 for a tetrahedron with 4 vertices submerged
 	// inV1 .. inV4 are submerged
-	private static void TetrahedronVolume4(Vec3Arg v1, Vec3Arg v2, Vec3Arg v3, Vec3Arg v4, out float volumeTimes6, out Vec3 centerTimes4)
+	private static void TetrahedronVolume4(Vec3 v1, Vec3 v2, Vec3 v3, Vec3 v4, out float volumeTimes6, out Vec3 centerTimes4)
 	{
 		// Calculate center of mass and mass of this tetrahedron,
 		// see: https://en.wikipedia.org/wiki/Tetrahedron#Volume
@@ -27,7 +27,7 @@ public struct PolyhedronSubmergedVolumeCalculator
 
 	// Get the intersection point with a plane.
 	// inV1 is inD1 distance away from the plane, inV2 is inD2 distance away from the plane
-	private static Vec3 GetPlaneIntersection(Vec3Arg v1, float d1, Vec3Arg v2, float d2)
+	private static Vec3 GetPlaneIntersection(Vec3 v1, float d1, Vec3 v2, float d2)
 	{
 		JPH.Assert(Sign(d1) != Sign(d2), "Assuming both points are on opposite ends of the plane");
 		float delta = d1 - d2;
@@ -44,7 +44,7 @@ public struct PolyhedronSubmergedVolumeCalculator
 #if !JPH_DEBUG_RENDERER
 		static
 #endif
-		void TetrahedronVolume1(Vec3Arg v1, float d1, Vec3Arg inV2, float d2, Vec3Arg inV3, float d3, Vec3Arg inV4, float d4, out float volumeTimes6, out Vec3 centerTimes4)
+		void TetrahedronVolume1(Vec3 v1, float d1, Vec3 inV2, float d2, Vec3 inV3, float d3, Vec3 inV4, float d4, out float volumeTimes6, out Vec3 centerTimes4)
 	{
 		// A tetrahedron with 1 point submerged is cut along 3 edges forming a new tetrahedron
 		Vec3 v2 = GetPlaneIntersection(v1, d1, inV2, d2);
@@ -74,7 +74,7 @@ public struct PolyhedronSubmergedVolumeCalculator
 #if !JPH_DEBUG_RENDERER
 		static
 #endif
-		void TetrahedronVolume2(Vec3Arg v1, float d1, Vec3Arg v2, float d2, Vec3Arg v3, float d3, Vec3Arg v4, float d4, out float volumeTimes6, out Vec3 centerTimes4)
+		void TetrahedronVolume2(Vec3 v1, float d1, Vec3 v2, float d2, Vec3 v3, float d3, Vec3 v4, float d4, out float volumeTimes6, out Vec3 centerTimes4)
 	{
 		// A tetrahedron with 2 points submerged is cut along 4 edges forming a quad
 		Vec3 c = GetPlaneIntersection(v1, d1, v3, d3);
@@ -118,7 +118,7 @@ public struct PolyhedronSubmergedVolumeCalculator
 #if !JPH_DEBUG_RENDERER
 		static
 #endif
-		void TetrahedronVolume3(Vec3Arg inV1, float d1, Vec3Arg inV2, float d2, Vec3Arg inV3, float d3, Vec3Arg v4, float d4, out float volumeTimes6, out Vec3 centerTimes4)
+		void TetrahedronVolume3(Vec3 inV1, float d1, Vec3 inV2, float d2, Vec3 inV3, float d3, Vec3 v4, float d4, out float volumeTimes6, out Vec3 centerTimes4)
 	{
 		// A tetrahedron with 1 point above the surface is cut along 3 edges forming a new tetrahedron
 		Vec3 v1 = GetPlaneIntersection(inV1, d1, v4, d4);

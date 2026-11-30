@@ -149,7 +149,7 @@ public abstract class ConvexShape : Shape
 		}
 	}
 
-	public override void CollidePoint(Vec3Arg inPoint, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null)
+	public override void CollidePoint(Vec3 inPoint, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null)
 	{
 		// Test shape filter
 		shapeFilter ??= new ShapeFilter();
@@ -182,7 +182,7 @@ public abstract class ConvexShape : Shape
 	}
 
 	// See Shape::GetTrianglesStart
-	public override void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale) =>
+	public override void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3 positionCOM, Quat rotation, Vec3 scale) =>
 		// static_assert(sizeof(CSGetTrianglesContext) <= sizeof(GetTrianglesContext), "GetTrianglesContext too small");
 		// JPH.Assert(IsAligned(&ioContext, alignof(CSGetTrianglesContext)));
 		context.mData = new CSGetTrianglesContext(this, positionCOM, rotation, scale);
@@ -218,7 +218,7 @@ public abstract class ConvexShape : Shape
 			}
 		}
 
-		context.mCurrentVertex += (size_t)totalNumVertices;
+		context.mCurrentVertex += (nuint)totalNumVertices;
 		int totalNumTriangles = totalNumVertices / 3;
 
 		// Store materials
@@ -233,7 +233,7 @@ public abstract class ConvexShape : Shape
 	}
 
 	// See Shape::GetSubmergedVolume
-	public override void GetSubmergedVolume(Mat44Arg centerOfMassTransform, Vec3Arg scale, in Plane surface, out float totalVolume, out float submergedVolume, out Vec3 centerOfBuoyancy
+	public override void GetSubmergedVolume(Mat44 centerOfMassTransform, Vec3 scale, in Plane surface, out float totalVolume, out float submergedVolume, out Vec3 centerOfBuoyancy
 #if JPH_DEBUG_RENDERER
 		, RVec3Arg baseOffset
 #endif
@@ -318,7 +318,7 @@ public abstract class ConvexShape : Shape
 		/// Calculate the support vector for this convex shape (includes / excludes the convex radius depending on how this was obtained).
 		/// Support vector is relative to the center of mass of the shape.
 		/// </summary>
-		public abstract Vec3 GetSupport(Vec3Arg direction);
+		public abstract Vec3 GetSupport(Vec3 direction);
 
 		/// <summary>
 		/// Convex radius of shape. Collision detection on penetrating shapes is much more expensive,
@@ -334,7 +334,7 @@ public abstract class ConvexShape : Shape
 	{
 		public SupportRef(Support support) { _support = support; }
 
-		public Vec3 GetSupport(Vec3Arg direction) => _support.GetSupport(direction);
+		public Vec3 GetSupport(Vec3 direction) => _support.GetSupport(direction);
 
 		private readonly Support _support;
 	}
@@ -534,7 +534,7 @@ public abstract class ConvexShape : Shape
 	/// of the values returned by the GetSupport function. This improves numerical accuracy of the results.
 	/// inScale scales this shape in local space.
 	/// </summary>
-	public abstract Support GetSupportFunction(SupportMode mode, ref SupportBuffer buffer, Vec3Arg scale);
+	public abstract Support GetSupportFunction(SupportMode mode, ref SupportBuffer buffer, Vec3 scale);
 
 	/// <summary>
 	/// Material of the shape
@@ -555,7 +555,7 @@ public abstract class ConvexShape : Shape
 
 #if JPH_DEBUG_RENDERER
 	// See Shape::DrawGetSupportFunction
-	public override void DrawGetSupportFunction(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale, ColorArg color, bool drawSupportDirection)
+	public override void DrawGetSupportFunction(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3 scale, Color color, bool drawSupportDirection)
 	{
 		// Get the support function with convex radius
 		SupportBuffer buffer = new SupportBuffer();
@@ -563,7 +563,7 @@ public abstract class ConvexShape : Shape
 		AddConvexRadius<Support> addConvex = new AddConvexRadius<Support>(support, support.GetConvexRadius());
 
 		// Draw the shape
-		DebugRenderer.Geometry geometry = renderer.CreateTriangleGeometryForConvex((Vec3Arg inDirection) => new AddConvexRadius<Support>(support, support.GetConvexRadius()).GetSupport(inDirection));
+		DebugRenderer.Geometry geometry = renderer.CreateTriangleGeometryForConvex((Vec3 inDirection) => new AddConvexRadius<Support>(support, support.GetConvexRadius()).GetSupport(inDirection));
 		AABox bounds = geometry.mBounds.Transformed(centerOfMassTransform);
 		float lodScaleSq = geometry.mBounds.GetExtent().LengthSq();
 		renderer.DrawGeometry(centerOfMassTransform, bounds, lodScaleSq, color, geometry);
@@ -584,7 +584,7 @@ public abstract class ConvexShape : Shape
 	}
 
 	// See Shape::DrawGetSupportingFace
-	public override void DrawGetSupportingFace(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale)
+	public override void DrawGetSupportingFace(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3 scale)
 	{
 		// Sample directions and map which faces belong to which directions
 		// using FaceToDirection = UnorderedMap<SupportingFace, Array<Vec3>>;
@@ -694,7 +694,7 @@ public abstract class ConvexShape : Shape
 	private struct CSGetTrianglesContext
 	{
 		// Constructor
-		public CSGetTrianglesContext(ConvexShape shape, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale)
+		public CSGetTrianglesContext(ConvexShape shape, Vec3 positionCOM, Quat rotation, Vec3 scale)
 		{
 			mLocalToWorld = Mat44.RotationTranslation(rotation, positionCOM) * Mat44.Scale(scale);
 			mIsInsideOut = ScaleHelpers.IsInsideOut(scale);
@@ -707,13 +707,13 @@ public abstract class ConvexShape : Shape
 		public Support mSupport;
 		public Mat44 mLocalToWorld;
 		public bool mIsInsideOut;
-		public size_t mCurrentVertex = 0;
+		public nuint mCurrentVertex = 0;
 	}
 
 	// Helper functions called by CollisionDispatch
 	// Perf: locals are not zeroed on entry (the C++ leaves them uninitialised); every local here is written before it is read and none is stackalloc
 	[System.Runtime.CompilerServices.SkipLocalsInit]
-	private static void CollideConvexVsConvex(Shape inShape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
+	private static void CollideConvexVsConvex(Shape inShape1, Shape inShape2, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		// Get the shapes
 		JPH.Assert(inShape1.GetType() == ShapeType.Convex);
@@ -811,7 +811,7 @@ public abstract class ConvexShape : Shape
 
 	// Port: the GJK step of sCollideConvexVsConvex (the scope of the source's excluding-convex-radius support buffers), see there
 	[System.Runtime.CompilerServices.SkipLocalsInit]
-	private static EPAPenetrationDepth.Status CollideConvexVsConvexGJK(ConvexShape shape1, ConvexShape shape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg transform2To1, float maxSeparationDistance, float collisionTolerance, ref EPAPenetrationDepth penDepth, ref Vec3 penetrationAxis, out Vec3 point1, out Vec3 point2)
+	private static EPAPenetrationDepth.Status CollideConvexVsConvexGJK(ConvexShape shape1, ConvexShape shape2, Vec3 scale1, Vec3 scale2, Mat44 transform2To1, float maxSeparationDistance, float collisionTolerance, ref EPAPenetrationDepth penDepth, ref Vec3 penetrationAxis, out Vec3 point1, out Vec3 point2)
 	{
 		// Create support function
 		SupportBuffer.FromThreadPool(out SupportBuffer buffer1ExclCvxRadius, out SupportBuffer buffer2ExclCvxRadius); // Port: both from one thread-static lookup
@@ -835,7 +835,7 @@ public abstract class ConvexShape : Shape
 	// Port: the EPA step of sCollideConvexVsConvex (the Indeterminate case), kept out of line as it is rare and has an exception region
 	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
 	[System.Runtime.CompilerServices.SkipLocalsInit]
-	private static bool CollideConvexVsConvexEPA(ConvexShape shape1, ConvexShape shape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg transform2To1, float maxSeparationDistance, float penetrationTolerance, ref EPAPenetrationDepth penDepth, out Vec3 penetrationAxis, out Vec3 point1, out Vec3 point2)
+	private static bool CollideConvexVsConvexEPA(ConvexShape shape1, ConvexShape shape2, Vec3 scale1, Vec3 scale2, Mat44 transform2To1, float maxSeparationDistance, float penetrationTolerance, ref EPAPenetrationDepth penDepth, out Vec3 penetrationAxis, out Vec3 point1, out Vec3 point2)
 	{
 		// Create support function
 		SupportBuffer buffer1InclCvxRadius = SupportBuffer.FromThreadPool(), buffer2InclCvxRadius = SupportBuffer.FromThreadPool();
@@ -861,7 +861,7 @@ public abstract class ConvexShape : Shape
 		}
 	}
 
-	private static void CastConvexVsConvex(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
+	private static void CastConvexVsConvex(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3 scale, ShapeFilter shapeFilter, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
 		// Only supported for convex shapes
 		JPH.Assert(shapeCast.mShape.GetType() == ShapeType.Convex);

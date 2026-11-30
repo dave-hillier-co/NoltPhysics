@@ -51,7 +51,7 @@ public struct IndependentAxisConstraintPart
 	/// Internal helper function to update velocities of bodies after Lagrange multiplier is calculated
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private readonly bool ApplyVelocityStep(ref Body body1, ref Body body2, Vec3Arg n1, Vec3Arg n2, float ratio, float lambda)
+	private readonly bool ApplyVelocityStep(ref Body body1, ref Body body2, Vec3 n1, Vec3 n2, float ratio, float lambda)
 	{
 		// Apply impulse if delta is not zero
 		if (lambda != 0.0f)
@@ -91,7 +91,7 @@ public struct IndependentAxisConstraintPart
 	/// @param inN2 The world space normal in which the constraint operates for body 2
 	/// @param inRatio The ratio how forces are applied between bodies
 	/// </summary>
-	public void CalculateConstraintProperties(Body body1, Body body2, Vec3Arg r1, Vec3Arg n1, Vec3Arg r2, Vec3Arg n2, float ratio)
+	public void CalculateConstraintProperties(Body body1, Body body2, Vec3 r1, Vec3 n1, Vec3 r2, Vec3 n2, float ratio)
 	{
 		JPH.Assert(n1.IsNormalized(1.0e-4f) && n2.IsNormalized(1.0e-4f));
 
@@ -147,7 +147,7 @@ public struct IndependentAxisConstraintPart
 	/// @param inRatio The ratio how forces are applied between bodies
 	/// @param inWarmStartImpulseRatio Ratio of new step to old time step (dt_new / dt_old) for scaling the lagrange multiplier of the previous frame
 	/// </summary>
-	public void WarmStart(ref Body body1, ref Body body2, Vec3Arg n1, Vec3Arg n2, float ratio, float warmStartImpulseRatio)
+	public void WarmStart(ref Body body1, ref Body body2, Vec3 n1, Vec3 n2, float ratio, float warmStartImpulseRatio)
 	{
 		_totalLambda *= warmStartImpulseRatio;
 		ApplyVelocityStep(ref body1, ref body2, n1, n2, ratio, _totalLambda);
@@ -163,7 +163,7 @@ public struct IndependentAxisConstraintPart
 	/// @param inMinLambda Minimum angular impulse to apply (N m s)
 	/// @param inMaxLambda Maximum angular impulse to apply (N m s)
 	/// </summary>
-	public bool SolveVelocityConstraint(ref Body body1, ref Body body2, Vec3Arg n1, Vec3Arg n2, float ratio, float minLambda, float maxLambda)
+	public bool SolveVelocityConstraint(ref Body body1, ref Body body2, Vec3 n1, Vec3 n2, float ratio, float minLambda, float maxLambda)
 	{
 		// Lagrange multiplier is:
 		//
@@ -191,7 +191,7 @@ public struct IndependentAxisConstraintPart
 	/// @param inC Value of the constraint equation (C)
 	/// @param inBaumgarte Baumgarte constant (fraction of the error to correct)
 	/// </summary>
-	public readonly bool SolvePositionConstraint(ref Body body1, ref Body body2, Vec3Arg n1, Vec3Arg n2, float ratio, float c, float baumgarte)
+	public readonly bool SolvePositionConstraint(ref Body body1, ref Body body2, Vec3 n1, Vec3 n2, float ratio, float c, float baumgarte)
 	{
 		if (c != 0.0f)
 		{

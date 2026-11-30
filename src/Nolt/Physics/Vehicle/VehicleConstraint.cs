@@ -25,12 +25,12 @@ public class VehicleConstraintSettings : ConstraintSettings
 		stream.Write(mForward);
 		stream.Write(mMaxPitchRollAngle);
 
-		uint32 numAntiRollbars = (uint32)mAntiRollBars.Count;
+		uint numAntiRollbars = (uint)mAntiRollBars.Count;
 		stream.Write(numAntiRollbars);
 		foreach (VehicleAntiRollBar r in mAntiRollBars)
 			r.SaveBinaryState(stream);
 
-		uint32 numWheels = (uint32)mWheels.Count;
+		uint numWheels = (uint)mWheels.Count;
 		stream.Write(numWheels);
 		foreach (WheelSettings w in mWheels)
 			w.SaveBinaryState(stream);
@@ -86,19 +86,19 @@ public class VehicleConstraintSettings : ConstraintSettings
 		stream.Read(ref mForward);
 		stream.Read(ref mMaxPitchRollAngle);
 
-		uint32 numAntiRollbars = 0;
+		uint numAntiRollbars = 0;
 		stream.Read(ref numAntiRollbars);
 		mAntiRollBars.Resize((int)numAntiRollbars);
 		foreach (ref VehicleAntiRollBar r in CollectionsMarshal.AsSpan(mAntiRollBars))
 			r.RestoreBinaryState(stream);
 
-		uint32 numWheels = 0;
+		uint numWheels = 0;
 		stream.Read(ref numWheels);
 		mWheels.Resize((int)numWheels);
 		foreach (WheelSettings w in mWheels)
 			w.RestoreBinaryState(stream);
 
-		uint32 hash = 0;
+		uint hash = 0;
 		stream.Read(ref hash);
 		System.Type rtti = Factory.Instance.Find(hash);
 		mController = (VehicleControllerSettings)PortRTTI.CreateObject(rtti);
@@ -179,7 +179,7 @@ public class VehicleConstraint : Constraint, IDisposable
 			_wheels[(int)i] = _controller.ConstructWheel(settings.mWheels[(int)i]);
 
 		// Use the body ID as a seed for the step counter so that not all vehicles will update at the same time
-		_currentStep = (uint32)Hash64(vehicleBody.GetID().GetIndex());
+		_currentStep = (uint)Hash64(vehicleBody.GetID().GetIndex());
 	}
 
 	public void Dispose()
@@ -258,7 +258,7 @@ public class VehicleConstraint : Constraint, IDisposable
 	/// <summary>
 	/// Override gravity for this vehicle. Note that overriding gravity will set the gravity factor of the vehicle body to 0 and apply gravity in the PhysicsStepListener instead.
 	/// </summary>
-	public void OverrideGravity(Vec3Arg gravity)
+	public void OverrideGravity(Vec3 gravity)
 	{
 		_gravityOverride = gravity;
 		_isGravityOverridden = true;
@@ -342,7 +342,7 @@ public class VehicleConstraint : Constraint, IDisposable
 	/// <param name="wheelIndex">Index of the wheel to fetch</param>
 	/// <param name="wheelRight">Unit vector that indicates right in model space of the wheel (so if you only have 1 wheel model, you probably want to specify the opposite direction for the left and right wheels)</param>
 	/// <param name="wheelUp">Unit vector that indicates up in model space of the wheel</param>
-	public Mat44 GetWheelLocalTransform(uint wheelIndex, Vec3Arg wheelRight, Vec3Arg wheelUp)
+	public Mat44 GetWheelLocalTransform(uint wheelIndex, Vec3 wheelRight, Vec3 wheelUp)
 	{
 		JPH.Assert(wheelIndex < _wheels.Count);
 
@@ -368,7 +368,7 @@ public class VehicleConstraint : Constraint, IDisposable
 	/// <param name="wheelIndex">Index of the wheel to fetch</param>
 	/// <param name="wheelRight">Unit vector that indicates right in model space of the wheel (so if you only have 1 wheel model, you probably want to specify the opposite direction for the left and right wheels)</param>
 	/// <param name="wheelUp">Unit vector that indicates up in model space of the wheel</param>
-	public RMat44 GetWheelWorldTransform(uint wheelIndex, Vec3Arg wheelRight, Vec3Arg wheelUp) => _body.GetWorldTransform() * GetWheelLocalTransform(wheelIndex, wheelRight, wheelUp);
+	public RMat44 GetWheelWorldTransform(uint wheelIndex, Vec3 wheelRight, Vec3 wheelUp) => _body.GetWorldTransform() * GetWheelLocalTransform(wheelIndex, wheelRight, wheelUp);
 
 	// const overload: const is dropped, see the non-const method below
 	// public const VehicleAntiRollBars GetAntiRollBars() const { return mAntiRollBars; }
@@ -402,7 +402,7 @@ public class VehicleConstraint : Constraint, IDisposable
 	// Generic interface of a constraint
 	public override bool IsActive() => _isActive && _body.IsInBroadPhase() && base.IsActive();
 
-	public override void NotifyShapeChanged(in BodyID bodyID, Vec3Arg deltaCOM)
+	public override void NotifyShapeChanged(in BodyID bodyID, Vec3 deltaCOM)
 	{
 		/* Do nothing */
 	}
@@ -615,7 +615,7 @@ public class VehicleConstraint : Constraint, IDisposable
 		return impulse;
 	}
 
-	public override void BuildIslands(uint32 constraintIndex, ref IslandBuilder builder, BodyManager bodyManager)
+	public override void BuildIslands(uint constraintIndex, ref IslandBuilder builder, BodyManager bodyManager)
 	{
 		// Find dynamic bodies that our wheels are touching
 		Span<BodyID> bodyIds = stackalloc BodyID[_wheels.Count + 1];

@@ -16,7 +16,7 @@ public class UnorderedSetTest
 
 		// Check system limits
 		CHECK(set.max_bucket_count() == 0x80000000);
-		CHECK(set.max_size() == (uint64)0x80000000 * 7 / 8);
+		CHECK(set.max_size() == (ulong)0x80000000 * 7 / 8);
 
 		// Insert some entries
 		CHECK(set.insert(1).Item1.GetValue() == 1);
@@ -116,7 +116,7 @@ public class UnorderedSetTest
 
 	private readonly struct ConstantHash : IHashFunction<int>
 	{
-		public uint64 Invoke(in int value) => 0;
+		public ulong Invoke(in int value) => 0;
 	}
 
 	[Fact]
@@ -165,7 +165,7 @@ public class UnorderedSetTest
 	{
 		UnorderedSet<int> set = new();
 		const int BucketCount = 64;
-		set.reserve((uint32)(set.max_load_factor() * BucketCount));
+		set.reserve((uint)(set.max_load_factor() * BucketCount));
 		CHECK(set.bucket_count() == BucketCount);
 
 		// Repeatedly add and remove elements to see if the set cleans up tombstones
@@ -204,7 +204,7 @@ public class UnorderedSetTest
 	// A hash function that makes sure that consecutive ints end up in consecutive buckets starting at bucket 63
 	private readonly struct ConsecutiveFrom63Hash : IHashFunction<int>
 	{
-		public uint64 Invoke(in int value) => (uint64)(uint32)((value + 63) << 7);
+		public ulong Invoke(in int value) => (ulong)(uint)((value + 63) << 7);
 	}
 
 	[Fact]
@@ -212,7 +212,7 @@ public class UnorderedSetTest
 	{
 		UnorderedSet<int, ConsecutiveFrom63Hash, DefaultKeyEqual<int>> set = new();
 		const int BucketCount = 64;
-		set.reserve((uint32)(set.max_load_factor() * BucketCount));
+		set.reserve((uint)(set.max_load_factor() * BucketCount));
 		CHECK(set.bucket_count() == BucketCount);
 
 		// Fill 32 buckets
@@ -269,7 +269,7 @@ public class UnorderedSetTest
 	// A hash function for which we can switch the hashing algorithm
 	private readonly struct SwitchableHash : IHashFunction<int>
 	{
-		public uint64 Invoke(in int value) => (uint64)(uint32)((s_reversedHash ? 127 - value : value) << 7);
+		public ulong Invoke(in int value) => (ulong)(uint)((s_reversedHash ? 127 - value : value) << 7);
 	}
 
 	[Fact]
@@ -277,7 +277,7 @@ public class UnorderedSetTest
 	{
 		UnorderedSet<int, SwitchableHash, DefaultKeyEqual<int>> set = new();
 		const int BucketCount = 128;
-		set.reserve((uint32)(set.max_load_factor() * BucketCount));
+		set.reserve((uint)(set.max_load_factor() * BucketCount));
 		CHECK(set.bucket_count() == BucketCount);
 
 		// Fill buckets

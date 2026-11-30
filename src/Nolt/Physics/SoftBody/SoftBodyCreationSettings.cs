@@ -17,7 +17,7 @@ public struct SoftBodyCreationSettings
 	{
 	}
 
-	public SoftBodyCreationSettings(SoftBodySharedSettings settings, RVec3Arg position, QuatArg rotation, ObjectLayer objectLayer)
+	public SoftBodyCreationSettings(SoftBodySharedSettings settings, RVec3Arg position, Quat rotation, ObjectLayer objectLayer)
 	{
 		mSettings = settings;
 		mPosition = position;
@@ -85,7 +85,7 @@ public struct SoftBodyCreationSettings
 	/// Pass nullptr to ioSharedSettingsMap and ioMaterial map to skip saving shared settings and materials
 	/// Pass nullptr to ioGroupFilterMap to skip saving group filters
 	/// </summary>
-	public readonly void SaveWithChildren(StreamOut stream, Dictionary<SoftBodySharedSettings, uint32>? sharedSettingsMap, Dictionary<PhysicsMaterial, uint32>? materialMap, Dictionary<GroupFilter, uint32>? groupFilterMap)
+	public readonly void SaveWithChildren(StreamOut stream, Dictionary<SoftBodySharedSettings, uint>? sharedSettingsMap, Dictionary<PhysicsMaterial, uint>? materialMap, Dictionary<GroupFilter, uint>? groupFilterMap)
 	{
 		// Save creation settings
 		SaveBinaryState(stream);
@@ -94,7 +94,7 @@ public struct SoftBodyCreationSettings
 		if (sharedSettingsMap != null && materialMap != null)
 			mSettings.SaveWithMaterials(stream, sharedSettingsMap, materialMap);
 		else
-			stream.Write(~(uint32)0);
+			stream.Write(~(uint)0);
 
 		// Save group filter
 		StreamUtils.SaveObjectReference(stream, mCollisionGroup.GetGroupFilter(), groupFilterMap);
@@ -162,7 +162,7 @@ public struct SoftBodyCreationSettings
 	/// User data value (can be used by application)
 	/// </summary>
 	[Serialize(3)]
-	public uint64 mUserData = 0;
+	public ulong mUserData = 0;
 
 	/// <summary>
 	/// @name Collision settings
@@ -184,7 +184,7 @@ public struct SoftBodyCreationSettings
 	/// Number of solver iterations
 	/// </summary>
 	[Serialize(6)]
-	public uint32 mNumIterations = 5;
+	public uint mNumIterations = 5;
 
 	/// <summary>
 	/// Linear damping: dv/dt = -mLinearDamping * v. Value should be zero or positive and is usually close to 0.

@@ -166,7 +166,7 @@ public sealed class HingeConstraint : TwoBodyConstraint
 	// Generic interface of a constraint
 	public override ConstraintSubType GetSubType() => ConstraintSubType.Hinge;
 
-	public override void NotifyShapeChanged(in BodyID bodyID, Vec3Arg deltaCOM)
+	public override void NotifyShapeChanged(in BodyID bodyID, Vec3 deltaCOM)
 	{
 		if (mBody1.GetID() == bodyID)
 			_localSpacePosition1 -= deltaCOM;
@@ -436,7 +436,7 @@ public sealed class HingeConstraint : TwoBodyConstraint
 	/// Calculates the local space target angle and calls SetTargetAngle. Motor state must be EMotorState::Position or EMotorState::PositionAndVelocity for this to have any effect.
 	/// May set the wrong angle if inOrientation contains large rotations around other axis than the hinge axis.
 	/// </summary>
-	public void SetTargetOrientationBS(QuatArg orientation)
+	public void SetTargetOrientationBS(Quat orientation)
 	{
 		// See: CalculateA1AndTheta
 		//

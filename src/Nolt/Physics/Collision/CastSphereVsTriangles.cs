@@ -18,7 +18,7 @@ public struct CastSphereVsTriangles
 	/// @param inSubShapeIDCreator1 Class that tracks the current sub shape ID for the casting shape
 	/// @param ioCollector The collector that receives the results.
 	/// </summary>
-	public CastSphereVsTriangles(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Vec3Arg scale, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, CastShapeCollector collector)
+	public CastSphereVsTriangles(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Vec3 scale, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, CastShapeCollector collector)
 	{
 		_start = shapeCast.mCenterOfMassStart.GetTranslation();
 		_direction = shapeCast.mDirection;
@@ -47,7 +47,7 @@ public struct CastSphereVsTriangles
 	/// @param inSubShapeID2 The sub shape ID for the triangle
 	/// </summary>
 	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: locals are not zeroed on entry (the source leaves them uninitialised); C# definite assignment guarantees each is written before it is read, and the method has no stackalloc
-	public void Cast(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 activeEdges, in SubShapeID subShapeID2)
+	public void Cast(Vec3 inV0, Vec3 inV1, Vec3 inV2, byte activeEdges, in SubShapeID subShapeID2)
 	{
 		// Scale triangle and make it relative to the start of the cast
 		Vec3 v0 = _scale * inV0 - _start;
@@ -72,7 +72,7 @@ public struct CastSphereVsTriangles
 		if (MathF.Abs(v0.Dot(triangleNormal)) <= _radius || triangleDegenerate)
 		{
 			// Check if the sphere intersects at the start of the cast
-			uint32 closestFeature;
+			uint closestFeature;
 			Vec3 q = ClosestPoint.GetClosestPointOnTriangle(v0, v1, v2, out closestFeature);
 			float qLenSq = q.LengthSq();
 			if (qLenSq <= Square(_radius))
@@ -143,7 +143,7 @@ public struct CastSphereVsTriangles
 			Vec3 p = fraction * _direction;
 
 			// Get contact point and normal
-			uint32 closestFeature;
+			uint closestFeature;
 			Vec3 q = ClosestPoint.GetClosestPointOnTriangle(v0 - p, v1 - p, v2 - p, out closestFeature);
 			// The distance between p and the triangle should be mRadius, but for very long casts,
 			// floating point accuracy can become low enough so that p is on the plane and q is zero.
@@ -179,7 +179,7 @@ public struct CastSphereVsTriangles
 
 	internal CastShapeCollector _collector;
 
-	private readonly void AddHit(bool backFacing, in SubShapeID subShapeID2, float fraction, Vec3Arg contactPointA, Vec3Arg contactPointB, Vec3Arg contactNormal)
+	private readonly void AddHit(bool backFacing, in SubShapeID subShapeID2, float fraction, Vec3 contactPointA, Vec3 contactPointB, Vec3 contactNormal)
 	{
 		// Convert to world space
 		Vec3 contact_point_a = _centerOfMassTransform2 * (_start + contactPointA);
@@ -195,7 +195,7 @@ public struct CastSphereVsTriangles
 	}
 
 	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: locals are not zeroed on entry (the source leaves them uninitialised); C# definite assignment guarantees each is written before it is read, and the method has no stackalloc
-	private void AddHitWithActiveEdgeDetection(Vec3Arg v0, Vec3Arg v1, Vec3Arg v2, bool backFacing, Vec3Arg triangleNormal, uint8 activeEdges, in SubShapeID subShapeID2, float fraction, Vec3Arg contactPointA, Vec3Arg contactPointB, Vec3Arg contactNormal)
+	private void AddHitWithActiveEdgeDetection(Vec3 v0, Vec3 v1, Vec3 v2, bool backFacing, Vec3 triangleNormal, byte activeEdges, in SubShapeID subShapeID2, float fraction, Vec3 contactPointA, Vec3 contactPointB, Vec3 contactNormal)
 	{
 		// Check if we have enabled active edge detection
 		Vec3 contact_normal = contactNormal;
@@ -217,7 +217,7 @@ public struct CastSphereVsTriangles
 	// This is a simplified version of the ray cylinder test from: Real Time Collision Detection - Christer Ericson
 	// Chapter 5.3.7, page 194-197. Some conditions have been removed as we're not interested in hitting the caps of the cylinder.
 	// Note that the ray origin is assumed to be the origin here.
-	private readonly float RayCylinder(Vec3Arg rayDirection, Vec3Arg cylinderA, Vec3Arg cylinderB, float radius)
+	private readonly float RayCylinder(Vec3 rayDirection, Vec3 cylinderA, Vec3 cylinderB, float radius)
 	{
 		// Calculate cylinder axis
 		Vec3 axis = cylinderB - cylinderA;

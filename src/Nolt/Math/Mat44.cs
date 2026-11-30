@@ -24,7 +24,7 @@ public struct Mat44
 	/// <summary>Constructor</summary>
 	// Mat44() = default; // Intentionally not initialized for performance reasons
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public Mat44(Vec4Arg c1, Vec4Arg c2, Vec4Arg c3, Vec4Arg c4)
+	public Mat44(Vec4 c1, Vec4 c2, Vec4 c3, Vec4 c4)
 	{
 		_col[0] = c1;
 		_col[1] = c2;
@@ -33,7 +33,7 @@ public struct Mat44
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public Mat44(Vec4Arg c1, Vec4Arg c2, Vec4Arg c3, Vec3Arg c4)
+	public Mat44(Vec4 c1, Vec4 c2, Vec4 c3, Vec3 c4)
 	{
 		_col[0] = c1;
 		_col[1] = c2;
@@ -115,11 +115,11 @@ public struct Mat44
 
 	/// <summary>Rotate around arbitrary axis</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Mat44 Rotation(Vec3Arg axis, float angle) => Rotation(Quat.Rotation(axis, angle));
+	public static Mat44 Rotation(Vec3 axis, float angle) => Rotation(Quat.Rotation(axis, angle));
 
 	/// <summary>Rotate from quaternion</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Mat44 Rotation(QuatArg quat)
+	public static Mat44 Rotation(Quat quat)
 	{
 		JPH.Assert(quat.IsNormalized());
 
@@ -179,11 +179,11 @@ public struct Mat44
 
 	/// <summary>Get matrix that translates</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Mat44 Translation(Vec3Arg v) => new Mat44(new Vec4(1, 0, 0, 0), new Vec4(0, 1, 0, 0), new Vec4(0, 0, 1, 0), new Vec4(v, 1));
+	public static Mat44 Translation(Vec3 v) => new Mat44(new Vec4(1, 0, 0, 0), new Vec4(0, 1, 0, 0), new Vec4(0, 0, 1, 0), new Vec4(v, 1));
 
 	/// <summary>Get matrix that rotates and translates</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Mat44 RotationTranslation(QuatArg r, Vec3Arg t)
+	public static Mat44 RotationTranslation(Quat r, Vec3 t)
 	{
 		Mat44 m = Rotation(r);
 		m.SetTranslation(t);
@@ -192,7 +192,7 @@ public struct Mat44
 
 	/// <summary>Get inverse matrix of sRotationTranslation</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Mat44 InverseRotationTranslation(QuatArg r, Vec3Arg t)
+	public static Mat44 InverseRotationTranslation(Quat r, Vec3 t)
 	{
 		Mat44 m = Rotation(r.Conjugated());
 		m.SetTranslation(-m.Multiply3x3(t));
@@ -205,11 +205,11 @@ public struct Mat44
 
 	/// <summary>Get matrix that scales (produces a matrix with (inV, 1) on its diagonal)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Mat44 Scale(Vec3Arg v) => new Mat44(new Vec4(v.GetX(), 0, 0, 0), new Vec4(0, v.GetY(), 0, 0), new Vec4(0, 0, v.GetZ(), 0), new Vec4(0, 0, 0, 1));
+	public static Mat44 Scale(Vec3 v) => new Mat44(new Vec4(v.GetX(), 0, 0, 0), new Vec4(0, v.GetY(), 0, 0), new Vec4(0, 0, v.GetZ(), 0), new Vec4(0, 0, 0, 1));
 
 	/// <summary>Get outer product of inV and inV2 (equivalent to \f$inV1 \otimes inV2\f$)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Mat44 OuterProduct(Vec3Arg inV1, Vec3Arg v2)
+	public static Mat44 OuterProduct(Vec3 inV1, Vec3 v2)
 	{
 		Vec4 v1 = new(inV1, 0);
 		return new Mat44(v1 * v2.SplatX(), v1 * v2.SplatY(), v1 * v2.SplatZ(), new Vec4(0, 0, 0, 1));
@@ -217,7 +217,7 @@ public struct Mat44
 
 	/// <summary>Get matrix that represents a cross product \f$A \times B = \text{sCrossProduct}(A) \: B\f$</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Mat44 CrossProduct(Vec3Arg inV)
+	public static Mat44 CrossProduct(Vec3 inV)
 	{
 #if JPH_USE_SSE4_1
 		{
@@ -251,7 +251,7 @@ public struct Mat44
 
 	/// <summary>Returns matrix ML so that \f$ML(q) \: p = q \: p\f$ (where p and q are quaternions)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Mat44 QuatLeftMultiply(QuatArg q)
+	public static Mat44 QuatLeftMultiply(Quat q)
 	{
 		return new Mat44(
 			q.mValue.Swizzle(SWIZZLE_W, SWIZZLE_Z, SWIZZLE_Y, SWIZZLE_X).FlipSign(1, 1, -1, -1),
@@ -262,7 +262,7 @@ public struct Mat44
 
 	/// <summary>Returns matrix MR so that \f$MR(q) \: p = p \: q\f$ (where p and q are quaternions)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Mat44 QuatRightMultiply(QuatArg q)
+	public static Mat44 QuatRightMultiply(Quat q)
 	{
 		return new Mat44(
 			q.mValue.Swizzle(SWIZZLE_W, SWIZZLE_Z, SWIZZLE_Y, SWIZZLE_X).FlipSign(1, -1, 1, -1),
@@ -278,7 +278,7 @@ public struct Mat44
 	/// @param inUp Up vector
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Mat44 LookAt(Vec3Arg pos, Vec3Arg target, Vec3Arg inUp)
+	public static Mat44 LookAt(Vec3 pos, Vec3 target, Vec3 inUp)
 	{
 		Vec3 direction = (target - pos).NormalizedOr(-Vec3.AxisZ());
 		Vec3 right = direction.Cross(inUp).NormalizedOr(Vec3.AxisX());
@@ -319,7 +319,7 @@ public struct Mat44
 
 	/// <summary>Comparison</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool operator ==(Mat44 lhs, Mat44Arg m2)
+	public static bool operator ==(Mat44 lhs, Mat44 m2)
 	{
 		return UVec4.And(
 			UVec4.And(Vec4.sEquals(lhs._col[0], m2._col[0]), Vec4.sEquals(lhs._col[1], m2._col[1])),
@@ -328,7 +328,7 @@ public struct Mat44
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool operator !=(Mat44 lhs, Mat44Arg m2) => !(lhs == m2);
+	public static bool operator !=(Mat44 lhs, Mat44 m2) => !(lhs == m2);
 
 	public override readonly bool Equals(object obj) => obj is Mat44 other && this == other;
 
@@ -336,7 +336,7 @@ public struct Mat44
 
 	/// <summary>Test if two matrices are close</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool IsClose(Mat44Arg m2, float maxDistSq = 1.0e-12f)
+	public readonly bool IsClose(Mat44 m2, float maxDistSq = 1.0e-12f)
 	{
 		for (int i = 0; i < 4; ++i)
 			if (!_col[i].IsClose(m2._col[i], maxDistSq))
@@ -346,7 +346,7 @@ public struct Mat44
 
 	/// <summary>Multiply matrix by matrix</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Mat44 operator *(Mat44 lhs, Mat44Arg m)
+	public static Mat44 operator *(Mat44 lhs, Mat44 m)
 	{
 		Unsafe.SkipInit(out Mat44 result);	// Port: the source leaves the result uninitialised; every column is written below
 #if JPH_USE_SSE
@@ -385,7 +385,7 @@ public struct Mat44
 
 	/// <summary>Multiply vector by matrix</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 operator *(Mat44 lhs, Vec3Arg v)
+	public static Vec3 operator *(Mat44 lhs, Vec3 v)
 	{
 #if JPH_USE_SSE
 		{
@@ -415,7 +415,7 @@ public struct Mat44
 
 	/// <summary>Port: Multiply vector by matrix, as operator * (Mat44, Vec3) but on the matrix in place: the operator takes the matrix by value, which copies it (four columns) at every use</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec3 Multiply(Vec3Arg v)
+	public readonly Vec3 Multiply(Vec3 v)
 	{
 #if JPH_USE_SSE
 		{
@@ -444,7 +444,7 @@ public struct Mat44
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 operator *(Mat44 lhs, Vec4Arg v)
+	public static Vec4 operator *(Mat44 lhs, Vec4 v)
 	{
 #if JPH_USE_SSE
 		{
@@ -475,7 +475,7 @@ public struct Mat44
 
 	/// <summary>Multiply vector by only 3x3 part of the matrix</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec3 Multiply3x3(Vec3Arg v)
+	public readonly Vec3 Multiply3x3(Vec3 v)
 	{
 #if JPH_USE_SSE
 		{
@@ -503,11 +503,11 @@ public struct Mat44
 
 	/// <summary>Multiply vector by only 3x3 part of the transpose of the matrix (\f$result = this^T \: inV\f$)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec3 Multiply3x3Transposed(Vec3Arg v) => Transposed3x3().Multiply3x3(v);
+	public readonly Vec3 Multiply3x3Transposed(Vec3 v) => Transposed3x3().Multiply3x3(v);
 
 	/// <summary>Multiply 3x3 matrix by 3x3 matrix</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Mat44 Multiply3x3(Mat44Arg m)
+	public readonly Mat44 Multiply3x3(Mat44 m)
 	{
 		JPH.Assert(_col[0][3] == 0.0f);
 		JPH.Assert(_col[1][3] == 0.0f);
@@ -548,7 +548,7 @@ public struct Mat44
 
 	/// <summary>Multiply transpose of 3x3 matrix by 3x3 matrix (\f$result = this^T \: inM\f$)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Mat44 Multiply3x3LeftTransposed(Mat44Arg m)
+	public readonly Mat44 Multiply3x3LeftTransposed(Mat44 m)
 	{
 		// Transpose left hand side
 		Mat44 trans = Transposed3x3();
@@ -577,7 +577,7 @@ public struct Mat44
 
 	/// <summary>Multiply 3x3 matrix by the transpose of a 3x3 matrix (\f$result = this \: inM^T\f$)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Mat44 Multiply3x3RightTransposed(Mat44Arg m)
+	public readonly Mat44 Multiply3x3RightTransposed(Mat44 m)
 	{
 		JPH.Assert(_col[0][3] == 0.0f);
 		JPH.Assert(_col[1][3] == 0.0f);
@@ -618,13 +618,13 @@ public struct Mat44
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Mat44 operator *(float v, Mat44Arg m) => m * v;
+	public static Mat44 operator *(float v, Mat44 m) => m * v;
 
 	// Mat44 &operator *= (float inV): derived by C# from operator *
 
 	/// <summary>Per element addition of matrix</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Mat44 operator +(Mat44 lhs, Mat44Arg m)
+	public static Mat44 operator +(Mat44 lhs, Mat44 m)
 	{
 		// Port: unrolled, see operator * (Mat44, float).
 		Mat44 result = new();
@@ -650,7 +650,7 @@ public struct Mat44
 
 	/// <summary>Per element subtraction of matrix</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Mat44 operator -(Mat44 lhs, Mat44Arg m)
+	public static Mat44 operator -(Mat44 lhs, Mat44 m)
 	{
 		// Port: unrolled, see operator * (Mat44, float).
 		Mat44 result = new();
@@ -667,35 +667,35 @@ public struct Mat44
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Vec3 GetAxisX() => new Vec3(_col[0]);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetAxisX(Vec3Arg v) => _col[0] = new Vec4(v, 0.0f);
+	public void SetAxisX(Vec3 v) => _col[0] = new Vec4(v, 0.0f);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Vec3 GetAxisY() => new Vec3(_col[1]);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetAxisY(Vec3Arg v) => _col[1] = new Vec4(v, 0.0f);
+	public void SetAxisY(Vec3 v) => _col[1] = new Vec4(v, 0.0f);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Vec3 GetAxisZ() => new Vec3(_col[2]);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetAxisZ(Vec3Arg v) => _col[2] = new Vec4(v, 0.0f);
+	public void SetAxisZ(Vec3 v) => _col[2] = new Vec4(v, 0.0f);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Vec3 GetTranslation() => new Vec3(_col[3]);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetTranslation(Vec3Arg v) => _col[3] = new Vec4(v, 1.0f);
+	public void SetTranslation(Vec3 v) => _col[3] = new Vec4(v, 1.0f);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Vec3 GetDiagonal3() => new Vec3(_col[0][0], _col[1][1], _col[2][2]);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetDiagonal3(Vec3Arg v) { _col[0][0] = v.GetX(); _col[1][1] = v.GetY(); _col[2][2] = v.GetZ(); }
+	public void SetDiagonal3(Vec3 v) { _col[0][0] = v.GetX(); _col[1][1] = v.GetY(); _col[2][2] = v.GetZ(); }
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Vec4 GetDiagonal4() => new Vec4(_col[0][0], _col[1][1], _col[2][2], _col[3][3]);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetDiagonal4(Vec4Arg v) { _col[0][0] = v.GetX(); _col[1][1] = v.GetY(); _col[2][2] = v.GetZ(); _col[3][3] = v.GetW(); }
+	public void SetDiagonal4(Vec4 v) { _col[0][0] = v.GetX(); _col[1][1] = v.GetY(); _col[2][2] = v.GetZ(); _col[3][3] = v.GetW(); }
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Vec3 GetColumn3(uint col) { JPH.Assert(col < 4); return new Vec3(_col[(int)col]); }
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetColumn3(uint col, Vec3Arg v) { JPH.Assert(col < 4); _col[(int)col] = new Vec4(v, col == 3 ? 1.0f : 0.0f); }
+	public void SetColumn3(uint col, Vec3 v) { JPH.Assert(col < 4); _col[(int)col] = new Vec4(v, col == 3 ? 1.0f : 0.0f); }
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Vec4 GetColumn4(uint col) { JPH.Assert(col < 4); return _col[(int)col]; }
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetColumn4(uint col, Vec4Arg v) { JPH.Assert(col < 4); _col[(int)col] = v; }
+	public void SetColumn4(uint col, Vec4 v) { JPH.Assert(col < 4); _col[(int)col] = v; }
 
 	/// <summary>Store matrix to memory</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -757,7 +757,7 @@ public struct Mat44
 	// loop index is a register select after unrolling; here the Mat44 is an inline array that is address exposed, so it
 	// is zeroed and stored to the stack and every variable-index read goes through memory. Same shuffles as Transposed().
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static void Transpose4(Vec4Arg c0, Vec4Arg c1, Vec4Arg c2, Vec4Arg c3, out Vec4 r0, out Vec4 r1, out Vec4 r2, out Vec4 r3)
+	public static void Transpose4(Vec4 c0, Vec4 c1, Vec4 c2, Vec4 c3, out Vec4 r0, out Vec4 r1, out Vec4 r2, out Vec4 r3)
 	{
 #if JPH_USE_SSE
 		{
@@ -1092,7 +1092,7 @@ public struct Mat44
 
 	/// <summary>*this = inM.Inversed3x3(), returns false if the matrix is singular in which case *this is unchanged</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public bool SetInversed3x3(Mat44Arg m)
+	public bool SetInversed3x3(Mat44 m)
 	{
 		float det = m.GetDeterminant3x3();
 
@@ -1167,7 +1167,7 @@ public struct Mat44
 
 	/// <summary>Updates the rotation part of this matrix (the first 3 columns)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetRotation(Mat44Arg rotation)
+	public void SetRotation(Mat44 rotation)
 	{
 		_col[0] = rotation._col[0];
 		_col[1] = rotation._col[1];
@@ -1241,19 +1241,19 @@ public struct Mat44
 
 	/// <summary>Pre multiply by translation matrix: result = this * Mat44::sTranslation(inTranslation)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Mat44 PreTranslated(Vec3Arg translation) => new Mat44(_col[0], _col[1], _col[2], new Vec4(GetTranslation() + Multiply3x3(translation), 1));
+	public readonly Mat44 PreTranslated(Vec3 translation) => new Mat44(_col[0], _col[1], _col[2], new Vec4(GetTranslation() + Multiply3x3(translation), 1));
 
 	/// <summary>Post multiply by translation matrix: result = Mat44::sTranslation(inTranslation) * this (i.e. add inTranslation to the 4-th column)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Mat44 PostTranslated(Vec3Arg translation) => new Mat44(_col[0], _col[1], _col[2], new Vec4(GetTranslation() + translation, 1));
+	public readonly Mat44 PostTranslated(Vec3 translation) => new Mat44(_col[0], _col[1], _col[2], new Vec4(GetTranslation() + translation, 1));
 
 	/// <summary>Scale a matrix: result = this * Mat44::sScale(inScale)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Mat44 PreScaled(Vec3Arg scale) => new Mat44(scale.GetX() * _col[0], scale.GetY() * _col[1], scale.GetZ() * _col[2], _col[3]);
+	public readonly Mat44 PreScaled(Vec3 scale) => new Mat44(scale.GetX() * _col[0], scale.GetY() * _col[1], scale.GetZ() * _col[2], _col[3]);
 
 	/// <summary>Scale a matrix: result = Mat44::sScale(inScale) * this</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Mat44 PostScaled(Vec3Arg inScale)
+	public readonly Mat44 PostScaled(Vec3 inScale)
 	{
 		Vec4 scale = new(inScale, 1);
 		return new Mat44(scale * _col[0], scale * _col[1], scale * _col[2], scale * _col[3]);

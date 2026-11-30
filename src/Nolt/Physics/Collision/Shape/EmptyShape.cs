@@ -13,7 +13,7 @@ public sealed class EmptyShapeSettings : ShapeSettings
 	{
 	}
 
-	public EmptyShapeSettings(Vec3Arg centerOfMass)
+	public EmptyShapeSettings(Vec3 centerOfMass)
 	{
 		mCenterOfMass = centerOfMass;
 	}
@@ -51,7 +51,7 @@ public sealed class EmptyShape : Shape
 	}
 
 	// Constructor
-	public EmptyShape(Vec3Arg centerOfMass) : base(ShapeType.Empty, ShapeSubType.Empty)
+	public EmptyShape(Vec3 centerOfMass) : base(ShapeType.Empty, ShapeSubType.Empty)
 	{
 		_centerOfMass = centerOfMass;
 	}
@@ -81,9 +81,9 @@ public sealed class EmptyShape : Shape
 
 	public override PhysicsMaterial GetMaterial(in SubShapeID subShapeID) => PhysicsMaterial.Default;
 
-	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3Arg localSurfacePosition) => Vec3.Zero();
+	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3 localSurfacePosition) => Vec3.Zero();
 
-	public override void GetSubmergedVolume(Mat44Arg centerOfMassTransform, Vec3Arg scale, in Plane surface, out float totalVolume, out float submergedVolume, out Vec3 centerOfBuoyancy
+	public override void GetSubmergedVolume(Mat44 centerOfMassTransform, Vec3 scale, in Plane surface, out float totalVolume, out float submergedVolume, out Vec3 centerOfBuoyancy
 #if JPH_DEBUG_RENDERER // Not using JPH_IF_DEBUG_RENDERER for Doxygen
 		, RVec3Arg baseOffset
 #endif
@@ -95,7 +95,7 @@ public sealed class EmptyShape : Shape
 	}
 
 #if JPH_DEBUG_RENDERER
-	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale, ColorArg color, bool useMaterialColors, bool drawWireframe)
+	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3 scale, Color color, bool useMaterialColors, bool drawWireframe)
 	{
 		renderer.DrawMarker(centerOfMassTransform.GetTranslation(), color, MathF.Abs(scale.GetX()) * 0.1f);
 	}
@@ -108,28 +108,28 @@ public sealed class EmptyShape : Shape
 		/* Do nothing */
 	}
 
-	public override void CollidePoint(Vec3Arg point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null)
+	public override void CollidePoint(Vec3 point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null)
 	{
 		/* Do nothing */
 	}
 
-	public override void CollideSoftBodyVertices(Mat44Arg centerOfMassTransform, Vec3Arg scale, in CollideSoftBodyVertexIterator vertices, uint numVertices, int collidingShapeIndex)
+	public override void CollideSoftBodyVertices(Mat44 centerOfMassTransform, Vec3 scale, in CollideSoftBodyVertexIterator vertices, uint numVertices, int collidingShapeIndex)
 	{
 		/* Do nothing */
 	}
 
-	public override void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale)
+	public override void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3 positionCOM, Quat rotation, Vec3 scale)
 	{
 		/* Do nothing */
 	}
 
 	public override int GetTrianglesNext(ref GetTrianglesContext context, int maxTrianglesRequested, Span<Float3> triangleVertices, Span<PhysicsMaterial> materials = default) => 0;
 
-	public override Stats GetStats() => new Stats((size_t)Unsafe.SizeOf<EmptyShape>(), 0);
+	public override Stats GetStats() => new Stats((nuint)Unsafe.SizeOf<EmptyShape>(), 0);
 
 	public override float GetVolume() => 0.0f;
 
-	public override bool IsValidScale(Vec3Arg scale) => true;
+	public override bool IsValidScale(Vec3 scale) => true;
 
 	// Register shape functions with the registry
 	public static unsafe void Register()
@@ -138,8 +138,8 @@ public sealed class EmptyShape : Shape
 		f.mConstruct = () => new EmptyShape();
 		f.mColor = Color.Black;
 
-		static void CollideEmpty(Shape shape1, Shape shape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter) { /* Do Nothing */ }
-		static void CastEmpty(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape shape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector) { /* Do nothing */ }
+		static void CollideEmpty(Shape shape1, Shape shape2, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter) { /* Do Nothing */ }
+		static void CastEmpty(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape shape, Vec3 scale, ShapeFilter shapeFilter, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector) { /* Do nothing */ }
 
 		foreach (ShapeSubType s in AllSubShapeTypes)
 		{

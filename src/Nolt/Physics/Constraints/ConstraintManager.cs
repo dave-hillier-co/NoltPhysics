@@ -44,7 +44,7 @@ public class ConstraintManager
 			JPH.Assert(constraint._constraintIndex == Constraint.InvalidConstraintIndex);
 
 			// Add to the list
-			constraint._constraintIndex = (uint32)_constraints.Count;
+			constraint._constraintIndex = (uint)_constraints.Count;
 			_constraints.Add(constraint);
 		}
 	}
@@ -61,12 +61,12 @@ public class ConstraintManager
 			Constraint constraint = constraints[c];
 
 			// Reset constraint index for this constraint
-			uint32 thisConstraintIdx = constraint._constraintIndex;
+			uint thisConstraintIdx = constraint._constraintIndex;
 			constraint._constraintIndex = Constraint.InvalidConstraintIndex;
 			JPH.Assert(thisConstraintIdx != Constraint.InvalidConstraintIndex);
 
 			// Check if this constraint is somewhere in the middle of the constraints, in this case we need to move the last constraint to this position
-			uint32 lastConstraintIdx = (uint32)(_constraints.Count - 1);
+			uint lastConstraintIdx = (uint)(_constraints.Count - 1);
 			if (thisConstraintIdx < lastConstraintIdx)
 			{
 				Constraint lastConstraint = _constraints[(int)lastConstraintIdx];
@@ -93,18 +93,18 @@ public class ConstraintManager
 	/// <summary>
 	/// Get total number of constraints
 	/// </summary>
-	public uint32 GetNumConstraints() => (uint32)_constraints.Count;
+	public uint GetNumConstraints() => (uint)_constraints.Count;
 
 	/// <summary>
 	/// Determine the active constraints of a subset of the constraints
 	/// </summary>
-	public void GetActiveConstraints(uint32 startConstraintIdx, uint32 endConstraintIdx, Span<Constraint> activeConstraints, out uint32 numActiveConstraints)
+	public void GetActiveConstraints(uint startConstraintIdx, uint endConstraintIdx, Span<Constraint> activeConstraints, out uint numActiveConstraints)
 	{
-		JPH.Assert(endConstraintIdx <= (uint32)_constraints.Count);
+		JPH.Assert(endConstraintIdx <= (uint)_constraints.Count);
 
-		uint32 num_active_constraints = 0;
+		uint num_active_constraints = 0;
 		int outIdx = 0;
-		for (uint32 constraintIdx = startConstraintIdx; constraintIdx < endConstraintIdx; ++constraintIdx)
+		for (uint constraintIdx = startConstraintIdx; constraintIdx < endConstraintIdx; ++constraintIdx)
 		{
 			Constraint c = _constraints[(int)constraintIdx];
 			JPH.Assert(c._constraintIndex == constraintIdx);
@@ -123,7 +123,7 @@ public class ConstraintManager
 	/// </summary>
 	public static void BuildIslands(Span<Constraint> activeConstraints, ref IslandBuilder builder, BodyManager bodyManager)
 	{
-		for (uint32 constraintIdx = 0; constraintIdx < (uint32)activeConstraints.Length; ++constraintIdx)
+		for (uint constraintIdx = 0; constraintIdx < (uint)activeConstraints.Length; ++constraintIdx)
 		{
 			Constraint c = activeConstraints[(int)constraintIdx];
 			c.BuildIslands(constraintIdx, ref builder, bodyManager);
@@ -244,7 +244,7 @@ public class ConstraintManager
 					constraints.Add(c);
 
 			// Save them
-			uint32 numConstraints = (uint32)constraints.Count;
+			uint numConstraints = (uint)constraints.Count;
 			stream.Write(numConstraints);
 			foreach (Constraint c in constraints)
 			{
@@ -255,7 +255,7 @@ public class ConstraintManager
 		else
 		{
 			// Save all constraints
-			uint32 numConstraints = (uint32)_constraints.Count;
+			uint numConstraints = (uint)_constraints.Count;
 			stream.Write(numConstraints);
 			foreach (Constraint c in _constraints)
 			{
@@ -275,16 +275,16 @@ public class ConstraintManager
 		if (stream.IsValidating())
 		{
 			// Read state of constraints
-			uint32 numConstraints = (uint32)_constraints.Count; // Initialize to current value for validation
+			uint numConstraints = (uint)_constraints.Count; // Initialize to current value for validation
 			stream.Read(ref numConstraints);
-			if (numConstraints != (uint32)_constraints.Count)
+			if (numConstraints != (uint)_constraints.Count)
 			{
 				JPH.Assert(false, "Cannot handle adding/removing constraints");
 				return false;
 			}
 			foreach (Constraint c in _constraints)
 			{
-				uint32 constraintIndex = c._constraintIndex;
+				uint constraintIndex = c._constraintIndex;
 				stream.Read(ref constraintIndex);
 				if (constraintIndex != c._constraintIndex)
 				{
@@ -297,14 +297,14 @@ public class ConstraintManager
 		else
 		{
 			// Not validating, use more flexible reading, read number of constraints
-			uint32 numConstraints = 0;
+			uint numConstraints = 0;
 			stream.Read(ref numConstraints);
 
-			for (uint32 idx = 0; idx < numConstraints; ++idx)
+			for (uint idx = 0; idx < numConstraints; ++idx)
 			{
-				uint32 constraintIndex = 0;
+				uint constraintIndex = 0;
 				stream.Read(ref constraintIndex);
-				if ((uint32)_constraints.Count <= constraintIndex)
+				if ((uint)_constraints.Count <= constraintIndex)
 				{
 					JPH.Assert(false, "Restoring state for non-existing constraint");
 					return false;
