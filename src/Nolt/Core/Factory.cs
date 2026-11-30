@@ -26,8 +26,8 @@ public class Factory
 	/// </summary>
 	public Type? Find(string inName)
 	{
-		bool found = mClassNameMap.TryGetValue(inName, out Type? c);
-		return found ? c : null;
+		UnorderedMap<string, Type>.iterator c = mClassNameMap.find(inName);
+		return c != mClassNameMap.end() ? c.GetValue().Item2 : null;
 	}
 
 	/// <summary>
@@ -35,8 +35,8 @@ public class Factory
 	/// </summary>
 	public Type? Find(uint32 inHash)
 	{
-		bool found = mClassHashMap.TryGetValue(inHash, out Type? c);
-		return found ? c : null;
+		UnorderedMap<uint32, Type>.iterator c = mClassHashMap.find(inHash);
+		return c != mClassHashMap.end() ? c.GetValue().Item2 : null;
 	}
 
 	/// <summary>
@@ -56,10 +56,10 @@ public class Factory
 			return true;
 
 		// Insert this class by name
-		mClassNameMap.TryAdd(PortRTTI.GetName(inRTTI), inRTTI);
+		mClassNameMap.try_emplace(PortRTTI.GetName(inRTTI), inRTTI);
 
 		// Insert this class by hash
-		if (!mClassHashMap.TryAdd(PortRTTI.GetHash(inRTTI), inRTTI))
+		if (!mClassHashMap.try_emplace(PortRTTI.GetHash(inRTTI), inRTTI).Item2)
 		{
 			JPH.Assert(false, "Hash collision registering type!");
 			return false;
@@ -86,8 +86,8 @@ public class Factory
 	/// </summary>
 	public bool Register(ReadOnlySpan<Type> inRTTIs)
 	{
-		mClassHashMap.EnsureCapacity(mClassHashMap.Count + inRTTIs.Length);
-		mClassNameMap.EnsureCapacity(mClassNameMap.Count + inRTTIs.Length);
+		mClassHashMap.reserve(mClassHashMap.size() + (uint32)inRTTIs.Length);
+		mClassNameMap.reserve(mClassNameMap.size() + (uint32)inRTTIs.Length);
 
 		for (int rtti = 0; rtti < inRTTIs.Length; ++rtti)
 			if (!Register(inRTTIs[rtti]))
@@ -101,8 +101,8 @@ public class Factory
 	/// </summary>
 	public void Clear()
 	{
-		mClassNameMap.Clear();
-		mClassHashMap.Clear();
+		mClassNameMap.clear();
+		mClassHashMap.clear();
 	}
 
 	/// <summary>
@@ -111,9 +111,9 @@ public class Factory
 	public List<Type> GetAllClasses()
 	{
 		List<Type> all_classes = new List<Type>();
-		all_classes.EnsureCapacity(mClassNameMap.Count);
-		foreach (KeyValuePair<string, Type> c in mClassNameMap)
-			all_classes.Add(c.Value);
+		all_classes.EnsureCapacity((int)mClassNameMap.size());
+		foreach ((string, Type) c in mClassNameMap)
+			all_classes.Add(c.Item2);
 		return all_classes;
 	}
 
@@ -129,8 +129,8 @@ public class Factory
 	/// <summary>
 	/// Map of class names to type info
 	/// </summary>
-	private Dictionary<string, Type> mClassNameMap = new Dictionary<string, Type>();
+	private UnorderedMap<string, Type> mClassNameMap = new UnorderedMap<string, Type>();
 
 	// Map of class hash to type info
-	private Dictionary<uint32, Type> mClassHashMap = new Dictionary<uint32, Type>();
+	private UnorderedMap<uint32, Type> mClassHashMap = new UnorderedMap<uint32, Type>();
 }

@@ -567,7 +567,7 @@ public abstract class ConvexShape : Shape
 	{
 		// Sample directions and map which faces belong to which directions
 		// using FaceToDirection = UnorderedMap<SupportingFace, Array<Vec3>>;
-		Dictionary<StaticArray<Vec3, Storage_32<Vec3>>, List<Vec3>> faces = new Dictionary<StaticArray<Vec3, Storage_32<Vec3>>, List<Vec3>>();
+		UnorderedMap<StaticArray<Vec3, Storage_32<Vec3>>, List<Vec3>> faces = new UnorderedMap<StaticArray<Vec3, Storage_32<Vec3>>, List<Vec3>>();
 		foreach (Vec3 v in Vec3.sUnitSphere)
 		{
 			Vec3 direction = 0.05f * v;
@@ -578,7 +578,8 @@ public abstract class ConvexShape : Shape
 			if (face.Count != 0)
 			{
 				JPH.Assert(face.Count >= 2, "The GetSupportingFace function should either return nothing or at least an edge");
-				ref List<Vec3> face_directions = ref CollectionsMarshal.GetValueRefOrAddDefault(faces, face, out _);
+				// Port: the source's operator [] default constructs the array; the C# indexer inserts null
+				ref List<Vec3> face_directions = ref faces[face];
 				face_directions ??= [];
 				face_directions.Add(direction);
 			}
@@ -586,7 +587,7 @@ public abstract class ConvexShape : Shape
 
 		// Draw each face in a unique color and draw corresponding directions
 		int color_it = 0;
-		foreach (KeyValuePair<StaticArray<Vec3, Storage_32<Vec3>>, List<Vec3>> ftd in faces)
+		foreach ((StaticArray<Vec3, Storage_32<Vec3>> Key, List<Vec3> Value) ftd in faces)
 		{
 			Color color = Color.sGetDistinctColor(color_it++);
 

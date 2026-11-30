@@ -25,8 +25,8 @@ public class DebugRendererPlayback
 	public DebugRendererPlayback(DebugRendererPlayback inRHS)
 	{
 		mRenderer = inRHS.mRenderer;
-		mBatches = new Dictionary<uint32, RefTargetVirtual>(inRHS.mBatches);
-		mGeometries = new Dictionary<uint32, DebugRenderer.Geometry>(inRHS.mGeometries);
+		mBatches = new UnorderedMap<uint32, RefTargetVirtual>(inRHS.mBatches);
+		mGeometries = new UnorderedMap<uint32, DebugRenderer.Geometry>(inRHS.mGeometries);
 		mFrames = inRHS.mFrames.ConvertAll(f =>
 		{
 			DebugRendererRecorder.Frame copy = new DebugRendererRecorder.Frame();
@@ -65,7 +65,7 @@ public class DebugRendererPlayback
 				DebugRenderer.Triangle[] triangles = new DebugRenderer.Triangle[triangle_count];
 				inStream.ReadBytes(MemoryMarshal.AsBytes(triangles.AsSpan()));
 
-				mBatches.TryAdd(id, mRenderer.CreateTriangleBatch(triangles));
+				mBatches.insert((id, mRenderer.CreateTriangleBatch(triangles)));
 			}
 			else if (command == DebugRendererRecorder.ECommand.CreateBatchIndexed)
 			{
@@ -86,7 +86,7 @@ public class DebugRendererPlayback
 					uint32 *indices = (uint32 *)NativeMemory.Alloc((nuint)(index_count * (uint)Unsafe.SizeOf<uint32>()));
 					inStream.ReadBytes(new Span<byte>(indices, (int)(index_count * (uint)Unsafe.SizeOf<uint32>())));
 
-					mBatches.TryAdd(id, mRenderer.CreateTriangleBatch(vertices, new ReadOnlySpan<uint32>(indices, (int)index_count)));
+					mBatches.insert((id, mRenderer.CreateTriangleBatch(vertices, new ReadOnlySpan<uint32>(indices, (int)index_count))));
 
 					NativeMemory.Free(indices);
 				}
@@ -101,7 +101,7 @@ public class DebugRendererPlayback
 				inStream.Read(ref bounds.mMax);
 
 				DebugRenderer.Geometry geometry = new DebugRenderer.Geometry(bounds);
-				CollectionsMarshal.GetValueRefOrAddDefault(mGeometries, geometry_id, out _) = geometry;
+				mGeometries[geometry_id] = geometry;
 
 				uint32 num_lods = default; // C#: zeroed for definite assignment, uninitialised in the source; Read now takes ref
 				inStream.Read(ref num_lods);
@@ -112,8 +112,7 @@ public class DebugRendererPlayback
 
 					uint32 batch_id = default; // C#: zeroed for definite assignment, uninitialised in the source; Read now takes ref
 					inStream.Read(ref batch_id);
-					mBatches.TryGetValue(batch_id, out var v);
-					lod.mTriangleBatch = v;
+					lod.mTriangleBatch = mBatches.find(batch_id).GetValue().Item2;
 
 					geometry.mLODs.Add(lod);
 				}
@@ -204,8 +203,7 @@ public class DebugRendererPlayback
 
 		foreach (DebugRendererRecorder.GeometryBlob geom in frame.mGeometries)
 		{
-			mGeometries.TryGetValue(geom.mGeometryID, out var v);
-			mRenderer.DrawGeometry(geom.mModelMatrix, geom.mModelColor, v, geom.mCullMode, geom.mCastShadow, geom.mDrawMode);
+			mRenderer.DrawGeometry(geom.mModelMatrix, geom.mModelColor, mGeometries.find(geom.mGeometryID).GetValue().Item2, geom.mCullMode, geom.mCastShadow, geom.mDrawMode);
 		}
 	}
 
@@ -217,12 +215,12 @@ public class DebugRendererPlayback
 	/// <summary>
 	/// Mapping of ID to batch
 	/// </summary>
-	private Dictionary<uint32, RefTargetVirtual> mBatches = new Dictionary<uint32, RefTargetVirtual>();
+	private UnorderedMap<uint32, RefTargetVirtual> mBatches = new UnorderedMap<uint32, RefTargetVirtual>();
 
 	/// <summary>
 	/// Mapping of ID to geometry
 	/// </summary>
-	private Dictionary<uint32, DebugRenderer.Geometry> mGeometries = new Dictionary<uint32, DebugRenderer.Geometry>();
+	private UnorderedMap<uint32, DebugRenderer.Geometry> mGeometries = new UnorderedMap<uint32, DebugRenderer.Geometry>();
 
 	// using Frame = DebugRendererRecorder::Frame;
 

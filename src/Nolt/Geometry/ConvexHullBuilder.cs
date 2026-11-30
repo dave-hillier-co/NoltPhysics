@@ -557,18 +557,18 @@ public class ConvexHullBuilder : IDisposable
 	/// </summary>
 	public int GetNumVerticesUsed()
 	{
-		HashSet<int> used_verts = new HashSet<int>();
-		used_verts.EnsureCapacity(mPositions.Count);
+		UnorderedSet<int> used_verts = new UnorderedSet<int>();
+		used_verts.reserve((uint32)mPositions.Count);
 		foreach (Face f in mFaces)
 		{
 			Edge e = f.mFirstEdge;
 			do
 			{
-				used_verts.Add(e.mStartIdx);
+				used_verts.insert(e.mStartIdx);
 				e = e.mNextEdge;
 			} while (e != f.mFirstEdge);
 		}
-		return (int)used_verts.Count;
+		return (int)used_verts.size();
 	}
 
 	/// <summary>

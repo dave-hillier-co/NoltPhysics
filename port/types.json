@@ -134,59 +134,64 @@
     "Jolt/Core/UnorderedMapFwd",
     "Jolt/Core/HashTable"
    ],
-   "target": "System.Collections.Generic.Dictionary<K, V>",
-   "why": "Unsynchronised hash map with no ordering contract, which is what the source is. ConcurrentDictionary adds locking the callers already do; SortedDictionary is a tree with ordered iteration; FrozenDictionary is immutable; OrderedDictionary promises an order the source does not have.",
+   "target": "UnorderedMap<K, V> (src/Nolt/Core/UnorderedMap.cs, translated from Jolt/Core/UnorderedMap.h over the translated Jolt/Core/HashTable.h); with a hasher and an equality: UnorderedMap<K, V, Hash, KeyEqual>",
+   "why": "Iteration order reaches simulation state (CharacterVirtual's contact removal callbacks) and is part of the result a C++ build gives. Only the source's own open-addressing table has the source's order, and it permits erase through an iterator, which Dictionary does not. The table is translated, not wrapped: an order-preserving wrapper around Dictionary would replace one deterministic order with another, still not Jolt's.",
    "members": {
-    "find": "m.TryGetValue(k, out var v); a comparison with end() becomes the returned bool, it->second becomes v",
-    "insert": "m.TryAdd(k, v); the bool of the returned pair is the result",
-    "try_emplace": "m.TryAdd(k, v), or CollectionsMarshal.GetValueRefOrAddDefault(m, k, out bool exists) when the returned iterator is used",
-    "erase": "m.Remove(k)",
-    "size": "m.Count",
-    "empty": "m.Count == 0",
-    "clear": "m.Clear()",
-    "reserve": "m.EnsureCapacity(n)",
-    "count": "m.ContainsKey(k) ? 1 : 0",
-    "begin": "enumeration start; loops over begin/end become foreach",
-    "end": "see find",
-    "cend": "see find"
+    "find": "m.find(k) returns iterator (const_iterator on HashTable); compare with m.end() or m.cend(); it->second is it.GetValue().Item2",
+    "insert": "m.insert((k, v)) returns (iterator, bool): .Item1 and .Item2",
+    "try_emplace": "m.try_emplace(k, v) returns (iterator, bool); the value is always passed (there are no Args to construct from)",
+    "erase": "m.erase(k) returns the number erased; m.erase(it) erases by iterator and is safe while iterating (it++ before the erase)",
+    "size": "m.size()",
+    "empty": "m.empty()",
+    "clear": "m.clear()",
+    "ClearAndKeepMemory": "m.ClearAndKeepMemory()",
+    "reserve": "m.reserve((uint32)n)",
+    "swap": "m.swap(other)",
+    "rehash": "m.rehash(0)",
+    "count": "m.find(k) != m.cend() ? 1 : 0",
+    "begin": "m.begin() (iterator), m.cbegin() (const_iterator); end() and cend() likewise. begin() const is cbegin()",
+    "operator []": "ref Value indexer m[k], inserts default(Value) when the key is missing",
+    "range-for": "foreach (ref (K, V) kv in m) or foreach ((K, V) kv in m); kv.Item1 is first and kv.Item2 is second. Do not modify Item1.",
+    "operator =": "dst.Assign(src); copy construction is new UnorderedMap<K, V>(src)"
    },
    "rules": [
-    "operator[] inserts a default value when the key is missing: translate m[k] used as an lvalue or read-with-insert as CollectionsMarshal.GetValueRefOrAddDefault(m, k, out _). The C# indexer getter throws instead.",
-    "A value struct modified in place through an iterator or reference becomes a ref from CollectionsMarshal.GetValueRefOrNullRef.",
-    "Pointer keys (const Shape *, const RTTI *, void *) compare by identity: construct with ReferenceEqualityComparer.Instance.",
-    "A custom hasher template argument becomes an IEqualityComparer<K> passed to the constructor.",
-    "Iterating yields KeyValuePair: first and second become Key and Value.",
-    "Copy construction and copy assignment become new Dictionary<K, V>(other)."
+    "std::pair<K, V> elements are ValueTuple<K, V>: first is Item1, second is Item2, and an iterator dereference (operator * and ->) is GetValue().",
+    "A key that is a struct implements IHashable (its GetHash is the source's Hash<T>) and IEquatable<K> (so DefaultKeyEqual does not box). Hash<float>, int, uint32, uint64 and string hash as in the source.",
+    "A custom hasher or equality is a struct implementing IHashFunction<K> or IKeyEqual<K>, passed as the Hash and KeyEqual type arguments (contract HashTableFunctors). A JPH_MAKE_HASH_STRUCT hasher becomes such a struct.",
+    "A value type that the source default constructs through operator [] and that has state beyond zero must be inserted with try_emplace: the C# indexer inserts default(Value), which is null for a class.",
+    "Pointer keys (const Shape *, const RTTI *, void *) stay on Dictionary with ReferenceEqualityComparer.Instance: the source hashes the address, which has no value in C#, so the order cannot be reproduced and the map is only ever searched."
    ],
    "hazards": [
-    "Iteration order differs from the source table. Every unit that iterates a map or set and lets the order reach simulation state or serialised output must be reviewed; the gate cannot detect this.",
-    "Removing from a Dictionary while enumerating it throws; the source permits erase through an iterator."
+    "The table stores elements by value in an array; a reference to an element (ref from GetValue or the indexer) is invalidated by an insert that grows or rehashes the table, as an iterator is in the source.",
+    "Members the source does not use are not translated beyond what the table has: there is no std::unordered_map API (at, emplace, equal_range, count, extract)."
    ],
    "match": "\\bUnorderedMap\\b|\\bObjectToIDMap\\b"
   },
   "UnorderedSet<T>": {
    "source": [
     "Jolt/Core/UnorderedSet",
-    "Jolt/Core/UnorderedSetFwd"
+    "Jolt/Core/UnorderedSetFwd",
+    "Jolt/Core/HashTable"
    ],
-   "target": "System.Collections.Generic.HashSet<T>",
+   "target": "UnorderedSet<T> (src/Nolt/Core/UnorderedSet.cs, translated from Jolt/Core/UnorderedSet.h over the translated Jolt/Core/HashTable.h); with a hasher and an equality: UnorderedSet<T, Hash, KeyEqual>",
    "why": "Same reasoning as UnorderedMap.",
    "members": {
-    "insert": "s.Add(x); the bool of the returned pair is the result",
-    "find": "s.Contains(x) when compared with end(); s.TryGetValue(x, out var actual) when the element is used",
-    "erase": "s.Remove(x)",
-    "size": "s.Count",
-    "empty": "s.Count == 0",
-    "clear": "s.Clear()",
-    "reserve": "s.EnsureCapacity(n)",
-    "count": "s.Contains(x) ? 1 : 0"
+    "insert": "s.insert(x) returns (iterator, bool)",
+    "find": "s.find(x) returns const_iterator; compare with s.cend(); *it is it.GetValue()",
+    "erase": "s.erase(x) returns the number erased; s.erase(it) by iterator, safe while iterating",
+    "size": "s.size()",
+    "empty": "s.empty()",
+    "clear": "s.clear()",
+    "reserve": "s.reserve((uint32)n)",
+    "count": "s.find(x) != s.cend() ? 1 : 0",
+    "range-for": "foreach (T x in s)"
    },
    "rules": [
-    "Pointer elements use ReferenceEqualityComparer.Instance.",
-    "The UnorderedMap rules on hashers, copying and iteration apply."
+    "The UnorderedMap rules on hashers, pair, copying and iteration apply.",
+    "Pointer elements stay on HashSet<T> with ReferenceEqualityComparer.Instance, as for pointer keys of UnorderedMap."
    ],
    "hazards": [
-    "Iteration order, as for UnorderedMap."
+    "See UnorderedMap."
    ],
    "match": "\\bUnorderedSet\\b"
   },

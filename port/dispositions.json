@@ -88,12 +88,12 @@
    "note": "tests the source's own container implementation, which is replaced by a .NET type"
   },
   "UnitTests/Core/UnorderedMapTest": {
-   "disposition": "exclude",
-   "note": "tests the source's own container implementation, which is replaced by a .NET type"
+   "disposition": "hand",
+   "note": "ported by hand as tests/Nolt.Tests/Core/UnorderedMapTest.cs; the port translates Core/HashTable.h, UnorderedMap.h and UnorderedSet.h, so the tests apply (with extra cases for iteration order and erasing during iteration)"
   },
   "UnitTests/Core/UnorderedSetTest": {
-   "disposition": "exclude",
-   "note": "tests the source's own container implementation, which is replaced by a .NET type"
+   "disposition": "hand",
+   "note": "ported by hand as tests/Nolt.Tests/Core/UnorderedSetTest.cs; see UnorderedMapTest"
   },
   "Jolt/ObjectStream/ObjectStream": {
    "disposition": "hand",

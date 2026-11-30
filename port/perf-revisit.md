@@ -113,7 +113,7 @@ At one thread, 500 steps, the port against the source in steps/s:
 |---|---|---|---|
 | HighSpeed | 169.0 | 234.5 | 72% |
 | ConvexHullPile | 18.96 | 24.24 | 78% |
-| CharacterVirtual | 385 | 576 | 67% (different hash, see known-differences.md) |
+| CharacterVirtual | 385 | 576 | 67% (measured before the hash table translation; the hash then differed) |
 | Ragdoll | 61.2 | 81.7 | 75% |
 | RagdollSinglePile | 36.7 | 50.2 | 73% |
 

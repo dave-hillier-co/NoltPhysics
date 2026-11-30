@@ -293,10 +293,10 @@ public class PhysicsScene
 	{
 		// This map will track where each body went in mBodies
 		// using BodyIDToIdxMap = UnorderedMap<BodyID, uint32>;
-		Dictionary<BodyID, uint32> body_id_to_idx = new Dictionary<BodyID, uint32>();
+		UnorderedMap<BodyID, uint32> body_id_to_idx = new UnorderedMap<BodyID, uint32>();
 
 		// Map invalid ID
-		CollectionsMarshal.GetValueRefOrAddDefault(body_id_to_idx, new BodyID(), out _) = cFixedToWorld;
+		body_id_to_idx[new BodyID()] = cFixedToWorld;
 
 		// Get all bodies
 		BodyIDVector body_ids = new BodyIDVector();
@@ -310,7 +310,7 @@ public class PhysicsScene
 			if (@lock.Succeeded())
 			{
 				// Store location of body
-				CollectionsMarshal.GetValueRefOrAddDefault(body_id_to_idx, id, out _) = (uint32)mBodies.Count;
+				body_id_to_idx[id] = (uint32)mBodies.Count;
 
 				Body body = @lock.GetBody();
 
@@ -331,13 +331,13 @@ public class PhysicsScene
 				TwoBodyConstraint tbc = (TwoBodyConstraint)c;
 
 				// Find the body indices
-				bool b1 = body_id_to_idx.TryGetValue(tbc.GetBody1().GetID(), out uint32 b1_value);
-				bool b2 = body_id_to_idx.TryGetValue(tbc.GetBody2().GetID(), out uint32 b2_value);
-				JPH.Assert(b1 && b2);
+				UnorderedMap<BodyID, uint32>.iterator b1 = body_id_to_idx.find(tbc.GetBody1().GetID());
+				UnorderedMap<BodyID, uint32>.iterator b2 = body_id_to_idx.find(tbc.GetBody2().GetID());
+				JPH.Assert(b1 != body_id_to_idx.end() && b2 != body_id_to_idx.end());
 
 				// Create constraint settings and add the constraint
 				ConstraintSettings settings = c.GetConstraintSettings();
-				AddConstraint((TwoBodyConstraintSettings)settings, b1_value, b2_value);
+				AddConstraint((TwoBodyConstraintSettings)settings, b1.GetValue().Item2, b2.GetValue().Item2);
 			}
 	}
 

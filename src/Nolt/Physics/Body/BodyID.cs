@@ -7,7 +7,7 @@ namespace Nolt;
 /// <summary>
 /// ID of a body. This is a way of reasoning about bodies in a multithreaded simulation while avoiding race conditions.
 /// </summary>
-public struct BodyID : IHashable
+public struct BodyID : IHashable, IEquatable<BodyID>
 {
 	/// <summary>
 	/// The value for an invalid body ID
@@ -117,6 +117,12 @@ public struct BodyID : IHashable
 	public override readonly bool Equals(object obj)
 	{
 		return obj is BodyID other && this == other;
+	}
+
+	// Port: so that the hash table's default KeyEqual compares without boxing
+	public readonly bool Equals(BodyID inRHS)
+	{
+		return this == inRHS;
 	}
 
 	/// <summary>

@@ -154,8 +154,8 @@ public sealed class ConvexHullShape : ConvexShape
 
 		// Convert polygons from the builder to our internal representation
 		// using VtxMap = UnorderedMap<int, uint8>;
-		Dictionary<int, uint8> vertex_map = new Dictionary<int, uint8>();
-		vertex_map.EnsureCapacity(inSettings.mPoints.Count);
+		UnorderedMap<int, uint8> vertex_map = new UnorderedMap<int, uint8>();
+		vertex_map.reserve((uint32)inSettings.mPoints.Count);
 		foreach (ConvexHullBuilder.Face builder_face in builder_faces)
 		{
 			// Determine where the vertices go
@@ -170,10 +170,11 @@ public sealed class ConvexHullShape : ConvexShape
 				// Remap to new index, not all points in the original input set are required to form the hull
 				uint8 new_idx;
 				int original_idx = edge.mStartIdx;
-				if (vertex_map.TryGetValue(original_idx, out var m))
+				UnorderedMap<int, uint8>.iterator m = vertex_map.find(original_idx);
+				if (m != vertex_map.end())
 				{
 					// Found, reuse
-					new_idx = m;
+					new_idx = m.GetValue().Item2;
 				}
 				else
 				{
@@ -188,7 +189,7 @@ public sealed class ConvexHullShape : ConvexShape
 					JPH.Assert(mPoints.Count <= 0xff);
 					new_idx = (uint8)mPoints.Count;
 					mPoints.Add(new Point { mPosition = p });
-					CollectionsMarshal.GetValueRefOrAddDefault(vertex_map, original_idx, out _) = new_idx;
+					vertex_map[original_idx] = new_idx;
 				}
 
 				// Append to vertex list

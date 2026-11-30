@@ -122,7 +122,7 @@ public struct CharacterContactSettings
 /// <summary>
 /// Uniquely identifies a contact between a character and another body or character
 /// </summary>
-public struct CharacterContactKey : IHashable
+public struct CharacterContactKey : IHashable, IEquatable<CharacterContactKey>
 {
 	/// <summary>
 	/// Constructor
@@ -181,6 +181,12 @@ public struct CharacterContactKey : IHashable
 	public override bool Equals(object inObj)
 	{
 		return inObj is CharacterContactKey inRHS && this == inRHS;
+	}
+
+	// Port: so that the hash table's default KeyEqual (std::equal_to) compares without boxing
+	public readonly bool Equals(CharacterContactKey inRHS)
+	{
+		return this == inRHS;
 	}
 
 	public override int GetHashCode()
@@ -879,15 +885,15 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			return;
 
 		// No need to track anything if we don't have a listener
-		JPH.Assert(mListenerContacts.Count == 0);
+		JPH.Assert(mListenerContacts.empty());
 		if (mListener == null)
 			return;
 
 		// Mark all current contacts as not seen
-		mListenerContacts.EnsureCapacity(mActiveContacts.Count);
+		mListenerContacts.reserve((uint32)mActiveContacts.Count);
 		foreach (CharacterContact c in mActiveContacts)
 			if (c.mHadCollision)
-				mListenerContacts.TryAdd(c, new ListenerContactValue());
+				mListenerContacts.insert((c, new ListenerContactValue()));
 	}
 
 	/// <summary>
@@ -909,27 +915,27 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		// we can end up with contacts that were marked as active to the listener but that are
 		// no longer in the active contact list. We go over all contacts and mark them again
 		// to ensure that these lists are in sync.
-		foreach (KeyValuePair<CharacterContactKey, ListenerContactValue> c in mListenerContacts)
-			CollectionsMarshal.GetValueRefOrNullRef(mListenerContacts, c.Key).mCount = 0;
+		foreach (ref (CharacterContactKey, ListenerContactValue) c in mListenerContacts)
+			c.Item2.mCount = 0;
 		foreach (CharacterContact c in mActiveContacts)
 			if (c.mHadCollision)
 			{
-				ref ListenerContactValue it = ref CollectionsMarshal.GetValueRefOrNullRef(mListenerContacts, c);
-				JPH.Assert(!Unsafe.IsNullRef(ref it));
-				it.mCount = 1;
+				UnorderedMap<CharacterContactKey, ListenerContactValue>.iterator it = mListenerContacts.find(c);
+				JPH.Assert(it != mListenerContacts.end());
+				it.GetValue().Item2.mCount = 1;
 			}
 
 		// Call contact removal callbacks
-		foreach (KeyValuePair<CharacterContactKey, ListenerContactValue> it in mListenerContacts)
-			if (it.Value.mCount == 0)
+		for (UnorderedMap<CharacterContactKey, ListenerContactValue>.iterator it = mListenerContacts.begin(); it != mListenerContacts.end(); ++it)
+			if (it.GetValue().Item2.mCount == 0)
 			{
-				CharacterContactKey c = it.Key;
+				CharacterContactKey c = it.GetValue().Item1;
 				if (!c.mCharacterIDB.IsInvalid())
 					mListener.OnCharacterContactRemoved(this, c.mCharacterIDB, c.mSubShapeIDB);
 				else
 					mListener.OnContactRemoved(this, c.mBodyB, c.mSubShapeIDB);
 			}
-		mListenerContacts.Clear();
+		mListenerContacts.ClearAndKeepMemory();
 	}
 
 	/// <summary>
@@ -2171,22 +2177,22 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		if (mListener != null)
 		{
 			// Check if we already know this contact
-			ref ListenerContactValue it = ref CollectionsMarshal.GetValueRefOrNullRef(mListenerContacts, inContact);
-			if (!Unsafe.IsNullRef(ref it))
+			UnorderedMap<CharacterContactKey, ListenerContactValue>.iterator it = mListenerContacts.find(inContact);
+			if (it != mListenerContacts.end())
 			{
 				// Max 1 contact persisted callback
-				if (++it.mCount == 1)
+				if (++it.GetValue().Item2.mCount == 1)
 				{
 					if (inContact.mCharacterB != null)
 						mListener.OnCharacterContactPersisted(this, inContact, ref ioSettings);
 					else
 						mListener.OnContactPersisted(this, inContact, ref ioSettings);
-					it.mSettings = ioSettings;
+					it.GetValue().Item2.mSettings = ioSettings;
 				}
 				else
 				{
 					// Reuse the settings from the last call
-					ioSettings = it.mSettings;
+					ioSettings = it.GetValue().Item2.mSettings;
 				}
 			}
 			else
@@ -2196,7 +2202,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 					mListener.OnCharacterContactAdded(this, inContact, ref ioSettings);
 				else
 					mListener.OnContactAdded(this, inContact, ref ioSettings);
-				mListenerContacts.TryAdd(inContact, new ListenerContactValue(ioSettings));
+				mListenerContacts.insert((new CharacterContactKey(inContact), new ListenerContactValue(ioSettings)));
 			}
 		}
 	}
@@ -3199,7 +3205,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	}
 
 	// using ListenerContacts = UnorderedMap<CharacterContactKey, ListenerContactValue>;
-	private Dictionary<CharacterContactKey, ListenerContactValue> mListenerContacts = new Dictionary<CharacterContactKey, ListenerContactValue>();
+	private UnorderedMap<CharacterContactKey, ListenerContactValue> mListenerContacts = new UnorderedMap<CharacterContactKey, ListenerContactValue>();
 
 	// Remembers the delta time of the last update
 	private float mLastDeltaTime = 1.0f / 60.0f;
