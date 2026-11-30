@@ -38,8 +38,8 @@ public struct GJKClosestPoint
 	/// @return True if new closest point was found.
 	/// False if the function failed, in this case the output variables are not modified
 	/// </summary>
-	// Port: GetClosest is inlined into GetClosestPoints only (the ConvexHullPile hot path); the other callers (notably CastShape,
-	// which HighSpeed runs) call a non-inlined copy so their code does not grow
+	// Port: GetClosest is inlined into GetClosestPoints, CastRay and CastShape as the source's in-class definition is; Intersects
+	// calls a non-inlined copy so its code does not grow
 	[MethodImpl(MethodImplOptions.NoInlining)]
 	private bool GetClosest(float inPrevVLenSq, ref Vec3 outV, ref float outVLenSq, ref uint32 outSet, bool LastPointPartOfClosestFeature)
 	{
@@ -692,7 +692,7 @@ public struct GJKClosestPoint
 
 			// Determine the new closest point from Y to origin
 			uint32 set = 0;						// Set of points that form the new simplex
-			if (!GetClosest(v_len_sq, ref v, ref v_len_sq, ref set, false))
+			if (!GetClosestInline(v_len_sq, ref v, ref v_len_sq, ref set, false))
 			{
 
 				// Only allow 1 restart, if we still can't get a closest point
@@ -873,7 +873,7 @@ public struct GJKClosestPoint
 
 			// Determine the new closest point from Y to origin
 			uint32 set = 0;						// Set of points that form the new simplex
-			if (!GetClosest(v_len_sq, ref v, ref v_len_sq, ref set, false))
+			if (!GetClosestInline(v_len_sq, ref v, ref v_len_sq, ref set, false))
 			{
 
 				// Only allow 1 restart, if we still can't get a closest point

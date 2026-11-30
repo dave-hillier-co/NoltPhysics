@@ -1095,13 +1095,17 @@ public struct Mat44
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Mat44 Adjointed3x3()
 	{
+		// Port: the 3x3 elements are read once into locals; RyuJIT never inlines a method with more than 32 IL locals and the repeated mCol[i].mValue.GetElement(j) chains created one per access
+		float c00 = mCol[0].mValue.GetElement(0), c01 = mCol[0].mValue.GetElement(1), c02 = mCol[0].mValue.GetElement(2);
+		float c10 = mCol[1].mValue.GetElement(0), c11 = mCol[1].mValue.GetElement(1), c12 = mCol[1].mValue.GetElement(2);
+		float c20 = mCol[2].mValue.GetElement(0), c21 = mCol[2].mValue.GetElement(1), c22 = mCol[2].mValue.GetElement(2);
 		return new Mat44(
-			new Vec4(mCol[1].mValue.GetElement(1), mCol[2].mValue.GetElement(1), mCol[0].mValue.GetElement(1), 0) * new Vec4(mCol[2].mValue.GetElement(2), mCol[0].mValue.GetElement(2), mCol[1].mValue.GetElement(2), 0)
-				- new Vec4(mCol[2].mValue.GetElement(1), mCol[0].mValue.GetElement(1), mCol[1].mValue.GetElement(1), 0) * new Vec4(mCol[1].mValue.GetElement(2), mCol[2].mValue.GetElement(2), mCol[0].mValue.GetElement(2), 0),
-			new Vec4(mCol[2].mValue.GetElement(0), mCol[0].mValue.GetElement(0), mCol[1].mValue.GetElement(0), 0) * new Vec4(mCol[1].mValue.GetElement(2), mCol[2].mValue.GetElement(2), mCol[0].mValue.GetElement(2), 0)
-				- new Vec4(mCol[1].mValue.GetElement(0), mCol[2].mValue.GetElement(0), mCol[0].mValue.GetElement(0), 0) * new Vec4(mCol[2].mValue.GetElement(2), mCol[0].mValue.GetElement(2), mCol[1].mValue.GetElement(2), 0),
-			new Vec4(mCol[1].mValue.GetElement(0), mCol[2].mValue.GetElement(0), mCol[0].mValue.GetElement(0), 0) * new Vec4(mCol[2].mValue.GetElement(1), mCol[0].mValue.GetElement(1), mCol[1].mValue.GetElement(1), 0)
-				- new Vec4(mCol[2].mValue.GetElement(0), mCol[0].mValue.GetElement(0), mCol[1].mValue.GetElement(0), 0) * new Vec4(mCol[1].mValue.GetElement(1), mCol[2].mValue.GetElement(1), mCol[0].mValue.GetElement(1), 0),
+			new Vec4(c11, c21, c01, 0) * new Vec4(c22, c02, c12, 0)
+				- new Vec4(c21, c01, c11, 0) * new Vec4(c12, c22, c02, 0),
+			new Vec4(c20, c00, c10, 0) * new Vec4(c12, c22, c02, 0)
+				- new Vec4(c10, c20, c00, 0) * new Vec4(c22, c02, c12, 0),
+			new Vec4(c10, c20, c00, 0) * new Vec4(c21, c01, c11, 0)
+				- new Vec4(c20, c00, c10, 0) * new Vec4(c11, c21, c01, 0),
 			new Vec4(0, 0, 0, 1));
 	}
 
@@ -1110,14 +1114,18 @@ public struct Mat44
 	public readonly Mat44 Inversed3x3()
 	{
 		float det = GetDeterminant3x3();
+		// Port: the 3x3 elements are read once into locals; RyuJIT never inlines a method with more than 32 IL locals and the repeated mCol[i].mValue.GetElement(j) chains created one per access
+		float c00 = mCol[0].mValue.GetElement(0), c01 = mCol[0].mValue.GetElement(1), c02 = mCol[0].mValue.GetElement(2);
+		float c10 = mCol[1].mValue.GetElement(0), c11 = mCol[1].mValue.GetElement(1), c12 = mCol[1].mValue.GetElement(2);
+		float c20 = mCol[2].mValue.GetElement(0), c21 = mCol[2].mValue.GetElement(1), c22 = mCol[2].mValue.GetElement(2);
 
 		return new Mat44(
-			(new Vec4(mCol[1].mValue.GetElement(1), mCol[2].mValue.GetElement(1), mCol[0].mValue.GetElement(1), 0) * new Vec4(mCol[2].mValue.GetElement(2), mCol[0].mValue.GetElement(2), mCol[1].mValue.GetElement(2), 0)
-				- new Vec4(mCol[2].mValue.GetElement(1), mCol[0].mValue.GetElement(1), mCol[1].mValue.GetElement(1), 0) * new Vec4(mCol[1].mValue.GetElement(2), mCol[2].mValue.GetElement(2), mCol[0].mValue.GetElement(2), 0)) / det,
-			(new Vec4(mCol[2].mValue.GetElement(0), mCol[0].mValue.GetElement(0), mCol[1].mValue.GetElement(0), 0) * new Vec4(mCol[1].mValue.GetElement(2), mCol[2].mValue.GetElement(2), mCol[0].mValue.GetElement(2), 0)
-				- new Vec4(mCol[1].mValue.GetElement(0), mCol[2].mValue.GetElement(0), mCol[0].mValue.GetElement(0), 0) * new Vec4(mCol[2].mValue.GetElement(2), mCol[0].mValue.GetElement(2), mCol[1].mValue.GetElement(2), 0)) / det,
-			(new Vec4(mCol[1].mValue.GetElement(0), mCol[2].mValue.GetElement(0), mCol[0].mValue.GetElement(0), 0) * new Vec4(mCol[2].mValue.GetElement(1), mCol[0].mValue.GetElement(1), mCol[1].mValue.GetElement(1), 0)
-				- new Vec4(mCol[2].mValue.GetElement(0), mCol[0].mValue.GetElement(0), mCol[1].mValue.GetElement(0), 0) * new Vec4(mCol[1].mValue.GetElement(1), mCol[2].mValue.GetElement(1), mCol[0].mValue.GetElement(1), 0)) / det,
+			(new Vec4(c11, c21, c01, 0) * new Vec4(c22, c02, c12, 0)
+				- new Vec4(c21, c01, c11, 0) * new Vec4(c12, c22, c02, 0)) / det,
+			(new Vec4(c20, c00, c10, 0) * new Vec4(c12, c22, c02, 0)
+				- new Vec4(c10, c20, c00, 0) * new Vec4(c22, c02, c12, 0)) / det,
+			(new Vec4(c10, c20, c00, 0) * new Vec4(c21, c01, c11, 0)
+				- new Vec4(c20, c00, c10, 0) * new Vec4(c11, c21, c01, 0)) / det,
 			new Vec4(0, 0, 0, 1));
 	}
 
@@ -1209,55 +1217,59 @@ public struct Mat44
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Quat GetQuaternion()
 	{
-		float tr = mCol[0].mValue.GetElement(0) + mCol[1].mValue.GetElement(1) + mCol[2].mValue.GetElement(2);
+		// Port: the 3x3 elements are read once into locals; RyuJIT never inlines a method with more than 32 IL locals and the repeated mCol[i].mValue.GetElement(j) chains created one per access
+		float c00 = mCol[0].mValue.GetElement(0), c01 = mCol[0].mValue.GetElement(1), c02 = mCol[0].mValue.GetElement(2);
+		float c10 = mCol[1].mValue.GetElement(0), c11 = mCol[1].mValue.GetElement(1), c12 = mCol[1].mValue.GetElement(2);
+		float c20 = mCol[2].mValue.GetElement(0), c21 = mCol[2].mValue.GetElement(1), c22 = mCol[2].mValue.GetElement(2);
+		float tr = c00 + c11 + c22;
 
 		if (tr >= 0.0f)
 		{
 			float s = Sqrt(tr + 1.0f);
 			float @is = 0.5f / s;
 			return new Quat(
-				(mCol[1].mValue.GetElement(2) - mCol[2].mValue.GetElement(1)) * @is,
-				(mCol[2].mValue.GetElement(0) - mCol[0].mValue.GetElement(2)) * @is,
-				(mCol[0].mValue.GetElement(1) - mCol[1].mValue.GetElement(0)) * @is,
+				(c12 - c21) * @is,
+				(c20 - c02) * @is,
+				(c01 - c10) * @is,
 				0.5f * s);
 		}
 		else
 		{
 			int i = 0;
-			if (mCol[1].mValue.GetElement(1) > mCol[0].mValue.GetElement(0)) i = 1;
-			if (mCol[2].mValue.GetElement(2) > mCol[i].mValue.GetElement(i)) i = 2;
+			if (c11 > c00) i = 1;
+			if (c22 > mCol[i].mValue.GetElement(i)) i = 2;
 
 			if (i == 0)
 			{
-				float s = Sqrt(mCol[0].mValue.GetElement(0) - (mCol[1].mValue.GetElement(1) + mCol[2].mValue.GetElement(2)) + 1);
+				float s = Sqrt(c00 - (c11 + c22) + 1);
 				float @is = 0.5f / s;
 				return new Quat(
 					0.5f * s,
-					(mCol[1].mValue.GetElement(0) + mCol[0].mValue.GetElement(1)) * @is,
-					(mCol[0].mValue.GetElement(2) + mCol[2].mValue.GetElement(0)) * @is,
-					(mCol[1].mValue.GetElement(2) - mCol[2].mValue.GetElement(1)) * @is);
+					(c10 + c01) * @is,
+					(c02 + c20) * @is,
+					(c12 - c21) * @is);
 			}
 			else if (i == 1)
 			{
-				float s = Sqrt(mCol[1].mValue.GetElement(1) - (mCol[2].mValue.GetElement(2) + mCol[0].mValue.GetElement(0)) + 1);
+				float s = Sqrt(c11 - (c22 + c00) + 1);
 				float @is = 0.5f / s;
 				return new Quat(
-					(mCol[1].mValue.GetElement(0) + mCol[0].mValue.GetElement(1)) * @is,
+					(c10 + c01) * @is,
 					0.5f * s,
-					(mCol[2].mValue.GetElement(1) + mCol[1].mValue.GetElement(2)) * @is,
-					(mCol[2].mValue.GetElement(0) - mCol[0].mValue.GetElement(2)) * @is);
+					(c21 + c12) * @is,
+					(c20 - c02) * @is);
 			}
 			else
 			{
 				JPH.Assert(i == 2);
 
-				float s = Sqrt(mCol[2].mValue.GetElement(2) - (mCol[0].mValue.GetElement(0) + mCol[1].mValue.GetElement(1)) + 1);
+				float s = Sqrt(c22 - (c00 + c11) + 1);
 				float @is = 0.5f / s;
 				return new Quat(
-					(mCol[0].mValue.GetElement(2) + mCol[2].mValue.GetElement(0)) * @is,
-					(mCol[2].mValue.GetElement(1) + mCol[1].mValue.GetElement(2)) * @is,
+					(c02 + c20) * @is,
+					(c21 + c12) * @is,
 					0.5f * s,
-					(mCol[0].mValue.GetElement(1) - mCol[1].mValue.GetElement(0)) * @is);
+					(c01 - c10) * @is);
 			}
 		}
 	}

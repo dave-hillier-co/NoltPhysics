@@ -460,6 +460,17 @@ public class MotionProperties
 	[MethodImpl(MethodImplOptions.NoInlining)]
 	public Mat44 GetScaledInverseInertiaForRotation(Mat44Arg inRotation, float inScale)
 	{
+		// Port: only the 3x3 part is returned scaled; the callers only use Multiply3x3 on the result, so the fourth column (which the source scales to (0, 0, 0, inScale)) is returned as zero and its multiply and constant load are not emitted.
+		Mat44 inverse_inertia = GetInverseInertiaForRotationInlined(inRotation);
+		Vec4 multiplier = Vec4.sReplicate(inScale);
+		return new Mat44(inverse_inertia.GetColumn4(0) * multiplier, inverse_inertia.GetColumn4(1) * multiplier, inverse_inertia.GetColumn4(2) * multiplier, Vec4.sZero());
+	}
+
+	/// <summary>Same as GetScaledInverseInertiaForRotation, forced inline</summary>
+	// Port: for the position solve, which the C++ inlines it into; the setup callers (TemplatedGetContactsFromCache, TemplatedAddContactConstraint) keep the out of line version.
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public Mat44 GetScaledInverseInertiaForRotationInlined(Mat44Arg inRotation, float inScale)
+	{
 		return GetInverseInertiaForRotationInlined(inRotation) * inScale;
 	}
 

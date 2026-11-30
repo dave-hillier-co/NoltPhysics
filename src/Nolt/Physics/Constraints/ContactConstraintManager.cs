@@ -2734,13 +2734,13 @@ public class ContactConstraintManager : IDisposable
 				// Calculate scaled inertia
 				Mat44 inv_i1;
 				if (Type1.Value == EMotionType.Dynamic)
-					inv_i1 = ioBody1.GetMotionPropertiesUnchecked().GetScaledInverseInertiaForRotation(rotation1, inv_inertia_scale1);
+					inv_i1 = ioBody1.GetMotionPropertiesUnchecked().GetScaledInverseInertiaForRotationInlined(rotation1, inv_inertia_scale1);
 				else
 					inv_i1 = Mat44.sZero();
 
 				Mat44 inv_i2;
 				if (Type2.Value == EMotionType.Dynamic)
-					inv_i2 = ioBody2.GetMotionPropertiesUnchecked().GetScaledInverseInertiaForRotation(rotation2, inv_inertia_scale2);
+					inv_i2 = ioBody2.GetMotionPropertiesUnchecked().GetScaledInverseInertiaForRotationInlined(rotation2, inv_inertia_scale2);
 				else
 					inv_i2 = Mat44.sZero();
 
