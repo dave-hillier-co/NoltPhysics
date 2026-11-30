@@ -81,9 +81,9 @@ public class ConvexHullBuilder2D : IDisposable
 			(inIdx1, inIdx2) = (inIdx2, inIdx1);
 
 		// Create and link edges
-		Edge e1 = new Edge(inIdx1);
-		Edge e2 = new Edge(inIdx2);
-		Edge e3 = new Edge(inIdx3);
+		Edge e1 = new(inIdx1);
+		Edge e2 = new(inIdx2);
+		Edge e3 = new(inIdx3);
 		e1.mNextEdge = e2;
 		e1.mPrevEdge = e3;
 		e2.mNextEdge = e3;
@@ -357,7 +357,7 @@ public class ConvexHullBuilder2D : IDisposable
 		/// <summary>
 		/// Positions associated with this edge (that are closest to this edge). Last entry is the one furthest away from the edge, remainder is unsorted.
 		/// </summary>
-		public List<int> mConflictList = new List<int>();
+		public List<int> mConflictList = new();
 
 		/// <summary>
 		/// Previous edge in circular list
@@ -383,7 +383,7 @@ public class ConvexHullBuilder2D : IDisposable
 	/// <summary>
 	/// List of positions (some of them are part of the hull)
 	/// </summary>
-	private List<Vec3> mPositions;
+	private readonly List<Vec3> mPositions;
 
 	/// <summary>
 	/// First edge of the hull

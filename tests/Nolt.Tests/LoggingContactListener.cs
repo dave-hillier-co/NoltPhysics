@@ -22,8 +22,8 @@ public class LoggingContactListener : ContactListener
 		public LogEntry() { }
 
 		public EType mType;
-		public BodyID mBody1 = new BodyID();
-		public BodyID mBody2 = new BodyID();
+		public BodyID mBody1 = new();
+		public BodyID mBody2 = new();
 		public ContactManifold mManifold;
 	}
 
@@ -45,7 +45,7 @@ public class LoggingContactListener : ContactListener
 		CHECK(inBody1.GetID() < inBody2.GetID());
 
 		using var @lock = mLogMutex.EnterScope();
-		SubShapeIDPair key = new SubShapeIDPair(inBody1.GetID(), inManifold.mSubShapeID1, inBody2.GetID(), inManifold.mSubShapeID2);
+		SubShapeIDPair key = new(inBody1.GetID(), inManifold.mSubShapeID1, inBody2.GetID(), inManifold.mSubShapeID2);
 		CHECK(mExistingContacts.Add(key)); // Validate that contact does not exist yet
 		mLog.Add(new LogEntry { mType = EType.Add, mBody1 = inBody1.GetID(), mBody2 = inBody2.GetID(), mManifold = inManifold });
 	}
@@ -56,7 +56,7 @@ public class LoggingContactListener : ContactListener
 		CHECK(inBody1.GetID() < inBody2.GetID());
 
 		using var @lock = mLogMutex.EnterScope();
-		SubShapeIDPair key = new SubShapeIDPair(inBody1.GetID(), inManifold.mSubShapeID1, inBody2.GetID(), inManifold.mSubShapeID2);
+		SubShapeIDPair key = new(inBody1.GetID(), inManifold.mSubShapeID1, inBody2.GetID(), inManifold.mSubShapeID2);
 		CHECK(mExistingContacts.Contains(key)); // Validate that OnContactAdded was called
 		mLog.Add(new LogEntry { mType = EType.Persist, mBody1 = inBody1.GetID(), mBody2 = inBody2.GetID(), mManifold = inManifold });
 	}
@@ -68,7 +68,7 @@ public class LoggingContactListener : ContactListener
 
 		using var @lock = mLogMutex.EnterScope();
 		CHECK((mExistingContacts.Remove(inSubShapePair) ? 1 : 0) == 1); // Validate that OnContactAdded was called
-		ContactManifold manifold = new ContactManifold();
+		ContactManifold manifold = new();
 		manifold.mSubShapeID1 = inSubShapePair.GetSubShapeID1();
 		manifold.mSubShapeID2 = inSubShapePair.GetSubShapeID2();
 		mLog.Add(new LogEntry { mType = EType.Remove, mBody1 = inSubShapePair.GetBody1ID(), mBody2 = inSubShapePair.GetBody2ID(), mManifold = manifold });
@@ -129,7 +129,7 @@ public class LoggingContactListener : ContactListener
 		return Find(inType, inBody1, inSubShapeID1, inBody2, inSubShapeID2) >= 0;
 	}
 
-	private Lock mLogMutex = new Lock(); // Callbacks are made from a thread, make sure we don't corrupt the log
-	private List<LogEntry> mLog = new List<LogEntry>();
-	private HashSet<SubShapeIDPair> mExistingContacts = new HashSet<SubShapeIDPair>(); // For validation purposes: the contacts that are currently active
+	private readonly Lock mLogMutex = new(); // Callbacks are made from a thread, make sure we don't corrupt the log
+	private readonly List<LogEntry> mLog = new();
+	private readonly HashSet<SubShapeIDPair> mExistingContacts = new(); // For validation purposes: the contacts that are currently active
 }

@@ -13,7 +13,7 @@ public sealed class SharedMutex
 	/// lock_shared
 	public void EnterReadLock()
 	{
-		SpinWait wait = new SpinWait();
+		SpinWait wait = new();
 		for (;;)
 		{
 			int state = Volatile.Read(ref mState);
@@ -46,7 +46,7 @@ public sealed class SharedMutex
 	/// lock
 	public void EnterWriteLock()
 	{
-		SpinWait wait = new SpinWait();
+		SpinWait wait = new();
 		while (Interlocked.CompareExchange(ref mState, -1, 0) != 0)
 			wait.SpinOnce();
 	}

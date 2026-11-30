@@ -54,7 +54,7 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 	/// </summary>
 	public static bool sWriteObject<T>(StringBuilder inStream, ObjectStream.EStreamType inType, T inObject)
 	{
-		using MemoryStream stream = new MemoryStream();
+		using MemoryStream stream = new();
 		bool result = sWriteObject(stream, inType, inObject);
 		foreach (byte b in stream.ToArray())
 			inStream.Append((char)b);
@@ -260,8 +260,8 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 	// using ClassQueue = Array<const RTTI *>;
 
 	private uint32 mNextIdentifier = sNullIdentifier + 1;															///< Next free identifier for this stream
-	private Dictionary<object, ObjectInfo> mIdentifierMap = new Dictionary<object, ObjectInfo>(ReferenceEqualityComparer.Instance);	///< Links object pointer to an identifier
-	private List<object> mObjectQueue = new List<object>();														///< Queue of objects to be written
-	private HashSet<System.Type> mClassSet = new HashSet<System.Type>();											///< List of classes already written
-	private List<System.Type> mClassQueue = new List<System.Type>();												///< List of classes waiting to be written
+	private readonly Dictionary<object, ObjectInfo> mIdentifierMap = new(ReferenceEqualityComparer.Instance);	///< Links object pointer to an identifier
+	private readonly List<object> mObjectQueue = new();														///< Queue of objects to be written
+	private readonly HashSet<System.Type> mClassSet = new();											///< List of classes already written
+	private readonly List<System.Type> mClassQueue = new();												///< List of classes waiting to be written
 }

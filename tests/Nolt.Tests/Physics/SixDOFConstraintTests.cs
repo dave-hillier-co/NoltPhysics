@@ -20,10 +20,10 @@ public class SixDOFConstraintTests
 			// Test all spring modes
 			for (int mode = 0; mode < 2; ++mode)
 			{
-				RVec3 cInitialPosition = new RVec3(10.0f * (spring_axis & 1), 8.0f * (spring_axis & 2), 6.0f * (spring_axis & 4));
+				RVec3 cInitialPosition = new(10.0f * (spring_axis & 1), 8.0f * (spring_axis & 2), 6.0f * (spring_axis & 4));
 
 				// Create a sphere
-				PhysicsTestContext context = new PhysicsTestContext();
+				PhysicsTestContext context = new();
 				context.ZeroGravity();
 				Body body = context.CreateSphere(cInitialPosition, 0.5f, EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING);
 				body.GetMotionProperties().SetLinearDamping(0.0f);
@@ -35,7 +35,7 @@ public class SixDOFConstraintTests
 				float c = 2.0f * m * cDamping * omega;
 
 				// Create spring
-				SixDOFConstraintSettings constraint = new SixDOFConstraintSettings();
+				SixDOFConstraintSettings constraint = new();
 				constraint.mPosition2 = cInitialPosition;
 				for (int axis = 0; axis < 3; ++axis)
 				{
@@ -100,13 +100,13 @@ public class SixDOFConstraintTests
 			// Run against two sphere sizes; identical motion curves prove mass/inertia independence
 			foreach (float radius in new float[] { 0.5f, 1.0f })
 			{
-				PhysicsTestContext context = new PhysicsTestContext();
+				PhysicsTestContext context = new();
 				context.ZeroGravity();
 				Body body = context.CreateSphere(RVec3.sZero(), radius, EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING);
 				body.GetMotionProperties().SetLinearDamping(0.0f);
 				body.GetMotionProperties().SetAngularDamping(0.0f);
 
-				SixDOFConstraintSettings settings = new SixDOFConstraintSettings();
+				SixDOFConstraintSettings settings = new();
 				settings.mPosition1 = settings.mPosition2 = RVec3.sZero();
 				settings.mMotorSettings[axis].mSpringSettings = new SpringSettings(ESpringMode.MassNormalizedStiffnessAndDamping, 0.0f, cDamping);
 				SixDOFConstraint constraint = context.CreateConstraint<SixDOFConstraint>(Body.sFixedToWorld, body, settings);
@@ -140,27 +140,27 @@ public class SixDOFConstraintTests
 	[Fact]
 	public void TestSixDOFLockedRotation()
 	{
-		PhysicsTestContext context = new PhysicsTestContext();
+		PhysicsTestContext context = new();
 		BodyInterface bi = context.GetBodyInterface();
 		PhysicsSystem system = context.GetSystem();
 
 		Shape box_shape = new BoxShape(Vec3.sReplicate(1.0f));
 
 		// Static 'anchor' body
-		BodyCreationSettings settings1 = new BodyCreationSettings(box_shape, RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, Layers.NON_MOVING);
+		BodyCreationSettings settings1 = new(box_shape, RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, Layers.NON_MOVING);
 		Body body1 = bi.CreateBody(settings1);
 		bi.AddBody(body1.GetID(), EActivation.Activate);
 
 		// Dynamic body that cannot rotate around X and Y
-		RVec3 position2 = new RVec3(3, 0, 0);
+		RVec3 position2 = new(3, 0, 0);
 		Quat rotation2 = Quat.sIdentity();
-		BodyCreationSettings settings2 = new BodyCreationSettings(box_shape, position2, rotation2, EMotionType.Dynamic, Layers.MOVING);
+		BodyCreationSettings settings2 = new(box_shape, position2, rotation2, EMotionType.Dynamic, Layers.MOVING);
 		settings2.mAllowedDOFs = EAllowedDOFs.RotationZ | EAllowedDOFs.TranslationX | EAllowedDOFs.TranslationY | EAllowedDOFs.TranslationZ;
 		Body body2 = bi.CreateBody(settings2);
 		bi.AddBody(body2.GetID(), EActivation.Activate);
 
 		// Lock all 6 axis with a 6DOF constraint
-		SixDOFConstraintSettings six_dof = new SixDOFConstraintSettings();
+		SixDOFConstraintSettings six_dof = new();
 		six_dof.MakeFixedAxis(SixDOFConstraintSettings.EAxis.TranslationX);
 		six_dof.MakeFixedAxis(SixDOFConstraintSettings.EAxis.TranslationY);
 		six_dof.MakeFixedAxis(SixDOFConstraintSettings.EAxis.TranslationZ);

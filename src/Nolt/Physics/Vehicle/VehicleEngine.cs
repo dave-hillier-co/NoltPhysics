@@ -78,7 +78,7 @@ public class VehicleEngineSettings
 	/// Y-axis: Curve that describes a ratio of the max torque the engine can produce (0 = 0, 1 = mMaxTorque). X-axis: the fraction of the RPM of the engine (0 = mMinRPM, 1 = mMaxRPM)
 	/// </summary>
 	[Serialize(3)]
-	public LinearCurve mNormalizedTorque = new LinearCurve();
+	public LinearCurve mNormalizedTorque = new();
 
 	/// <summary>
 	/// Moment of inertia (kg m^2) of the engine

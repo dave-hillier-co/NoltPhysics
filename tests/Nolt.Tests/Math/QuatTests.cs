@@ -11,7 +11,7 @@ public class QuatTests
 	[Fact]
 	public void TestQuatSetXYZW()
 	{
-		Quat q = new Quat(0, 0, 0, 0);
+		Quat q = new(0, 0, 0, 0);
 		CHECK(q == new Quat(0, 0, 0, 0));
 		q.SetX(1);
 		q.SetY(2);
@@ -70,7 +70,7 @@ public class QuatTests
 		CHECK(5.0f * new Quat(1, 2, 3, 4) == new Quat(5, 10, 15, 20));
 		CHECK(new Quat(2, 4, 6, 8) / 2.0f == new Quat(1, 2, 3, 4));
 
-		Quat v = new Quat(1, 2, 3, 4);
+		Quat v = new(1, 2, 3, 4);
 		v += new Quat(5, 6, 7, 8);
 		CHECK(v == new Quat(6, 8, 10, 12));
 		v -= new Quat(4, 3, 2, 1);
@@ -84,10 +84,10 @@ public class QuatTests
 	[Fact]
 	public void TestQuatPerpendicular()
 	{
-		Quat q1 = new Quat(1, 2, 3, 4);
+		Quat q1 = new(1, 2, 3, 4);
 		CHECK(q1.GetPerpendicular().Dot(q1) == 0.0f);
 
-		Quat q2 = new Quat(-5, 4, -3, 2);
+		Quat q2 = new(-5, 4, -3, 2);
 		CHECK(q2.GetPerpendicular().Dot(q2) == 0.0f);
 	}
 
@@ -176,21 +176,21 @@ public class QuatTests
 		{
 			// We use a right handed system, so test that: i * j = k
 			Quat r1 = new Quat(1, 0, 0, 0) * new Quat(0, 1, 0, 0);
-			Quat r2 = new Quat(0, 0, 1, 0);
+			Quat r2 = new(0, 0, 1, 0);
 			CHECK(r1.IsClose(r2));
 		}
 
 		{
 			// Test: j * i = -k
 			Quat r1 = new Quat(0, 1, 0, 0) * new Quat(1, 0, 0, 0);
-			Quat r2 = new Quat(0, 0, -1, 0);
+			Quat r2 = new(0, 0, -1, 0);
 			CHECK(r1.IsClose(r2));
 		}
 
 		{
 			// Test predefined multiplication
 			Quat r1 = new Quat(2, 3, 4, 1) * new Quat(6, 7, 8, 5);
-			Quat r2 = new Quat(12, 30, 24, -60);
+			Quat r2 = new(12, 30, 24, -60);
 			CHECK(r1.IsClose(r2));
 		}
 
@@ -237,7 +237,7 @@ public class QuatTests
 	{
 		// Test identity rotation
 		{
-			Vec3 axis = new Vec3();
+			Vec3 axis = new();
 			float angle;
 			Quat.sIdentity().GetAxisAngle(out axis, out angle);
 			CHECK_APPROX_EQUAL(Vec3.sZero(), axis);
@@ -245,7 +245,7 @@ public class QuatTests
 		}
 
 		{
-			Vec3 axis = new Vec3();
+			Vec3 axis = new();
 			float angle;
 			(-Quat.sIdentity()).GetAxisAngle(out axis, out angle);
 			CHECK_APPROX_EQUAL(Vec3.sZero(), axis);
@@ -256,7 +256,7 @@ public class QuatTests
 		Quat q1 = Quat.sRotation(new Vec3(0, 1, 0), 0.2f * JPH_PI);
 
 		{
-			Vec3 axis = new Vec3();
+			Vec3 axis = new();
 			float angle;
 			q1.GetAxisAngle(out axis, out angle);
 			CHECK_APPROX_EQUAL(new Vec3(0, 1, 0), axis);
@@ -264,7 +264,7 @@ public class QuatTests
 		}
 
 		{
-			Vec3 axis = new Vec3();
+			Vec3 axis = new();
 			float angle;
 			(-q1).GetAxisAngle(out axis, out angle);
 			CHECK_APPROX_EQUAL(new Vec3(0, 1, 0), axis);
@@ -275,7 +275,7 @@ public class QuatTests
 		Quat q2 = Quat.sRotation(new Vec3(0, 1, 0), -0.2f * JPH_PI);
 
 		{
-			Vec3 axis = new Vec3();
+			Vec3 axis = new();
 			float angle;
 			q2.GetAxisAngle(out axis, out angle);
 			CHECK_APPROX_EQUAL(new Vec3(0, -1, 0), axis);
@@ -283,7 +283,7 @@ public class QuatTests
 		}
 
 		{
-			Vec3 axis = new Vec3();
+			Vec3 axis = new();
 			float angle;
 			(-q2).GetAxisAngle(out axis, out angle);
 			CHECK_APPROX_EQUAL(new Vec3(0, -1, 0), axis);
@@ -294,7 +294,7 @@ public class QuatTests
 		Quat q3 = Quat.sRotation(new Vec3(0, 1, 0), 1.1f * JPH_PI);
 
 		{
-			Vec3 axis = new Vec3();
+			Vec3 axis = new();
 			float angle;
 			q3.GetAxisAngle(out axis, out angle);
 			CHECK_APPROX_EQUAL(new Vec3(0, -1, 0), axis);
@@ -302,7 +302,7 @@ public class QuatTests
 		}
 
 		{
-			Vec3 axis = new Vec3();
+			Vec3 axis = new();
 			float angle;
 			(-q3).GetAxisAngle(out axis, out angle);
 			CHECK_APPROX_EQUAL(new Vec3(0, -1, 0), axis);
@@ -391,15 +391,15 @@ public class QuatTests
 	[Fact]
 	public void TestQuatStoreFloat3()
 	{
-		Float3 q1 = new Float3();
+		Float3 q1 = new();
 		new Quat(0.7071067f, 0, 0, -0.7071067f).StoreFloat3(out q1);
 		CHECK(q1 == new Float3(-0.7071067f, 0, 0));
 
-		Float3 q2 = new Float3();
+		Float3 q2 = new();
 		new Quat(0, 0.7071067f, 0, 0.7071067f).StoreFloat3(out q2);
 		CHECK(q2 == new Float3(0, 0.7071067f, 0));
 
-		Float3 q3 = new Float3();
+		Float3 q3 = new();
 		new Quat(0, 0, 1, 0).StoreFloat3(out q3);
 		CHECK(q3 == new Float3(0, 0, 1));
 	}
@@ -456,7 +456,7 @@ public class QuatTests
 		var pitch_range = new UniformRealDistribution<float>(DegreesToRadians(-85.0f), DegreesToRadians(85.0f));
 
 		// i == -1 runs a fixed regression case before random cases
-		Vec3 fixed_input = new Vec3(DegreesToRadians(-10.0f), DegreesToRadians(20.0f), DegreesToRadians(-95.0f));
+		Vec3 fixed_input = new(DegreesToRadians(-10.0f), DegreesToRadians(20.0f), DegreesToRadians(-95.0f));
 		for (int i = -1; i < 1000; ++i)
 		{
 			Vec3 input = (i == -1)
@@ -485,24 +485,24 @@ public class QuatTests
 	{
 		{
 			// Parallel vectors
-			Vec3 v1 = new Vec3(10, 0, 0);
-			Vec3 v2 = new Vec3(20, 0, 0);
+			Vec3 v1 = new(10, 0, 0);
+			Vec3 v2 = new(20, 0, 0);
 			Quat q = Quat.sFromTo(v1, v2);
 			CHECK_APPROX_EQUAL(q, Quat.sIdentity());
 		}
 
 		{
 			// Perpendicular vectors
-			Vec3 v1 = new Vec3(10, 0, 0);
-			Vec3 v2 = new Vec3(0, 20, 0);
+			Vec3 v1 = new(10, 0, 0);
+			Vec3 v2 = new(0, 20, 0);
 			Quat q = Quat.sFromTo(v1, v2);
 			CHECK_APPROX_EQUAL(v2.Normalized(), (q * v1).Normalized());
 		}
 
 		{
 			// Vectors with 180 degree angle
-			Vec3 v1 = new Vec3(10, 0, 0);
-			Vec3 v2 = new Vec3(-20, 0, 0);
+			Vec3 v1 = new(10, 0, 0);
+			Vec3 v2 = new(-20, 0, 0);
 			Quat q = Quat.sFromTo(v1, v2);
 			CHECK_APPROX_EQUAL(v2.Normalized(), (q * v1).Normalized());
 		}
@@ -510,14 +510,14 @@ public class QuatTests
 		{
 			// Test v1 zero
 			Vec3 v1 = Vec3.sZero();
-			Vec3 v2 = new Vec3(10, 0, 0);
+			Vec3 v2 = new(10, 0, 0);
 			Quat q = Quat.sFromTo(v1, v2);
 			CHECK(q == Quat.sIdentity());
 		}
 
 		{
 			// Test v2 zero
-			Vec3 v1 = new Vec3(10, 0, 0);
+			Vec3 v1 = new(10, 0, 0);
 			Vec3 v2 = Vec3.sZero();
 			Quat q = Quat.sFromTo(v1, v2);
 			CHECK(q == Quat.sIdentity());
@@ -525,8 +525,8 @@ public class QuatTests
 
 		{
 			// Length of a vector is squared inside the function: try with sqrt(FLT_MIN) to see if that still returns a valid rotation
-			Vec3 v1 = new Vec3(0, Sqrt(FLT_MIN), 0);
-			Vec3 v2 = new Vec3(1, 0, 0);
+			Vec3 v1 = new(0, Sqrt(FLT_MIN), 0);
+			Vec3 v2 = new(1, 0, 0);
 			Quat q = Quat.sFromTo(v1, v2);
 			CHECK_APPROX_EQUAL(v2.Normalized(), (q * v1).Normalized());
 		}
@@ -553,15 +553,15 @@ public class QuatTests
 	[Fact]
 	public void TestQuatConvertToString()
 	{
-		Quat v = new Quat(1, 2, 3, 4);
+		Quat v = new(1, 2, 3, 4);
 		CHECK(ConvertToString(v) == "1, 2, 3, 4");
 	}
 
 	[Fact]
 	public void TestQuatLERP()
 	{
-		Quat v1 = new Quat(1, 2, 3, 4);
-		Quat v2 = new Quat(5, 6, 7, 8);
+		Quat v1 = new(1, 2, 3, 4);
+		Quat v2 = new(5, 6, 7, 8);
 		CHECK(v1.LERP(v2, 0.25f) == new Quat(2, 3, 4, 5));
 	}
 
@@ -601,7 +601,7 @@ public class QuatTests
 			Quat quat = Quat.sRandom(random);
 			uint32 compressed = quat.CompressUnitQuat();
 			Quat decompressed = Quat.sDecompressUnitQuat(compressed);
-			Vec3 axis = new Vec3();
+			Vec3 axis = new();
 			float angle;
 			(quat * decompressed.Conjugated()).GetAxisAngle(out axis, out angle);
 			CHECK(Math.Abs(angle) < 0.009f);

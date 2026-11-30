@@ -250,13 +250,13 @@ public static class Program
 			return 1;
 
 		// Create mapping table from object layer to broadphase layer
-		BPLayerInterfaceImpl broad_phase_layer_interface = new BPLayerInterfaceImpl();
+		BPLayerInterfaceImpl broad_phase_layer_interface = new();
 
 		// Create class that filters object vs broadphase layers
-		ObjectVsBroadPhaseLayerFilterImpl object_vs_broadphase_layer_filter = new ObjectVsBroadPhaseLayerFilterImpl();
+		ObjectVsBroadPhaseLayerFilterImpl object_vs_broadphase_layer_filter = new();
 
 		// Create class that filters object vs object layers
-		ObjectLayerPairFilterImpl object_vs_object_layer_filter = new ObjectLayerPairFilterImpl();
+		ObjectLayerPairFilterImpl object_vs_object_layer_filter = new();
 
 		// Start the determinism log
 
@@ -278,7 +278,7 @@ public static class Program
 				string motion_quality_str = mq == 0 ? "Discrete" : "LinearCast";
 
 				// Determine which thread counts to test
-				List<uint> thread_permutations = new List<uint>();
+				List<uint> thread_permutations = new();
 				if (specified_threads > 0)
 					thread_permutations.Add((uint)specified_threads - 1);
 				else
@@ -302,7 +302,7 @@ public static class Program
 					if (disable_sleep)
 					{
 						BodyLockInterface bli = physics_system.GetBodyLockInterfaceNoLock();
-						BodyIDVector body_ids = new BodyIDVector();
+						BodyIDVector body_ids = new();
 						physics_system.GetBodies(ref body_ids);
 						foreach (BodyID id in body_ids)
 						{
@@ -377,7 +377,7 @@ public static class Program
 						if (record_state)
 						{
 							// Record state
-							StateRecorderImpl recorder = new StateRecorderImpl();
+							StateRecorderImpl recorder = new();
 							physics_system.SaveState(recorder);
 
 							// Write to file
@@ -398,7 +398,7 @@ public static class Program
 							data = System.Text.Encoding.Latin1.GetString(data_bytes);
 
 							// Copy to validator
-							StateRecorderImpl validator = new StateRecorderImpl();
+							StateRecorderImpl validator = new();
 							validator.WriteBytes(System.Text.Encoding.Latin1.GetBytes(data));
 
 							// Validate state
@@ -412,7 +412,7 @@ public static class Program
 					uint64 hash = HashBytes(ReadOnlySpan<byte>.Empty); // Ensure we start with the proper seed
 					BodyInterface bi = physics_system.GetBodyInterfaceNoLock();
 					// C#: renamed, body_ids is already declared in a nested scope above
-					BodyIDVector body_ids_2 = new BodyIDVector();
+					BodyIDVector body_ids_2 = new();
 					physics_system.GetBodies(ref body_ids_2);
 					foreach (BodyID id in body_ids_2)
 					{
@@ -426,7 +426,7 @@ public static class Program
 					scene.UpdateHash(ref hash);
 
 					// Convert hash to string
-					System.Text.StringBuilder hash_stream = new System.Text.StringBuilder();
+					System.Text.StringBuilder hash_stream = new();
 					hash_stream.Append("0x").Append(hash.ToString("x", System.Globalization.CultureInfo.InvariantCulture));
 					string hash_str = hash_stream.ToString();
 

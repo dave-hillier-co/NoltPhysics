@@ -255,6 +255,6 @@ public class ObjectStreamBinaryIn : ObjectStreamIn
 
 	// using StringTable = UnorderedMap<uint32, String>;
 
-	private Dictionary<uint32, string> mStringTable = new Dictionary<uint32, string>();
+	private readonly Dictionary<uint32, string> mStringTable = new();
 	private uint32 mNextStringID = 0x80000000;
 }

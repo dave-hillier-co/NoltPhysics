@@ -132,7 +132,7 @@ public static partial class JPH
 		Vec4 b_half_extents_z = inHalfExtents.SplatZ();
 
 		// Each component corresponds to 1 overlapping OBB vs ABB
-		UVec4 overlaps = new UVec4(0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff);
+		UVec4 overlaps = new(0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff);
 
 		// Test axes L = A0, L = A1, L = A2
 		Vec4 ra, rb;

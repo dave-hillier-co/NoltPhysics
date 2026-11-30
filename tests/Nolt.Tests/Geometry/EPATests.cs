@@ -25,11 +25,11 @@ public class EPATests
 	/// </summary>
 	private static bool CollideBoxSphere(Mat44Arg inMatrix, in AABox inBox, in Sphere inSphere)
 	{
-		TransformedConvexObject<AABox> transformed_box = new TransformedConvexObject<AABox>(inMatrix, inBox);
-		TransformedConvexObject<Sphere> transformed_sphere = new TransformedConvexObject<Sphere>(inMatrix, inSphere);
+		TransformedConvexObject<AABox> transformed_box = new(inMatrix, inBox);
+		TransformedConvexObject<Sphere> transformed_sphere = new(inMatrix, inSphere);
 
 		// Use EPA algorithm. Don't use convex radius to avoid EPA being skipped because the inner hulls are not touching.
-		EPAPenetrationDepth epa = new EPAPenetrationDepth();
+		EPAPenetrationDepth epa = new();
 		Vec3 v1 = Vec3.sAxisX();
 		Vec3 pa1;
 		Vec3 pb1;
@@ -74,50 +74,50 @@ public class EPATests
 	{
 		{
 			// Sphere just missing face of box
-			AABox box = new AABox(new Vec3(-2, -3, -4), new Vec3(2, 3, 4));
-			Sphere sphere = new Sphere(new Vec3(4, 0, 0), 1.99f);
+			AABox box = new(new Vec3(-2, -3, -4), new Vec3(2, 3, 4));
+			Sphere sphere = new(new Vec3(4, 0, 0), 1.99f);
 			CHECK(!CollideBoxSphere(inMatrix, box, sphere));
 		}
 
 		{
 			// Sphere just touching face of box
-			AABox box = new AABox(new Vec3(-2, -3, -4), new Vec3(2, 3, 4));
-			Sphere sphere = new Sphere(new Vec3(4, 0, 0), 2.01f);
+			AABox box = new(new Vec3(-2, -3, -4), new Vec3(2, 3, 4));
+			Sphere sphere = new(new Vec3(4, 0, 0), 2.01f);
 			CHECK(CollideBoxSphere(inMatrix, box, sphere));
 		}
 
 		{
 			// Sphere deeply penetrating box on face
-			AABox box = new AABox(new Vec3(-2, -3, -4), new Vec3(2, 3, 4));
-			Sphere sphere = new Sphere(new Vec3(3, 0, 0), 2);
+			AABox box = new(new Vec3(-2, -3, -4), new Vec3(2, 3, 4));
+			Sphere sphere = new(new Vec3(3, 0, 0), 2);
 			CHECK(CollideBoxSphere(inMatrix, box, sphere));
 		}
 
 		{
 			// Sphere just missing box on edge
-			AABox box = new AABox(new Vec3(1, 1, -2), new Vec3(2, 2, 2));
-			Sphere sphere = new Sphere(new Vec3(4, 4, 0), Sqrt(8.0f) - 0.01f);
+			AABox box = new(new Vec3(1, 1, -2), new Vec3(2, 2, 2));
+			Sphere sphere = new(new Vec3(4, 4, 0), Sqrt(8.0f) - 0.01f);
 			CHECK(!CollideBoxSphere(inMatrix, box, sphere));
 		}
 
 		{
 			// Sphere just penetrating box on edge
-			AABox box = new AABox(new Vec3(1, 1, -2), new Vec3(2, 2, 2));
-			Sphere sphere = new Sphere(new Vec3(4, 4, 0), Sqrt(8.0f) + 0.01f);
+			AABox box = new(new Vec3(1, 1, -2), new Vec3(2, 2, 2));
+			Sphere sphere = new(new Vec3(4, 4, 0), Sqrt(8.0f) + 0.01f);
 			CHECK(CollideBoxSphere(inMatrix, box, sphere));
 		}
 
 		{
 			// Sphere just missing box on vertex
-			AABox box = new AABox(new Vec3(1, 1, 1), new Vec3(2, 2, 2));
-			Sphere sphere = new Sphere(new Vec3(4, 4, 4), Sqrt(12.0f) - 0.01f);
+			AABox box = new(new Vec3(1, 1, 1), new Vec3(2, 2, 2));
+			Sphere sphere = new(new Vec3(4, 4, 4), Sqrt(12.0f) - 0.01f);
 			CHECK(!CollideBoxSphere(inMatrix, box, sphere));
 		}
 
 		{
 			// Sphere just penetrating box on vertex
-			AABox box = new AABox(new Vec3(1, 1, 1), new Vec3(2, 2, 2));
-			Sphere sphere = new Sphere(new Vec3(4, 4, 4), Sqrt(12.0f) + 0.01f);
+			AABox box = new(new Vec3(1, 1, 1), new Vec3(2, 2, 2));
+			Sphere sphere = new(new Vec3(4, 4, 4), Sqrt(12.0f) + 0.01f);
 			CHECK(CollideBoxSphere(inMatrix, box, sphere));
 		}
 	}
@@ -129,7 +129,7 @@ public class EPATests
 		CollideBoxesWithSpheres(Mat44.sIdentity());
 
 		// Test some random rotations/translations
-		UnitTestRandom random = new UnitTestRandom();
+		UnitTestRandom random = new();
 		for (int i = 0; i < 10; ++i)
 			CollideBoxesWithSpheres(Mat44.sRotationTranslation(Quat.sRandom(random), Vec3.sRandom(random)));
 	}
@@ -139,8 +139,8 @@ public class EPATests
 	{
 		// Worst case: Two spheres exactly overlapping
 		// In this case the Minkowski sum is a sphere which means the EPA algorithm will be building a convex hull of a full sphere and run out of triangles resulting in a pretty bad approximation
-		Sphere sphere = new Sphere(new Vec3(1, 2, 3), 2.0f);
-		EPAPenetrationDepth epa = new EPAPenetrationDepth();
+		Sphere sphere = new(new Vec3(1, 2, 3), 2.0f);
+		EPAPenetrationDepth epa = new();
 		Vec3 v = Vec3.sAxisX();
 		Vec3 pa;
 		Vec3 pb;
@@ -160,9 +160,9 @@ public class EPATests
 	{
 		// Near worst case: Two spheres almost exactly overlapping
 		// Still limited by amount of triangles in the hull but more precise
-		Sphere sphere1 = new Sphere(new Vec3(1, 2, 3), 2.0f);
-		Sphere sphere2 = new Sphere(new Vec3(1.1f, 2, 3), 1.8f);
-		EPAPenetrationDepth epa = new EPAPenetrationDepth();
+		Sphere sphere1 = new(new Vec3(1, 2, 3), 2.0f);
+		Sphere sphere2 = new(new Vec3(1.1f, 2, 3), 1.8f);
+		EPAPenetrationDepth epa = new();
 		Vec3 v = Vec3.sAxisX();
 		Vec3 pa;
 		Vec3 pb;
@@ -180,10 +180,10 @@ public class EPATests
 	[Fact]
 	public void TestEPACastSphereSphereMiss()
 	{
-		Sphere sphere = new Sphere(new Vec3(0, 0, 0), 1.0f);
-		EPAPenetrationDepth epa = new EPAPenetrationDepth();
+		Sphere sphere = new(new Vec3(0, 0, 0), 1.0f);
+		EPAPenetrationDepth epa = new();
 		float lambda = 1.0f + FLT_EPSILON;
-		Vec3 invalid = new Vec3(-999, -999, -999);
+		Vec3 invalid = new(-999, -999, -999);
 		Vec3 pa = invalid;
 		Vec3 pb = invalid;
 		Vec3 normal = invalid;
@@ -197,10 +197,10 @@ public class EPATests
 	[Fact]
 	public void TestEPACastSphereSphereInitialOverlap()
 	{
-		Sphere sphere = new Sphere(new Vec3(0, 0, 0), 1.0f);
-		EPAPenetrationDepth epa = new EPAPenetrationDepth();
+		Sphere sphere = new(new Vec3(0, 0, 0), 1.0f);
+		EPAPenetrationDepth epa = new();
 		float lambda = 1.0f + FLT_EPSILON;
-		Vec3 invalid = new Vec3(-999, -999, -999);
+		Vec3 invalid = new(-999, -999, -999);
 		Vec3 pa = invalid;
 		Vec3 pb = invalid;
 		Vec3 normal = invalid;
@@ -214,10 +214,10 @@ public class EPATests
 	[Fact]
 	public void TestEPACastSphereSphereHit()
 	{
-		Sphere sphere = new Sphere(new Vec3(0, 0, 0), 1.0f);
-		EPAPenetrationDepth epa = new EPAPenetrationDepth();
+		Sphere sphere = new(new Vec3(0, 0, 0), 1.0f);
+		EPAPenetrationDepth epa = new();
 		float lambda = 1.0f + FLT_EPSILON;
-		Vec3 invalid = new Vec3(-999, -999, -999);
+		Vec3 invalid = new(-999, -999, -999);
 		Vec3 pa = invalid;
 		Vec3 pb = invalid;
 		Vec3 normal = invalid;

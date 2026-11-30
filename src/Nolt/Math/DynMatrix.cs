@@ -10,11 +10,11 @@ namespace Nolt;
 /// <summary>
 /// Dynamic resizable matrix class
 /// </summary>
-public struct DynMatrix : IMatrix
+public readonly struct DynMatrix : IMatrix
 {
-	private uint mRows;
-	private uint mCols;
-	private List<float> mElements;
+	private readonly uint mRows;
+	private readonly uint mCols;
+	private readonly List<float> mElements;
 
 	/// <summary>
 	/// Constructor
@@ -37,7 +37,7 @@ public struct DynMatrix : IMatrix
 	/// <summary>
 	/// Access an element
 	/// </summary>
-	public ref float this[uint inRow, uint inCol]
+	public readonly ref float this[uint inRow, uint inCol]
 	{
 		get
 		{

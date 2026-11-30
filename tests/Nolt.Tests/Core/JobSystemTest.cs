@@ -13,7 +13,7 @@ public class JobSystemTest
 		const int cMaxJobs = 127;
 		const int cMaxBarriers = 10;
 		const int cMaxThreads = 10;
-		JobSystemThreadPool system = new JobSystemThreadPool(cMaxJobs + 1 /* Job system reserves 1 job, see documentation */, cMaxBarriers, cMaxThreads);
+		JobSystemThreadPool system = new(cMaxJobs + 1 /* Job system reserves 1 job, see documentation */, cMaxBarriers, cMaxThreads);
 
 		// Create array of zeros
 		uint32[] values = new uint32[cMaxJobs];
@@ -49,7 +49,7 @@ public class JobSystemTest
 		// Create job system
 		const int cMaxJobs = 127;
 		const int cMaxBarriers = 10;
-		JobSystemThreadPool system = new JobSystemThreadPool(cMaxJobs + 1 /* Job system reserves 1 job, see documentation */, cMaxBarriers);
+		JobSystemThreadPool system = new(cMaxJobs + 1 /* Job system reserves 1 job, see documentation */, cMaxBarriers);
 
 		// Create a barrier
 		JobSystem.Barrier barrier = system.CreateBarrier();
@@ -105,7 +105,7 @@ public class JobSystemTest
 	[Fact]
 	public void TestJobSystemCheckBarrierDoesNotReleaseWaitEarly()
 	{
-		JobSystemThreadPool system = new JobSystemThreadPool(TestJobSystemCheckBarrierDoesNotReleaseWaitEarly_cMaxJobs + 1 /* Job system reserves 1 job, see documentation */, TestJobSystemCheckBarrierDoesNotReleaseWaitEarly_cMaxBarriers, TestJobSystemCheckBarrierDoesNotReleaseWaitEarly_cNumThreads);
+		JobSystemThreadPool system = new(TestJobSystemCheckBarrierDoesNotReleaseWaitEarly_cMaxJobs + 1 /* Job system reserves 1 job, see documentation */, TestJobSystemCheckBarrierDoesNotReleaseWaitEarly_cMaxBarriers, TestJobSystemCheckBarrierDoesNotReleaseWaitEarly_cNumThreads);
 
 		JobSystem.Barrier barrier = system.CreateBarrier();
 
@@ -133,7 +133,7 @@ public class JobSystemTest
 			barrier.AddJob(adder);
 
 			// Start the job after the main thread has had time to go to sleep in WaitForJobs
-			Thread starter = new Thread(() => {
+			Thread starter = new(() => {
 				Thread.Sleep(TimeSpan.FromMilliseconds(1));
 				adder.RemoveDependency();
 			});
@@ -163,7 +163,7 @@ public class JobSystemTest
 	{
 		// Create a job system with a single worker thread that doesn't pick up any jobs until we tell it to
 		bool release_worker = false;
-		JobSystemThreadPool system = new JobSystemThreadPool();
+		JobSystemThreadPool system = new();
 		system.SetThreadInitFunction((int _) => {
 			while (!Volatile.Read(ref release_worker))
 				Thread.Sleep(TimeSpan.FromMilliseconds(1));

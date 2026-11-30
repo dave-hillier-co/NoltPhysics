@@ -66,11 +66,11 @@ public struct AABBTreeToBuffer
 	{
 		outError = default;
 
-		NodeCodecQuadTreeHalfFloat.EncodingContext node_ctx = new NodeCodecQuadTreeHalfFloat.EncodingContext();
-		TriangleCodecIndexed8BitPackSOA4Flags.EncodingContext tri_ctx = new TriangleCodecIndexed8BitPackSOA4Flags.EncodingContext(inVertices);
+		NodeCodecQuadTreeHalfFloat.EncodingContext node_ctx = new();
+		TriangleCodecIndexed8BitPackSOA4Flags.EncodingContext tri_ctx = new(inVertices);
 
 		// Child nodes out of loop so we don't constantly realloc it
-		List<uint> child_nodes = new List<uint>();
+		List<uint> child_nodes = new();
 		child_nodes.EnsureCapacity(NumChildrenPerNode);
 
 		// First calculate how big the tree is going to be.
@@ -82,8 +82,8 @@ public struct AABBTreeToBuffer
 		size_t to_process_max_size = 1; // Track size of queues so we can do a single reserve below
 		size_t to_process_triangles_max_size = 0;
 		{	// A scope to free the memory associated with to_estimate and to_estimate_triangles
-			List<uint> to_estimate = new List<uint>();
-			List<uint> to_estimate_triangles = new List<uint>();
+			List<uint> to_estimate = new();
+			List<uint> to_estimate_triangles = new();
 			to_estimate.Add(inRoot);
 			for (;;)
 			{
@@ -153,17 +153,17 @@ public struct AABBTreeToBuffer
 		ref NodeCodecQuadTreeHalfFloat.Header header = ref (HeaderSize > 0 ? ref mTree.Allocate<NodeCodecQuadTreeHalfFloat.Header>() : ref Unsafe.NullRef<NodeCodecQuadTreeHalfFloat.Header>());
 		ref TriangleCodecIndexed8BitPackSOA4Flags.TriangleHeader triangle_header = ref (TriangleHeaderSize > 0 ? ref mTree.Allocate<TriangleCodecIndexed8BitPackSOA4Flags.TriangleHeader>() : ref Unsafe.NullRef<TriangleCodecIndexed8BitPackSOA4Flags.TriangleHeader>());
 
-		List<int> to_process = new List<int>();
+		List<int> to_process = new();
 		to_process.EnsureCapacity((int)to_process_max_size);
-		List<int> to_process_triangles = new List<int>();
+		List<int> to_process_triangles = new();
 		to_process_triangles.EnsureCapacity((int)to_process_triangles_max_size);
 		// List<T>.EnsureCapacity may round up, so record the capacities actually obtained by the reserve
 		size_t to_process_reserved = (size_t)to_process.Capacity;
 		size_t to_process_triangles_reserved = (size_t)to_process_triangles.Capacity;
-		List<Convert_NodeData> node_list = new List<Convert_NodeData>();
+		List<Convert_NodeData> node_list = new();
 		node_list.EnsureCapacity((int)node_count); // Needed to ensure that array is not reallocated, so we can keep pointers in the array
 
-		Convert_NodeData root = new Convert_NodeData();
+		Convert_NodeData root = new();
 		root.mNode = inRoot;
 		root.mNodeBoundsMin = inNodes[(int)inRoot].mBounds.mMin;
 		root.mNodeBoundsMax = inNodes[(int)inRoot].mBounds.mMax;
@@ -220,7 +220,7 @@ public struct AABBTreeToBuffer
 						JPH.Assert(new AABox(child_bounds_min[idx], child_bounds_max[idx]).Contains(inNodes[(int)child_node].mBounds), "AABBTreeToBuffer: Bounding box became smaller!");
 
 						// Add child to list of nodes to be processed
-						Convert_NodeData child = new Convert_NodeData();
+						Convert_NodeData child = new();
 						child.mNode = child_node;
 						child.mNodeBoundsMin = child_bounds_min[idx];
 						child.mNodeBoundsMax = child_bounds_max[idx];
@@ -327,5 +327,5 @@ public struct AABBTreeToBuffer
 	/// <summary>
 	/// Resulting tree structure
 	/// </summary>
-	private ByteBuffer mTree = new ByteBuffer();
+	private ByteBuffer mTree = new();
 }

@@ -18,7 +18,7 @@ public class EigenValueSymmetricTests
 		for (int i = 0; i < 1000; ++i)
 		{
 			// Random scale vector
-			Vec3 scale = new Vec3(scale_distribution.Invoke(random), scale_distribution.Invoke(random), scale_distribution.Invoke(random));
+			Vec3 scale = new(scale_distribution.Invoke(random), scale_distribution.Invoke(random), scale_distribution.Invoke(random));
 
 			// Random rotation matrix
 			Mat44 rotation = Mat44.sRotation(Vec3.sRandom(random), angle_distribution.Invoke(random));
@@ -27,9 +27,9 @@ public class EigenValueSymmetricTests
 			Mat44 tensor4 = rotation.Multiply3x3(Mat44.sScale(scale)).Multiply3x3RightTransposed(rotation);
 
 			// Get the eigenvalues and eigenvectors
-			Matrix_3_3 tensor = new Matrix_3_3();
+			Matrix_3_3 tensor = new();
 			Matrix_3_3 eigen_vec = Matrix_3_3.sIdentity();
-			Vector_3 eigen_val = new Vector_3();
+			Vector_3 eigen_val = new();
 			tensor.CopyPart(tensor4, 0, 0, 3, 3, 0, 0);
 			CHECK(EigenValueSymmetric(ref tensor, ref eigen_vec, ref eigen_val));
 

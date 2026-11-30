@@ -10,7 +10,7 @@ public class BinaryHeapTest
 	public void TestBinaryHeap()
 	{
 		// Add some numbers
-		List<int> array = new List<int>();
+		List<int> array = new();
 		array.EnsureCapacity(1100);
 		for (int i = 0; i < 1000; ++i)
 			array.Add(i);
@@ -24,7 +24,7 @@ public class BinaryHeapTest
 		PortAlgorithms.Shuffle(CollectionsMarshal.AsSpan(array), random);
 
 		// Add the numbers to the heap
-		List<int> heap = new List<int>();
+		List<int> heap = new();
 		foreach (int i in array)
 		{
 			heap.Add(i);

@@ -47,7 +47,7 @@ public struct GJKClosestPoint
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private bool GetClosestInline(float inPrevVLenSq, ref Vec3 outV, ref float outVLenSq, ref uint32 outSet, bool LastPointPartOfClosestFeature)
+	private readonly bool GetClosestInline(float inPrevVLenSq, ref Vec3 outV, ref float outVLenSq, ref uint32 outSet, bool LastPointPartOfClosestFeature)
 	{
 
 		uint32 set;
@@ -98,7 +98,7 @@ public struct GJKClosestPoint
 
 	// Port: GetClosestInline with the line and triangle closest point functions inlined too, for CastShape vs a triangle
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private bool GetClosestForCast(float inPrevVLenSq, ref Vec3 outV, ref float outVLenSq, ref uint32 outSet, bool LastPointPartOfClosestFeature)
+	private readonly bool GetClosestForCast(float inPrevVLenSq, ref Vec3 outV, ref float outVLenSq, ref uint32 outSet, bool LastPointPartOfClosestFeature)
 	{
 
 		uint32 set;
@@ -235,7 +235,7 @@ public struct GJKClosestPoint
 	}
 
 	// Calculate closest points on A and B
-	private void CalculatePointAAndB(out Vec3 outPointA, out Vec3 outPointB)
+	private readonly void CalculatePointAAndB(out Vec3 outPointA, out Vec3 outPointB)
 	{
 		outPointA = default;
 		outPointB = default;
@@ -615,7 +615,7 @@ public struct GJKClosestPoint
 	/// Get the resulting simplex after the GetClosestPoints algorithm finishes.
 	/// If it returned a squared distance of 0, the origin will be contained in the simplex.
 	/// </summary>
-	public void GetClosestPointsSimplex(Span<Vec3> outY, Span<Vec3> outP, Span<Vec3> outQ, out uint outNumPoints)
+	public readonly void GetClosestPointsSimplex(Span<Vec3> outY, Span<Vec3> outP, Span<Vec3> outQ, out uint outNumPoints)
 	{
 		uint size = (uint)(Unsafe.SizeOf<Vec3>() * mNumPoints);
 		((ReadOnlySpan<Vec3>)mY).Slice(0, mNumPoints).CopyTo(outY);
@@ -759,11 +759,11 @@ public struct GJKClosestPoint
 		where B : ISupport, allows ref struct
 	{
 		// Transform the shape to be cast to the starting position
-		TransformedConvexObject<A> transformed_a = new TransformedConvexObject<A>(inStart, inA);
+		TransformedConvexObject<A> transformed_a = new(inStart, inA);
 
 		// Calculate the minkowski difference inB - inA
 		// inA is moving, so we need to add the back side of inB to the front side of inA
-		MinkowskiDifference<B, TransformedConvexObject<A>> difference = new MinkowskiDifference<B, TransformedConvexObject<A>>(inB, transformed_a);
+		MinkowskiDifference<B, TransformedConvexObject<A>> difference = new(inB, transformed_a);
 
 		// Do a raycast against the Minkowski difference
 		return CastRay(Vec3.sZero(), inDirection, inTolerance, ref difference, ref ioLambda);
@@ -802,7 +802,7 @@ public struct GJKClosestPoint
 		float sum_convex_radius = inConvexRadiusA + inConvexRadiusB;
 
 		// Transform the shape to be cast to the starting position
-		TransformedConvexObject<A> transformed_a = new TransformedConvexObject<A>(inStart, inA);
+		TransformedConvexObject<A> transformed_a = new(inStart, inA);
 
 		// Reset state
 		mNumPoints = 0;

@@ -51,18 +51,18 @@ public sealed class BoxShape : ConvexShape
 {
 	// Unit box triangles used by GetTrianglesStart (static const in the source .cpp)
 	private static readonly Vec3[] sUnitBoxTriangles = {
-		new Vec3(-1, 1, -1),	new Vec3(-1, 1, 1),		new Vec3(1, 1, 1),
-		new Vec3(-1, 1, -1),	new Vec3(1, 1, 1),		new Vec3(1, 1, -1),
-		new Vec3(-1, -1, -1),	new Vec3(1, -1, -1),	new Vec3(1, -1, 1),
-		new Vec3(-1, -1, -1),	new Vec3(1, -1, 1),		new Vec3(-1, -1, 1),
-		new Vec3(-1, 1, -1),	new Vec3(-1, -1, -1),	new Vec3(-1, -1, 1),
-		new Vec3(-1, 1, -1),	new Vec3(-1, -1, 1),	new Vec3(-1, 1, 1),
-		new Vec3(1, 1, 1),		new Vec3(1, -1, 1),		new Vec3(1, -1, -1),
-		new Vec3(1, 1, 1),		new Vec3(1, -1, -1),	new Vec3(1, 1, -1),
-		new Vec3(-1, 1, 1),		new Vec3(-1, -1, 1),	new Vec3(1, -1, 1),
-		new Vec3(-1, 1, 1),		new Vec3(1, -1, 1),		new Vec3(1, 1, 1),
-		new Vec3(-1, 1, -1),	new Vec3(1, 1, -1),		new Vec3(1, -1, -1),
-		new Vec3(-1, 1, -1),	new Vec3(1, -1, -1),	new Vec3(-1, -1, -1)
+		new(-1, 1, -1),	new(-1, 1, 1),		new(1, 1, 1),
+		new(-1, 1, -1),	new(1, 1, 1),		new(1, 1, -1),
+		new(-1, -1, -1),	new(1, -1, -1),	new(1, -1, 1),
+		new(-1, -1, -1),	new(1, -1, 1),		new(-1, -1, 1),
+		new(-1, 1, -1),	new(-1, -1, -1),	new(-1, -1, 1),
+		new(-1, 1, -1),	new(-1, -1, 1),	new(-1, 1, 1),
+		new(1, 1, 1),		new(1, -1, 1),		new(1, -1, -1),
+		new(1, 1, 1),		new(1, -1, -1),	new(1, 1, -1),
+		new(-1, 1, 1),		new(-1, -1, 1),	new(1, -1, 1),
+		new(-1, 1, 1),		new(1, -1, 1),		new(1, 1, 1),
+		new(-1, 1, -1),	new(1, 1, -1),		new(1, -1, -1),
+		new(-1, 1, -1),	new(1, -1, -1),	new(-1, -1, -1)
 	};
 
 	public BoxShape() : base(EShapeSubType.Box) { }
@@ -125,7 +125,7 @@ public sealed class BoxShape : ConvexShape
 	// See Shape::GetMassProperties
 	public override MassProperties GetMassProperties()
 	{
-		MassProperties p = new MassProperties();
+		MassProperties p = new();
 		p.SetMassAndInertiaOfSolidBox(2.0f * mHalfExtent, GetDensity());
 		return p;
 	}
@@ -150,7 +150,7 @@ public sealed class BoxShape : ConvexShape
 		JPH.Assert(inSubShapeID.IsEmpty(), "Invalid subshape ID");
 
 		Vec3 scaled_half_extent = inScale.Abs() * mHalfExtent;
-		AABox box = new AABox(-scaled_half_extent, scaled_half_extent);
+		AABox box = new(-scaled_half_extent, scaled_half_extent);
 		box.GetSupportingFace(inDirection, ref outVertices);
 
 		// Transform to world space (range-for by reference: assign whole elements, the indexer returns a copy)
@@ -171,7 +171,7 @@ public sealed class BoxShape : ConvexShape
 		case ESupportMode.Default:
 			{
 				// Make box out of our half extents
-				AABox box = new AABox(-scaled_half_extent, scaled_half_extent);
+				AABox box = new(-scaled_half_extent, scaled_half_extent);
 				JPH.Assert(box.IsValid());
 				return inBuffer.Construct<Box>().Init(box, 0.0f);
 			}
@@ -182,7 +182,7 @@ public sealed class BoxShape : ConvexShape
 				float convex_radius = ScaleHelpers.ScaleConvexRadius(mConvexRadius, inScale);
 				Vec3 convex_radius3 = Vec3.sReplicate(convex_radius);
 				Vec3 reduced_half_extent = scaled_half_extent - convex_radius3;
-				AABox box = new AABox(-reduced_half_extent, reduced_half_extent);
+				AABox box = new(-reduced_half_extent, reduced_half_extent);
 				JPH.Assert(box.IsValid());
 				return inBuffer.Construct<Box>().Init(box, convex_radius);
 			}
@@ -231,7 +231,7 @@ public sealed class BoxShape : ConvexShape
 			&& min_fraction < ioCollector.GetEarlyOutFraction()) // Start of ray should be before early out fraction
 		{
 			// Better hit than the current hit
-			RayCastResult hit = new RayCastResult();
+			RayCastResult hit = new();
 			hit.mBodyID = TransformedShape.sGetBodyID(ioCollector.GetContext());
 			hit.mSubShapeID2 = inSubShapeIDCreator.GetID();
 
@@ -398,7 +398,7 @@ public sealed class BoxShape : ConvexShape
 			return mConvexRadius;
 		}
 
-		private AABox mBox = new AABox();
+		private AABox mBox = new();
 		private float mConvexRadius;
 	}
 

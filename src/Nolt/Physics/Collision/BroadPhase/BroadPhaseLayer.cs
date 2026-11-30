@@ -14,7 +14,7 @@ namespace Nolt;
 /// own sub structure in the broadphase.
 /// Note: This class requires explicit casting from and to Type to avoid confusion with ObjectLayer
 /// </summary>
-public struct BroadPhaseLayer
+public readonly struct BroadPhaseLayer
 {
 	// using Type = uint8;
 
@@ -51,7 +51,7 @@ public struct BroadPhaseLayer
 		return inLHS.mValue != inRHS.mValue;
 	}
 
-	public override bool Equals(object obj)
+	public override readonly bool Equals(object obj)
 	{
 		return obj is BroadPhaseLayer other && this == other;
 	}
@@ -85,7 +85,7 @@ public struct BroadPhaseLayer
 		return mValue;
 	}
 
-	private uint8 mValue;
+	private readonly uint8 mValue;
 }
 
 public static partial class JPH
@@ -93,7 +93,7 @@ public static partial class JPH
 	/// <summary>
 	/// Constant value used to indicate an invalid broad phase layer
 	/// </summary>
-	public static readonly BroadPhaseLayer cBroadPhaseLayerInvalid = new BroadPhaseLayer(0xff);
+	public static readonly BroadPhaseLayer cBroadPhaseLayerInvalid = new(0xff);
 }
 
 /// <summary>
@@ -167,8 +167,8 @@ public class DefaultBroadPhaseLayerFilter : BroadPhaseLayerFilter
 		return mObjectVsBroadPhaseLayerFilter.ShouldCollide(mLayer, inLayer);
 	}
 
-	private ObjectVsBroadPhaseLayerFilter mObjectVsBroadPhaseLayerFilter;
-	private ObjectLayer mLayer;
+	private readonly ObjectVsBroadPhaseLayerFilter mObjectVsBroadPhaseLayerFilter;
+	private readonly ObjectLayer mLayer;
 }
 
 /// <summary>

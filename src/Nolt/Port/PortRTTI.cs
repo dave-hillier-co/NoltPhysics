@@ -141,8 +141,8 @@ public static partial class PortRTTI
 		DynamicallyAccessedMemberTypes.PublicFields | DynamicallyAccessedMemberTypes.NonPublicFields
 		| DynamicallyAccessedMemberTypes.PublicParameterlessConstructor | DynamicallyAccessedMemberTypes.NonPublicConstructors;
 
-	private static readonly ConcurrentDictionary<Type, PortDeclaredType> sDeclared = new ConcurrentDictionary<Type, PortDeclaredType>();
-	private static readonly ConcurrentDictionary<Type, PortSerializableField[]> sAttributes = new ConcurrentDictionary<Type, PortSerializableField[]>();
+	private static readonly ConcurrentDictionary<Type, PortDeclaredType> sDeclared = new();
+	private static readonly ConcurrentDictionary<Type, PortSerializableField[]> sAttributes = new();
 
 	static PortRTTI()
 	{

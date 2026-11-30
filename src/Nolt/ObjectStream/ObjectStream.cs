@@ -184,7 +184,7 @@ internal sealed class OSType
 	private readonly OSElementAccess? mAccess;										///< Values of the type in contiguous storage and in a List<T>
 	private readonly OSSpanAccessor? mSpanAccessor;									///< InlineArray and StaticArray: element access in a box
 
-	private static readonly Dictionary<System.Type, EOSDataType> sPrimitives = new Dictionary<System.Type, EOSDataType>
+	private static readonly Dictionary<System.Type, EOSDataType> sPrimitives = new()
 	{
 		{ typeof(uint8), EOSDataType.T_uint8 },
 		{ typeof(uint16), EOSDataType.T_uint16 },
@@ -207,7 +207,7 @@ internal sealed class OSType
 		{ typeof(UVec4), EOSDataType.T_UVec4 },
 	};
 
-	private static readonly Dictionary<System.Type, OSElementAccess> sPrimitiveAccess = new Dictionary<System.Type, OSElementAccess>
+	private static readonly Dictionary<System.Type, OSElementAccess> sPrimitiveAccess = new()
 	{
 		{ typeof(uint8), new OSElementAccess<uint8>() },
 		{ typeof(uint16), new OSElementAccess<uint16>() },
@@ -230,7 +230,7 @@ internal sealed class OSType
 		{ typeof(UVec4), new OSElementAccess<UVec4>() },
 	};
 
-	private static readonly System.Collections.Concurrent.ConcurrentDictionary<(System.Type, EOSClassMode), OSType> sCache = new System.Collections.Concurrent.ConcurrentDictionary<(System.Type, EOSClassMode), OSType>();
+	private static readonly System.Collections.Concurrent.ConcurrentDictionary<(System.Type, EOSClassMode), OSType> sCache = new();
 
 	/// <summary>
 	/// Get the behaviour for a type. inMode says how a class kind (as the type or as the innermost element of an array) is held.
@@ -998,7 +998,7 @@ internal sealed class OSInlineArrayAccessor : OSSpanAccessor
 /// </summary>
 internal sealed class OSStaticArrayAccessor : OSSpanAccessor
 {
-	public static readonly OSStaticArrayAccessor sInstance = new OSStaticArrayAccessor();
+	public static readonly OSStaticArrayAccessor sInstance = new();
 
 	public override object? Get(object inBox, int inIndex) => ((IStaticArray)inBox).GetElement(inIndex);
 	public override void Set(object inBox, int inIndex, object? inValue) => ((IStaticArray)inBox).SetElement(inIndex, inValue);

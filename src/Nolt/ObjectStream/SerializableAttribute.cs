@@ -243,7 +243,7 @@ public sealed class SerializableAttribute
 	}
 
 	// JPH_IMPLEMENT_SERIALIZABLE_OUTSIDE_CLASS blocks of TypeDeclarations.cpp (IndexedTriangle repeats the members of IndexedTriangleNoMaterial first)
-	private static readonly Dictionary<string, string[]> sTypeDeclarations = new Dictionary<string, string[]>
+	private static readonly Dictionary<string, string[]> sTypeDeclarations = new()
 	{
 		{ "Color", new[] { "r", "g", "b", "a" } },
 		{ "AABox", new[] { "mMin", "mMax" } },
@@ -253,7 +253,7 @@ public sealed class SerializableAttribute
 		{ "Plane", new[] { "mNormalAndConstant" } },
 	};
 
-	private static readonly ConcurrentDictionary<System.Type, SerializableAttribute[]> sAttributes = new ConcurrentDictionary<System.Type, SerializableAttribute[]>();
+	private static readonly ConcurrentDictionary<System.Type, SerializableAttribute[]> sAttributes = new();
 
 	// Name of the attribute
 	private string mName;

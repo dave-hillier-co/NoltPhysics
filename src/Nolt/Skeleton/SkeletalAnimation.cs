@@ -120,7 +120,7 @@ public class SkeletalAnimation
 		/// List of keyframes over time
 		/// </summary>
 		[Serialize(1)]
-		public List<Keyframe> mKeyframes = new List<Keyframe>();
+		public List<Keyframe> mKeyframes = new();
 
 		public AnimatedJoint()
 		{
@@ -255,9 +255,9 @@ public class SkeletalAnimation
 	/// </summary>
 	public static Result<SkeletalAnimation> sRestoreFromBinaryState(StreamIn inStream)
 	{
-		Result<SkeletalAnimation> result = new Result<SkeletalAnimation>();
+		Result<SkeletalAnimation> result = new();
 
-		SkeletalAnimation animation = new SkeletalAnimation();
+		SkeletalAnimation animation = new();
 
 		// Restore animated joints
 		uint32 len = 0;
@@ -290,7 +290,7 @@ public class SkeletalAnimation
 	/// List of joints and keyframes
 	/// </summary>
 	[Serialize(0)]
-	private List<AnimatedJoint> mAnimatedJoints = new List<AnimatedJoint>();
+	private readonly List<AnimatedJoint> mAnimatedJoints = new();
 
 	/// <summary>
 	/// If this animation loops back to start

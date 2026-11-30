@@ -43,13 +43,13 @@ public class VehicleConstraintSettings : ConstraintSettings
 	/// Vector indicating the up direction of the vehicle (in local space to the body)
 	/// </summary>
 	[Serialize(0)]
-	public Vec3 mUp = new Vec3(0, 1, 0);
+	public Vec3 mUp = new(0, 1, 0);
 
 	/// <summary>
 	/// Vector indicating forward direction of the vehicle (in local space to the body)
 	/// </summary>
 	[Serialize(1)]
-	public Vec3 mForward = new Vec3(0, 0, 1);
+	public Vec3 mForward = new(0, 0, 1);
 
 	/// <summary>
 	/// Defines the maximum pitch/roll angle (rad), can be used to avoid the car from getting upside down. The vehicle up direction will stay within a cone centered around the up axis with half top angle mMaxPitchRollAngle, set to pi to turn off.
@@ -428,7 +428,7 @@ public class VehicleConstraint : Constraint, IDisposable
 		Vec3 local_forward, local_up, local_right;
 		GetWheelLocalBasis(wheel, out local_forward, out local_up, out local_right);
 		Vec3 local_wheel_pos = settings.mPosition + settings.mSuspensionDirection * wheel.mSuspensionLength;
-		Mat44 rotational_to_local = new Mat44(new Vec4(local_right, 0), new Vec4(local_up, 0), new Vec4(local_forward, 0), new Vec4(local_wheel_pos, 1));
+		Mat44 rotational_to_local = new(new Vec4(local_right, 0), new Vec4(local_up, 0), new Vec4(local_forward, 0), new Vec4(local_wheel_pos, 1));
 
 		// Calculate transform of rotated wheel
 		return rotational_to_local * Mat44.sRotationX(wheel.mAngle) * wheel_to_rotational;
@@ -834,7 +834,7 @@ public class VehicleConstraint : Constraint, IDisposable
 
 	public override ConstraintSettings GetConstraintSettings()
 	{
-		VehicleConstraintSettings settings = new VehicleConstraintSettings();
+		VehicleConstraintSettings settings = new();
 		ToConstraintSettings(settings);
 		settings.mUp = mUp;
 		settings.mForward = mForward;
@@ -1078,7 +1078,7 @@ public class VehicleConstraint : Constraint, IDisposable
 	/// <summary>
 	/// Body of the vehicle
 	/// </summary>
-	private Body mBody;
+	private readonly Body mBody;
 
 	/// <summary>
 	/// Local space forward vector for the vehicle
@@ -1098,17 +1098,17 @@ public class VehicleConstraint : Constraint, IDisposable
 	/// <summary>
 	/// Wheel states of the vehicle
 	/// </summary>
-	private Wheels mWheels = new();
+	private readonly Wheels mWheels = new();
 
 	/// <summary>
 	/// Anti rollbars of the vehicle
 	/// </summary>
-	private VehicleAntiRollBars mAntiRollBars;
+	private readonly VehicleAntiRollBars mAntiRollBars;
 
 	/// <summary>
 	/// Controls the acceleration / deceleration of the vehicle
 	/// </summary>
-	private VehicleController mController;
+	private readonly VehicleController mController;
 
 	/// <summary>
 	/// If this constraint is active
@@ -1144,7 +1144,7 @@ public class VehicleConstraint : Constraint, IDisposable
 	/// <summary>
 	/// Current axis along which to apply torque to prevent the car from toppling over
 	/// </summary>
-	private Vec3 mPitchRollRotationAxis = new Vec3(0, 1, 0);
+	private Vec3 mPitchRollRotationAxis = new(0, 1, 0);
 
 	/// <summary>
 	/// Constraint part that prevents the car from toppling over

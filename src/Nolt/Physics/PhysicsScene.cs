@@ -111,7 +111,7 @@ public class PhysicsScene
 	{
 		BodyInterface bi = inSystem.GetBodyInterface();
 
-		BodyIDVector body_ids = new BodyIDVector();
+		BodyIDVector body_ids = new();
 		body_ids.EnsureCapacity(mBodies.Count + mSoftBodies.Count);
 
 		// Create bodies
@@ -133,7 +133,7 @@ public class PhysicsScene
 		}
 
 		// Batch add bodies
-		BodyIDVector temp_body_ids = new BodyIDVector(body_ids); // Body ID's get shuffled by AddBodiesPrepare
+		BodyIDVector temp_body_ids = new(body_ids); // Body ID's get shuffled by AddBodiesPrepare
 		object add_state = bi.AddBodiesPrepare(CollectionsMarshal.AsSpan(temp_body_ids));
 		bi.AddBodiesFinalize(CollectionsMarshal.AsSpan(temp_body_ids), add_state, EActivation.Activate);
 
@@ -188,10 +188,10 @@ public class PhysicsScene
 	/// </summary>
 	public void SaveBinaryState(StreamOut inStream, bool inSaveShapes, bool inSaveGroupFilter)
 	{
-		Dictionary<Shape, uint32> shape_to_id = new Dictionary<Shape, uint32>();
-		Dictionary<PhysicsMaterial, uint32> material_to_id = new Dictionary<PhysicsMaterial, uint32>();
-		Dictionary<GroupFilter, uint32> group_filter_to_id = new Dictionary<GroupFilter, uint32>();
-		Dictionary<SoftBodySharedSettings, uint32> settings_to_id = new Dictionary<SoftBodySharedSettings, uint32>();
+		Dictionary<Shape, uint32> shape_to_id = new();
+		Dictionary<PhysicsMaterial, uint32> material_to_id = new();
+		Dictionary<GroupFilter, uint32> group_filter_to_id = new();
+		Dictionary<SoftBodySharedSettings, uint32> settings_to_id = new();
 
 		// Save bodies
 		inStream.Write((uint32)mBodies.Count);
@@ -218,15 +218,15 @@ public class PhysicsScene
 	/// </summary>
 	public static Result<PhysicsScene> sRestoreFromBinaryState(StreamIn inStream)
 	{
-		Result<PhysicsScene> result = new Result<PhysicsScene>();
+		Result<PhysicsScene> result = new();
 
 		// Create scene
-		PhysicsScene scene = new PhysicsScene();
+		PhysicsScene scene = new();
 
-		List<Shape> id_to_shape = new List<Shape>();
-		List<PhysicsMaterial> id_to_material = new List<PhysicsMaterial>();
-		List<GroupFilter> id_to_group_filter = new List<GroupFilter>();
-		List<SoftBodySharedSettings> id_to_settings = new List<SoftBodySharedSettings>();
+		List<Shape> id_to_shape = new();
+		List<PhysicsMaterial> id_to_material = new();
+		List<GroupFilter> id_to_group_filter = new();
+		List<SoftBodySharedSettings> id_to_settings = new();
 
 		// Reserve some memory to avoid frequent reallocations
 		id_to_shape.EnsureCapacity(1024);
@@ -293,13 +293,13 @@ public class PhysicsScene
 	{
 		// This map will track where each body went in mBodies
 		// using BodyIDToIdxMap = UnorderedMap<BodyID, uint32>;
-		UnorderedMap<BodyID, uint32> body_id_to_idx = new UnorderedMap<BodyID, uint32>();
+		UnorderedMap<BodyID, uint32> body_id_to_idx = new();
 
 		// Map invalid ID
 		body_id_to_idx[new BodyID()] = cFixedToWorld;
 
 		// Get all bodies
-		BodyIDVector body_ids = new BodyIDVector();
+		BodyIDVector body_ids = new();
 		inSystem.GetBodies(ref body_ids);
 
 		// Loop over all bodies
@@ -345,15 +345,15 @@ public class PhysicsScene
 	/// The bodies that are part of this scene
 	/// </summary>
 	[SerializeInstance]
-	[Serialize(0)] private List<BodyCreationSettings> mBodies = new List<BodyCreationSettings>();
+	[Serialize(0)] private readonly List<BodyCreationSettings> mBodies = new();
 
 	/// <summary>
 	/// Constraints that are part of this scene
 	/// </summary>
-	[Serialize(1)] private List<ConnectedConstraint> mConstraints = new List<ConnectedConstraint>();
+	[Serialize(1)] private readonly List<ConnectedConstraint> mConstraints = new();
 
 	/// <summary>
 	/// Soft bodies that are part of this scene
 	/// </summary>
-	[Serialize(2)] private List<SoftBodyCreationSettings> mSoftBodies = new List<SoftBodyCreationSettings>();
+	[Serialize(2)] private readonly List<SoftBodyCreationSettings> mSoftBodies = new();
 }

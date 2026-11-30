@@ -43,7 +43,7 @@ public class VehicleTrackSettings
 	/// Indices of wheels that are inside this track, should include the driven wheel too
 	/// </summary>
 	[Serialize(1)]
-	public List<uint> mWheels = new List<uint>();
+	public List<uint> mWheels = new();
 
 	/// <summary>
 	/// Moment of inertia (kg m^2) of the track and its wheels as seen on the driven wheel

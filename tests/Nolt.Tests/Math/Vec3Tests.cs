@@ -13,7 +13,7 @@ public class Vec3Tests
 	[Fact]
 	public void TestVec3ConstructComponents()
 	{
-		Vec3 v = new Vec3(1, 2, 3);
+		Vec3 v = new(1, 2, 3);
 
 		// Test component access
 		CHECK(v.GetX() == 1);
@@ -54,7 +54,7 @@ public class Vec3Tests
 		CHECK(new Vec3(f3) == new Vec3(1, 2, 3));
 		CHECK(Vec3.sLoadFloat3Unsafe(f3) == new Vec3(1, 2, 3));
 
-		Float3 f3_out = new Float3();
+		Float3 f3_out = new();
 		new Vec3(1, 2, 3).StoreFloat3(out f3_out);
 		CHECK(f3 == f3_out);
 	}
@@ -62,7 +62,7 @@ public class Vec3Tests
 	[Fact]
 	public void TestVec3ConstructVec4()
 	{
-		Vec4 v4 = new Vec4(1, 2, 3, 4);
+		Vec4 v4 = new(1, 2, 3, 4);
 		CHECK(new Vec3(v4) == new Vec3(1, 2, 3));
 	}
 
@@ -103,9 +103,9 @@ public class Vec3Tests
 	[Fact]
 	public void TestVec3MinMax()
 	{
-		Vec3 v1 = new Vec3(1, 5, 3);
-		Vec3 v2 = new Vec3(4, 2, 6);
-		Vec3 v3 = new Vec3(6, 4, 2);
+		Vec3 v1 = new(1, 5, 3);
+		Vec3 v2 = new(4, 2, 6);
+		Vec3 v3 = new(6, 4, 2);
 
 		CHECK(Vec3.sMin(v1, v2) == new Vec3(1, 2, 3));
 		CHECK(Vec3.sMax(v1, v2) == new Vec3(4, 5, 6));
@@ -126,9 +126,9 @@ public class Vec3Tests
 	[Fact]
 	public void TestVec3Clamp()
 	{
-		Vec3 v1 = new Vec3(1, 2, 3);
-		Vec3 v2 = new Vec3(4, 5, 6);
-		Vec3 v = new Vec3(-1, 3, 7);
+		Vec3 v1 = new(1, 2, 3);
+		Vec3 v2 = new(4, 5, 6);
+		Vec3 v = new(-1, 3, 7);
 
 		CHECK(Vec3.sClamp(v, v1, v2) == new Vec3(1, 3, 6));
 	}
@@ -162,8 +162,8 @@ public class Vec3Tests
 	public void TestVec3BitOps()
 	{
 		// Test all bit permutations
-		Vec3 v1 = new Vec3(new UVec4(0b0011, 0b00110, 0b001100, 0).ReinterpretAsFloat());
-		Vec3 v2 = new Vec3(new UVec4(0b0101, 0b01010, 0b010100, 0).ReinterpretAsFloat());
+		Vec3 v1 = new(new UVec4(0b0011, 0b00110, 0b001100, 0).ReinterpretAsFloat());
+		Vec3 v2 = new(new UVec4(0b0101, 0b01010, 0b010100, 0).ReinterpretAsFloat());
 
 		CHECK(Vec3.sOr(v1, v2) == new Vec3(new UVec4(0b0111, 0b01110, 0b011100, 0).ReinterpretAsFloat()));
 		CHECK(Vec3.sXor(v1, v2) == new Vec3(new UVec4(0b0110, 0b01100, 0b011000, 0).ReinterpretAsFloat()));
@@ -209,7 +209,7 @@ public class Vec3Tests
 		CHECK(new Vec3(1, 2, 3) / 2 == new Vec3(0.5f, 1.0f, 1.5f));
 		CHECK(new Vec3(1, 2, 3) / new Vec3(2, 8, 24) == new Vec3(0.5f, 0.25f, 0.125f));
 
-		Vec3 v = new Vec3(1, 2, 3);
+		Vec3 v = new(1, 2, 3);
 		v *= new Vec3(4, 5, 6);
 		CHECK(v == new Vec3(4, 10, 18));
 		v *= 2;
@@ -227,7 +227,7 @@ public class Vec3Tests
 	[Fact]
 	public void TestVec3Swizzle()
 	{
-		Vec3 v = new Vec3(1, 2, 3);
+		Vec3 v = new(1, 2, 3);
 
 		CHECK(v.SplatX() == Vec4.sReplicate(1));
 		CHECK(v.SplatY() == Vec4.sReplicate(2));
@@ -401,7 +401,7 @@ public class Vec3Tests
 	[Fact]
 	public void TestVec3FlipSign()
 	{
-		Vec3 v = new Vec3(1, 2, 3);
+		Vec3 v = new(1, 2, 3);
 		CHECK(v.FlipSign(-1, 1, 1) == new Vec3(-1, 2, 3));
 		CHECK(v.FlipSign(1, -1, 1) == new Vec3(1, -2, 3));
 		CHECK(v.FlipSign(1, 1, -1) == new Vec3(1, 2, -3));
@@ -411,7 +411,7 @@ public class Vec3Tests
 	[Fact]
 	public void TestVec3ConvertToString()
 	{
-		Vec3 v = new Vec3(1, 2, 3);
+		Vec3 v = new(1, 2, 3);
 		CHECK(ConvertToString(v) == "1, 2, 3");
 	}
 
@@ -440,7 +440,7 @@ public class Vec3Tests
 	[Fact]
 	public void TestDifferenceOfProducts()
 	{
-		Vec3 a = new Vec3(33962.035f, 33962.0351f, 33962.0352f), b = new Vec3(-30438.8f, -30438.801f, -30438.802f), c = new Vec3(41563.4f, 41563.401f, 41563.402f), d = new Vec3(-24871.969f, -24871.970f, -24871.971f);
+		Vec3 a = new(33962.035f, 33962.0351f, 33962.0352f), b = new(-30438.8f, -30438.801f, -30438.802f), c = new(41563.4f, 41563.401f, 41563.402f), d = new(-24871.969f, -24871.970f, -24871.971f);
 		Vec3 result = Vec3.sDifferenceOfProducts(a, b, c, d);
 		DVec3 expected = new DVec3(a) * new DVec3(b) - new DVec3(c) * new DVec3(d);
 		CHECK(expected == new DVec3(-75.165603637695312, 103.16904449462891, 36.836944580078125));

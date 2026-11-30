@@ -80,7 +80,7 @@ public sealed class HingeConstraintSettings : TwoBodyConstraintSettings
 	/// When enabled, this makes the limits soft. When the constraint exceeds the limits, a spring force will pull it back.
 	/// </summary>
 	[Serialize(9)]
-	public SpringSettings mLimitsSpringSettings = new SpringSettings();
+	public SpringSettings mLimitsSpringSettings = new();
 
 	/// <summary>
 	/// Maximum amount of torque (N m) to apply as friction when the constraint is not powered by a motor
@@ -92,7 +92,7 @@ public sealed class HingeConstraintSettings : TwoBodyConstraintSettings
 	/// In case the constraint is powered, this determines the motor settings around the hinge axis
 	/// </summary>
 	[Serialize(11)]
-	public MotorSettings mMotorSettings = new MotorSettings();
+	public MotorSettings mMotorSettings = new();
 
 	// See: ConstraintSettings::RestoreBinaryState
 	protected override void RestoreBinaryState(StreamIn inStream)
@@ -353,7 +353,7 @@ public sealed class HingeConstraint : TwoBodyConstraint
 
 	public override ConstraintSettings GetConstraintSettings()
 	{
-		HingeConstraintSettings settings = new HingeConstraintSettings();
+		HingeConstraintSettings settings = new();
 		ToConstraintSettings(settings);
 		settings.mSpace = EConstraintSpace.LocalToBodyCOM;
 		settings.mPoint1 = (RVec3)mLocalSpacePosition1;
@@ -667,19 +667,19 @@ public sealed class HingeConstraint : TwoBodyConstraint
 	// CONFIGURATION PROPERTIES FOLLOW
 
 	// Local space constraint positions
-	private Vec3 mLocalSpacePosition1 = new Vec3();
-	private Vec3 mLocalSpacePosition2 = new Vec3();
+	private Vec3 mLocalSpacePosition1 = new();
+	private Vec3 mLocalSpacePosition2 = new();
 
 	// Local space hinge directions
-	private Vec3 mLocalSpaceHingeAxis1 = new Vec3();
-	private Vec3 mLocalSpaceHingeAxis2 = new Vec3();
+	private Vec3 mLocalSpaceHingeAxis1 = new();
+	private Vec3 mLocalSpaceHingeAxis2 = new();
 
 	// Local space normal direction (direction relative to which to draw constraint limits)
-	private Vec3 mLocalSpaceNormalAxis1 = new Vec3();
-	private Vec3 mLocalSpaceNormalAxis2 = new Vec3();
+	private Vec3 mLocalSpaceNormalAxis1 = new();
+	private Vec3 mLocalSpaceNormalAxis2 = new();
 
 	// Inverse of initial relative orientation between bodies (which defines hinge angle = 0)
-	private Quat mInvInitialOrientation = new Quat();
+	private Quat mInvInitialOrientation = new();
 
 	// Hinge limits
 	private bool mHasLimits;
@@ -687,13 +687,13 @@ public sealed class HingeConstraint : TwoBodyConstraint
 	private float mLimitsMax;
 
 	// Soft constraint limits
-	private SpringSettings mLimitsSpringSettings = new SpringSettings();
+	private SpringSettings mLimitsSpringSettings = new();
 
 	// Friction
 	private float mMaxFrictionTorque;
 
 	// Motor controls
-	private MotorSettings mMotorSettings = new MotorSettings();
+	private MotorSettings mMotorSettings = new();
 	private EMotorState mMotorState = EMotorState.Off;
 	private float mTargetAngularVelocity = 0.0f;
 	private float mTargetAngle = 0.0f;
@@ -704,11 +704,11 @@ public sealed class HingeConstraint : TwoBodyConstraint
 	private float mTheta = 0.0f;
 
 	// World space hinge axis for body 1
-	private Vec3 mA1 = new Vec3();
+	private Vec3 mA1 = new();
 
 	// The constraint parts
-	private PointConstraintPart mPointConstraintPart = new PointConstraintPart();
-	private HingeRotationConstraintPart mRotationConstraintPart = new HingeRotationConstraintPart();
-	private AngleConstraintPart mRotationLimitsConstraintPart = new AngleConstraintPart();
-	private AngleConstraintPart mMotorConstraintPart = new AngleConstraintPart();
+	private PointConstraintPart mPointConstraintPart = new();
+	private HingeRotationConstraintPart mRotationConstraintPart = new();
+	private AngleConstraintPart mRotationLimitsConstraintPart = new();
+	private AngleConstraintPart mMotorConstraintPart = new();
 }

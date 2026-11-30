@@ -89,7 +89,7 @@ namespace Nolt;
 // 	public readonly AABox mShapeWorldBounds;
 // }
 
-public struct ShapeCast
+public readonly struct ShapeCast
 {
 	// Members of ShapeCastT
 
@@ -116,7 +116,7 @@ public struct ShapeCast
 	/// <summary>
 	/// Cached shape's world bounds, calculated in constructor
 	/// </summary>
-	public readonly AABox mShapeWorldBounds = new AABox();
+	public readonly AABox mShapeWorldBounds = new();
 
 	/// <summary>
 	/// Constructor
@@ -188,7 +188,7 @@ public struct ShapeCast
 	// using ShapeCastT<Vec3, Mat44, ShapeCast>::ShapeCastT;
 }
 
-public struct RShapeCast
+public readonly struct RShapeCast
 {
 	// Members of ShapeCastT
 
@@ -215,7 +215,7 @@ public struct RShapeCast
 	/// <summary>
 	/// Cached shape's world bounds, calculated in constructor
 	/// </summary>
-	public readonly AABox mShapeWorldBounds = new AABox();
+	public readonly AABox mShapeWorldBounds = new();
 
 	/// <summary>
 	/// Constructor
@@ -435,7 +435,7 @@ public struct ShapeCastResult : ICollisionCollectorResult
 	/// <summary>
 	/// BodyID to which shape 2 belongs to
 	/// </summary>
-	public BodyID mBodyID2 = new BodyID();
+	public BodyID mBodyID2 = new();
 
 	/// <summary>
 	/// Colliding face on shape 1 (optional result, in world space or relative to base offset)
@@ -507,7 +507,7 @@ public struct ShapeCastResult : ICollisionCollectorResult
 		// Calculate by how much to shift the contact points
 		Vec3 delta = mFraction * inWorldSpaceCastDirection;
 
-		ShapeCastResult result = new ShapeCastResult();
+		ShapeCastResult result = new();
 		result.mContactPointOn2 = mContactPointOn1 - delta;
 		result.mContactPointOn1 = mContactPointOn2 - delta;
 		result.mPenetrationAxis = -mPenetrationAxis;

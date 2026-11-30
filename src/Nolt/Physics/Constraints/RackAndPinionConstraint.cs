@@ -201,7 +201,7 @@ public sealed class RackAndPinionConstraint : TwoBodyConstraint
 
 	public override ConstraintSettings GetConstraintSettings()
 	{
-		RackAndPinionConstraintSettings settings = new RackAndPinionConstraintSettings();
+		RackAndPinionConstraintSettings settings = new();
 		ToConstraintSettings(settings);
 		settings.mSpace = EConstraintSpace.LocalToBodyCOM;
 		settings.mHingeAxis = mLocalSpaceHingeAxis;
@@ -259,7 +259,7 @@ public sealed class RackAndPinionConstraint : TwoBodyConstraint
 	private Vec3 mLocalSpaceSliderAxis;
 
 	// Ratio between rack and pinion
-	private float mRatio;
+	private readonly float mRatio;
 
 	// The constraints that constrain the rack and pinion (a slider and a hinge), optional and used to calculate the position error and fix numerical drift.
 	private Constraint mPinionConstraint;

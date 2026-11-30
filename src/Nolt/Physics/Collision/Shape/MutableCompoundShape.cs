@@ -43,7 +43,7 @@ public sealed class MutableCompoundShape : CompoundShape
 		foreach (CompoundShapeSettings.SubShapeSettings shape in inSettings.mSubShapes)
 		{
 			// Start constructing the runtime sub shape
-			SubShape out_shape = new SubShape();
+			SubShape out_shape = new();
 			if (!out_shape.FromSettings(shape, out outResult))
 				return;
 
@@ -67,7 +67,7 @@ public sealed class MutableCompoundShape : CompoundShape
 	/// <summary>Clone this shape. Can be used to avoid race conditions. See the documentation of this class for more information.</summary>
 	public MutableCompoundShape Clone()
 	{
-		MutableCompoundShape clone = new MutableCompoundShape();
+		MutableCompoundShape clone = new();
 		clone.SetUserData(GetUserData());
 
 		clone.mCenterOfMass = mCenterOfMass;
@@ -133,7 +133,7 @@ public sealed class MutableCompoundShape : CompoundShape
 
 		public static implicit operator CompoundShape.CastRayVisitor(in CastRay_Visitor inValue)
 		{
-			CompoundShape.CastRayVisitor result = new CompoundShape.CastRayVisitor();
+			CompoundShape.CastRayVisitor result = new();
 			result.mInvDirection = inValue.mInvDirection;
 			result.mRay = inValue.mRay;
 			result.mHit = ref inValue.mHit;
@@ -208,7 +208,7 @@ public sealed class MutableCompoundShape : CompoundShape
 
 		/// <summary>Test the ray against a single subshape</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void VisitShape(in SubShape inSubShape, uint32 inSubShapeIndex)
+		public readonly void VisitShape(in SubShape inSubShape, uint32 inSubShapeIndex)
 		{
 			// Create ID for sub shape
 			SubShapeIDCreator shape2_sub_shape_id = mSubShapeIDCreator.PushID(inSubShapeIndex, mSubShapeBits);
@@ -259,7 +259,7 @@ public sealed class MutableCompoundShape : CompoundShape
 	/// <summary>Cast a ray against the shape and return the closest hit.</summary>
 	public override bool CastRay(in RayCast inRay, in SubShapeIDCreator inSubShapeIDCreator, ref RayCastResult ioHit)
 	{
-		CastRay_Visitor visitor = new CastRay_Visitor(inRay, this, inSubShapeIDCreator, ref ioHit);
+		CastRay_Visitor visitor = new(inRay, this, inSubShapeIDCreator, ref ioHit);
 		WalkSubShapes<CastRay_Visitor, Vec4>(ref visitor);
 		return visitor.mReturnValue;
 	}
@@ -273,7 +273,7 @@ public sealed class MutableCompoundShape : CompoundShape
 		if (!inShapeFilter.ShouldCollide(this, inSubShapeIDCreator.GetID()))
 			return;
 
-		CastRay_Visitor_2 visitor = new CastRay_Visitor_2(inRay, inRayCastSettings, this, inSubShapeIDCreator, ioCollector, inShapeFilter);
+		CastRay_Visitor_2 visitor = new(inRay, inRayCastSettings, this, inSubShapeIDCreator, ioCollector, inShapeFilter);
 		WalkSubShapes<CastRay_Visitor_2, Vec4>(ref visitor);
 	}
 
@@ -314,7 +314,7 @@ public sealed class MutableCompoundShape : CompoundShape
 
 		/// <summary>Test the point against a single subshape</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void VisitShape(in SubShape inSubShape, uint32 inSubShapeIndex)
+		public readonly void VisitShape(in SubShape inSubShape, uint32 inSubShapeIndex)
 		{
 			// Create ID for sub shape
 			SubShapeIDCreator shape2_sub_shape_id = mSubShapeIDCreator.PushID(inSubShapeIndex, mSubShapeBits);
@@ -367,7 +367,7 @@ public sealed class MutableCompoundShape : CompoundShape
 		if (!inShapeFilter.ShouldCollide(this, inSubShapeIDCreator.GetID()))
 			return;
 
-		CollidePoint_Visitor visitor = new CollidePoint_Visitor(inPoint, this, inSubShapeIDCreator, ioCollector, inShapeFilter);
+		CollidePoint_Visitor visitor = new(inPoint, this, inSubShapeIDCreator, ioCollector, inShapeFilter);
 		WalkSubShapes<CollidePoint_Visitor, UVec4>(ref visitor);
 	}
 
@@ -376,7 +376,7 @@ public sealed class MutableCompoundShape : CompoundShape
 	private struct CollectTransformedShapes_Visitor : IMutableCompoundVisitor<UVec4>
 	{
 		// Members of CollectTransformedShapesVisitor
-		public AABox mBox = new AABox();
+		public AABox mBox = new();
 		public OrientedBox mLocalBox;
 		public Vec3 mPositionCOM;
 		public Quat mRotation;
@@ -421,7 +421,7 @@ public sealed class MutableCompoundShape : CompoundShape
 
 		/// <summary>Collect the transformed sub shapes for a single subshape</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void VisitShape(in SubShape inSubShape, uint32 inSubShapeIndex)
+		public readonly void VisitShape(in SubShape inSubShape, uint32 inSubShapeIndex)
 		{
 			JPH.Assert(inSubShape.IsValidScale(mScale));
 
@@ -481,14 +481,14 @@ public sealed class MutableCompoundShape : CompoundShape
 		if (!inShapeFilter.ShouldCollide(this, inSubShapeIDCreator.GetID()))
 			return;
 
-		CollectTransformedShapes_Visitor visitor = new CollectTransformedShapes_Visitor(inBox, this, inPositionCOM, inRotation, inScale, inSubShapeIDCreator, ioCollector, inShapeFilter);
+		CollectTransformedShapes_Visitor visitor = new(inBox, this, inPositionCOM, inRotation, inScale, inSubShapeIDCreator, ioCollector, inShapeFilter);
 		WalkSubShapes<CollectTransformedShapes_Visitor, UVec4>(ref visitor);
 	}
 
 	/// <summary>Get the sub shape indices that intersect with an axis aligned box. The number of results is returned.</summary>
 	public override int GetIntersectingSubShapes(in AABox inBox, Span<uint> outSubShapeIndices)
 	{
-		GetIntersectingSubShapesVisitorMC<AABox> visitor = new GetIntersectingSubShapesVisitorMC<AABox>(inBox, outSubShapeIndices);
+		GetIntersectingSubShapesVisitorMC<AABox> visitor = new(inBox, outSubShapeIndices);
 		WalkSubShapes<GetIntersectingSubShapesVisitorMC<AABox>, UVec4>(ref visitor);
 		return visitor.GetNumResults();
 	}
@@ -496,7 +496,7 @@ public sealed class MutableCompoundShape : CompoundShape
 	/// <summary>Get the sub shape indices that intersect with an oriented box. The number of results is returned.</summary>
 	public override int GetIntersectingSubShapes(in OrientedBox inBox, Span<uint> outSubShapeIndices)
 	{
-		GetIntersectingSubShapesVisitorMC<OrientedBox> visitor = new GetIntersectingSubShapesVisitorMC<OrientedBox>(inBox, outSubShapeIndices);
+		GetIntersectingSubShapesVisitorMC<OrientedBox> visitor = new(inBox, outSubShapeIndices);
 		WalkSubShapes<GetIntersectingSubShapesVisitorMC<OrientedBox>, UVec4>(ref visitor);
 		return visitor.GetNumResults();
 	}
@@ -532,7 +532,7 @@ public sealed class MutableCompoundShape : CompoundShape
 	/// <returns>The index of the newly added shape</returns>
 	public uint AddShape(Vec3Arg inPosition, QuatArg inRotation, Shape inShape, uint32 inUserData = 0, uint inIndex = UINT_MAX)
 	{
-		SubShape sub_shape = new SubShape();
+		SubShape sub_shape = new();
 		sub_shape.mShape = inShape;
 		sub_shape.mUserData = inUserData;
 		sub_shape.SetTransform(inPosition, inRotation, mCenterOfMass);
@@ -725,9 +725,9 @@ public sealed class MutableCompoundShape : CompoundShape
 	private ref struct GetIntersectingSubShapesVisitorMC<BoxType> : IMutableCompoundVisitor<UVec4>
 	{
 		// Members of GetIntersectingSubShapesVisitor
-		private BoxType mBox;
+		private readonly BoxType mBox;
 		private Span<uint> mSubShapeIndices;
-		private int mMaxSubShapeIndices;
+		private readonly int mMaxSubShapeIndices;
 		private int mNumResults = 0;
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -821,10 +821,10 @@ public sealed class MutableCompoundShape : CompoundShape
 		// Loop over blocks of 4 sub shapes
 		for (uint sub_shape_idx_start = inStartIdx & ~(uint)3, sub_shape_idx_end = inStartIdx + inNumber; sub_shape_idx_start < sub_shape_idx_end; sub_shape_idx_start += 4)
 		{
-			Mat44 bounds_min = new Mat44();
-			Mat44 bounds_max = new Mat44();
+			Mat44 bounds_min = new();
+			Mat44 bounds_max = new();
 
-			AABox sub_shape_bounds = new AABox();
+			AABox sub_shape_bounds = new();
 			for (uint col = 0; col < 4; ++col)
 			{
 				uint sub_shape_idx = sub_shape_idx_start + col;
@@ -952,7 +952,7 @@ public sealed class MutableCompoundShape : CompoundShape
 		public Vec3 mScale2;
 		public Mat44 mTransform1;
 		public Mat44 mTransform2;
-		public AABox mBoundsOf2InSpaceOf1 = new AABox();
+		public AABox mBoundsOf2InSpaceOf1 = new();
 		public SubShapeIDCreator mSubShapeIDCreator1;
 		public SubShapeIDCreator mSubShapeIDCreator2;
 		public uint mSubShapeBits;
@@ -1002,7 +1002,7 @@ public sealed class MutableCompoundShape : CompoundShape
 
 		/// <summary>Test the shape against a single subshape</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void VisitShape(in SubShape inSubShape, uint32 inSubShapeIndex)
+		public readonly void VisitShape(in SubShape inSubShape, uint32 inSubShapeIndex)
 		{
 			// Get world transform of 1
 			Mat44 transform1 = mTransform1 * inSubShape.GetLocalTransformNoScale(mScale1);
@@ -1113,7 +1113,7 @@ public sealed class MutableCompoundShape : CompoundShape
 
 		/// <summary>Test the shape against a single subshape</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void VisitShape(in SubShape inSubShape, uint32 inSubShapeIndex)
+		public readonly void VisitShape(in SubShape inSubShape, uint32 inSubShapeIndex)
 		{
 			// Create ID for sub shape
 			SubShapeIDCreator shape2_sub_shape_id = mSubShapeIDCreator2.PushID(inSubShapeIndex, mSubShapeBits);
@@ -1225,7 +1225,7 @@ public sealed class MutableCompoundShape : CompoundShape
 
 		/// <summary>Test the cast shape against a single subshape</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void VisitShape(in SubShape inSubShape, uint32 inSubShapeIndex)
+		public readonly void VisitShape(in SubShape inSubShape, uint32 inSubShapeIndex)
 		{
 			JPH.Assert(inSubShape.IsValidScale(mScale));
 
@@ -1292,7 +1292,7 @@ public sealed class MutableCompoundShape : CompoundShape
 		JPH.Assert(inShape1.GetSubType() == EShapeSubType.MutableCompound);
 		MutableCompoundShape shape1 = JPH.sStaticCast<MutableCompoundShape>(inShape1);
 
-		sCollideCompoundVsShape_Visitor visitor = new sCollideCompoundVsShape_Visitor(shape1, inShape2, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1, inSubShapeIDCreator2, inCollideShapeSettings, ioCollector, inShapeFilter);
+		sCollideCompoundVsShape_Visitor visitor = new(shape1, inShape2, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1, inSubShapeIDCreator2, inCollideShapeSettings, ioCollector, inShapeFilter);
 		shape1.WalkSubShapes<sCollideCompoundVsShape_Visitor, UVec4>(ref visitor);
 	}
 
@@ -1317,7 +1317,7 @@ public sealed class MutableCompoundShape : CompoundShape
 		JPH.Assert(inShape.GetSubType() == EShapeSubType.MutableCompound);
 		MutableCompoundShape shape = JPH.sStaticCast<MutableCompoundShape>(inShape);
 
-		sCastShapeVsCompound_Visitor visitor = new sCastShapeVsCompound_Visitor(inShapeCast, inShapeCastSettings, shape, inScale, inShapeFilter, inCenterOfMassTransform2, inSubShapeIDCreator1, inSubShapeIDCreator2, ioCollector);
+		sCastShapeVsCompound_Visitor visitor = new(inShapeCast, inShapeCastSettings, shape, inScale, inShapeFilter, inCenterOfMassTransform2, inSubShapeIDCreator1, inSubShapeIDCreator2, ioCollector);
 		shape.WalkSubShapes<sCastShapeVsCompound_Visitor, Vec4>(ref visitor);
 	}
 

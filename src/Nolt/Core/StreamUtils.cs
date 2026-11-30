@@ -9,7 +9,7 @@ public static partial class StreamUtils
 	// Restore a single object by reading the hash of the type, constructing it and then calling the restore function
 	public static Result<Type> RestoreObject<Type>(StreamIn inStream, System.Action<Type, StreamIn> inRestoreBinaryStateFunction)
 	{
-		Result<Type> result = new Result<Type>();
+		Result<Type> result = new();
 
 		// Read the hash of the type
 		uint32 hash = default; // C#: zeroed for definite assignment, uninitialised in the source; Read now takes ref
@@ -76,7 +76,7 @@ public static partial class StreamUtils
 	/// </summary>
 	public static Result<Type> RestoreObjectReference<Type>(StreamIn inStream, ref List<Type> ioIDToObjectMap) where Type : class, IBinarySaveable<Type>
 	{
-		Result<Type> result = new Result<Type>();
+		Result<Type> result = new();
 
 		// Read id
 		uint32 id = ~(uint32)0;
@@ -120,7 +120,7 @@ public static partial class StreamUtils
 	// Restore an array of objects from a stream.
 	public static Result<List<ValueType>> RestoreObjectArray<ValueType>(StreamIn inStream, ref List<ValueType> ioIDToObjectMap) where ValueType : class, IBinarySaveable<ValueType>
 	{
-		Result<List<ValueType>> result = new Result<List<ValueType>>();
+		Result<List<ValueType>> result = new();
 
 		uint32 len = default; // C#: zeroed for definite assignment, uninitialised in the source; Read now takes ref
 		inStream.Read(ref len);
@@ -130,7 +130,7 @@ public static partial class StreamUtils
 			return result;
 		}
 
-		List<ValueType> values = new List<ValueType>();
+		List<ValueType> values = new();
 		values.EnsureCapacity((int)len);
 		for (size_t i = 0; i < len; ++i)
 		{

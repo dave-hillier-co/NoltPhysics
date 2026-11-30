@@ -33,7 +33,7 @@ public struct BodyPair : IEquatable<BodyPair>, IHashable
 	}
 
 	// Required by C#: not in the source
-	public override bool Equals(object? obj)
+	public override readonly bool Equals(object? obj)
 	{
 		return obj is BodyPair other && this == other;
 	}
@@ -45,7 +45,7 @@ public struct BodyPair : IEquatable<BodyPair>, IHashable
 	}
 
 	// Required by C#: not in the source
-	public override int GetHashCode()
+	public override readonly int GetHashCode()
 	{
 		return (int)GetHash();
 	}
@@ -73,8 +73,8 @@ public struct BodyPair : IEquatable<BodyPair>, IHashable
 		return Hash64(Unsafe.As<BodyPair, uint64>(ref Unsafe.AsRef(in this)));
 	}
 
-	public BodyID mBodyA = new BodyID();
-	public BodyID mBodyB = new BodyID();
+	public BodyID mBodyA = new();
+	public BodyID mBodyB = new();
 }
 
 // static_assert(sizeof(BodyPair) == sizeof(uint64), "Mismatch in class size");

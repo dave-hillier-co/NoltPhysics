@@ -41,7 +41,7 @@ public sealed class ScaledShapeSettings : DecoratedShapeSettings
 	}
 
 	[Serialize(0)]
-	public Vec3 mScale = new Vec3(1, 1, 1);
+	public Vec3 mScale = new(1, 1, 1);
 }
 
 /// <summary>
@@ -117,7 +117,7 @@ public sealed class ScaledShape : DecoratedShape
 		// We don't use any bits in the sub shape ID
 		outRemainder = inSubShapeID;
 
-		TransformedShape ts = new TransformedShape((RVec3)inPositionCOM, inRotation, mInnerShape, new BodyID());
+		TransformedShape ts = new((RVec3)inPositionCOM, inRotation, mInnerShape, new BodyID());
 		ts.SetShapeScale(inScale * mScale);
 		return ts;
 	}
@@ -178,7 +178,7 @@ public sealed class ScaledShape : DecoratedShape
 	public override bool CastRay(in RayCast inRay, in SubShapeIDCreator inSubShapeIDCreator, ref RayCastResult ioHit)
 	{
 		Vec3 inv_scale = mScale.Reciprocal();
-		RayCast scaled_ray = new RayCast(inv_scale * inRay.mOrigin, inv_scale * inRay.mDirection);
+		RayCast scaled_ray = new(inv_scale * inRay.mOrigin, inv_scale * inRay.mDirection);
 		return mInnerShape.CastRay(scaled_ray, inSubShapeIDCreator, ref ioHit);
 	}
 
@@ -191,7 +191,7 @@ public sealed class ScaledShape : DecoratedShape
 			return;
 
 		Vec3 inv_scale = mScale.Reciprocal();
-		RayCast scaled_ray = new RayCast(inv_scale * inRay.mOrigin, inv_scale * inRay.mDirection);
+		RayCast scaled_ray = new(inv_scale * inRay.mOrigin, inv_scale * inRay.mDirection);
 		mInnerShape.CastRay(scaled_ray, inRayCastSettings, inSubShapeIDCreator, ioCollector, inShapeFilter);
 		return;
 	}
@@ -319,7 +319,7 @@ public sealed class ScaledShape : DecoratedShape
 		JPH.Assert(inShapeCast.mShape.GetSubType() == EShapeSubType.Scaled);
 		ScaledShape shape = JPH.sStaticCast<ScaledShape>(inShapeCast.mShape);
 
-		ShapeCast scaled_cast = new ShapeCast(shape.GetInnerShape(), inShapeCast.mScale * shape.GetScale(), inShapeCast.mCenterOfMassStart, inShapeCast.mDirection);
+		ShapeCast scaled_cast = new(shape.GetInnerShape(), inShapeCast.mScale * shape.GetScale(), inShapeCast.mCenterOfMassStart, inShapeCast.mDirection);
 		CollisionDispatch.sCastShapeVsShapeLocalSpace(scaled_cast, inShapeCastSettings, inShape, inScale, inShapeFilter, inCenterOfMassTransform2, inSubShapeIDCreator1, inSubShapeIDCreator2, ioCollector);
 	}
 
@@ -331,5 +331,5 @@ public sealed class ScaledShape : DecoratedShape
 		CollisionDispatch.sCastShapeVsShapeLocalSpace(inShapeCast, inShapeCastSettings, shape.mInnerShape, inScale * shape.mScale, inShapeFilter, inCenterOfMassTransform2, inSubShapeIDCreator1, inSubShapeIDCreator2, ioCollector);
 	}
 
-	private Vec3 mScale = new Vec3(1, 1, 1);
+	private Vec3 mScale = new(1, 1, 1);
 }

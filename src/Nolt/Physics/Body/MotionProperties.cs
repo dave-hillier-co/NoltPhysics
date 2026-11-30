@@ -332,7 +332,7 @@ public class MotionProperties
 		{
 			// Set inverse inertia
 			Mat44 rotation;
-			Vec3 diagonal = new Vec3();
+			Vec3 diagonal = new();
 			if (inMassProperties.DecomposePrincipalMomentsOfInertia(out rotation, ref diagonal)
 				&& !(diagonal / (inMassProperties.mMass < 1.0e-12f ? 1.0e-12f : inMassProperties.mMass)).IsNearZero()) // Inertia scales linearly with mass, so make the check relative to the mass (diagonal / mass has unit m^2)
 			{
@@ -441,7 +441,7 @@ public class MotionProperties
 		Mat44 rotation = Mat44.sRotation(mInertiaRotation);
 #if JPH_USE_NEON
 		// Port: multiply by lane instead of splat then multiply, as clang does.
-		Mat44 rotation_mul_scale_transposed = new Mat44(AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(0).mValue, mInvInertiaDiagonal.mValue, 0), AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(1).mValue, mInvInertiaDiagonal.mValue, 1), AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(2).mValue, mInvInertiaDiagonal.mValue, 2), new Vec4(0, 0, 0, 1));
+		Mat44 rotation_mul_scale_transposed = new(AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(0).mValue, mInvInertiaDiagonal.mValue, 0), AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(1).mValue, mInvInertiaDiagonal.mValue, 1), AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(2).mValue, mInvInertiaDiagonal.mValue, 2), new Vec4(0, 0, 0, 1));
 #else
 		Mat44 rotation_mul_scale_transposed = new Mat44(mInvInertiaDiagonal.SplatX() * rotation.GetColumn4(0), mInvInertiaDiagonal.SplatY() * rotation.GetColumn4(1), mInvInertiaDiagonal.SplatZ() * rotation.GetColumn4(2), new Vec4(0, 0, 0, 1));
 #endif
@@ -490,7 +490,7 @@ public class MotionProperties
 		Mat44 rotation = inRotation.Multiply3x3(Mat44.sRotation(mInertiaRotation));
 #if JPH_USE_NEON
 		// Port: multiply by lane instead of splat then multiply, as clang does.
-		Mat44 rotation_mul_scale_transposed = new Mat44(AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(0).mValue, mInvInertiaDiagonal.mValue, 0), AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(1).mValue, mInvInertiaDiagonal.mValue, 1), AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(2).mValue, mInvInertiaDiagonal.mValue, 2), new Vec4(0, 0, 0, 1));
+		Mat44 rotation_mul_scale_transposed = new(AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(0).mValue, mInvInertiaDiagonal.mValue, 0), AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(1).mValue, mInvInertiaDiagonal.mValue, 1), AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(2).mValue, mInvInertiaDiagonal.mValue, 2), new Vec4(0, 0, 0, 1));
 #else
 		Mat44 rotation_mul_scale_transposed = new Mat44(mInvInertiaDiagonal.SplatX() * rotation.GetColumn4(0), mInvInertiaDiagonal.SplatY() * rotation.GetColumn4(1), mInvInertiaDiagonal.SplatZ() * rotation.GetColumn4(2), new Vec4(0, 0, 0, 1));
 #endif
@@ -516,7 +516,7 @@ public class MotionProperties
 #endif
 
 		// Mask out columns of DOFs that are not allowed
-		Vec3 angular_dofs_mask = new Vec3(GetAngularDOFsMask().ReinterpretAsFloat());
+		Vec3 angular_dofs_mask = new(GetAngularDOFsMask().ReinterpretAsFloat());
 		Vec3 v = Vec3.sAnd(inV, angular_dofs_mask);
 
 		// Multiply vector by inverse inertia
@@ -581,7 +581,7 @@ public class MotionProperties
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public UVec4 GetLinearDOFsMask()
 	{
-		UVec4 mask = new UVec4((uint32)EAllowedDOFs.TranslationX, (uint32)EAllowedDOFs.TranslationY, (uint32)EAllowedDOFs.TranslationZ, 0);
+		UVec4 mask = new((uint32)EAllowedDOFs.TranslationX, (uint32)EAllowedDOFs.TranslationY, (uint32)EAllowedDOFs.TranslationZ, 0);
 		return UVec4.sEquals(UVec4.sAnd(UVec4.sReplicate((uint32)mAllowedDOFs), mask), mask);
 	}
 
@@ -600,7 +600,7 @@ public class MotionProperties
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public UVec4 GetAngularDOFsMask()
 	{
-		UVec4 mask = new UVec4((uint32)EAllowedDOFs.RotationX, (uint32)EAllowedDOFs.RotationY, (uint32)EAllowedDOFs.RotationZ, 0);
+		UVec4 mask = new((uint32)EAllowedDOFs.RotationX, (uint32)EAllowedDOFs.RotationY, (uint32)EAllowedDOFs.RotationZ, 0);
 		return UVec4.sEquals(UVec4.sAnd(UVec4.sReplicate((uint32)mAllowedDOFs), mask), mask);
 	}
 
@@ -901,12 +901,12 @@ public class MotionProperties
 	/// Accumulated world space force (N). Note loaded through intrinsics so ensure that the 4 bytes after this are readable!
 	/// </summary>
 	[FieldOffset(72)]
-	internal Float3 mForce = new Float3(0, 0, 0);
+	internal Float3 mForce = new(0, 0, 0);
 	/// <summary>
 	/// Accumulated world space torque (N m). Note loaded through intrinsics so ensure that the 4 bytes after this are readable!
 	/// </summary>
 	[FieldOffset(84)]
-	internal Float3 mTorque = new Float3(0, 0, 0);
+	internal Float3 mTorque = new(0, 0, 0);
 	/// <summary>
 	/// Inverse mass of the object (1/kg)
 	/// </summary>

@@ -219,7 +219,7 @@ public class MotorcycleController : WheeledVehicleController
 	// See: VehicleController
 	public override VehicleControllerSettings GetSettings()
 	{
-		MotorcycleControllerSettings settings = new MotorcycleControllerSettings();
+		MotorcycleControllerSettings settings = new();
 		ToSettings(settings);
 		settings.mMaxLeanAngle = mMaxLeanAngle;
 		settings.mLeanSpringConstant = mLeanSpringConstant;

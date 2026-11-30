@@ -16,7 +16,7 @@ public struct FPFlushDenormals : IDisposable
 	{
 	}
 
-	public void Dispose()
+	public readonly void Dispose()
 	{
 	}
 }

@@ -45,25 +45,25 @@ public struct SkeletonPose
 	public readonly uint GetJointCount() { return (uint)mJoints.Count; }
 
 	// public readonly List<JointState> GetJoints() { return mJoints; }
-	public List<SkeletalAnimation.JointState> GetJoints() { return mJoints; }
+	public readonly List<SkeletalAnimation.JointState> GetJoints() { return mJoints; }
 
 	// public readonly JointState GetJoint(int inJoint) { return mJoints[inJoint]; }
 	[UnscopedRef]
-	public ref SkeletalAnimation.JointState GetJoint(int inJoint) { return ref CollectionsMarshal.AsSpan(mJoints)[inJoint]; }
+	public readonly ref SkeletalAnimation.JointState GetJoint(int inJoint) { return ref CollectionsMarshal.AsSpan(mJoints)[inJoint]; }
 	// @}
 
 	// @name Joint matrices
 	// @{
 	// public readonly List<Mat44> GetJointMatrices() { return mJointMatrices; }
-	public List<Mat44> GetJointMatrices() { return mJointMatrices; }
+	public readonly List<Mat44> GetJointMatrices() { return mJointMatrices; }
 
 	// public readonly Mat44 GetJointMatrix(int inJoint) { return mJointMatrices[inJoint]; }
 	[UnscopedRef]
-	public ref Mat44 GetJointMatrix(int inJoint) { return ref CollectionsMarshal.AsSpan(mJointMatrices)[inJoint]; }
+	public readonly ref Mat44 GetJointMatrix(int inJoint) { return ref CollectionsMarshal.AsSpan(mJointMatrices)[inJoint]; }
 	// @}
 
 	/// <summary>Convert the joint states to joint matrices</summary>
-	public void CalculateJointMatrices()
+	public readonly void CalculateJointMatrices()
 	{
 		for (int i = 0; i < (int)mJoints.Count; ++i)
 		{
@@ -79,7 +79,7 @@ public struct SkeletonPose
 	}
 
 	/// <summary>Convert joint matrices to joint states</summary>
-	public void CalculateJointStates()
+	public readonly void CalculateJointStates()
 	{
 		for (int i = 0; i < (int)mJoints.Count; ++i)
 		{
@@ -154,8 +154,8 @@ public struct SkeletonPose
 	private RVec3 mRootOffset = RVec3.sZero();
 
 	/// <summary>Local joint orientations (local to parent Joint)</summary>
-	private List<SkeletalAnimation.JointState> mJoints = new List<SkeletalAnimation.JointState>();
+	private readonly List<SkeletalAnimation.JointState> mJoints = new();
 
 	/// <summary>Local joint matrices (local to world matrix)</summary>
-	private List<Mat44> mJointMatrices = new List<Mat44>();
+	private readonly List<Mat44> mJointMatrices = new();
 }

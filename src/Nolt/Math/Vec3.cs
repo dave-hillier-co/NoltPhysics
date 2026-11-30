@@ -47,7 +47,7 @@ public struct Vec3 : IHashable
 		CheckW();
 	}
 
-	public static implicit operator Vec3(Vector128<float> v) => new Vec3(v);
+	public static implicit operator Vec3(Vector128<float> v) => new(v);
 
 	/// <summary>
 	/// Load 3 floats from memory
@@ -510,7 +510,7 @@ public struct Vec3 : IHashable
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec3 sUnitSpherical(float inTheta, float inPhi)
 	{
-		Vec4 s = new Vec4(), c = new Vec4();
+		Vec4 s = new(), c = new();
 		new Vec4(inTheta, inPhi, 0, 0).SinCos(out s, out c);
 		return new Vec3(s.GetX() * c.GetY(), s.GetX() * s.GetY(), c.GetX());
 	}
@@ -556,7 +556,7 @@ public struct Vec3 : IHashable
 
 		const int level = 3;
 
-		StaticArray<Vec3, Storage_1026<Vec3>> verts = new StaticArray<Vec3, Storage_1026<Vec3>>();
+		StaticArray<Vec3, Storage_1026<Vec3>> verts = new();
 
 		// Add unit axis
 		verts.push_back(Vec3.sAxisX());
@@ -589,7 +589,7 @@ public struct Vec3 : IHashable
 		float z = -1.0f + 2.0f * (float)(inRandom.Invoke() - inRandom.min()) / (float)(inRandom.max() - inRandom.min());
 		float r = JPH.Sqrt(1.0f - Square(z));
 		float theta = 2.0f * JPH_PI * (float)(inRandom.Invoke() - inRandom.min()) / (float)(inRandom.max() - inRandom.min());
-		Vec4 s = new Vec4(), c = new Vec4();
+		Vec4 s = new(), c = new();
 		Vec4.sReplicate(theta).SinCos(out s, out c);
 		return new Vec3(r * s.GetX(), r * c.GetX(), z);
 	}
@@ -1622,7 +1622,7 @@ public struct Vec3 : IHashable
 
 	public override readonly string ToString()
 	{
-		StringWriter writer = new StringWriter(CultureInfo.InvariantCulture);
+		StringWriter writer = new(CultureInfo.InvariantCulture);
 		WriteToStream(writer, this);
 		return writer.ToString();
 	}

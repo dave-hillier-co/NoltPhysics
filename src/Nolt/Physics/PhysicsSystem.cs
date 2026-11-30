@@ -200,7 +200,7 @@ public class PhysicsSystem : IDisposable
 	/// </summary>
 	public static void sDefaultSimCollideBodyVsBody(Body inBody1, Body inBody2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, ref CollideShapeSettings ioCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
 	{
-		SubShapeIDCreator part1 = new SubShapeIDCreator(), part2 = new SubShapeIDCreator();
+		SubShapeIDCreator part1 = new(), part2 = new();
 
 		if (inBody1.GetEnhancedInternalEdgeRemovalWithBody(inBody2))
 		{
@@ -363,7 +363,7 @@ public class PhysicsSystem : IDisposable
 		mPreviousStepDeltaTime = step_delta_time;
 
 		// Create the context used for passing information between jobs
-		PhysicsUpdateContext context = new PhysicsUpdateContext(inTempAllocator, mUpdateSteps);
+		PhysicsUpdateContext context = new(inTempAllocator, mUpdateSteps);
 		context.mPhysicsSystem = this;
 		context.mJobSystem = inJobSystem;
 		context.mBarrier = inJobSystem.CreateBarrier();
@@ -893,7 +893,7 @@ public class PhysicsSystem : IDisposable
 			// Update bounding boxes for all bodies in the broadphase
 			if (inStream.IsLastPart())
 			{
-				List<BodyID> bodies = new List<BodyID>();
+				List<BodyID> bodies = new();
 				foreach (Body? b in mBodyManager.GetBodies())
 					if (BodyManager.sIsValidBodyPointer(b) && b.IsInBroadPhase())
 						bodies.Add(b.GetID());
@@ -1087,7 +1087,7 @@ public class PhysicsSystem : IDisposable
 		using var grant_active = new BodyManager.GrantActiveBodiesAccess(true, false);
 #endif
 
-		PhysicsStepListenerContext context = new PhysicsStepListenerContext();
+		PhysicsStepListenerContext context = new();
 		context.mDeltaTime = ioStep.mContext.mStepDeltaTime;
 		context.mIsFirstStep = ioStep.mIsFirst;
 		context.mIsLastStep = ioStep.mIsLast;
@@ -1282,16 +1282,16 @@ public class PhysicsSystem : IDisposable
 			}
 		}
 
-		private PhysicsUpdateContext mContext;
-		private List<PhysicsUpdateContext.Step> mSteps;
-		private PhysicsSystem mPhysicsSystem;
-		private BodyPair[] mBodyPairs;
-		private uint32 mMaxBodyPairsPerQueue;
-		private int mStepIndex;
-		private ContactConstraintManager.ContactAllocator mContactAllocator;
-		private int mJobIndex;
+		private readonly PhysicsUpdateContext mContext;
+		private readonly List<PhysicsUpdateContext.Step> mSteps;
+		private readonly PhysicsSystem mPhysicsSystem;
+		private readonly BodyPair[] mBodyPairs;
+		private readonly uint32 mMaxBodyPairsPerQueue;
+		private readonly int mStepIndex;
+		private readonly ContactConstraintManager.ContactAllocator mContactAllocator;
+		private readonly int mJobIndex;
 		// Perf: reusable per body pair objects of this job, see ProcessBodyPair_State
-		private readonly ProcessBodyPair_State mPairState = new ProcessBodyPair_State();
+		private readonly ProcessBodyPair_State mPairState = new();
 	}
 
 	// Disable TSAN for this function. It detects a benign race condition on mBodyPairs.
@@ -1313,7 +1313,7 @@ public class PhysicsSystem : IDisposable
 		ContactConstraintManager.ContactAllocator contact_allocator = mContactManager.GetContactAllocator();
 		BodyPairCollector? add_pair = null;
 		// Perf: reusable per body pair objects of this job, see ProcessBodyPair_State
-		ProcessBodyPair_State pair_state = new ProcessBodyPair_State();
+		ProcessBodyPair_State pair_state = new();
 
 		// Determine initial queue to read pairs from if no broadphase work can be done
 		// (always start looking at results from the next job)
@@ -1463,13 +1463,13 @@ public class PhysicsSystem : IDisposable
 				case LargeIslandSplitter.EStatus.BatchRetrieved:
 					{
 						// The callees of the island builder and the contact manager take the begin/end pair as a span
-						Span<uint32> constraints = new Span<uint32>(constraints_begin, (int)(constraints_end - constraints_begin));
-						Span<uint32> contacts = new Span<uint32>(contacts_begin, (int)(contacts_end - contacts_begin));
+						Span<uint32> constraints = new(constraints_begin, (int)(constraints_end - constraints_begin));
+						Span<uint32> contacts = new(contacts_begin, (int)(contacts_end - contacts_begin));
 
 						if (first_iteration)
 						{
 							// Iteration 0 is used to warm start the batch (we added 1 to the number of iterations in LargeIslandSplitter::SplitIsland)
-							DummyCalculateSolverSteps dummy = new DummyCalculateSolverSteps();
+							DummyCalculateSolverSteps dummy = new();
 							ConstraintManager.sWarmStartVelocityConstraints(active_constraints, constraints, warm_start_impulse_ratio, ref dummy);
 							mContactManager.WarmStartVelocityConstraints(contacts, warm_start_impulse_ratio, ref dummy);
 						}
@@ -1538,8 +1538,8 @@ public class PhysicsSystem : IDisposable
 
 
 				// The callees of the island builder and the contact manager take the begin/end pair as a span
-				Span<uint32> constraints = new Span<uint32>(constraints_begin, (int)(constraints_end - constraints_begin));
-				Span<uint32> contacts = new Span<uint32>(contacts_begin, (int)(contacts_end - contacts_begin));
+				Span<uint32> constraints = new(constraints_begin, (int)(constraints_end - constraints_begin));
+				Span<uint32> contacts = new(contacts_begin, (int)(contacts_end - contacts_begin));
 
 				// Convert indices to offsets so that we lose one indirection in the solver. We couldn't do this earlier as we need constraint indices to build islands.
 				mContactManager.ConstraintIdxToConstraintOffset(contacts);
@@ -1551,7 +1551,7 @@ public class PhysicsSystem : IDisposable
 				mContactManager.SortContacts(contacts);
 
 				// Split up large islands
-				CalculateSolverSteps steps_calculator = new CalculateSolverSteps(mPhysicsSettings);
+				CalculateSolverSteps steps_calculator = new(mPhysicsSettings);
 				if (!mPhysicsSettings.mUseLargeIslandSplitter
 					|| !mLargeIslandSplitter.SplitIsland(island_idx, mIslandBuilder, mBodyManager, mContactManager, active_constraints, ref steps_calculator))
 				{
@@ -1870,7 +1870,7 @@ public class PhysicsSystem : IDisposable
 							}
 							else
 							{
-								SoftBodyContactSettings sb_settings = new SoftBodyContactSettings();
+								SoftBodyContactSettings sb_settings = new();
 								sb_settings.mIsSensor = false;
 								if ((mSoftBodyContactListener == null
 									|| mSoftBodyContactListener.OnSoftBodyContactValidate(body2, body1, ref sb_settings) == SoftBodyValidateResult.AcceptContact) // Note reversal, soft body needs to be first parameter
@@ -1931,12 +1931,12 @@ public class PhysicsSystem : IDisposable
 		/// </summary>
 		public bool mRejectAll = false;
 
-		private BodyManager mBodyManager;
-		private ContactConstraintManager mContactConstraintManager;
-		private SoftBodyContactListener? mSoftBodyContactListener;
+		private readonly BodyManager mBodyManager;
+		private readonly ContactConstraintManager mContactConstraintManager;
+		private readonly SoftBodyContactListener? mSoftBodyContactListener;
 		private PhysicsUpdateContext.Step.CCDBody* mCCDBody;
-		private ShapeCastResult* mResult;
-		private float mDeltaTime;
+		private readonly ShapeCastResult* mResult;
+		private readonly float mDeltaTime;
 	}
 
 	// This collector wraps the narrowphase collector and collects the closest hit
@@ -2018,7 +2018,7 @@ public class PhysicsSystem : IDisposable
 			mShapeCastSettings->mActiveEdgeMovementDirection = direction;
 
 			// Do narrow phase collision check
-			RShapeCast relative_cast = new RShapeCast(mShapeCast.mShape, mShapeCast.mScale, mShapeCast.mCenterOfMassStart, direction, mShapeCast.mShapeWorldBounds);
+			RShapeCast relative_cast = new(mShapeCast.mShape, mShapeCast.mScale, mShapeCast.mCenterOfMassStart, direction, mShapeCast.mShapeWorldBounds);
 			body2.GetTransformedShape().CastShape(relative_cast, *mShapeCastSettings, mShapeCast.mCenterOfMassStart.GetTranslation(), mCollector, mShapeFilter.GetFilter());
 
 			// Update early out fraction based on narrow phase collector
@@ -2050,7 +2050,7 @@ public class PhysicsSystem : IDisposable
 		ContactConstraintManager.ContactAllocator contact_allocator = mContactManager.GetContactAllocator();
 
 		// Settings
-		ShapeCastSettings settings = new ShapeCastSettings();
+		ShapeCastSettings settings = new();
 		settings.mUseShrunkenShapeAndConvexRadius = true;
 		settings.mBackFaceModeTriangles = EBackFaceMode.IgnoreBackFaces;
 		settings.mBackFaceModeConvex = EBackFaceMode.IgnoreBackFaces;
@@ -2059,7 +2059,7 @@ public class PhysicsSystem : IDisposable
 		settings.mActiveEdgeMode = mPhysicsSettings.mCheckActiveEdges ? EActiveEdgeMode.CollideOnlyWithActive : EActiveEdgeMode.CollideWithAll;
 
 		// Perf: the collectors, the shape filter and the cast result are objects of the job, reused for every body (the source has them on the stack of the loop body)
-		ShapeCastResult cast_shape_result = new ShapeCastResult();
+		ShapeCastResult cast_shape_result = new();
 		JobFindCCDContacts_CCDNarrowPhaseCollector? np_collector = null;
 		SimShapeFilterWrapper? shape_filter = null;
 		JobFindCCDContacts_CCDBroadPhaseCollector? bp_collector = null;
@@ -2103,7 +2103,7 @@ public class PhysicsSystem : IDisposable
 
 
 			// Check if we collide with any other body. Note that we use the non-locking interface as we know the broadphase cannot be modified at this point.
-			RShapeCast shape_cast = new RShapeCast(body.GetShape(), Vec3.sOne(), body.GetCenterOfMassTransform(), ccd_body->mDeltaPosition);
+			RShapeCast shape_cast = new(body.GetShape(), Vec3.sOne(), body.GetCenterOfMassTransform(), ccd_body->mDeltaPosition);
 			if (bp_collector == null)
 				bp_collector = new JobFindCCDContacts_CCDBroadPhaseCollector(ccd_body, body, shape_cast, &settings, shape_filter, np_collector, mBodyManager, ioContext, step_index, ioContext.mStepDeltaTime);
 			else
@@ -2117,7 +2117,7 @@ public class PhysicsSystem : IDisposable
 				Body body2 = mBodyManager.GetBody(ccd_body->mBodyID2);
 
 				// Determine contact manifold
-				ContactManifold manifold = new ContactManifold();
+				ContactManifold manifold = new();
 				manifold.mBaseOffset = shape_cast.mCenterOfMassStart.GetTranslation();
 				ManifoldBetweenTwoFaces(cast_shape_result.mContactPointOn1, cast_shape_result.mContactPointOn2, cast_shape_result.mPenetrationAxis, mPhysicsSettings.mManifoldTolerance, cast_shape_result.mShape1Face, cast_shape_result.mShape2Face, ref manifold.mRelativeContactPointsOn1, ref manifold.mRelativeContactPointsOn2
 #if JPH_DEBUG_RENDERER
@@ -2440,7 +2440,7 @@ public class PhysicsSystem : IDisposable
 
 		// Keep a buffer of bodies that need to go to sleep in order to not constantly lock the active bodies mutex and create contention between all solving threads
 		BodyID* bodies_to_sleep_buffer = stackalloc BodyID[BodiesToSleep.cBodiesToSleepSize];
-		BodiesToSleep bodies_to_sleep = new BodiesToSleep(mBodyManager, bodies_to_sleep_buffer);
+		BodiesToSleep bodies_to_sleep = new(mBodyManager, bodies_to_sleep_buffer);
 
 		try
 		{
@@ -2458,8 +2458,8 @@ public class PhysicsSystem : IDisposable
 					case LargeIslandSplitter.EStatus.BatchRetrieved:
 						{
 							// The callees of the island builder and the contact manager take the begin/end pair as a span
-							Span<uint32> constraints = new Span<uint32>(constraints_begin, (int)(constraints_end - constraints_begin));
-							Span<uint32> contacts = new Span<uint32>(contacts_begin, (int)(contacts_end - contacts_begin));
+							Span<uint32> constraints = new(constraints_begin, (int)(constraints_end - constraints_begin));
+							Span<uint32> contacts = new(contacts_begin, (int)(contacts_end - contacts_begin));
 
 							// Solve the batch
 							ConstraintManager.sSolvePositionConstraints(active_constraints, constraints, delta_time, baumgarte);
@@ -2516,8 +2516,8 @@ public class PhysicsSystem : IDisposable
 					{
 						// Iterate
 						// The callees of the island builder and the contact manager take the begin/end pair as a span
-						Span<uint32> constraints = new Span<uint32>(constraints_begin, (int)(constraints_end - constraints_begin));
-						Span<uint32> contacts = new Span<uint32>(contacts_begin, (int)(contacts_end - contacts_begin));
+						Span<uint32> constraints = new(constraints_begin, (int)(constraints_end - constraints_begin));
+						Span<uint32> contacts = new(contacts_begin, (int)(contacts_end - contacts_begin));
 
 						uint num_position_steps = mIslandBuilder.GetNumPositionSteps(island_idx);
 						for (uint position_step = 0; position_step < num_position_steps; ++position_step)
@@ -2562,7 +2562,7 @@ public class PhysicsSystem : IDisposable
 		#endif
 
 			// Get the active soft bodies
-			BodyIDVector active_bodies = new BodyIDVector();
+			BodyIDVector active_bodies = new();
 			mBodyManager.GetActiveBodies(EBodyType.SoftBody, ref active_bodies);
 
 			// Quit if there are no active soft bodies
@@ -3249,7 +3249,7 @@ public class PhysicsSystem : IDisposable
 				return; // Out of cache space
 
 			// Create the query settings
-			CollideShapeSettings settings = new CollideShapeSettings();
+			CollideShapeSettings settings = new();
 			settings.mCollectFacesMode = ECollectFacesMode.CollectFaces;
 			settings.mActiveEdgeMode = mPhysicsSettings.mCheckActiveEdges ? EActiveEdgeMode.CollideOnlyWithActive : EActiveEdgeMode.CollideWithAll;
 			settings.mMaxSeparationDistance = body1.IsSensor() || body2.IsSensor() ? 0.0f : mPhysicsSettings.mSpeculativeContactDistance;
@@ -3313,7 +3313,7 @@ public class PhysicsSystem : IDisposable
 			{
 				// Version WITHOUT contact manifold reduction
 
-				ProcessBodyPair_NonReductionCollideShapeCollector collector = new ProcessBodyPair_NonReductionCollideShapeCollector(this, ioContactAllocator, body1, body2, body_pair_handle);
+				ProcessBodyPair_NonReductionCollideShapeCollector collector = new(this, ioContactAllocator, body1, body2, body_pair_handle);
 
 				// Perform collision detection between the two shapes
 				// Perf: the C++ std::function holds the default function and the call is cheap; a C# delegate to a static method goes through a thunk, so call the default directly
@@ -3343,7 +3343,7 @@ public class PhysicsSystem : IDisposable
 			mBodiesToSleepCur = inBodiesToSleepBuffer;
 		}
 
-		public void Dispose()
+		public readonly void Dispose()
 		{
 			// Flush the bodies to sleep buffer
 			int num_bodies_in_buffer = (int)(mBodiesToSleepCur - mBodiesToSleepBuffer);
@@ -3376,8 +3376,8 @@ public class PhysicsSystem : IDisposable
 			}
 		}
 
-		private BodyManager mBodyManager;
-		private BodyID* mBodiesToSleepBuffer;
+		private readonly BodyManager mBodyManager;
+		private readonly BodyID* mBodiesToSleepBuffer;
 		private BodyID* mBodiesToSleepCur;
 	}
 
@@ -3474,7 +3474,7 @@ public class PhysicsSystem : IDisposable
 
 		// Solve contact constraint
 		// ContactConstraintPart<EMotionType::Dynamic, EMotionType::Dynamic>: the non-type template arguments are passed as the trailing parameters Type1 and Type2 of each method that takes them
-		ContactConstraintPart contact_constraint = new ContactConstraintPart();
+		ContactConstraintPart contact_constraint = new();
 		contact_constraint.SetTotalLambda(0.0f);
 		contact_constraint.CalculateConstraintProperties(inInvM1, inInvI1, inR1PlusU, inv_m2, inv_i2, inR2, inContactNormal, EMotionType.Dynamic, EMotionType.Dynamic, inNormalVelocityBias);
 		contact_constraint.SolveVelocityConstraint(ref linear_velocity1, ref angular_velocity1, ref linear_velocity2, ref angular_velocity2, inInvM1, inv_m2, inContactNormal, -FLT_MAX, FLT_MAX, EMotionType.Dynamic, EMotionType.Dynamic);
@@ -3493,7 +3493,7 @@ public class PhysicsSystem : IDisposable
 				float max_lambda_f = inContactSettings.mCombinedFriction * contact_constraint.GetTotalLambda();
 
 				// ContactConstraintPart<EMotionType::Dynamic, EMotionType::Dynamic>: see above
-				ContactConstraintPart friction = new ContactConstraintPart();
+				ContactConstraintPart friction = new();
 				friction.SetTotalLambda(0.0f);
 				friction.CalculateConstraintProperties(inInvM1, inInvI1, inR1PlusU, inv_m2, inv_i2, inR2, friction_direction, EMotionType.Dynamic, EMotionType.Dynamic, 0.0f);
 				friction.SolveVelocityConstraint(ref linear_velocity1, ref angular_velocity1, ref linear_velocity2, ref angular_velocity2, inInvM1, inv_m2, friction_direction, -max_lambda_f, max_lambda_f, EMotionType.Dynamic, EMotionType.Dynamic);
@@ -3559,25 +3559,25 @@ public class PhysicsSystem : IDisposable
 	/// <summary>
 	/// The body manager keeps track which bodies are in the simulation
 	/// </summary>
-	private BodyManager mBodyManager = new BodyManager();
+	private readonly BodyManager mBodyManager = new();
 
 	/// <summary>
 	/// Body locking interfaces
 	/// </summary>
-	private BodyLockInterfaceNoLock mBodyLockInterfaceNoLock;
-	private BodyLockInterfaceLocking mBodyLockInterfaceLocking;
+	private readonly BodyLockInterfaceNoLock mBodyLockInterfaceNoLock;
+	private readonly BodyLockInterfaceLocking mBodyLockInterfaceLocking;
 
 	/// <summary>
 	/// Body interfaces
 	/// </summary>
-	private BodyInterface mBodyInterfaceNoLock = new BodyInterface();
-	private BodyInterface mBodyInterfaceLocking = new BodyInterface();
+	private readonly BodyInterface mBodyInterfaceNoLock = new();
+	private readonly BodyInterface mBodyInterfaceLocking = new();
 
 	/// <summary>
 	/// Narrow phase query interface
 	/// </summary>
-	private NarrowPhaseQuery mNarrowPhaseQueryNoLock = new NarrowPhaseQuery();
-	private NarrowPhaseQuery mNarrowPhaseQueryLocking = new NarrowPhaseQuery();
+	private readonly NarrowPhaseQuery mNarrowPhaseQueryNoLock = new();
+	private readonly NarrowPhaseQuery mNarrowPhaseQueryLocking = new();
 
 	/// <summary>
 	/// The broadphase does quick collision detection between body pairs
@@ -3603,27 +3603,27 @@ public class PhysicsSystem : IDisposable
 	/// <summary>
 	/// Simulation settings
 	/// </summary>
-	private PhysicsSettings mPhysicsSettings = new PhysicsSettings();
+	private PhysicsSettings mPhysicsSettings = new();
 
 	/// <summary>
 	/// The contact manager resolves all contacts during a simulation step
 	/// </summary>
-	private ContactConstraintManager mContactManager;
+	private readonly ContactConstraintManager mContactManager;
 
 	/// <summary>
 	/// All non-contact constraints
 	/// </summary>
-	private ConstraintManager mConstraintManager;
+	private readonly ConstraintManager mConstraintManager;
 
 	/// <summary>
 	/// Keeps track of connected bodies and builds islands for multithreaded velocity/position update
 	/// </summary>
-	private IslandBuilder mIslandBuilder = new IslandBuilder();
+	private IslandBuilder mIslandBuilder = new();
 
 	/// <summary>
 	/// Will split large islands into smaller groups of bodies that can be processed in parallel
 	/// </summary>
-	private LargeIslandSplitter mLargeIslandSplitter = new LargeIslandSplitter();
+	private readonly LargeIslandSplitter mLargeIslandSplitter = new();
 
 	/// <summary>Port: pinned CCD body array of a finished step, reused by the next step (see JobPreIntegrateVelocity)</summary>
 	private PhysicsUpdateContext.Step.CCDBody[]? mCCDBodiesCache;
@@ -3631,18 +3631,18 @@ public class PhysicsSystem : IDisposable
 	/// <summary>
 	/// Mutex protecting mStepListeners
 	/// </summary>
-	private Lock mStepListenersMutex = new Lock();
+	private readonly Lock mStepListenersMutex = new();
 
 	/// <summary>
 	/// List of physics step listeners
 	/// </summary>
 	// using StepListeners = Array<PhysicsStepListener *>;
-	private List<PhysicsStepListener> mStepListeners = new List<PhysicsStepListener>();
+	private readonly List<PhysicsStepListener> mStepListeners = new();
 
 	/// <summary>
 	/// This is the global gravity vector
 	/// </summary>
-	private Vec3 mGravity = new Vec3(0, -9.81f, 0);
+	private Vec3 mGravity = new(0, -9.81f, 0);
 
 	/// <summary>
 	/// Previous frame's delta time of one sub step to allow scaling previous frame's constraint impulses
@@ -3650,7 +3650,7 @@ public class PhysicsSystem : IDisposable
 	private float mPreviousStepDeltaTime = 0.0f;
 
 	// Port: the steps of the update in progress, reused across updates (see PhysicsUpdateContext); only Update uses it
-	private readonly List<PhysicsUpdateContext.Step> mUpdateSteps = new List<PhysicsUpdateContext.Step>();
+	private readonly List<PhysicsUpdateContext.Step> mUpdateSteps = new();
 
 	// The lambda that sorts CCD bodies on fraction, as a struct so that QuickSort is compiled for it (see ILess)
 	private readonly unsafe struct CCDBodies_Less : ILess<nint>

@@ -111,8 +111,8 @@ public struct RotationEulerConstraintPart
 		}
 		else
 		{
-			Mat44 constraint1 = new Mat44(new Vec4(inAxisX1, 0), new Vec4(inAxisY1, 0), new Vec4(inAxisX1.Cross(inAxisY1), 0), new Vec4(0, 0, 0, 1));
-			Mat44 constraint2 = new Mat44(new Vec4(inAxisX2, 0), new Vec4(inAxisY2, 0), new Vec4(inAxisX2.Cross(inAxisY2), 0), new Vec4(0, 0, 0, 1));
+			Mat44 constraint1 = new(new Vec4(inAxisX1, 0), new Vec4(inAxisY1, 0), new Vec4(inAxisX1.Cross(inAxisY1), 0), new Vec4(0, 0, 0, 1));
+			Mat44 constraint2 = new(new Vec4(inAxisX2, 0), new Vec4(inAxisY2, 0), new Vec4(inAxisX2.Cross(inAxisY2), 0), new Vec4(0, 0, 0, 1));
 			return constraint2.GetQuaternion() * constraint1.GetQuaternion().Conjugated();
 		}
 	}
@@ -133,8 +133,8 @@ public struct RotationEulerConstraintPart
 		}
 		else
 		{
-			Mat44 constraint1 = new Mat44(new Vec4(inAxisX1, 0), new Vec4(inAxisZ1.Cross(inAxisX1), 0), new Vec4(inAxisZ1, 0), new Vec4(0, 0, 0, 1));
-			Mat44 constraint2 = new Mat44(new Vec4(inAxisX2, 0), new Vec4(inAxisZ2.Cross(inAxisX2), 0), new Vec4(inAxisZ2, 0), new Vec4(0, 0, 0, 1));
+			Mat44 constraint1 = new(new Vec4(inAxisX1, 0), new Vec4(inAxisZ1.Cross(inAxisX1), 0), new Vec4(inAxisZ1, 0), new Vec4(0, 0, 0, 1));
+			Mat44 constraint2 = new(new Vec4(inAxisX2, 0), new Vec4(inAxisZ2.Cross(inAxisX2), 0), new Vec4(inAxisZ2, 0), new Vec4(0, 0, 0, 1));
 			return constraint2.GetQuaternion() * constraint1.GetQuaternion().Conjugated();
 		}
 	}

@@ -430,7 +430,7 @@ public sealed class PathConstraint : TwoBodyConstraint
 			mPath.GetPointOnPath(mPathFraction, out path_point, out path_tangent, out path_normal, out path_binormal);
 
 			// Construct the matrix that takes us from the closest point on the path to body 2 center of mass space
-			Mat44 closest_point_to_path = new Mat44(new Vec4(path_tangent, 0), new Vec4(path_binormal, 0), new Vec4(path_normal, 0), new Vec4(path_point, 1));
+			Mat44 closest_point_to_path = new(new Vec4(path_tangent, 0), new Vec4(path_binormal, 0), new Vec4(path_normal, 0), new Vec4(path_point, 1));
 			Mat44 cp_to_body1 = mPathToBody1 * closest_point_to_path;
 			mPathToBody2 = (mBody2.GetInverseCenterOfMassTransform() * mBody1.GetCenterOfMassTransform()).ToMat44() * cp_to_body1;
 
@@ -688,7 +688,7 @@ public sealed class PathConstraint : TwoBodyConstraint
 	/// <summary>
 	/// How to constrain the rotation of the path
 	/// </summary>
-	private EPathRotationConstraintType mRotationConstraintType;
+	private readonly EPathRotationConstraintType mRotationConstraintType;
 
 	// Friction
 	private float mMaxFrictionForce;

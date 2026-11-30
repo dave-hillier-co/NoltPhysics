@@ -49,7 +49,7 @@ public class PortRTTIDeclarationTests
 	public void EveryReachableLibraryTypeIsDeclared()
 	{
 		Assembly library = typeof(PortRTTI).Assembly;
-		Queue<Type> queue = new Queue<Type>();
+		Queue<Type> queue = new();
 		foreach (Type t in library.GetTypes())
 			if (t.GetFields(cDeclaredFields).Any(IsSerialized))
 				queue.Enqueue(t);
@@ -58,8 +58,8 @@ public class PortRTTIDeclarationTests
 		foreach (string name in new[] { "Color", "AABox", "Triangle", "IndexedTriangleNoMaterial", "IndexedTriangle", "Plane" }) // TypeDeclarations.cpp
 			queue.Enqueue(library.GetType("Nolt." + name)!);
 
-		HashSet<Type> types = new HashSet<Type>();
-		HashSet<Type> visited = new HashSet<Type>();
+		HashSet<Type> types = new();
+		HashSet<Type> visited = new();
 		while (queue.Count > 0)
 		{
 			Type t = queue.Dequeue();

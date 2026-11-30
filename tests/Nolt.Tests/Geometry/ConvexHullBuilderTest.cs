@@ -17,9 +17,9 @@ public class ConvexHullBuilderTest
 
 		{
 			// Too few points / coinciding points should be degenerate
-			List<Vec3> positions = new List<Vec3> { new Vec3(1, 2, 3) };
+			List<Vec3> positions = new() { new Vec3(1, 2, 3) };
 
-			ConvexHullBuilder builder = new ConvexHullBuilder(positions);
+			ConvexHullBuilder builder = new(positions);
 			CHECK(builder.Initialize(INT_MAX, cTolerance, out error) == ConvexHullBuilder.EResult.TooFewPoints);
 			positions.Add(new Vec3(1 + 0.5f * cTolerance, 2, 3));
 			CHECK(builder.Initialize(INT_MAX, cTolerance, out error) == ConvexHullBuilder.EResult.TooFewPoints);
@@ -31,11 +31,11 @@ public class ConvexHullBuilderTest
 
 		{
 			// A line should be degenerate
-			List<Vec3> positions = new List<Vec3>();
+			List<Vec3> positions = new();
 			for (float v = 0.0f; v < 1.01f; v += 0.1f)
 				positions.Add(new Vec3(v, 0, 0));
 
-			ConvexHullBuilder builder = new ConvexHullBuilder(positions);
+			ConvexHullBuilder builder = new(positions);
 			CHECK(builder.Initialize(INT_MAX, cTolerance, out error) == ConvexHullBuilder.EResult.Degenerate);
 		}
 	}
@@ -47,9 +47,9 @@ public class ConvexHullBuilderTest
 
 		{
 			// A triangle
-			List<Vec3> positions = new List<Vec3> { new Vec3(-1, 0, -1), new Vec3(1, 0, -1), new Vec3(-1, 0, 1) };
+			List<Vec3> positions = new() { new Vec3(-1, 0, -1), new Vec3(1, 0, -1), new Vec3(-1, 0, 1) };
 
-			ConvexHullBuilder builder = new ConvexHullBuilder(positions);
+			ConvexHullBuilder builder = new(positions);
 			CHECK(builder.Initialize(INT_MAX, cTolerance, out error) == ConvexHullBuilder.EResult.Success);
 			CHECK(builder.GetNumVerticesUsed() == 3);
 			CHECK(builder.GetFaces().Count == 2);
@@ -59,12 +59,12 @@ public class ConvexHullBuilderTest
 
 		{
 			// A quad with many interior points
-			List<Vec3> positions = new List<Vec3>();
+			List<Vec3> positions = new();
 			for (int x = 0; x < 10; ++x)
 				for (int z = 0; z < 10; ++z)
 					positions.Add(new Vec3(0.1f * x, 0, 1.0f * 0.2f * z));
 
-			ConvexHullBuilder builder = new ConvexHullBuilder(positions);
+			ConvexHullBuilder builder = new(positions);
 			CHECK(builder.Initialize(INT_MAX, cTolerance, out error) == ConvexHullBuilder.EResult.Success);
 			CHECK(builder.GetNumVerticesUsed() == 4);
 			CHECK(builder.GetFaces().Count == 2);
@@ -74,7 +74,7 @@ public class ConvexHullBuilderTest
 
 		{
 			// Add disc with many interior points
-			List<Vec3> positions = new List<Vec3>();
+			List<Vec3> positions = new();
 			for (int r = 0; r < 10; ++r)
 				for (int phi = 0; phi < 10; ++phi)
 				{
@@ -83,7 +83,7 @@ public class ConvexHullBuilderTest
 					positions.Add(new Vec3(f_r * Cos(f_phi), f_r * Sin(f_phi), 0));
 				}
 
-			ConvexHullBuilder builder = new ConvexHullBuilder(positions);
+			ConvexHullBuilder builder = new(positions);
 			CHECK(builder.Initialize(INT_MAX, cTolerance, out error) == ConvexHullBuilder.EResult.Success);
 			CHECK(builder.GetNumVerticesUsed() == 10);
 			CHECK(builder.GetFaces().Count == 2);
@@ -99,13 +99,13 @@ public class ConvexHullBuilderTest
 
 		{
 			// A cube with lots of interior points
-			List<Vec3> positions = new List<Vec3>();
+			List<Vec3> positions = new();
 			for (int x = 0; x < 10; ++x)
 				for (int y = 0; y < 10; ++y)
 					for (int z = 0; z < 10; ++z)
 					positions.Add(new Vec3(0.1f * x, 1.0f + 0.2f * y, 2.0f * 0.3f * z));
 
-			ConvexHullBuilder builder = new ConvexHullBuilder(positions);
+			ConvexHullBuilder builder = new(positions);
 			CHECK(builder.Initialize(INT_MAX, cTolerance, out error) == ConvexHullBuilder.EResult.Success);
 			CHECK(builder.GetNumVerticesUsed() == 8);
 			CHECK(builder.GetFaces().Count == 6);
@@ -119,7 +119,7 @@ public class ConvexHullBuilderTest
 
 		{
 			// Add sphere with many interior points
-			List<Vec3> positions = new List<Vec3>();
+			List<Vec3> positions = new();
 			for (int r = 0; r < 10; ++r)
 				for (int phi = 0; phi < 10; ++phi)
 					for (int theta = 0; theta < 10; ++theta)
@@ -130,7 +130,7 @@ public class ConvexHullBuilderTest
 						positions.Add(f_r * Vec3.sUnitSpherical(f_theta, f_phi));
 					}
 
-			ConvexHullBuilder builder = new ConvexHullBuilder(positions);
+			ConvexHullBuilder builder = new(positions);
 			CHECK(builder.Initialize(INT_MAX, cTolerance, out error) == ConvexHullBuilder.EResult.Success);
 			CHECK(builder.GetNumVerticesUsed() == 82); // The two ends of the sphere have 10 points that have the same position
 
@@ -163,10 +163,10 @@ public class ConvexHullBuilderTest
 
 			// Define shape scale to make shape less sphere like
 			var shape_scale = new UniformRealDistribution<float>(0.1f, 1.0f);
-			Vec3 scale = new Vec3(shape_scale.Invoke(random), shape_scale.Invoke(random), shape_scale.Invoke(random));
+			Vec3 scale = new(shape_scale.Invoke(random), shape_scale.Invoke(random), shape_scale.Invoke(random));
 
 			// Add some random points
-			List<Vec3> positions = new List<Vec3>();
+			List<Vec3> positions = new();
 			for (int i = 0; i < 100; ++i)
 			{
 				// Add random point
@@ -188,7 +188,7 @@ public class ConvexHullBuilderTest
 			}
 
 			// Build hull
-			ConvexHullBuilder builder = new ConvexHullBuilder(positions);
+			ConvexHullBuilder builder = new(positions);
 			CHECK(builder.Initialize(INT_MAX, cTolerance, out error) == ConvexHullBuilder.EResult.Success);
 
 			// Calculate error
@@ -206,7 +206,7 @@ public class ConvexHullBuilderTest
 		string error = null;
 
 		List<Vec3>[] positions = {
-			new List<Vec3> {
+			new() {
 				// A hull with 2 faces that are nearly coplanar
 				new Vec3(-0.020472288f, -0.195635557f, 0.308015466f),
 				new Vec3(0.136248738f, 0.633286834f, 0.135366619f),
@@ -217,7 +217,7 @@ public class ConvexHullBuilderTest
 				new Vec3(0.034643859f, -0.404506862f, 0.308015764f),
 				new Vec3(0.189224690f, -0.252762139f, 0.308060408f),
 			},
-			new List<Vec3> {
+			new() {
 				// Nearly coplanar points
 				new Vec3(0.917345762f, 0.157111734f, 1.650970459f),
 				new Vec3(-0.098074198f, 0.157116055f, 0.664742708f),
@@ -245,7 +245,7 @@ public class ConvexHullBuilderTest
 		foreach (List<Vec3> p in positions)
 		{
 			// Build hull
-			ConvexHullBuilder builder = new ConvexHullBuilder(p);
+			ConvexHullBuilder builder = new(p);
 			CHECK(builder.Initialize(INT_MAX, cTolerance, out error) == ConvexHullBuilder.EResult.Success);
 
 			// Calculate error

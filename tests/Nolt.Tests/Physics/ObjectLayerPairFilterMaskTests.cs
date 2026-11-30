@@ -16,7 +16,7 @@ public class ObjectLayerPairFilterMaskTests
 		uint32 FilterSensor = (uint32)1 << (16 / 2 - 2);
 		uint32 FilterAll = FilterDefault | FilterStatic | FilterDebris | FilterSensor;
 
-		ObjectLayerPairFilterMask pair_filter = new ObjectLayerPairFilterMask();
+		ObjectLayerPairFilterMask pair_filter = new();
 
 		ObjectLayer layer1 = ObjectLayerPairFilterMask.sGetObjectLayer(FilterDefault, FilterAll);
 		ObjectLayer layer2 = ObjectLayerPairFilterMask.sGetObjectLayer(FilterStatic, FilterAll);
@@ -43,7 +43,7 @@ public class ObjectLayerPairFilterMaskTests
 		CHECK(!pair_filter.ShouldCollide(layer1, layer2));
 		CHECK(!pair_filter.ShouldCollide(layer2, layer1));
 
-		BroadPhaseLayerInterfaceMask bp_interface = new BroadPhaseLayerInterfaceMask(4);
+		BroadPhaseLayerInterfaceMask bp_interface = new(4);
 		bp_interface.ConfigureLayer(new BroadPhaseLayer(0), FilterDefault, 0); // Default goes to 0
 		bp_interface.ConfigureLayer(new BroadPhaseLayer(1), FilterStatic, FilterSensor); // Static but not sensor goes to 1
 		bp_interface.ConfigureLayer(new BroadPhaseLayer(2), FilterStatic, 0); // Everything else static goes to 2
@@ -55,7 +55,7 @@ public class ObjectLayerPairFilterMaskTests
 		CHECK(bp_interface.GetBroadPhaseLayer(ObjectLayerPairFilterMask.sGetObjectLayer(FilterStatic | FilterSensor)) == new BroadPhaseLayer(2));
 		CHECK(bp_interface.GetBroadPhaseLayer(ObjectLayerPairFilterMask.sGetObjectLayer(FilterDebris)) == new BroadPhaseLayer(3));
 
-		ObjectVsBroadPhaseLayerFilterMask bp_filter = new ObjectVsBroadPhaseLayerFilterMask(bp_interface);
+		ObjectVsBroadPhaseLayerFilterMask bp_filter = new(bp_interface);
 
 		CHECK(bp_filter.ShouldCollide(ObjectLayerPairFilterMask.sGetObjectLayer(FilterAll, FilterDefault), new BroadPhaseLayer(0)));
 		CHECK(!bp_filter.ShouldCollide(ObjectLayerPairFilterMask.sGetObjectLayer(FilterAll, FilterDefault), new BroadPhaseLayer(1)));
@@ -83,18 +83,18 @@ public class ObjectLayerPairFilterMaskTests
 		uint32 GROUP_FLOOR3 = 8;
 		uint32 GROUP_ALL = GROUP_STATIC | GROUP_FLOOR1 | GROUP_FLOOR2 | GROUP_FLOOR3;
 
-		ObjectLayerPairFilterMask pair_filter = new ObjectLayerPairFilterMask();
+		ObjectLayerPairFilterMask pair_filter = new();
 
 		uint NUM_BROAD_PHASE_LAYERS = 2;
-		BroadPhaseLayer BP_LAYER_STATIC = new BroadPhaseLayer(0);
-		BroadPhaseLayer BP_LAYER_DYNAMIC = new BroadPhaseLayer(1);
-		BroadPhaseLayerInterfaceMask bp_interface = new BroadPhaseLayerInterfaceMask(NUM_BROAD_PHASE_LAYERS);
+		BroadPhaseLayer BP_LAYER_STATIC = new(0);
+		BroadPhaseLayer BP_LAYER_DYNAMIC = new(1);
+		BroadPhaseLayerInterfaceMask bp_interface = new(NUM_BROAD_PHASE_LAYERS);
 		bp_interface.ConfigureLayer(BP_LAYER_STATIC, GROUP_STATIC, 0); // Anything that has the static bit set goes into the static broadphase layer
 		bp_interface.ConfigureLayer(BP_LAYER_DYNAMIC, GROUP_FLOOR1 | GROUP_FLOOR2 | GROUP_FLOOR3, 0); // Anything that has one of the floor bits set goes into the dynamic broadphase layer
 
-		ObjectVsBroadPhaseLayerFilterMask bp_filter = new ObjectVsBroadPhaseLayerFilterMask(bp_interface);
+		ObjectVsBroadPhaseLayerFilterMask bp_filter = new(bp_interface);
 
-		PhysicsSystem system = new PhysicsSystem();
+		PhysicsSystem system = new();
 		system.Init(1024, 0, 1024, 1024, bp_interface, bp_filter, pair_filter);
 		BodyInterface body_interface = system.GetBodyInterface();
 
@@ -113,12 +113,12 @@ public class ObjectLayerPairFilterMaskTests
 		BodyID dynamic_ground = body_interface.CreateAndAddBody(new BodyCreationSettings(box_shape, new RVec3(15, 8, 0), Quat.sIdentity(), EMotionType.Dynamic, ObjectLayerPairFilterMask.sGetObjectLayer(GROUP_FLOOR1, GROUP_ALL)), EActivation.Activate);
 
 		// Start listening to collision events
-		LoggingContactListener listener = new LoggingContactListener();
+		LoggingContactListener listener = new();
 		system.SetContactListener(listener);
 
 		// Simulate long enough for all objects to fall on the ground
-		TempAllocatorImpl allocator = new TempAllocatorImpl(4 * 1024 * 1024);
-		JobSystemSingleThreaded job_system = new JobSystemSingleThreaded(cMaxPhysicsJobs);
+		TempAllocatorImpl allocator = new(4 * 1024 * 1024);
+		JobSystemSingleThreaded job_system = new(cMaxPhysicsJobs);
 		for (int i = 0; i < 100; ++i)
 			system.Update(1.0f / 60.0f, 1, allocator, job_system);
 

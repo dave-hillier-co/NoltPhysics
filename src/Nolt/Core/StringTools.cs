@@ -48,7 +48,7 @@ public static partial class JPH
 	public static string ConvertToString<T>(in T inValue)
 	{
 		// using OStringStream = std::basic_ostringstream<char, std::char_traits<char>, STLAllocator<char>>;
-		StringBuilder oss = new StringBuilder();
+		StringBuilder oss = new();
 		oss.Append(CultureInfo.InvariantCulture, $"{inValue}");
 		return oss.ToString();
 	}
@@ -132,7 +132,7 @@ public static partial class JPH
 		return @out;
 	}
 
-	private static string[] NibbleToBinary_nibbles = { "0000", "0001", "0010", "0011", "0100", "0101", "0110", "0111", "1000", "1001", "1010", "1011", "1100", "1101", "1110", "1111" };
+	private static readonly string[] NibbleToBinary_nibbles = { "0000", "0001", "0010", "0011", "0100", "0101", "0110", "0111", "1000", "1001", "1010", "1011", "1100", "1101", "1110", "1111" };
 
 	/// <summary>
 	/// Converts the lower 4 bits of inNibble to a string that represents the number in binary format

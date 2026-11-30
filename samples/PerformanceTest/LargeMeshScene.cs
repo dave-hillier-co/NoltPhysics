@@ -35,7 +35,7 @@ public class LargeMeshScene : PerformanceTestScene
 			const float max_height = 50.0f;
 
 			// Create heights
-			MeshShapeSettings settings = new MeshShapeSettings();
+			MeshShapeSettings settings = new();
 			float center = n * cell_size / 2;
 			settings.mTriangleVertices.EnsureCapacity((n + 1)*(n + 1));
 			for (int x = 0; x <= n; ++x)
@@ -89,7 +89,7 @@ public class LargeMeshScene : PerformanceTestScene
 		bi.CreateAndAddBody(mMeshCreationSettings, EActivation.DontActivate);
 
 		// Construct bodies
-		BodyCreationSettings creation_settings = new BodyCreationSettings();
+		BodyCreationSettings creation_settings = new();
 		creation_settings.mMotionType = EMotionType.Dynamic;
 		creation_settings.mMotionQuality = inMotionQuality;
 		creation_settings.mObjectLayer = Layers.MOVING;
@@ -105,5 +105,5 @@ public class LargeMeshScene : PerformanceTestScene
 				}
 	}
 
-	private BodyCreationSettings mMeshCreationSettings = new BodyCreationSettings();
+	private readonly BodyCreationSettings mMeshCreationSettings = new();
 }

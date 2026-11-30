@@ -38,7 +38,7 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 		foreach (Vec3 v in inResult.mShape2Face)
 			if (!IsVoided(inResult.mSubShapeID1, v))
 			{
-				Voided vf = new Voided();
+				Voided vf = new();
 				v.StoreFloat3(out vf.mFeature);
 				vf.mSubShapeID = inResult.mSubShapeID1;
 				mVoidedFeatures.Add(vf);
@@ -247,7 +247,7 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 		JPH.Assert(inCollideShapeSettings.mActiveEdgeMode == EActiveEdgeMode.CollideWithAll); // Won't work without colliding with all edges
 		JPH.Assert(inCollideShapeSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces); // Won't work without collecting faces
 
-		InternalEdgeRemovingCollector wrapper = new InternalEdgeRemovingCollector(ioCollector, inCollideShapeSettings.mInternalEdgeRemovalVertexToleranceSq);
+		InternalEdgeRemovingCollector wrapper = new(ioCollector, inCollideShapeSettings.mInternalEdgeRemovalVertexToleranceSq);
 		CollideShapeCollector wrapper_collector = wrapper;
 		CollisionDispatch.sCollideShapeVsShape(inShape1, inShape2, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1, inSubShapeIDCreator2, inCollideShapeSettings, wrapper_collector, inShapeFilter);
 		wrapper.Flush();
@@ -262,8 +262,8 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 		public SubShapeID mSubShapeID;	// Sub shape ID of the shape that is colliding against the feature (of shape 1).
 	}
 
-	private CollideShapeCollector mChainedCollector;
-	private List<Voided> mVoidedFeatures = new List<Voided>((int)cMaxLocalVoidedFeatures);
-	private List<CollideShapeResult> mDelayedResults = new List<CollideShapeResult>((int)cMaxLocalDelayedResults);
-	private float mVertexToleranceSq;	// Max squared distance to consider a vertex to be the same as another vertex, used to determine if a feature is voided
+	private readonly CollideShapeCollector mChainedCollector;
+	private readonly List<Voided> mVoidedFeatures = new((int)cMaxLocalVoidedFeatures);
+	private readonly List<CollideShapeResult> mDelayedResults = new((int)cMaxLocalDelayedResults);
+	private readonly float mVertexToleranceSq;	// Max squared distance to consider a vertex to be the same as another vertex, used to determine if a feature is voided
 }

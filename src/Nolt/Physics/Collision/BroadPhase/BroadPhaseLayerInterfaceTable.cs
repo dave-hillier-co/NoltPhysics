@@ -33,6 +33,6 @@ public class BroadPhaseLayerInterfaceTable : BroadPhaseLayerInterface
 		return mObjectToBroadPhase[inLayer];
 	}
 
-	private uint mNumBroadPhaseLayers;
-	private List<BroadPhaseLayer> mObjectToBroadPhase = new List<BroadPhaseLayer>();
+	private readonly uint mNumBroadPhaseLayers;
+	private readonly List<BroadPhaseLayer> mObjectToBroadPhase = new();
 }

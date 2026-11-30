@@ -9,7 +9,7 @@ public class UnorderedSetTest
 	[Fact]
 	public void TestUnorderedSet()
 	{
-		UnorderedSet<int> set = new UnorderedSet<int>();
+		UnorderedSet<int> set = new();
 		CHECK(set.bucket_count() == 0);
 		set.reserve(10);
 		CHECK(set.bucket_count() == 16);
@@ -48,7 +48,7 @@ public class UnorderedSetTest
 		CHECK(!visited[3]);
 
 		// Copy the set
-		UnorderedSet<int> set2 = new UnorderedSet<int>();
+		UnorderedSet<int> set2 = new();
 		set2.Assign(set);
 		CHECK(set2.find(1).GetValue() == 1);
 		CHECK(set2.find(3).GetValue() == 3);
@@ -59,7 +59,7 @@ public class UnorderedSetTest
 		CHECK(set.find(5) == set.cend());
 
 		// Swap
-		UnorderedSet<int> set3 = new UnorderedSet<int>();
+		UnorderedSet<int> set3 = new();
 		set3.swap(set);
 		CHECK(set3.find(1).GetValue() == 1);
 		CHECK(set3.find(3).GetValue() == 3);
@@ -67,7 +67,7 @@ public class UnorderedSetTest
 		CHECK(set.empty());
 
 		// Copy construct
-		UnorderedSet<int> set4 = new UnorderedSet<int>(set3);
+		UnorderedSet<int> set4 = new(set3);
 		CHECK(set4.find(1).GetValue() == 1);
 		CHECK(set4.find(3).GetValue() == 3);
 		CHECK(set4.find(5) == set4.cend());
@@ -77,7 +77,7 @@ public class UnorderedSetTest
 	[Fact]
 	public void TestUnorderedSetGrow()
 	{
-		UnorderedSet<int> set = new UnorderedSet<int>();
+		UnorderedSet<int> set = new();
 		for (int i = 0; i < 10000; ++i)
 			CHECK(set.insert(i).Item2);
 
@@ -123,7 +123,7 @@ public class UnorderedSetTest
 	public void TestUnorderedSetHashCollision()
 	{
 		// A hash function that's guaranteed to collide
-		UnorderedSet<int, ConstantHash, DefaultKeyEqual<int>> set = new UnorderedSet<int, ConstantHash, DefaultKeyEqual<int>>();
+		UnorderedSet<int, ConstantHash, DefaultKeyEqual<int>> set = new();
 		for (int i = 0; i < 10; ++i)
 			CHECK(set.insert(i).Item2);
 
@@ -163,7 +163,7 @@ public class UnorderedSetTest
 	[Fact]
 	public void TestUnorderedSetAddRemoveCyles()
 	{
-		UnorderedSet<int> set = new UnorderedSet<int>();
+		UnorderedSet<int> set = new();
 		const int cBucketCount = 64;
 		set.reserve((uint32)(set.max_load_factor() * cBucketCount));
 		CHECK(set.bucket_count() == cBucketCount);
@@ -210,7 +210,7 @@ public class UnorderedSetTest
 	[Fact]
 	public void TestUnorderedSetManyTombStones()
 	{
-		UnorderedSet<int, ConsecutiveFrom63Hash, DefaultKeyEqual<int>> set = new UnorderedSet<int, ConsecutiveFrom63Hash, DefaultKeyEqual<int>>();
+		UnorderedSet<int, ConsecutiveFrom63Hash, DefaultKeyEqual<int>> set = new();
 		const int cBucketCount = 64;
 		set.reserve((uint32)(set.max_load_factor() * cBucketCount));
 		CHECK(set.bucket_count() == cBucketCount);
@@ -275,7 +275,7 @@ public class UnorderedSetTest
 	[Fact]
 	public void TestUnorderedSetRehash()
 	{
-		UnorderedSet<int, SwitchableHash, DefaultKeyEqual<int>> set = new UnorderedSet<int, SwitchableHash, DefaultKeyEqual<int>>();
+		UnorderedSet<int, SwitchableHash, DefaultKeyEqual<int>> set = new();
 		const int cBucketCount = 128;
 		set.reserve((uint32)(set.max_load_factor() * cBucketCount));
 		CHECK(set.bucket_count() == cBucketCount);
@@ -320,7 +320,7 @@ public class UnorderedSetTest
 	[Fact]
 	public void TestUnorderedSetEraseDuringIteration()
 	{
-		UnorderedSet<int> set = new UnorderedSet<int>();
+		UnorderedSet<int> set = new();
 		for (int i = 0; i < 200; ++i)
 			set.insert(i);
 
@@ -358,7 +358,7 @@ public class UnorderedSetTest
 	[Fact]
 	public void TestUnorderedSetIterationOrder()
 	{
-		UnorderedSet<int> set = new UnorderedSet<int>();
+		UnorderedSet<int> set = new();
 		foreach (int i in new int[] { 1, 3, 5, 7 })
 			set.insert(i);
 		AssertOrder(set, 3, 5, 7, 1);

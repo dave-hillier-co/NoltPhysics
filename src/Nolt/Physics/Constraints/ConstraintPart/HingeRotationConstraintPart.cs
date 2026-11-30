@@ -106,7 +106,7 @@ public struct HingeRotationConstraintPart
 
 		// Calculate effective mass: K^-1 = (J M^-1 J^T)^-1
 		Mat44 summed_inv_inertia = mInvI1 + mInvI2;
-		Matrix_2_2 inv_effective_mass = new Matrix_2_2();
+		Matrix_2_2 inv_effective_mass = new();
 		inv_effective_mass[0, 0] = mB2xA1.Dot(summed_inv_inertia.Multiply3x3(mB2xA1));
 		inv_effective_mass[0, 1] = mB2xA1.Dot(summed_inv_inertia.Multiply3x3(mC2xA1));
 		inv_effective_mass[1, 0] = mC2xA1.Dot(summed_inv_inertia.Multiply3x3(mB2xA1));
@@ -142,7 +142,7 @@ public struct HingeRotationConstraintPart
 		//
 		// lambda = -K^-1 (J v + b)
 		Vec3 delta_ang = ioBody1.GetAngularVelocity() - ioBody2.GetAngularVelocity();
-		Vector_2 jv = new Vector_2();
+		Vector_2 jv = new();
 		jv[0] = mB2xA1.Dot(delta_ang);
 		jv[1] = mC2xA1.Dot(delta_ang);
 		Vector_2 lambda = mEffectiveMass * jv;
@@ -159,7 +159,7 @@ public struct HingeRotationConstraintPart
 	public readonly bool SolvePositionConstraint(Body ioBody1, Body ioBody2, float inBaumgarte)
 	{
 		// Constraint needs Axis of body 1 perpendicular to both B and C from body 2 (which are both perpendicular to the Axis of body 2)
-		Vector_2 c = new Vector_2();
+		Vector_2 c = new();
 		c[0] = mA1.Dot(mB2);
 		c[1] = mA1.Dot(mC2);
 		if (!c.IsZero())

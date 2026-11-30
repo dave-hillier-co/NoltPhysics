@@ -84,7 +84,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 
 		// Load ray
 		Vec3 origin = inRay.mOrigin;
-		RayInvDirection inv_direction = new RayInvDirection(inRay.mDirection);
+		RayInvDirection inv_direction = new(inRay.mDirection);
 
 		// For all bodies
 		float early_out_fraction = ioCollector.GetEarlyOutFraction();
@@ -101,7 +101,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 				if (fraction < early_out_fraction)
 				{
 					// Store hit
-					BroadPhaseCastResult result = new BroadPhaseCastResult { mBodyID = b, mFraction = fraction };
+					BroadPhaseCastResult result = new() { mBodyID = b, mFraction = fraction };
 					ioCollector.AddHit(result);
 					if (ioCollector.ShouldEarlyOut())
 						break;
@@ -220,7 +220,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 		// Load box
 		Vec3 origin = inBox.mBox.GetCenter();
 		Vec3 extent = inBox.mBox.GetExtent();
-		RayInvDirection inv_direction = new RayInvDirection(inBox.mDirection);
+		RayInvDirection inv_direction = new(inBox.mDirection);
 
 		// For all bodies
 		float early_out_fraction = ioCollector.GetPositiveEarlyOutFraction();
@@ -237,7 +237,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 				if (fraction < early_out_fraction)
 				{
 					// Store hit
-					BroadPhaseCastResult result = new BroadPhaseCastResult { mBodyID = b, mFraction = fraction };
+					BroadPhaseCastResult result = new() { mBodyID = b, mFraction = fraction };
 					ioCollector.AddHit(result);
 					if (ioCollector.ShouldEarlyOut())
 						break;
@@ -297,12 +297,12 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 	{
 		using var @lock = mMutex.ReadScope();
 
-		AABox bounds = new AABox();
+		AABox bounds = new();
 		foreach (BodyID b in mBodyIDs)
 			bounds.Encapsulate(mBodyManager.GetBody(b).GetWorldSpaceBounds());
 		return bounds;
 	}
 
-	private List<BodyID> mBodyIDs = new();
-	private SharedMutex mMutex = new();
+	private readonly List<BodyID> mBodyIDs = new();
+	private readonly SharedMutex mMutex = new();
 }

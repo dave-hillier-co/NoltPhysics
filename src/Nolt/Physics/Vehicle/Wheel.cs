@@ -55,37 +55,37 @@ public class WheelSettings : SerializableObject
 	/// Attachment point of wheel suspension in local space of the body
 	/// </summary>
 	[Serialize(1)]
-	public Vec3 mPosition = new Vec3(0, 0, 0);
+	public Vec3 mPosition = new(0, 0, 0);
 
 	/// <summary>
 	/// Where tire forces (suspension and traction) are applied, in local space of the body. A good default is the center of the wheel in its neutral pose. See mEnableSuspensionForcePoint.
 	/// </summary>
 	[Serialize(0)]
-	public Vec3 mSuspensionForcePoint = new Vec3(0, 0, 0);
+	public Vec3 mSuspensionForcePoint = new(0, 0, 0);
 
 	/// <summary>
 	/// Direction of the suspension in local space of the body, should point down
 	/// </summary>
 	[Serialize(2)]
-	public Vec3 mSuspensionDirection = new Vec3(0, -1, 0);
+	public Vec3 mSuspensionDirection = new(0, -1, 0);
 
 	/// <summary>
 	/// Direction of the steering axis in local space of the body, should point up (e.g. for a bike would be -mSuspensionDirection)
 	/// </summary>
 	[Serialize(3)]
-	public Vec3 mSteeringAxis = new Vec3(0, 1, 0);
+	public Vec3 mSteeringAxis = new(0, 1, 0);
 
 	/// <summary>
 	/// Up direction when the wheel is in the neutral steering position (usually VehicleConstraintSettings::mUp but can be used to give the wheel camber or for a bike would be -mSuspensionDirection)
 	/// </summary>
 	[Serialize(5)]
-	public Vec3 mWheelUp = new Vec3(0, 1, 0);
+	public Vec3 mWheelUp = new(0, 1, 0);
 
 	/// <summary>
 	/// Forward direction when the wheel is in the neutral steering position (usually VehicleConstraintSettings::mForward but can be used to give the wheel toe, does not need to be perpendicular to mWheelUp)
 	/// </summary>
 	[Serialize(4)]
-	public Vec3 mWheelForward = new Vec3(0, 0, 1);
+	public Vec3 mWheelForward = new(0, 0, 1);
 
 	/// <summary>
 	/// How long the suspension is in max raised position relative to the attachment point (m)
@@ -110,7 +110,7 @@ public class WheelSettings : SerializableObject
 	/// </summary>
 	// Renaming attributes to stay compatible with old versions of the library (source lines 25 and 26)
 	[SerializeMember(9, nameof(SpringSettings.mMode), "mSuspensionSpringMode"), SerializeMember(10, nameof(SpringSettings.mFrequency), "mSuspensionFrequency"), SerializeMember(11, nameof(SpringSettings.mDamping), "mSuspensionDamping")]
-	public SpringSettings mSuspensionSpring = new SpringSettings(ESpringMode.FrequencyAndDamping, 1.5f, 0.5f);
+	public SpringSettings mSuspensionSpring = new(ESpringMode.FrequencyAndDamping, 1.5f, 0.5f);
 
 	/// <summary>
 	/// Radius of the wheel (m)
@@ -346,7 +346,7 @@ public class Wheel
 	/// <summary>
 	/// ID of body for ground
 	/// </summary>
-	internal BodyID mContactBodyID = new BodyID();
+	internal BodyID mContactBodyID = new();
 
 	/// <summary>
 	/// Sub shape ID for ground

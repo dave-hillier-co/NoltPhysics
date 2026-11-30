@@ -18,7 +18,7 @@ public class HingeConstraintTests
 		for (int mode = 0; mode < 2; ++mode)
 		{
 			// Create a sphere
-			PhysicsTestContext context = new PhysicsTestContext();
+			PhysicsTestContext context = new();
 			Body body = context.CreateBody(new SphereShapeSettings(0.5f), RVec3.sZero(), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, EActivation.Activate);
 			body.GetMotionProperties().SetAngularDamping(0.0f);
 			body.SetAllowSleeping(false);
@@ -30,7 +30,7 @@ public class HingeConstraintTests
 			float c = 2.0f * inertia * cDamping * omega;
 
 			// Create spring
-			HingeConstraintSettings constraint = new HingeConstraintSettings();
+			HingeConstraintSettings constraint = new();
 			if (mode == 0)
 			{
 				// First iteration use stiffness and damping

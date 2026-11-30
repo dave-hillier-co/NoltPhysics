@@ -26,12 +26,12 @@ public class MultithreadedTests
 
 	private static RagdollSettings sCreateCapsuleChain()
 	{
-		Skeleton skeleton = new Skeleton();
+		Skeleton skeleton = new();
 		skeleton.AddJoint("Part0");
 		for (int p = 1; p < cNumRagdollParts; ++p)
 			skeleton.AddJoint("Part" + ConvertToString(p), p - 1);
 
-		RagdollSettings settings = new RagdollSettings();
+		RagdollSettings settings = new();
 		settings.mSkeleton = skeleton;
 		settings.mParts.Resize(cNumRagdollParts);
 		for (int p = 0; p < cNumRagdollParts; ++p)
@@ -45,7 +45,7 @@ public class MultithreadedTests
 			if (p > 0)
 			{
 				// Connect to the previous capsule with a hinge
-				HingeConstraintSettings hinge = new HingeConstraintSettings();
+				HingeConstraintSettings hinge = new();
 				hinge.mPoint1 = hinge.mPoint2 = new RVec3(0, (p - 0.5f) * cCapsuleSpacing, 0);
 				hinge.mHingeAxis1 = hinge.mHingeAxis2 = Vec3.sAxisZ();
 				hinge.mNormalAxis1 = hinge.mNormalAxis2 = Vec3.sAxisX();
@@ -89,17 +89,17 @@ public class MultithreadedTests
 		var from_xz = new UniformRealDistribution<float>(-5, 5);
 		var chance = new UniformRealDistribution<float>(0, 1);
 
-		List<BodyID> bodies = new List<BodyID>();
+		List<BodyID> bodies = new();
 
 		while (!Volatile.Read(ref inIsQuitting))
 		{
 			// Ensure there are enough objects at all times
 			if (bodies.Count < cMaxBoxes)
 			{
-				BodyID body_id = new BodyID();
+				BodyID body_id = new();
 				sExecute(job_system, ref random, "AddBody", () =>
 				{
-					RVec3 position = new RVec3(from_xz.Invoke(random), 1.0f + from_y.Invoke(random), from_xz.Invoke(random));
+					RVec3 position = new(from_xz.Invoke(random), 1.0f + from_y.Invoke(random), from_xz.Invoke(random));
 					Quat orientation = Quat.sRandom(random);
 					Vec3 velocity = Vec3.sRandom(random);
 					Body body = bi.CreateBody(new BodyCreationSettings(new BoxShape(new Vec3(0.5f, 0.2f, 0.3f)), position, orientation, EMotionType.Dynamic, Layers.MOVING));
@@ -161,7 +161,7 @@ public class MultithreadedTests
 		RagdollSettings ragdoll_settings = sCreateCapsuleChain();
 
 		// Get the rest pose of the ragdoll
-		SkeletonPose ragdoll_pose = new SkeletonPose();
+		SkeletonPose ragdoll_pose = new();
 		ragdoll_pose.SetSkeleton(ragdoll_settings.GetSkeleton());
 		{
 			using Ragdoll temp_ragdoll = ragdoll_settings.CreateRagdoll(0, 0, system);
@@ -171,7 +171,7 @@ public class MultithreadedTests
 
 		uint32 group_id = 1;
 
-		List<Ragdoll> ragdolls = new List<Ragdoll>();
+		List<Ragdoll> ragdolls = new();
 
 		while (!Volatile.Read(ref inIsQuitting))
 		{
@@ -246,10 +246,10 @@ public class MultithreadedTests
 			sExecute(job_system, ref random, "CastRay", () =>
 			{
 				// Cast a random ray
-				RVec3 from = new RVec3(from_xz.Invoke(random), from_y.Invoke(random), from_xz.Invoke(random));
-				RVec3 to = new RVec3(from_xz.Invoke(random), from_y.Invoke(random), from_xz.Invoke(random));
-				RRayCast ray = new RRayCast(from, (Vec3)(to - from));
-				RayCastResult hit = new RayCastResult();
+				RVec3 from = new(from_xz.Invoke(random), from_y.Invoke(random), from_xz.Invoke(random));
+				RVec3 to = new(from_xz.Invoke(random), from_y.Invoke(random), from_xz.Invoke(random));
+				RRayCast ray = new(from, (Vec3)(to - from));
+				RayCastResult hit = new();
 				if (system.GetNarrowPhaseQuery().CastRay(ray, ref hit, new SpecifiedBroadPhaseLayerFilter(BroadPhaseLayers.MOVING), new SpecifiedObjectLayerFilter(Layers.MOVING)))
 				{
 					// Get the surface normal at the hit
@@ -270,16 +270,16 @@ public class MultithreadedTests
 	[Fact]
 	public void TestMultithreadedAddRemoveAndQuery()
 	{
-		PhysicsTestContext c = new PhysicsTestContext(1.0f / 60.0f, 1, 4, 2048, 4096, 4096); // Note that we may run out of contact constraints, this is not a problem for this test
+		PhysicsTestContext c = new(1.0f / 60.0f, 1, 4, 2048, 4096, 4096); // Note that we may run out of contact constraints, this is not a problem for this test
 		c.CreateFloor();
 
 		// Start threads that add / remove bodies and do queries
 		bool is_quitting = false;
-		Thread box_spawner = new Thread(() => { sBoxSpawner(ref c, ref is_quitting); });
+		Thread box_spawner = new(() => { sBoxSpawner(ref c, ref is_quitting); });
 		box_spawner.Start();
-		Thread ragdoll_spawner = new Thread(() => { sRagdollSpawner(ref c, ref is_quitting); });
+		Thread ragdoll_spawner = new(() => { sRagdollSpawner(ref c, ref is_quitting); });
 		ragdoll_spawner.Start();
-		Thread caster = new Thread(() => { sCaster(ref c, ref is_quitting); });
+		Thread caster = new(() => { sCaster(ref c, ref is_quitting); });
 		caster.Start();
 
 		// Simulate for 2 seconds while the threads are running.

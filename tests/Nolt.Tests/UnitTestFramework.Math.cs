@@ -60,7 +60,7 @@ public static partial class UnitTestFramework
 	public static void CHECK_APPROX_EQUAL(in Float2 inLHS, in Float2 inRHS, float inTolerance = 1.0e-6f,
 		[CallerFilePath] string inFile = "", [CallerLineNumber] int inLine = 0)
 	{
-		Float2 vdiff = new Float2(inLHS.x - inRHS.x, inLHS.y - inRHS.y);
+		Float2 vdiff = new(inLHS.x - inRHS.x, inLHS.y - inRHS.y);
 		float diff = MathF.Sqrt(Square(vdiff.x) + Square(vdiff.y));
 		if (!(diff <= inTolerance))
 			XAssert.Fail($"{inFile}:{inLine}: CHECK_APPROX_EQUAL failed: inLHS={inLHS} inRHS={inRHS} diff={diff:R} inTolerance={inTolerance:R}");

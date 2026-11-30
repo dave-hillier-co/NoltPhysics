@@ -238,7 +238,7 @@ public class ObjectStreamTextIn : ObjectStreamIn
 			return false;
 
 		// Read string and interpret special characters
-		List<byte> result = new List<byte>();
+		List<byte> result = new();
 		bool escaped = false;
 		for (;;)
 		{
@@ -431,7 +431,7 @@ public class ObjectStreamTextIn : ObjectStreamIn
 		}
 
 		// Read word
-		List<byte> word = new List<byte>();
+		List<byte> word = new();
 		for (;;)
 		{
 			word.Add(c);
@@ -456,7 +456,7 @@ public class ObjectStreamTextIn : ObjectStreamIn
 	// tolower in the C locale
 	private static string sToLower(string inString)
 	{
-		StringBuilder result = new StringBuilder(inString.Length);
+		StringBuilder result = new(inString.Length);
 		foreach (char c in inString)
 			result.Append(c >= 'A' && c <= 'Z' ? (char)(c + ('a' - 'A')) : c);
 		return result.ToString();

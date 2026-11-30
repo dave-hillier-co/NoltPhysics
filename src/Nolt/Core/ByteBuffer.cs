@@ -67,7 +67,7 @@ public unsafe class ByteBuffer : IDisposable
 	public byte* Data => mData;
 
 	/// data() with size(): the bytes as a span, invalidated like a pointer by growth
-	public Span<byte> AsSpan() => new Span<byte>(mData, (int)mSize);
+	public Span<byte> AsSpan() => new(mData, (int)mSize);
 
 	/// A tail of the buffer from inPosition (an offset in bytes), the source's Get<void>(inPosition)
 	public Span<byte> Get(size_t inPosition)

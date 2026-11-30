@@ -186,7 +186,7 @@ public struct PhysicsLock
 /// <summary>
 /// Helper class that is similar to std::unique_lock
 /// </summary>
-public ref struct UniqueLock<LockType>
+public readonly ref struct UniqueLock<LockType>
 {
 	public UniqueLock(LockType inLock
 #if JPH_ENABLE_ASSERTS
@@ -210,7 +210,7 @@ public ref struct UniqueLock<LockType>
 #endif
 	}
 
-	public void Dispose()
+	public readonly void Dispose()
 	{
 #if JPH_ENABLE_ASSERTS
 		if (mLock is Lock mutex)
@@ -225,17 +225,17 @@ public ref struct UniqueLock<LockType>
 #endif
 	}
 
-	private LockType mLock;
+	private readonly LockType mLock;
 #if JPH_ENABLE_ASSERTS
-	private PhysicsLockContext mContext;
-	private EPhysicsLockTypes mType;
+	private readonly PhysicsLockContext mContext;
+	private readonly EPhysicsLockTypes mType;
 #endif
 }
 
 /// <summary>
 /// Helper class that is similar to std::shared_lock
 /// </summary>
-public ref struct SharedLock<LockType>
+public readonly ref struct SharedLock<LockType>
 {
 	public SharedLock(LockType inLock
 #if JPH_ENABLE_ASSERTS
@@ -253,7 +253,7 @@ public ref struct SharedLock<LockType>
 #endif
 	}
 
-	public void Dispose()
+	public readonly void Dispose()
 	{
 #if JPH_ENABLE_ASSERTS
 		PhysicsLock.sUnlockShared((SharedMutex)(object)mLock, mContext, mType);
@@ -262,9 +262,9 @@ public ref struct SharedLock<LockType>
 #endif
 	}
 
-	private LockType mLock;
+	private readonly LockType mLock;
 #if JPH_ENABLE_ASSERTS
-	private PhysicsLockContext mContext;
-	private EPhysicsLockTypes mType;
+	private readonly PhysicsLockContext mContext;
+	private readonly EPhysicsLockTypes mType;
 #endif
 }

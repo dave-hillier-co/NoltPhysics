@@ -54,8 +54,8 @@ public class RayShapeTests
 			RayCast ray = inRay;
 			ray.mOrigin -= inShape.GetCenterOfMass();
 
-			RayCastResult hit = new RayCastResult();
-			SubShapeIDCreator id_creator = new SubShapeIDCreator();
+			RayCastResult hit = new();
+			SubShapeIDCreator id_creator = new();
 			if (inExpectedFraction1 != FLT_MAX)
 			{
 				CHECK(inShape.CastRay(ray, id_creator, ref hit));
@@ -84,12 +84,12 @@ public class RayShapeTests
 			ray.mOrigin -= inShape.GetCenterOfMass();
 
 			// Ray cast settings
-			RayCastSettings settings = new RayCastSettings();
+			RayCastSettings settings = new();
 			settings.SetBackFaceMode(EBackFaceMode.IgnoreBackFaces);
 			settings.mTreatConvexAsSolid = true;
 
-			AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay> collector = new AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay>();
-			SubShapeIDCreator id_creator = new SubShapeIDCreator();
+			AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay> collector = new();
+			SubShapeIDCreator id_creator = new();
 			inShape.CastRay(ray, settings, id_creator, collector);
 
 			if (inExpectedFraction1 != FLT_MAX)
@@ -120,12 +120,12 @@ public class RayShapeTests
 			ray.mOrigin -= inShape.GetCenterOfMass();
 
 			// Ray cast settings
-			RayCastSettings settings = new RayCastSettings();
+			RayCastSettings settings = new();
 			settings.SetBackFaceMode(EBackFaceMode.CollideWithBackFaces);
 			settings.mTreatConvexAsSolid = true;
 
-			AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay> collector = new AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay>();
-			SubShapeIDCreator id_creator = new SubShapeIDCreator();
+			AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay> collector = new();
+			SubShapeIDCreator id_creator = new();
 			inShape.CastRay(ray, settings, id_creator, collector);
 
 			if (inExpectedFraction1 != FLT_MAX)
@@ -167,12 +167,12 @@ public class RayShapeTests
 			ray.mOrigin -= inShape.GetCenterOfMass();
 
 			// Ray cast settings
-			RayCastSettings settings = new RayCastSettings();
+			RayCastSettings settings = new();
 			settings.SetBackFaceMode(EBackFaceMode.IgnoreBackFaces);
 			settings.mTreatConvexAsSolid = false;
 
-			AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay> collector = new AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay>();
-			SubShapeIDCreator id_creator = new SubShapeIDCreator();
+			AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay> collector = new();
+			SubShapeIDCreator id_creator = new();
 			inShape.CastRay(ray, settings, id_creator, collector);
 
 			// A fraction of 0 means that the ray starts in solid, we treat this as a non-hit
@@ -204,12 +204,12 @@ public class RayShapeTests
 			ray.mOrigin -= inShape.GetCenterOfMass();
 
 			// Ray cast settings
-			RayCastSettings settings = new RayCastSettings();
+			RayCastSettings settings = new();
 			settings.SetBackFaceMode(EBackFaceMode.CollideWithBackFaces);
 			settings.mTreatConvexAsSolid = false;
 
-			AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay> collector = new AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay>();
-			SubShapeIDCreator id_creator = new SubShapeIDCreator();
+			AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay> collector = new();
+			SubShapeIDCreator id_creator = new();
 			inShape.CastRay(ray, settings, id_creator, collector);
 
 			// A fraction of 0 means that the ray starts in solid, we treat this as a non-hit
@@ -253,15 +253,15 @@ public class RayShapeTests
 		//////////////////////////////////////////////////////////////////////////////////////////////////
 
 		// A non-zero test position for the shape
-		Vec3 cShapePosition = new Vec3(2, 3, 4);
+		Vec3 cShapePosition = new(2, 3, 4);
 		Quat cShapeRotation = Quat.sRotation(Vec3.sAxisX(), 0.25f * JPH_PI);
 		Mat44 cShapeMatrix = Mat44.sRotationTranslation(cShapeRotation, cShapePosition);
 
 		// Make the shape part of a body and insert it into the physics system
-		BPLayerInterfaceImpl broad_phase_layer_interface = new BPLayerInterfaceImpl();
-		ObjectVsBroadPhaseLayerFilter object_vs_broadphase_layer_filter = new ObjectVsBroadPhaseLayerFilter();
-		ObjectLayerPairFilter object_vs_object_layer_filter = new ObjectLayerPairFilter();
-		PhysicsSystem system = new PhysicsSystem();
+		BPLayerInterfaceImpl broad_phase_layer_interface = new();
+		ObjectVsBroadPhaseLayerFilter object_vs_broadphase_layer_filter = new();
+		ObjectLayerPairFilter object_vs_object_layer_filter = new();
+		PhysicsSystem system = new();
 		system.Init(1, 0, 4, 4, broad_phase_layer_interface, object_vs_broadphase_layer_filter, object_vs_object_layer_filter);
 		system.GetBodyInterface().CreateAndAddBody(new BodyCreationSettings(inShape, (RVec3)cShapePosition, cShapeRotation, EMotionType.Static, 0), EActivation.DontActivate);
 
@@ -274,7 +274,7 @@ public class RayShapeTests
 			// inRay is relative to shape, transform it into world space
 			RayCast ray = inRay.Transformed(cShapeMatrix);
 
-			RayCastResult hit = new RayCastResult();
+			RayCastResult hit = new();
 			if (inExpectedFraction1 != FLT_MAX)
 			{
 				CHECK(system.GetNarrowPhaseQuery().CastRay(new RRayCast(ray), ref hit));
@@ -302,11 +302,11 @@ public class RayShapeTests
 			RayCast ray = inRay.Transformed(cShapeMatrix);
 
 			// Ray cast settings
-			RayCastSettings settings = new RayCastSettings();
+			RayCastSettings settings = new();
 			settings.SetBackFaceMode(EBackFaceMode.IgnoreBackFaces);
 			settings.mTreatConvexAsSolid = true;
 
-			AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay> collector = new AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay>();
+			AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay> collector = new();
 			system.GetNarrowPhaseQuery().CastRay(new RRayCast(ray), settings, collector);
 
 			if (inExpectedFraction1 != FLT_MAX)
@@ -336,11 +336,11 @@ public class RayShapeTests
 			RayCast ray = inRay.Transformed(cShapeMatrix);
 
 			// Ray cast settings
-			RayCastSettings settings = new RayCastSettings();
+			RayCastSettings settings = new();
 			settings.SetBackFaceMode(EBackFaceMode.CollideWithBackFaces);
 			settings.mTreatConvexAsSolid = true;
 
-			AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay> collector = new AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay>();
+			AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay> collector = new();
 			system.GetNarrowPhaseQuery().CastRay(new RRayCast(ray), settings, collector);
 			collector.Sort();
 
@@ -378,7 +378,7 @@ public class RayShapeTests
 	/// </summary>
 	private static void TestRayMiss(Shape inShape, Vec3Arg inOrigin, Vec3Arg inDirection)
 	{
-		RayCastResult hit = new RayCastResult();
+		RayCastResult hit = new();
 		CHECK(!inShape.CastRay(new RayCast(inOrigin - inShape.GetCenterOfMass(), inDirection), new SubShapeIDCreator(), ref hit));
 	}
 
@@ -386,7 +386,7 @@ public class RayShapeTests
 	public void TestBoxShapeRay()
 	{
 		// Create box shape
-		BoxShape box = new BoxShape(new Vec3(2, 3, 4)); // Allocate on the stack to test embedded refcounted structs
+		BoxShape box = new(new Vec3(2, 3, 4)); // Allocate on the stack to test embedded refcounted structs
 		// box.SetEmbedded();
 		Shape shape = box; // Add a reference to see if we don't hit free() of a stack allocated struct
 
@@ -410,7 +410,7 @@ public class RayShapeTests
 	public void TestConvexHullShapeRay()
 	{
 		// Create convex hull shape of a box (off center so the center of mass is not zero)
-		List<Vec3> box = new List<Vec3>();
+		List<Vec3> box = new();
 		box.Add(new Vec3(-2, -4, -6));
 		box.Add(new Vec3(-2, -4, 7));
 		box.Add(new Vec3(-2, 5, -6));
@@ -487,7 +487,7 @@ public class RayShapeTests
 	public void TestScaledShapeRay()
 	{
 		// Create convex hull shape of a box (off center so the center of mass is not zero)
-		List<Vec3> box = new List<Vec3>();
+		List<Vec3> box = new();
 		box.Add(new Vec3(-2, -4, -6));
 		box.Add(new Vec3(-2, -4, 7));
 		box.Add(new Vec3(-2, 5, -6));
@@ -517,7 +517,7 @@ public class RayShapeTests
 	public void TestStaticCompoundShapeRay()
 	{
 		// Create convex hull shape of a box (off center so the center of mass is not zero)
-		List<Vec3> box = new List<Vec3>();
+		List<Vec3> box = new();
 		box.Add(new Vec3(-2, -4, -6));
 		box.Add(new Vec3(-2, -4, 7));
 		box.Add(new Vec3(-2, 5, -6));
@@ -529,12 +529,12 @@ public class RayShapeTests
 		ShapeSettings hull = new ConvexHullShapeSettings(box);
 
 		// Translate/rotate the shape through a compound (off center to force center of mass not zero)
-		Vec3 cShape1Position = new Vec3(10, 20, 30);
+		Vec3 cShape1Position = new(10, 20, 30);
 		Quat cShape1Rotation = Quat.sRotation(Vec3.sAxisX(), 0.1f * JPH_PI) * Quat.sRotation(Vec3.sAxisY(), 0.2f * JPH_PI);
-		Vec3 cShape2Position = new Vec3(40, 50, 60);
+		Vec3 cShape2Position = new(40, 50, 60);
 		Quat cShape2Rotation = Quat.sRotation(Vec3.sAxisZ(), 0.3f * JPH_PI);
 
-		StaticCompoundShapeSettings compound_settings = new StaticCompoundShapeSettings();
+		StaticCompoundShapeSettings compound_settings = new();
 		compound_settings.AddShape(cShape1Position, cShape1Rotation, hull); // Shape 1
 		compound_settings.AddShape(cShape2Position, cShape2Rotation, hull); // Shape 2
 		Shape compound = compound_settings.Create().Get();
@@ -554,7 +554,7 @@ public class RayShapeTests
 	public void TestMutableCompoundShapeRay()
 	{
 		// Create convex hull shape of a box (off center so the center of mass is not zero)
-		List<Vec3> box = new List<Vec3>();
+		List<Vec3> box = new();
 		box.Add(new Vec3(-2, -4, -6));
 		box.Add(new Vec3(-2, -4, 7));
 		box.Add(new Vec3(-2, 5, -6));
@@ -566,12 +566,12 @@ public class RayShapeTests
 		ShapeSettings hull = new ConvexHullShapeSettings(box);
 
 		// Translate/rotate the shape through a compound (off center to force center of mass not zero)
-		Vec3 cShape1Position = new Vec3(10, 20, 30);
+		Vec3 cShape1Position = new(10, 20, 30);
 		Quat cShape1Rotation = Quat.sRotation(Vec3.sAxisX(), 0.1f * JPH_PI) * Quat.sRotation(Vec3.sAxisY(), 0.2f * JPH_PI);
-		Vec3 cShape2Position = new Vec3(40, 50, 60);
+		Vec3 cShape2Position = new(40, 50, 60);
 		Quat cShape2Rotation = Quat.sRotation(Vec3.sAxisZ(), 0.3f * JPH_PI);
 
-		MutableCompoundShapeSettings compound_settings = new MutableCompoundShapeSettings();
+		MutableCompoundShapeSettings compound_settings = new();
 		compound_settings.AddShape(cShape1Position, cShape1Rotation, hull); // Shape 1
 		compound_settings.AddShape(cShape2Position, cShape2Rotation, hull); // Shape 2
 		Shape compound = compound_settings.Create().Get();

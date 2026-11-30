@@ -14,7 +14,7 @@ public class PhysicsDeterminismTests
 		public Quat	mRotation;
 		public Vec3	mLinearVelocity;
 		public Vec3	mAngularVelocity;
-		public AABox	mBounds = new AABox();
+		public AABox	mBounds = new();
 		public bool	mIsActive;
 	}
 
@@ -56,7 +56,7 @@ public class PhysicsDeterminismTests
 			ioContext2.SimulateSingleStep();
 
 			// Get all bodies
-			BodyIDVector bodies1 = new BodyIDVector(), bodies2 = new BodyIDVector();
+			BodyIDVector bodies1 = new(), bodies2 = new();
 			ioContext1.GetSystem().GetBodies(ref bodies1);
 			ioContext2.GetSystem().GetBodies(ref bodies2);
 			CHECK(bodies1.Count == bodies2.Count);
@@ -70,7 +70,7 @@ public class PhysicsDeterminismTests
 				CHECK(b1_id == b2_id);
 
 				// Get the properties of the body
-				BodyProperties properties1 = new BodyProperties(), properties2 = new BodyProperties();
+				BodyProperties properties1 = new(), properties2 = new();
 				GetBodyProperties(ref ioContext1, b1_id, out properties1);
 				GetBodyProperties(ref ioContext2, b2_id, out properties2);
 				CHECK(properties1.mIsActive == properties2.mIsActive);
@@ -86,7 +86,7 @@ public class PhysicsDeterminismTests
 
 	private static void CreateGridOfBoxesDiscrete(ref PhysicsTestContext ioContext)
 	{
-		UnitTestRandom random = new UnitTestRandom();
+		UnitTestRandom random = new();
 		var restitution = new UniformRealDistribution<float>(0.0f, 1.0f);
 
 		ioContext.CreateFloor();
@@ -103,10 +103,10 @@ public class PhysicsDeterminismTests
 	[Fact]
 	public void TestGridOfBoxesDiscrete()
 	{
-		PhysicsTestContext c1 = new PhysicsTestContext(1.0f / 60.0f, 1, 0);
+		PhysicsTestContext c1 = new(1.0f / 60.0f, 1, 0);
 		CreateGridOfBoxesDiscrete(ref c1);
 
-		PhysicsTestContext c2 = new PhysicsTestContext(1.0f / 60.0f, 1, 15);
+		PhysicsTestContext c2 = new(1.0f / 60.0f, 1, 15);
 		CreateGridOfBoxesDiscrete(ref c2);
 
 		CompareSimulations(ref c1, ref c2, 5.0f);
@@ -114,7 +114,7 @@ public class PhysicsDeterminismTests
 
 	private static void CreateGridOfBoxesLinearCast(ref PhysicsTestContext ioContext)
 	{
-		UnitTestRandom random = new UnitTestRandom();
+		UnitTestRandom random = new();
 		var restitution = new UniformRealDistribution<float>(0.0f, 1.0f);
 
 		ioContext.CreateFloor();
@@ -131,10 +131,10 @@ public class PhysicsDeterminismTests
 	[Fact]
 	public void TestGridOfBoxesLinearCast()
 	{
-		PhysicsTestContext c1 = new PhysicsTestContext(1.0f / 60.0f, 1, 0);
+		PhysicsTestContext c1 = new(1.0f / 60.0f, 1, 0);
 		CreateGridOfBoxesLinearCast(ref c1);
 
-		PhysicsTestContext c2 = new PhysicsTestContext(1.0f / 60.0f, 1, 15);
+		PhysicsTestContext c2 = new(1.0f / 60.0f, 1, 15);
 		CreateGridOfBoxesLinearCast(ref c2);
 
 		CompareSimulations(ref c1, ref c2, 5.0f);
@@ -142,7 +142,7 @@ public class PhysicsDeterminismTests
 
 	private static void CreateGridOfBoxesConstrained(ref PhysicsTestContext ioContext)
 	{
-		UnitTestRandom random = new UnitTestRandom();
+		UnitTestRandom random = new();
 		var restitution = new UniformRealDistribution<float>(0.0f, 1.0f);
 
 		ioContext.CreateFloor();
@@ -150,7 +150,7 @@ public class PhysicsDeterminismTests
 		const int cNumPerAxis = 5;
 
 		// Build a collision group filter that disables collision between adjacent bodies
-		GroupFilterTable group_filter = new GroupFilterTable(cNumPerAxis);
+		GroupFilterTable group_filter = new(cNumPerAxis);
 		for (uint32 i = 0; i < cNumPerAxis - 1; ++i)
 			group_filter.DisableCollision(i, i + 1);
 
@@ -161,7 +161,7 @@ public class PhysicsDeterminismTests
 			Body? prev_body = null;
 			for (int z = 0; z < cNumPerAxis; ++z)
 			{
-				RVec3 body_pos = new RVec3((float)x, 5.0f, 0.2f * (float)z);
+				RVec3 body_pos = new((float)x, 5.0f, 0.2f * (float)z);
 				Body body = ioContext.CreateBox(body_pos, Quat.sRandom(random), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sReplicate(0.1f));
 				body.SetRestitution(restitution.Invoke(random));
 				body.SetLinearVelocity(Vec3.sRandom(random));
@@ -170,7 +170,7 @@ public class PhysicsDeterminismTests
 				// Constrain the body to the previous body
 				if (prev_body != null)
 				{
-					SwingTwistConstraintSettings st = new SwingTwistConstraintSettings();
+					SwingTwistConstraintSettings st = new();
 					st.mPosition1 = st.mPosition2 = body_pos - new Vec3(0, 0, 0.1f);
 					st.mTwistAxis1 = st.mTwistAxis2 = Vec3.sAxisZ();
 					st.mPlaneAxis1 = st.mPlaneAxis2 = Vec3.sAxisX();
@@ -190,10 +190,10 @@ public class PhysicsDeterminismTests
 	[Fact]
 	public void TestGridOfBoxesConstrained()
 	{
-		PhysicsTestContext c1 = new PhysicsTestContext(1.0f / 60.0f, 1, 0);
+		PhysicsTestContext c1 = new(1.0f / 60.0f, 1, 0);
 		CreateGridOfBoxesConstrained(ref c1);
 
-		PhysicsTestContext c2 = new PhysicsTestContext(1.0f / 60.0f, 1, 15);
+		PhysicsTestContext c2 = new(1.0f / 60.0f, 1, 15);
 		CreateGridOfBoxesConstrained(ref c2);
 
 		CompareSimulations(ref c1, ref c2, 5.0f);

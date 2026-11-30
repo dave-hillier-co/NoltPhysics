@@ -38,7 +38,7 @@ public struct BodyAccess
 			position = inPosition;
 		}
 
-		public void Dispose()
+		public readonly void Dispose()
 		{
 			sVelocityAccess() = EAccess.ReadWrite;
 			sPositionAccess() = EAccess.ReadWrite;

@@ -33,7 +33,7 @@ public struct SubShapeIDPair : IEquatable<SubShapeIDPair>, IHashable
 		return !(inLHS == inRHS);
 	}
 
-	public override bool Equals(object obj)
+	public override readonly bool Equals(object obj)
 	{
 		return obj is SubShapeIDPair other && this == other;
 	}
@@ -44,7 +44,7 @@ public struct SubShapeIDPair : IEquatable<SubShapeIDPair>, IHashable
 		return this == inRHS;
 	}
 
-	public override int GetHashCode()
+	public override readonly int GetHashCode()
 	{
 		return (int)GetHash();
 	}
@@ -119,9 +119,9 @@ public struct SubShapeIDPair : IEquatable<SubShapeIDPair>, IHashable
 		return hash;
 	}
 
-	private BodyID mBody1ID = new BodyID();
+	private BodyID mBody1ID = new();
 	private SubShapeID mSubShapeID1;
-	private BodyID mBody2ID = new BodyID();
+	private BodyID mBody2ID = new();
 	private SubShapeID mSubShapeID2;
 }
 

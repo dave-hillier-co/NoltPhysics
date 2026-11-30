@@ -46,5 +46,5 @@ public sealed class Semaphore
 	private int mCount = 0;
 
 	// The semaphore that threads block on; only used when the count is negative
-	private readonly SemaphoreSlim mSemaphore = new SemaphoreSlim(0);
+	private readonly SemaphoreSlim mSemaphore = new(0);
 }

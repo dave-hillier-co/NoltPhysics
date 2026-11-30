@@ -80,7 +80,7 @@ public static partial class JPH
 		}
 
 		// Calculate bounds
-		AABox bounds = new AABox();
+		AABox bounds = new();
 		for (int v = 0; v < ioVertexIndices.Length; ++v)
 			bounds.Encapsulate(sIndexifyGetVec3(inTriangles, ioVertexIndices[v]));
 
@@ -145,13 +145,13 @@ public static partial class JPH
 		uint num_vertices = num_triangles * 3;
 
 		// Create a list of all vertex indices
-		List<uint32> vertex_indices = new List<uint32>();
+		List<uint32> vertex_indices = new();
 		vertex_indices.Resize((int)num_vertices);
 		for (uint i = 0; i < num_vertices; ++i)
 			vertex_indices[(int)i] = i;
 
 		// Link each vertex to itself
-		List<uint32> welded_vertices = new List<uint32>();
+		List<uint32> welded_vertices = new();
 		welded_vertices.Resize((int)num_vertices);
 		for (uint i = 0; i < num_vertices; ++i)
 			welded_vertices[(int)i] = i;
@@ -159,7 +159,7 @@ public static partial class JPH
 		// A scope to free memory used by the scratch array
 		{
 			// Some scratch memory, used for the vertices that fall in both partitions
-			List<uint32> scratch = new List<uint32>();
+			List<uint32> scratch = new();
 			scratch.Resize((int)num_vertices);
 
 			// Recursively split the vertices
@@ -198,7 +198,7 @@ public static partial class JPH
 		outTriangles.EnsureCapacity((int)num_triangles);
 		for (uint t = 0; t < num_triangles; ++t)
 		{
-			IndexedTriangle it = new IndexedTriangle();
+			IndexedTriangle it = new();
 			it.mMaterialIndex = inTriangles[(int)t].mMaterialIndex;
 			it.mUserData = inTriangles[(int)t].mUserData;
 			for (int v = 0; v < 3; ++v)

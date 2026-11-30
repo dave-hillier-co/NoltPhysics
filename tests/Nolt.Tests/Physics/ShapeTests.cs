@@ -15,7 +15,7 @@ public class ShapeTests
 		const float cDensity = 1.5f;
 
 		// Create convex hull shape of a box
-		List<Vec3> box = new List<Vec3>();
+		List<Vec3> box = new();
 		box.Add(new Vec3(5, 6, 7));
 		box.Add(new Vec3(5, 6, 14));
 		box.Add(new Vec3(5, 12, 7));
@@ -24,7 +24,7 @@ public class ShapeTests
 		box.Add(new Vec3(10, 6, 14));
 		box.Add(new Vec3(10, 12, 7));
 		box.Add(new Vec3(10, 12, 14));
-		ConvexHullShapeSettings settings = new ConvexHullShapeSettings(box);
+		ConvexHullShapeSettings settings = new(box);
 		settings.SetDensity(cDensity);
 		Shape shape = settings.Create().Get();
 
@@ -33,7 +33,7 @@ public class ShapeTests
 		CHECK_APPROX_EQUAL(new Vec3(7.5f, 9.0f, 10.5f), com, 1.0e-5f);
 
 		// Calculate reference value of mass and inertia of a box
-		MassProperties reference = new MassProperties();
+		MassProperties reference = new();
 		reference.SetMassAndInertiaOfSolidBox(new Vec3(5, 6, 7), cDensity);
 
 		// Mass is easy to calculate, double check if SetMassAndInertiaOfSolidBox calculated it correctly
@@ -52,16 +52,16 @@ public class ShapeTests
 	[Fact]
 	public void TestConvexHullShapeSupportingFace()
 	{
-		UnitTestRandom random = new UnitTestRandom();
+		UnitTestRandom random = new();
 		var coordinate = new UniformRealDistribution<float>(-1.0f, 1.0f);
 
 		for (int hull = 0; hull < 10; ++hull)
 		{
 			// Hulls of random point clouds have sharp edges next to small faces
-			List<Vec3> points = new List<Vec3>();
+			List<Vec3> points = new();
 			for (int i = 0; i < 40; ++i)
 				points.Add(new Vec3(0.15f * coordinate.Invoke(random), 0.05f * coordinate.Invoke(random), 0.075f * coordinate.Invoke(random)));
-			ConvexHullShapeSettings shape_settings = new ConvexHullShapeSettings(points);
+			ConvexHullShapeSettings shape_settings = new(points);
 			shape_settings.mHullTolerance = 1.0e-5f; // Hull should closely match the points, otherwise we can't use the original points to check the supporting face
 			ConvexHullShape shape = (ConvexHullShape)shape_settings.Create().Get();
 			Vec3 center = shape.GetCenterOfMass();
@@ -69,7 +69,7 @@ public class ShapeTests
 			for (int i = 0; i < 100; ++i)
 			{
 				Vec3 direction = new Vec3(coordinate.Invoke(random), coordinate.Invoke(random), coordinate.Invoke(random)).NormalizedOr(Vec3.sAxisY());
-				StaticArray<Vec3, Storage_32<Vec3>> face = new StaticArray<Vec3, Storage_32<Vec3>>();
+				StaticArray<Vec3, Storage_32<Vec3>> face = new();
 				shape.GetSupportingFace(new SubShapeID(), direction, Vec3.sOne(), Mat44.sIdentity(), ref face);
 
 				// The face should reach as far as the hull does
@@ -92,7 +92,7 @@ public class ShapeTests
 		const float radius = 3.0f;
 
 		// Create a capsule
-		CapsuleShape capsule = new CapsuleShape(half_height, radius);
+		CapsuleShape capsule = new(half_height, radius);
 		capsule.SetDensity(7.0f);
 		MassProperties mp_capsule = capsule.GetMassProperties();
 
@@ -102,15 +102,15 @@ public class ShapeTests
 		CHECK_APPROX_EQUAL(mp_capsule.mMass, mass_cylinder + mass_sphere);
 
 		// Extract support points
-		ConvexShape.SupportBuffer buffer = new ConvexShape.SupportBuffer();
+		ConvexShape.SupportBuffer buffer = new();
 		ConvexShape.Support support = capsule.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer, Vec3.sOne());
-		List<Vec3> capsule_points = new List<Vec3>();
+		List<Vec3> capsule_points = new();
 		capsule_points.EnsureCapacity(Vec3.sUnitSphere.Count);
 		foreach (Vec3 v in Vec3.sUnitSphere)
 			capsule_points.Add(support.GetSupport(v));
 
 		// Create a convex hull using the support points
-		ConvexHullShapeSettings capsule_hull = new ConvexHullShapeSettings(capsule_points);
+		ConvexHullShapeSettings capsule_hull = new(capsule_points);
 		capsule_hull.SetDensity(capsule.GetDensity());
 		Shape capsule_hull_shape = capsule_hull.Create().Get();
 		MassProperties mp_capsule_hull = capsule_hull_shape.GetMassProperties();
@@ -250,7 +250,7 @@ public class ShapeTests
 		CHECK(scaled2.MakeScaleValid(new Vec3(5, 2, 5)) == new Vec3(4, 4, 4));
 
 		// Test a compound with shapes that can only be scaled uniformly
-		StaticCompoundShapeSettings compound_settings = new StaticCompoundShapeSettings();
+		StaticCompoundShapeSettings compound_settings = new();
 		compound_settings.AddShape(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisX(), 0.1f * JPH_PI), sphere);
 		compound_settings.AddShape(new Vec3(4, 5, 6), Quat.sRotation(Vec3.sAxisY(), 0.1f * JPH_PI), capsule);
 		Shape compound = compound_settings.Create().Get();
@@ -262,7 +262,7 @@ public class ShapeTests
 		CHECK(!compound.IsValidScale(new Vec3(1, 1, 2)));
 
 		// Test compound containing a triangle shape that can be scaled in any way
-		StaticCompoundShapeSettings compound_settings2 = new StaticCompoundShapeSettings();
+		StaticCompoundShapeSettings compound_settings2 = new();
 		compound_settings2.AddShape(new Vec3(1, 2, 3), Quat.sIdentity(), triangle);
 		compound_settings2.AddShape(new Vec3(4, 5, 6), Quat.sIdentity(), new ScaledShape(triangle, new Vec3(10, 11, 12)));
 		Shape compound2 = compound_settings2.Create().Get();
@@ -274,7 +274,7 @@ public class ShapeTests
 		CHECK(compound2.IsValidScale(new Vec3(1, 1, 2)));
 
 		// Test rotations inside the compound of 90 degrees
-		StaticCompoundShapeSettings compound_settings3 = new StaticCompoundShapeSettings();
+		StaticCompoundShapeSettings compound_settings3 = new();
 		compound_settings3.AddShape(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisZ(), -0.5f * JPH_PI), triangle);
 		compound_settings3.AddShape(new Vec3(4, 5, 6), Quat.sRotation(Vec3.sAxisZ(), 0.5f * JPH_PI), new ScaledShape(triangle, new Vec3(10, 11, 12)));
 		Shape compound3 = compound_settings3.Create().Get();
@@ -286,7 +286,7 @@ public class ShapeTests
 		CHECK(compound3.IsValidScale(new Vec3(1, 1, 2)));
 
 		// Test non-90 degree rotations, this would cause shearing so is not allowed (we can't express that by passing a diagonal scale vector)
-		StaticCompoundShapeSettings compound_settings4 = new StaticCompoundShapeSettings();
+		StaticCompoundShapeSettings compound_settings4 = new();
 		compound_settings4.AddShape(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisZ(), 0.25f * JPH_PI), triangle);
 		compound_settings4.AddShape(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisZ(), -0.25f * JPH_PI), triangle);
 		Shape compound4 = compound_settings4.Create().Get();
@@ -298,7 +298,7 @@ public class ShapeTests
 		CHECK(compound4.IsValidScale(new Vec3(1, 1, 2))); // We're rotation around Z, so non-uniform in the Z direction is ok
 
 		// Test a mutable compound with shapes that can only be scaled uniformly
-		MutableCompoundShapeSettings mutable_compound_settings = new MutableCompoundShapeSettings();
+		MutableCompoundShapeSettings mutable_compound_settings = new();
 		mutable_compound_settings.AddShape(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisX(), 0.1f * JPH_PI), sphere);
 		mutable_compound_settings.AddShape(new Vec3(4, 5, 6), Quat.sRotation(Vec3.sAxisY(), 0.1f * JPH_PI), capsule);
 		Shape mutable_compound = mutable_compound_settings.Create().Get();
@@ -310,7 +310,7 @@ public class ShapeTests
 		CHECK(!mutable_compound.IsValidScale(new Vec3(1, 1, 2)));
 
 		// Test mutable compound containing a triangle shape that can be scaled in any way
-		MutableCompoundShapeSettings mutable_compound_settings2 = new MutableCompoundShapeSettings();
+		MutableCompoundShapeSettings mutable_compound_settings2 = new();
 		mutable_compound_settings2.AddShape(new Vec3(1, 2, 3), Quat.sIdentity(), triangle);
 		mutable_compound_settings2.AddShape(new Vec3(4, 5, 6), Quat.sIdentity(), new ScaledShape(triangle, new Vec3(10, 11, 12)));
 		Shape mutable_compound2 = mutable_compound_settings2.Create().Get();
@@ -322,7 +322,7 @@ public class ShapeTests
 		CHECK(mutable_compound2.IsValidScale(new Vec3(1, 1, 2)));
 
 		// Test rotations inside the mutable compound of 90 degrees
-		MutableCompoundShapeSettings mutable_compound_settings3 = new MutableCompoundShapeSettings();
+		MutableCompoundShapeSettings mutable_compound_settings3 = new();
 		mutable_compound_settings3.AddShape(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisZ(), -0.5f * JPH_PI), triangle);
 		mutable_compound_settings3.AddShape(new Vec3(4, 5, 6), Quat.sRotation(Vec3.sAxisZ(), 0.5f * JPH_PI), new ScaledShape(triangle, new Vec3(10, 11, 12)));
 		Shape mutable_compound3 = mutable_compound_settings3.Create().Get();
@@ -334,7 +334,7 @@ public class ShapeTests
 		CHECK(mutable_compound3.IsValidScale(new Vec3(1, 1, 2)));
 
 		// Test non-90 degree rotations, this would cause shearing so is not allowed (we can't express that by passing a diagonal scale vector)
-		MutableCompoundShapeSettings mutable_compound_settings4 = new MutableCompoundShapeSettings();
+		MutableCompoundShapeSettings mutable_compound_settings4 = new();
 		mutable_compound_settings4.AddShape(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisZ(), 0.25f * JPH_PI), triangle);
 		mutable_compound_settings4.AddShape(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisZ(), -0.25f * JPH_PI), triangle);
 		Shape mutable_compound4 = mutable_compound_settings4.Create().Get();
@@ -346,7 +346,7 @@ public class ShapeTests
 		CHECK(mutable_compound4.IsValidScale(new Vec3(1, 1, 2))); // We're rotation around Z, so non-uniform in the Z direction is ok
 
 		// Test a cylinder rotated by 90 degrees around Z rotating Y to X, meaning that Y and Z should be scaled uniformly
-		MutableCompoundShapeSettings mutable_compound_settings5 = new MutableCompoundShapeSettings();
+		MutableCompoundShapeSettings mutable_compound_settings5 = new();
 		mutable_compound_settings5.AddShape(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisZ(), -0.5f * JPH_PI), new CylinderShape(1.0f, 0.5f));
 		Shape mutable_compound5 = mutable_compound_settings5.Create().Get();
 		CHECK(mutable_compound5.IsValidScale(Vec3.sReplicate(2)));
@@ -362,7 +362,7 @@ public class ShapeTests
 		CHECK(mutable_compound5.MakeScaleValid(new Vec3(2, 2, 1)).IsClose(Vec3.sReplicate(5.0f / 3.0f))); // Not the best solution, but we don't have logic to average over YZ only
 
 		// Test a rotated translated shape that can only be scaled uniformly
-		RotatedTranslatedShapeSettings rt_settings = new RotatedTranslatedShapeSettings(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisX(), 0.1f * JPH_PI), sphere);
+		RotatedTranslatedShapeSettings rt_settings = new(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisX(), 0.1f * JPH_PI), sphere);
 		Shape rt_shape = rt_settings.Create().Get();
 		CHECK(!rt_shape.IsValidScale(Vec3.sZero()));
 		CHECK(rt_shape.IsValidScale(new Vec3(1, 1, 1)));
@@ -372,7 +372,7 @@ public class ShapeTests
 		CHECK(!rt_shape.IsValidScale(new Vec3(1, 1, 2)));
 
 		// Test rotated translated shape containing a triangle shape that can be scaled in any way
-		RotatedTranslatedShapeSettings rt_settings2 = new RotatedTranslatedShapeSettings(new Vec3(4, 5, 6), Quat.sIdentity(), new ScaledShape(triangle, new Vec3(10, 11, 12)));
+		RotatedTranslatedShapeSettings rt_settings2 = new(new Vec3(4, 5, 6), Quat.sIdentity(), new ScaledShape(triangle, new Vec3(10, 11, 12)));
 		Shape rt_shape2 = rt_settings2.Create().Get();
 		CHECK(!rt_shape2.IsValidScale(Vec3.sZero()));
 		CHECK(rt_shape2.IsValidScale(new Vec3(1, 1, 1)));
@@ -382,7 +382,7 @@ public class ShapeTests
 		CHECK(rt_shape2.IsValidScale(new Vec3(1, 1, 2)));
 
 		// Test rotations inside the rotated translated of 90 degrees
-		RotatedTranslatedShapeSettings rt_settings3 = new RotatedTranslatedShapeSettings(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisZ(), -0.5f * JPH_PI), triangle);
+		RotatedTranslatedShapeSettings rt_settings3 = new(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisZ(), -0.5f * JPH_PI), triangle);
 		Shape rt_shape3 = rt_settings3.Create().Get();
 		CHECK(!rt_shape3.IsValidScale(Vec3.sZero()));
 		CHECK(rt_shape3.IsValidScale(new Vec3(1, 1, 1)));
@@ -392,7 +392,7 @@ public class ShapeTests
 		CHECK(rt_shape3.IsValidScale(new Vec3(1, 1, 2)));
 
 		// Test non-90 degree rotations, this would cause shearing so is not allowed (we can't express that by passing a diagonal scale vector)
-		RotatedTranslatedShapeSettings rt_settings4 = new RotatedTranslatedShapeSettings(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisZ(), 0.25f * JPH_PI), triangle);
+		RotatedTranslatedShapeSettings rt_settings4 = new(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisZ(), 0.25f * JPH_PI), triangle);
 		Shape rt_shape4 = rt_settings4.Create().Get();
 		CHECK(!rt_shape4.IsValidScale(Vec3.sZero()));
 		CHECK(rt_shape4.IsValidScale(new Vec3(1, 1, 1)));
@@ -402,7 +402,7 @@ public class ShapeTests
 		CHECK(rt_shape4.IsValidScale(new Vec3(1, 1, 2))); // We're rotation around Z, so non-uniform in the Z direction is ok
 
 		// Test a cylinder rotated by 90 degrees around Z rotating Y to X, meaning that Y and Z should be scaled uniformly
-		RotatedTranslatedShapeSettings rt_settings5 = new RotatedTranslatedShapeSettings(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisZ(), -0.5f * JPH_PI), new CylinderShape(1.0f, 0.5f));
+		RotatedTranslatedShapeSettings rt_settings5 = new(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisZ(), -0.5f * JPH_PI), new CylinderShape(1.0f, 0.5f));
 		Shape rt_shape5 = rt_settings5.Create().Get();
 		CHECK(rt_shape5.IsValidScale(Vec3.sReplicate(2)));
 		CHECK(rt_shape5.IsValidScale(new Vec3(1, 2, 2)));
@@ -423,18 +423,18 @@ public class ShapeTests
 	{
 		{
 			// Test shape constructed on stack, where shape construction succeeds
-			ConvexHullShapeSettings settings = new ConvexHullShapeSettings();
+			ConvexHullShapeSettings settings = new();
 			settings.mPoints.Add(new Vec3(0, 0, 0));
 			settings.mPoints.Add(new Vec3(1, 0, 0));
 			settings.mPoints.Add(new Vec3(0, 1, 0));
 			settings.mPoints.Add(new Vec3(0, 0, 1));
-			Result<Shape> result = new Result<Shape>();
-			ConvexHullShape shape = new ConvexHullShape(settings, ref result);
+			Result<Shape> result = new();
+			ConvexHullShape shape = new(settings, ref result);
 			CHECK(result.IsValid());
 			result.Clear(); // Release the reference from the result
 
 			// Test CollidePoint for this shape
-			AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint>();
+			AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new();
 			shape.CollidePoint(Vec3.sReplicate(-0.1f) - shape.GetCenterOfMass(), new SubShapeIDCreator(), collector);
 			CHECK(collector.mHits.Count == 0);
 			shape.CollidePoint(Vec3.sReplicate(0.1f) - shape.GetCenterOfMass(), new SubShapeIDCreator(), collector);
@@ -443,9 +443,9 @@ public class ShapeTests
 
 		{
 			// Test shape constructed on stack, where shape construction fails
-			ConvexHullShapeSettings settings = new ConvexHullShapeSettings();
-			Result<Shape> result = new Result<Shape>();
-			ConvexHullShape shape = new ConvexHullShape(settings, ref result);
+			ConvexHullShapeSettings settings = new();
+			Result<Shape> result = new();
+			ConvexHullShape shape = new(settings, ref result);
 			CHECK(!result.IsValid());
 		}
 	}
@@ -455,7 +455,7 @@ public class ShapeTests
 	public void TestClearCachedResult()
 	{
 		// Create a sphere and check radius
-		SphereShapeSettings sphere_settings = new SphereShapeSettings(1.0f);
+		SphereShapeSettings sphere_settings = new(1.0f);
 		SphereShape sphere1 = (SphereShape)sphere_settings.Create().Get();
 		CHECK(sphere1.GetRadius() == 1.0f);
 
@@ -473,8 +473,8 @@ public class ShapeTests
 	[Fact]
 	public void TestGetSubmergedVolume()
 	{
-		BoxShape box = new BoxShape(new Vec3(1, 2, 3));
-		Vec3 scale = new Vec3(2, -3, 4);
+		BoxShape box = new(new Vec3(1, 2, 3));
+		Vec3 scale = new(2, -3, 4);
 		Mat44 translation = Mat44.sTranslation(new Vec3(0, 6, 0)); // Translate so we're on the y = 0 plane
 
 		// Plane pointing positive Y
@@ -737,7 +737,7 @@ public class ShapeTests
 		const float cRadius = 2.0f;
 
 		// Create a sphere with user data
-		SphereShapeSettings sphere_settings = new SphereShapeSettings(cRadius);
+		SphereShapeSettings sphere_settings = new(cRadius);
 		sphere_settings.mUserData = 0x1234567887654321;
 		Shape sphere = sphere_settings.Create().Get();
 		CHECK(sphere.GetUserData() == 0x1234567887654321);
@@ -746,11 +746,11 @@ public class ShapeTests
 		sphere.SetUserData(0x5678123443218765);
 		CHECK(sphere.GetUserData() == 0x5678123443218765);
 
-		MemoryStream data = new MemoryStream();
+		MemoryStream data = new();
 
 		// Write sphere to a binary stream
 		{
-			StreamOutWrapper stream_out = new StreamOutWrapper(data);
+			StreamOutWrapper stream_out = new(data);
 			sphere.SaveBinaryState(stream_out);
 		}
 
@@ -761,7 +761,7 @@ public class ShapeTests
 
 		// Read sphere from binary stream
 		{
-			StreamInWrapper stream_in = new StreamInWrapper(data);
+			StreamInWrapper stream_in = new(data);
 			sphere = Shape.sRestoreFromBinaryState(stream_in).Get();
 		}
 
@@ -776,10 +776,10 @@ public class ShapeTests
 	[Fact]
 	public void TestIsValidSubShapeID()
 	{
-		MutableCompoundShapeSettings shape1_settings = new MutableCompoundShapeSettings();
+		MutableCompoundShapeSettings shape1_settings = new();
 		CompoundShape shape1 = (CompoundShape)shape1_settings.Create().Get();
 
-		MutableCompoundShapeSettings shape2_settings = new MutableCompoundShapeSettings();
+		MutableCompoundShapeSettings shape2_settings = new();
 		shape2_settings.AddShape(Vec3.sZero(), Quat.sIdentity(), new SphereShape(1.0f));
 		shape2_settings.AddShape(Vec3.sZero(), Quat.sIdentity(), new SphereShape(1.0f));
 		shape2_settings.AddShape(Vec3.sZero(), Quat.sIdentity(), new SphereShape(1.0f));
@@ -823,7 +823,7 @@ public class ShapeTests
 			CHECK(previous_shape.GetSubShapeIDBitsRecursive() == num_bits);
 
 			// Create a compound with a number of sub shapes
-			StaticCompoundShapeSettings compound_settings = new StaticCompoundShapeSettings();
+			StaticCompoundShapeSettings compound_settings = new();
 			for (int i = 0; i < (1 << TestOutOfSubShapeIDBits_cNumBitsPerCompound) ; ++i)
 				compound_settings.AddShape(new Vec3((float)i, 0, 0), Quat.sIdentity(), previous_shape);
 			Result<Shape> result = compound_settings.Create();
@@ -848,7 +848,7 @@ public class ShapeTests
 	public void TestEmptyMutableCompound()
 	{
 		// Create empty shape
-		MutableCompoundShape mutable_compound = new MutableCompoundShape();
+		MutableCompoundShape mutable_compound = new();
 
 		// A non-identity rotation
 		Quat rotation = Quat.sRotation(Vec3.sReplicate(1.0f / Sqrt(3.0f)), 0.1f * JPH_PI);
@@ -858,7 +858,7 @@ public class ShapeTests
 		CHECK(bounds1 == new AABox(Vec3.sZero(), Vec3.sZero()));
 
 		// Check that get world space bounds returns a single point
-		Vec3 vec3_pos = new Vec3(100, 200, 300);
+		Vec3 vec3_pos = new(100, 200, 300);
 		AABox bounds2 = mutable_compound.GetWorldSpaceBounds(Mat44.sRotationTranslation(rotation, vec3_pos), new Vec3(1, 2, 3));
 		CHECK(bounds2 == new AABox(vec3_pos, vec3_pos));
 
@@ -885,7 +885,7 @@ public class ShapeTests
 		// Create an n x n grid of triangles
 		const int n = 10;
 		const float s = 0.1f;
-		TriangleList triangles = new TriangleList();
+		TriangleList triangles = new();
 		for (int z = 0; z < n; ++z)
 			for (int x = 0; x < n; ++x)
 			{
@@ -893,20 +893,20 @@ public class ShapeTests
 				triangles.Add(new Triangle(new Vec3(fx, 0, fz), new Vec3(fx, 0, fz + s), new Vec3(fx + s, 0, fz + s)));
 				triangles.Add(new Triangle(new Vec3(fx, 0, fz), new Vec3(fx + s, 0, fz + s), new Vec3(fx + s, 0, fz)));
 			}
-		MeshShapeSettings mesh_settings = new MeshShapeSettings(triangles);
+		MeshShapeSettings mesh_settings = new(triangles);
 		Shape shape = mesh_settings.Create().Get();
 
 		// Calculate expected bounds
-		AABox expected_bounds = new AABox();
+		AABox expected_bounds = new();
 		foreach (Triangle t in triangles)
 			foreach (Float3 v in t.mV)
 				expected_bounds.Encapsulate(new Vec3(v));
 
-		MemoryStream stream = new MemoryStream();
+		MemoryStream stream = new();
 
 		{
 			// Write mesh to stream
-			StreamOutWrapper wrapper = new StreamOutWrapper(stream);
+			StreamOutWrapper wrapper = new(stream);
 			shape.SaveBinaryState(wrapper);
 		}
 
@@ -914,7 +914,7 @@ public class ShapeTests
 			stream.Position = 0; // The stringstream read position starts at the beginning
 
 			// Read back mesh
-			StreamInWrapper iwrapper = new StreamInWrapper(stream);
+			StreamInWrapper iwrapper = new(stream);
 			Result<Shape> result = Shape.sRestoreFromBinaryState(iwrapper);
 			CHECK(result.IsValid());
 			MeshShape mesh_shape = (MeshShape)result.Get();
@@ -927,8 +927,8 @@ public class ShapeTests
 			CHECK(mesh_shape.GetLocalBounds() == expected_bounds);
 
 			// Check if we can hit it with a ray
-			RayCastResult hit = new RayCastResult();
-			RayCast ray = new RayCast(new Vec3(0.5f * s, 1, 0.25f * s), new Vec3(0, -2, 0)); // Hit in the center of a triangle
+			RayCastResult hit = new();
+			RayCast ray = new(new Vec3(0.5f * s, 1, 0.25f * s), new Vec3(0, -2, 0)); // Hit in the center of a triangle
 			CHECK(mesh_shape.CastRay(ray, new SubShapeIDCreator(), ref hit));
 			CHECK(hit.mFraction == 0.5f);
 			CHECK(mesh_shape.GetSurfaceNormal(hit.mSubShapeID2, ray.GetPointOnRay(hit.mFraction)) == Vec3.sAxisY());
@@ -938,7 +938,7 @@ public class ShapeTests
 	[Fact]
 	public void TestMeshShapePerTriangleUserData()
 	{
-		UnitTestRandom random = new UnitTestRandom();
+		UnitTestRandom random = new();
 
 		// Create regular grid of triangles
 		TriangleList[] triangles = [new TriangleList(), new TriangleList()];
@@ -950,10 +950,10 @@ public class ShapeTests
 				float x2 = x1 + 10.0f;
 				float z2 = z1 + 10.0f;
 
-				Float3 v1 = new Float3(x1, 0, z1);
-				Float3 v2 = new Float3(x2, 0, z1);
-				Float3 v3 = new Float3(x1, 0, z2);
-				Float3 v4 = new Float3(x2, 0, z2);
+				Float3 v1 = new(x1, 0, z1);
+				Float3 v2 = new(x2, 0, z1);
+				Float3 v3 = new(x1, 0, z2);
+				Float3 v4 = new(x2, 0, z2);
 
 				uint32 user_data = (uint32)((x << 16) + z);
 				triangles[random.Invoke() & 1].Add(new Triangle(v1, v3, v4, 0, user_data));
@@ -961,14 +961,14 @@ public class ShapeTests
 			}
 
 		// Create a compound with 2 meshes
-		StaticCompoundShapeSettings compound_settings = new StaticCompoundShapeSettings();
+		StaticCompoundShapeSettings compound_settings = new();
 		foreach (TriangleList t in triangles)
 		{
 			// Shuffle the triangles
 			PortAlgorithms.Shuffle(t, random);
 
 			// Create mesh
-			MeshShapeSettings mesh_settings = new MeshShapeSettings(t);
+			MeshShapeSettings mesh_settings = new(t);
 			mesh_settings.mPerTriangleUserData = true;
 			compound_settings.AddShape(Vec3.sZero(), Quat.sIdentity(), mesh_settings.Create().Get());
 		}
@@ -976,8 +976,8 @@ public class ShapeTests
 
 		// Collide the compound with a box to get all triangles back
 		Shape box = new BoxShape(Vec3.sReplicate(100.0f));
-		AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape>();
-		CollideShapeSettings settings = new CollideShapeSettings();
+		AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
+		CollideShapeSettings settings = new();
 		settings.mCollectFacesMode = ECollectFacesMode.CollectFaces;
 		CollisionDispatch.sCollideShapeVsShape(box, compound, Vec3.sOne(), Vec3.sOne(), Mat44.sTranslation(new Vec3(100.0f, 0, 100.0f)), Mat44.sIdentity(), new SubShapeIDCreator(), new SubShapeIDCreator(), settings, collector);
 		CHECK(collector.mHits.Count == triangles[0].Count + triangles[1].Count);
@@ -997,7 +997,7 @@ public class ShapeTests
 				expected_user_data |= 0x80000000;
 
 			// Get the leaf shape (mesh shape in this case)
-			SubShapeID remainder = new SubShapeID();
+			SubShapeID remainder = new();
 			Shape shape = compound.GetLeafShape(r.mSubShapeID2, out remainder);
 			JPH.Assert(shape.GetType() == EShapeType.Mesh);
 
@@ -1013,40 +1013,40 @@ public class ShapeTests
 	{
 		{
 			// Check half extents must be positive
-			BoxShapeSettings box_settings = new BoxShapeSettings(new Vec3(-1, 1, 1));
+			BoxShapeSettings box_settings = new(new Vec3(-1, 1, 1));
 			CHECK(box_settings.Create().HasError());
 		}
 
 		{
 			// Check convex radius must be positive
-			BoxShapeSettings box_settings = new BoxShapeSettings(Vec3.sReplicate(1.0f), -1.0f);
+			BoxShapeSettings box_settings = new(Vec3.sReplicate(1.0f), -1.0f);
 			CHECK(box_settings.Create().HasError());
 		}
 
 		{
 			// Create zero sized box
-			BoxShapeSettings box_settings = new BoxShapeSettings(Vec3.sZero(), 1.0f);
+			BoxShapeSettings box_settings = new(Vec3.sZero(), 1.0f);
 			BoxShape box = (BoxShape)box_settings.Create().Get();
 
 			// Create another box by using a different constructor
-			BoxShape box2 = new BoxShape(Vec3.sZero(), 1.0f);
+			BoxShape box2 = new(Vec3.sZero(), 1.0f);
 
 			// Check convex radius is adjusted to zero
 			CHECK(box.GetConvexRadius() == 0.0f);
 			CHECK(box2.GetConvexRadius() == 0.0f);
 
 			// Check that it successfully rests on a floor
-			PhysicsTestContext c = new PhysicsTestContext();
+			PhysicsTestContext c = new();
 			c.CreateFloor();
 
 			// Override speculative contact distance and penetration slop to 0 so that we land exactly at (0, 0, 0)
-			PhysicsSettings settings = new PhysicsSettings();
+			PhysicsSettings settings = new();
 			settings.mSpeculativeContactDistance = 0.0f;
 			settings.mPenetrationSlop = 0.0f;
 			c.GetSystem().SetPhysicsSettings(settings);
 
 			// Create bodies and check it lands on the floor
-			BodyCreationSettings bcs = new BodyCreationSettings();
+			BodyCreationSettings bcs = new();
 			bcs.SetShape(box);
 			bcs.mOverrideMassProperties = EOverrideMassProperties.MassAndInertiaProvided;
 			bcs.mMassPropertiesOverride.mMass = 1.0f;
@@ -1068,46 +1068,46 @@ public class ShapeTests
 	{
 		{
 			// Check half height must be positive
-			CylinderShapeSettings cylinder_settings = new CylinderShapeSettings(-1.0f, 1.0f, 1.0f);
+			CylinderShapeSettings cylinder_settings = new(-1.0f, 1.0f, 1.0f);
 			CHECK(cylinder_settings.Create().HasError());
 		}
 
 		{
 			// Check radius must be positive
-			CylinderShapeSettings cylinder_settings = new CylinderShapeSettings(1.0f, -1.0f, 1.0f);
+			CylinderShapeSettings cylinder_settings = new(1.0f, -1.0f, 1.0f);
 			CHECK(cylinder_settings.Create().HasError());
 		}
 
 		{
 			// Check convex radius must be positive
-			CylinderShapeSettings cylinder_settings = new CylinderShapeSettings(1.0f, 1.0f, -1.0f);
+			CylinderShapeSettings cylinder_settings = new(1.0f, 1.0f, -1.0f);
 			CHECK(cylinder_settings.Create().HasError());
 		}
 
 		{
 			// Create zero sized cylinder
-			CylinderShapeSettings cylinder_settings = new CylinderShapeSettings(0.0f, 0.0f, 1.0f);
+			CylinderShapeSettings cylinder_settings = new(0.0f, 0.0f, 1.0f);
 			CylinderShape cylinder = (CylinderShape)cylinder_settings.Create().Get();
 
 			// Create another cylinder by using a different constructor
-			CylinderShape cylinder2 = new CylinderShape(0.0f, 0.0f, 1.0f);
+			CylinderShape cylinder2 = new(0.0f, 0.0f, 1.0f);
 
 			// Check convex radius is adjusted to zero
 			CHECK(cylinder.GetConvexRadius() == 0.0f);
 			CHECK(cylinder2.GetConvexRadius() == 0.0f);
 
 			// Check that it successfully rests on a floor
-			PhysicsTestContext c = new PhysicsTestContext();
+			PhysicsTestContext c = new();
 			c.CreateFloor();
 
 			// Override speculative contact distance and penetration slop to 0 so that we land exactly at (0, 0, 0)
-			PhysicsSettings settings = new PhysicsSettings();
+			PhysicsSettings settings = new();
 			settings.mSpeculativeContactDistance = 0.0f;
 			settings.mPenetrationSlop = 0.0f;
 			c.GetSystem().SetPhysicsSettings(settings);
 
 			// Create bodies and check it lands on the floor
-			BodyCreationSettings bcs = new BodyCreationSettings();
+			BodyCreationSettings bcs = new();
 			bcs.SetShape(cylinder);
 			bcs.mOverrideMassProperties = EOverrideMassProperties.MassAndInertiaProvided;
 			bcs.mMassPropertiesOverride.mMass = 1.0f;
@@ -1129,48 +1129,48 @@ public class ShapeTests
 	{
 		{
 			// Check half height must be positive
-			TaperedCylinderShapeSettings cylinder_settings = new TaperedCylinderShapeSettings(-1.0f, 1.0f, 0.1f, 1.0f); // Top != bottom or else we'll be creating a CylinderShape instead
+			TaperedCylinderShapeSettings cylinder_settings = new(-1.0f, 1.0f, 0.1f, 1.0f); // Top != bottom or else we'll be creating a CylinderShape instead
 			CHECK(cylinder_settings.Create().HasError());
 		}
 
 		{
 			// Check top radius must be positive
-			TaperedCylinderShapeSettings cylinder_settings = new TaperedCylinderShapeSettings(1.0f, -1.0f, 0.1f, 1.0f); // Top != bottom or else we'll be creating a CylinderShape instead
+			TaperedCylinderShapeSettings cylinder_settings = new(1.0f, -1.0f, 0.1f, 1.0f); // Top != bottom or else we'll be creating a CylinderShape instead
 			CHECK(cylinder_settings.Create().HasError());
 		}
 
 		{
 			// Check bottom radius must be positive
-			TaperedCylinderShapeSettings cylinder_settings = new TaperedCylinderShapeSettings(1.0f, 1.0f, -0.1f, 1.0f); // Top != bottom or else we'll be creating a CylinderShape instead
+			TaperedCylinderShapeSettings cylinder_settings = new(1.0f, 1.0f, -0.1f, 1.0f); // Top != bottom or else we'll be creating a CylinderShape instead
 			CHECK(cylinder_settings.Create().HasError());
 		}
 
 		{
 			// Check convex radius must be positive
-			TaperedCylinderShapeSettings cylinder_settings = new TaperedCylinderShapeSettings(1.0f, 1.0f, 0.1f, -1.0f); // Top != bottom or else we'll be creating a CylinderShape instead
+			TaperedCylinderShapeSettings cylinder_settings = new(1.0f, 1.0f, 0.1f, -1.0f); // Top != bottom or else we'll be creating a CylinderShape instead
 			CHECK(cylinder_settings.Create().HasError());
 		}
 
 		{
 			// Create zero sized cylinder
-			TaperedCylinderShapeSettings cylinder_settings = new TaperedCylinderShapeSettings(1.0e-12f, 0.0f, 1.0e-12f, 1.0f); // Top != bottom or else we'll be creating a CylinderShape instead
+			TaperedCylinderShapeSettings cylinder_settings = new(1.0e-12f, 0.0f, 1.0e-12f, 1.0f); // Top != bottom or else we'll be creating a CylinderShape instead
 			TaperedCylinderShape cylinder = (TaperedCylinderShape)cylinder_settings.Create().Get();
 
 			// Check convex radius is adjusted to zero
 			CHECK(cylinder.GetConvexRadius() == 0.0f);
 
 			// Check that it successfully rests on a floor
-			PhysicsTestContext c = new PhysicsTestContext();
+			PhysicsTestContext c = new();
 			c.CreateFloor();
 
 			// Override speculative contact distance and penetration slop to 0 so that we land exactly at (0, 0, 0)
-			PhysicsSettings settings = new PhysicsSettings();
+			PhysicsSettings settings = new();
 			settings.mSpeculativeContactDistance = 0.0f;
 			settings.mPenetrationSlop = 0.0f;
 			c.GetSystem().SetPhysicsSettings(settings);
 
 			// Create bodies and check it lands on the floor
-			BodyCreationSettings bcs = new BodyCreationSettings();
+			BodyCreationSettings bcs = new();
 			bcs.SetShape(cylinder);
 			bcs.mOverrideMassProperties = EOverrideMassProperties.MassAndInertiaProvided;
 			bcs.mMassPropertiesOverride.mMass = 1.0f;
@@ -1199,7 +1199,7 @@ public class ShapeTests
 			Vec3 scale3 = Vec3.sReplicate(scale);
 			float scaled_radius = MathF.Abs(scale) * cRadius;
 
-			ConvexShape.SupportBuffer buffer = new ConvexShape.SupportBuffer();
+			ConvexShape.SupportBuffer buffer = new();
 
 			// Including the convex radius: support point should include the radius and convex radius should be 0
 			ConvexShape.Support support = triangle.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer, scale3);
@@ -1220,15 +1220,15 @@ public class ShapeTests
 		var collide_vs_plane = (float inPlaneY, out CollideShapeResult outHit) => {
 			outHit = default;
 			Shape plane = new PlaneShape(new Plane(Vec3.sAxisY(), -inPlaneY));
-			CollideShapeSettings settings = new CollideShapeSettings();
-			ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape>();
+			CollideShapeSettings settings = new();
+			ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
 			CollisionDispatch.sCollideShapeVsShape(triangle, plane, Vec3.sOne(), Vec3.sOne(), Mat44.sIdentity(), Mat44.sIdentity(), new SubShapeIDCreator(), new SubShapeIDCreator(), settings, collector);
 			if (collector.HadHit())
 				outHit = collector.mHit;
 			return collector.HadHit();
 		};
 
-		CollideShapeResult hit = new CollideShapeResult();
+		CollideShapeResult hit = new();
 
 		// Plane is 0.03 below the inflated triangle, should not collide
 		CHECK(!collide_vs_plane(-0.06f, out hit));
@@ -1249,13 +1249,13 @@ public class ShapeTests
 		// Box rotated 90 degrees around Y, scaled non-uniformly so that it is 4 units wide along X
 		Shape box = new BoxShape(Vec3.sOne(), 0.0f);
 		Shape rt = new RotatedTranslatedShape(Vec3.sZero(), Quat.sRotation(Vec3.sAxisY(), 0.5f * JPH_PI), box);
-		Vec3 cScale = new Vec3(2, 1, 1);
+		Vec3 cScale = new(2, 1, 1);
 		AABox bounds = rt.GetWorldSpaceBounds(Mat44.sIdentity(), cScale);
 		CHECK_APPROX_EQUAL(bounds.mMin, new Vec3(-2, -1, -1));
 		CHECK_APPROX_EQUAL(bounds.mMax, new Vec3(2, 1, 1));
 
 		// Vertex inside the scaled shape, 0.5 from the +X face
-		SoftBodyVertex v = new SoftBodyVertex();
+		SoftBodyVertex v = new();
 		v.mPreviousPosition = v.mPosition = new Vec3(1.5f, 0, 0);
 		v.mVelocity = Vec3.sZero();
 		v.mInvMass = 1.0f;

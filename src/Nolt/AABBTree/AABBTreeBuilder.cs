@@ -188,7 +188,7 @@ public class AABBTreeBuilder
 		}
 
 		/// <summary>Bounding box</summary>
-		public AABox mBounds = new AABox();
+		public AABox mBounds = new();
 
 		/// <summary>Triangles (if no child nodes)</summary>
 		public uint mTrianglesBegin; // Index into mTriangles
@@ -354,8 +354,8 @@ public class AABBTreeBuilder
 		return leaf_node_index;
 	}
 
-	private TriangleSplitter mTriangleSplitter;
+	private readonly TriangleSplitter mTriangleSplitter;
 	private readonly uint mMaxTrianglesPerLeaf;
-	private List<Node> mNodes = new List<Node>();
-	private List<IndexedTriangle> mTriangles = new List<IndexedTriangle>();
+	private readonly List<Node> mNodes = new();
+	private readonly List<IndexedTriangle> mTriangles = new();
 }

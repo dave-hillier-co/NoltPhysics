@@ -134,7 +134,7 @@ public struct TransformedShape
 				ioCollector.SetContext(this);
 			inShapeFilter.mBodyID2 = mBodyID;
 
-			SubShapeIDCreator sub_shape_id1 = new SubShapeIDCreator();
+			SubShapeIDCreator sub_shape_id1 = new();
 			SubShapeIDCreator sub_shape_id2 = mSubShapeIDCreator;
 			Mat44 transform1 = inCenterOfMassTransform.PostTranslated(-inBaseOffset).ToMat44();
 			Mat44 transform2 = GetCenterOfMassTransform().PostTranslated(-inBaseOffset).ToMat44();
@@ -166,7 +166,7 @@ public struct TransformedShape
 			// Get center of mass of object we're casting against relative to the base offset and convert it to floats
 			Mat44 center_of_mass_transform2 = GetCenterOfMassTransform().PostTranslated(-inBaseOffset).ToMat44();
 
-			SubShapeIDCreator sub_shape_id1 = new SubShapeIDCreator();
+			SubShapeIDCreator sub_shape_id1 = new();
 			SubShapeIDCreator sub_shape_id2 = mSubShapeIDCreator;
 			CollisionDispatch.sCastShapeVsShapeWorldSpace(shape_cast, inShapeCastSettings, mShape, GetShapeScale(), inShapeFilter, center_of_mass_transform2, sub_shape_id1, sub_shape_id2, ioCollector);
 		}
@@ -319,7 +319,7 @@ public struct TransformedShape
 	public readonly SubShapeID MakeSubShapeIDRelativeToShape(in SubShapeID inSubShapeID)
 	{
 		// Take off the sub shape ID part that comes from mSubShapeIDCreator and validate that it is the same
-		SubShapeID sub_shape_id = new SubShapeID();
+		SubShapeID sub_shape_id = new();
 		uint num_bits_written = mSubShapeIDCreator.GetNumBitsWritten();
 #if JPH_ENABLE_ASSERTS
 		uint32 root_id = inSubShapeID.PopID(num_bits_written, out sub_shape_id);
@@ -407,12 +407,12 @@ public struct TransformedShape
 	/// <summary>
 	/// Not stored as Vec3 to get a nicely packed structure
 	/// </summary>
-	public Float3 mShapeScale = new Float3(1, 1, 1);
+	public Float3 mShapeScale = new(1, 1, 1);
 
 	/// <summary>
 	/// Optional body ID from which this shape comes
 	/// </summary>
-	public BodyID mBodyID = new BodyID();
+	public BodyID mBodyID = new();
 
 	/// <summary>
 	/// Optional sub shape ID creator for the shape (can be used when expanding compound shapes into multiple transformed shapes)

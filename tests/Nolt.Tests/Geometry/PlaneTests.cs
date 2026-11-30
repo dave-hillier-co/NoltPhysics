@@ -19,7 +19,7 @@ public class PlaneTests
 	{
 		Mat44 transform = Mat44.sRotationTranslation(Quat.sRotation(new Vec3(1.0f, 2.0f, 3.0f).Normalized(), 0.1f * JPH_PI), new Vec3(5.0f, -7.0f, 9.0f));
 
-		Vec3 point = new Vec3(11.0f, 13.0f, 15.0f);
+		Vec3 point = new(11.0f, 13.0f, 15.0f);
 		Vec3 normal = new Vec3(-3.0f, 5.0f, -7.0f).Normalized();
 
 		Plane p1 = Plane.sFromPointAndNormal(point, normal).GetTransformed(transform);

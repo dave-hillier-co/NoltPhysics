@@ -41,7 +41,7 @@ public struct Float4
 		return inLHS.x != inRHS.x || inLHS.y != inRHS.y || inLHS.z != inRHS.z || inLHS.w != inRHS.w;
 	}
 
-	public override bool Equals(object inObject)
+	public override readonly bool Equals(object inObject)
 	{
 		return inObject is Float4 other && this == other;
 	}

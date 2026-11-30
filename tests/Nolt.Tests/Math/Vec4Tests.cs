@@ -11,7 +11,7 @@ public class Vec4Tests
 	[Fact]
 	public void TestVec4Construct()
 	{
-		Vec4 v = new Vec4(1, 2, 3, 4);
+		Vec4 v = new(1, 2, 3, 4);
 
 		// Test component access
 		CHECK(v.GetX() == 1);
@@ -33,7 +33,7 @@ public class Vec4Tests
 	[Fact]
 	public void TestVec4LoadStoreFloat4()
 	{
-		Float4 f4 = new Float4(1, 2, 3, 4);
+		Float4 f4 = new(1, 2, 3, 4);
 		CHECK(Vec4.sLoadFloat4(f4) == new Vec4(1, 2, 3, 4));
 		CHECK(Vec4.sLoadFloat4Aligned(f4) == new Vec4(1, 2, 3, 4));
 
@@ -51,7 +51,7 @@ public class Vec4Tests
 	[Fact]
 	public void TestVec4ConstructVec3()
 	{
-		Vec3 v3 = new Vec3(1, 2, 3);
+		Vec3 v3 = new(1, 2, 3);
 		CHECK(new Vec4(v3, 4) == new Vec4(1, 2, 3, 4));
 	}
 
@@ -96,10 +96,10 @@ public class Vec4Tests
 	[Fact]
 	public void TestVec4MinMax()
 	{
-		Vec4 v1 = new Vec4(1, 6, 3, 8);
-		Vec4 v2 = new Vec4(5, 2, 7, 4);
-		Vec4 v3 = new Vec4(5, 7, 2, 4);
-		Vec4 v4 = new Vec4(7, 5, 4, 2);
+		Vec4 v1 = new(1, 6, 3, 8);
+		Vec4 v2 = new(5, 2, 7, 4);
+		Vec4 v3 = new(5, 7, 2, 4);
+		Vec4 v4 = new(7, 5, 4, 2);
 
 		CHECK(Vec4.sMin(v1, v2) == new Vec4(1, 2, 3, 4));
 		CHECK(Vec4.sMax(v1, v2) == new Vec4(5, 6, 7, 8));
@@ -122,8 +122,8 @@ public class Vec4Tests
 	[Fact]
 	public void TestVec4ReduceSum()
 	{
-		Vec4 v1 = new Vec4(1, 6, 3, 8);
-		Vec4 v2 = new Vec4(-5, 2, -7, 4);
+		Vec4 v1 = new(1, 6, 3, 8);
+		Vec4 v2 = new(-5, 2, -7, 4);
 
 		CHECK(v1.ReduceSum() == 1 + 6 + 3 + 8);
 		CHECK(v2.ReduceSum() == -5 + 2 - 7 + 4);
@@ -151,9 +151,9 @@ public class Vec4Tests
 	[Fact]
 	public void TestVec4Clamp()
 	{
-		Vec4 v1 = new Vec4(1, 2, 3, 4);
-		Vec4 v2 = new Vec4(5, 6, 7, 8);
-		Vec4 v = new Vec4(-1, 3, 9, -11);
+		Vec4 v1 = new(1, 2, 3, 4);
+		Vec4 v2 = new(5, 6, 7, 8);
+		Vec4 v = new(-1, 3, 9, -11);
 
 		CHECK(Vec4.sClamp(v, v1, v2) == new Vec4(1, 3, 7, 4));
 	}
@@ -235,7 +235,7 @@ public class Vec4Tests
 		CHECK(new Vec4(1, 2, 3, 4) / 2 == new Vec4(0.5f, 1.0f, 1.5f, 2.0f));
 		CHECK(new Vec4(1, 2, 3, 4) / new Vec4(2, 8, 24, 64) == new Vec4(0.5f, 0.25f, 0.125f, 0.0625f));
 
-		Vec4 v = new Vec4(1, 2, 3, 4);
+		Vec4 v = new(1, 2, 3, 4);
 		v *= new Vec4(5, 6, 7, 8);
 		CHECK(v == new Vec4(5, 12, 21, 32));
 		v *= 2;
@@ -251,7 +251,7 @@ public class Vec4Tests
 	[Fact]
 	public void TestVec4Swizzle()
 	{
-		Vec4 v = new Vec4(1, 2, 3, 4);
+		Vec4 v = new(1, 2, 3, 4);
 
 		CHECK(v.SplatX() == Vec4.sReplicate(1));
 		CHECK(v.SplatY() == Vec4.sReplicate(2));
@@ -603,7 +603,7 @@ public class Vec4Tests
 	[Fact]
 	public void TestVec4FlipSign()
 	{
-		Vec4 v = new Vec4(1, 2, 3, 4);
+		Vec4 v = new(1, 2, 3, 4);
 		CHECK(v.FlipSign(-1, 1, 1, 1) == new Vec4(-1, 2, 3, 4));
 		CHECK(v.FlipSign(1, -1, 1, 1) == new Vec4(1, -2, 3, 4));
 		CHECK(v.FlipSign(1, 1, -1, 1) == new Vec4(1, 2, -3, 4));
@@ -628,9 +628,9 @@ public class Vec4Tests
 							for (int l = 0; l < 4; ++l)
 								if (i != l && j != l && k != l)
 								{
-									Vec4 v1 = new Vec4((float)i, (float)j, (float)k, (float)l);
+									Vec4 v1 = new((float)i, (float)j, (float)k, (float)l);
 									Vec4 v2 = v1;
-									UVec4 idx1 = new UVec4((uint32)(i + 4), (uint32)(j + 4), (uint32)(k + 4), (uint32)(l + 4));
+									UVec4 idx1 = new((uint32)(i + 4), (uint32)(j + 4), (uint32)(k + 4), (uint32)(l + 4));
 									UVec4 idx2 = idx1;
 									Vec4.sSort4(ref v1, ref idx1);
 									Vec4.sSort4Reverse(ref v2, ref idx2);
@@ -855,7 +855,7 @@ public class Vec4Tests
 	[Fact]
 	public void TestVec4ConvertToString()
 	{
-		Vec4 v = new Vec4(1, 2, 3, 4);
+		Vec4 v = new(1, 2, 3, 4);
 		CHECK(ConvertToString(v) == "1, 2, 3, 4");
 	}
 
@@ -872,7 +872,7 @@ public class Vec4Tests
 		CHECK(Vec4.sDecompressUnitVector(new Vec4(0, 0, -1, 0).CompressUnitVector()) == new Vec4(0, 0, -1, 0));
 		CHECK(Vec4.sDecompressUnitVector(new Vec4(0, 0, 0, -1).CompressUnitVector()) == new Vec4(0, 0, 0, -1));
 
-		UnitTestRandom random = new UnitTestRandom();
+		UnitTestRandom random = new();
 		for (int i = 0; i < 1000; ++i)
 		{
 			var scale = new UniformRealDistribution<float>(-1.0f, 1.0f);
@@ -887,7 +887,7 @@ public class Vec4Tests
 	[Fact]
 	public void TestDifferenceOfProducts()
 	{
-		Vec4 a = new Vec4(33962.035f, 33962.0351f, 33962.0352f, 33962.0353f), b = new Vec4(-30438.8f, -30438.801f, -30438.802f, -30438.803f), c = new Vec4(41563.4f, 41563.401f, 41563.402f, 41563.403f), d = new Vec4(-24871.969f, -24871.970f, -24871.971f, -24871.972f);
+		Vec4 a = new(33962.035f, 33962.0351f, 33962.0352f, 33962.0353f), b = new(-30438.8f, -30438.801f, -30438.802f, -30438.803f), c = new(41563.4f, 41563.401f, 41563.402f, 41563.403f), d = new(-24871.969f, -24871.970f, -24871.971f, -24871.972f);
 		Vec4 result = Vec4.sDifferenceOfProducts(a, b, c, d);
 		Span<double> expected = [
 			(double)a.GetX() * (double)b.GetX() - (double)c.GetX() * (double)d.GetX(),

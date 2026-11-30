@@ -11,7 +11,7 @@ public class UVec4Tests
 	[Fact]
 	public void TestUVec4Construct()
 	{
-		UVec4 v = new UVec4(1, 2, 3, 4);
+		UVec4 v = new(1, 2, 3, 4);
 
 		CHECK(v.GetX() == 1);
 		CHECK(v.GetY() == 2);
@@ -31,7 +31,7 @@ public class UVec4Tests
 	[Fact]
 	public void TestUVec4Components()
 	{
-		UVec4 v = new UVec4(1, 2, 3, 4);
+		UVec4 v = new(1, 2, 3, 4);
 		v.SetX(5);
 		v.SetY(6);
 		v.SetZ(7);
@@ -85,8 +85,8 @@ public class UVec4Tests
 	[Fact]
 	public void TestUVec4MinMax()
 	{
-		UVec4 v1 = new UVec4(1, 6, 3, 8);
-		UVec4 v2 = new UVec4(5, 2, 7, 4);
+		UVec4 v1 = new(1, 6, 3, 8);
+		UVec4 v2 = new(5, 2, 7, 4);
 
 		CHECK(UVec4.sMin(v1, v2) == new UVec4(1, 2, 3, 4));
 		CHECK(UVec4.sMax(v1, v2) == new UVec4(5, 6, 7, 8));
@@ -213,8 +213,8 @@ public class UVec4Tests
 	public void TestUVec4BitOps()
 	{
 		// Test all bit permutations
-		UVec4 v1 = new UVec4(0b0011, 0b00110, 0b001100, 0b0011000);
-		UVec4 v2 = new UVec4(0b0101, 0b01010, 0b010100, 0b0101000);
+		UVec4 v1 = new(0b0011, 0b00110, 0b001100, 0b0011000);
+		UVec4 v2 = new(0b0101, 0b01010, 0b010100, 0b0101000);
 
 		CHECK(UVec4.sOr(v1, v2) == new UVec4(0b0111, 0b01110, 0b011100, 0b0111000));
 		CHECK(UVec4.sXor(v1, v2) == new UVec4(0b0110, 0b01100, 0b011000, 0b0110000));
@@ -237,7 +237,7 @@ public class UVec4Tests
 
 		CHECK(new UVec4(1, 2, 3, 4) * new UVec4(5, 6, 7, 8) == new UVec4(1 * 5, 2 * 6, 3 * 7, 4 * 8));
 
-		UVec4 v = new UVec4(1, 2, 3, 4);
+		UVec4 v = new(1, 2, 3, 4);
 		v += new UVec4(5, 6, 7, 8);
 		CHECK(v == new UVec4(6, 8, 10, 12));
 		v -= new UVec4(4, 3, 2, 1);
@@ -247,7 +247,7 @@ public class UVec4Tests
 	[Fact]
 	public void TestUVec4Swizzle()
 	{
-		UVec4 v = new UVec4(1, 2, 3, 4);
+		UVec4 v = new(1, 2, 3, 4);
 
 		CHECK(v.SplatX() == UVec4.sReplicate(1));
 		CHECK(v.SplatY() == UVec4.sReplicate(2));
@@ -554,7 +554,7 @@ public class UVec4Tests
 	[Fact]
 	public void TestUVec4ShiftComponents()
 	{
-		UVec4 v = new UVec4(1, 2, 3, 4);
+		UVec4 v = new(1, 2, 3, 4);
 
 		CHECK(v.ShiftComponents4Minus(4) == new UVec4(1, 2, 3, 4));
 		CHECK(v.ShiftComponents4Minus(3) == new UVec4(2, 3, 4, 0));
@@ -587,7 +587,7 @@ public class UVec4Tests
 	[Fact]
 	public void TestUVec4ConvertToString()
 	{
-		UVec4 v = new UVec4(1, 2, 3, 4);
+		UVec4 v = new(1, 2, 3, 4);
 		CHECK(ConvertToString(v) == "1, 2, 3, 4");
 	}
 }

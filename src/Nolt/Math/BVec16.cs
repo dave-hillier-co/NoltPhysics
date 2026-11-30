@@ -33,7 +33,7 @@ public struct BVec16
 		mValue = inRHS;
 	}
 
-	public static implicit operator BVec16(Vector128<byte> v) => new BVec16(v);
+	public static implicit operator BVec16(Vector128<byte> v) => new(v);
 
 	/// <summary>
 	/// Create a vector from 16 bytes
@@ -352,7 +352,7 @@ public struct BVec16
 	/// </summary>
 	public override readonly string ToString()
 	{
-		StringBuilder inStream = new StringBuilder();
+		StringBuilder inStream = new();
 		inStream.Append(((uint)this[0]).ToString(CultureInfo.InvariantCulture)).Append(", ").Append(((uint)this[1]).ToString(CultureInfo.InvariantCulture)).Append(", ").Append(((uint)this[2]).ToString(CultureInfo.InvariantCulture)).Append(", ").Append(((uint)this[3]).ToString(CultureInfo.InvariantCulture)).Append(", ")
 			.Append(((uint)this[4]).ToString(CultureInfo.InvariantCulture)).Append(", ").Append(((uint)this[5]).ToString(CultureInfo.InvariantCulture)).Append(", ").Append(((uint)this[6]).ToString(CultureInfo.InvariantCulture)).Append(", ").Append(((uint)this[7]).ToString(CultureInfo.InvariantCulture)).Append(", ")
 			.Append(((uint)this[8]).ToString(CultureInfo.InvariantCulture)).Append(", ").Append(((uint)this[9]).ToString(CultureInfo.InvariantCulture)).Append(", ").Append(((uint)this[10]).ToString(CultureInfo.InvariantCulture)).Append(", ").Append(((uint)this[11]).ToString(CultureInfo.InvariantCulture)).Append(", ")

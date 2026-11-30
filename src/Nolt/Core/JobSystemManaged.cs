@@ -18,8 +18,8 @@ namespace Nolt;
 /// </summary>
 public abstract class JobSystemManaged : JobSystemWithBarrier
 {
-	protected readonly ConcurrentQueue<Job> mReadyJobs = new ConcurrentQueue<Job>();
-	protected readonly object mLifecycleLock = new object();
+	protected readonly ConcurrentQueue<Job> mReadyJobs = new();
+	protected readonly object mLifecycleLock = new();
 	protected bool mStopping;
 	protected bool mDisposed;
 	protected int mNumWorkers;
@@ -67,8 +67,8 @@ public abstract class JobSystemManaged : JobSystemWithBarrier
 		lock (mLifecycleLock)
 		{
 			CheckAcceptingWork();
-			Job job = new Job(inName, inColor, this, inJobFunction, inNumDependencies);
-			JobHandle handle = new JobHandle(job);
+			Job job = new(inName, inColor, this, inJobFunction, inNumDependencies);
+			JobHandle handle = new(job);
 			if (inNumDependencies == 0 && mNumWorkers != 0)
 			{
 				mReadyJobs.Enqueue(job);
@@ -86,7 +86,7 @@ public abstract class JobSystemManaged : JobSystemWithBarrier
 			CheckAcceptingWork();
 			for (int i = 0; i < outJobs.Length; ++i)
 			{
-				Job job = new Job(inName, inColor, this, inJobFunction, inNumDependencies);
+				Job job = new(inName, inColor, this, inJobFunction, inNumDependencies);
 				outJobs[i] = new JobHandle(job);
 				if (inNumDependencies == 0 && mNumWorkers != 0)
 					mReadyJobs.Enqueue(job);

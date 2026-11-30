@@ -68,6 +68,6 @@ public class BroadPhaseLayerInterfaceMask : BroadPhaseLayerInterface
 		public Mapping() { }
 	}
 
-	private List<Mapping> mMapping = new List<Mapping>();
+	private readonly List<Mapping> mMapping = new();
 
 }

@@ -35,7 +35,7 @@ public struct OrientedBox
 	public readonly bool Overlaps(in AABox inBox, float inEpsilon = 1.0e-6f)
 	{
 		// Note that the code is swapped around: A is the aabox and B is the oriented box (this saves us from having to invert the orientation of the oriented box)
-		Mat44 rot = new Mat44(mOrientation.GetColumn4(0), mOrientation.GetColumn4(1), mOrientation.GetColumn4(2), mOrientation.GetColumn4(3) - new Vec4(inBox.GetCenter(), 0));
+		Mat44 rot = new(mOrientation.GetColumn4(0), mOrientation.GetColumn4(1), mOrientation.GetColumn4(2), mOrientation.GetColumn4(3) - new Vec4(inBox.GetCenter(), 0));
 		return sOverlaps(rot, inBox.GetExtent(), mHalfExtents, inEpsilon);
 	}
 
@@ -97,7 +97,7 @@ public struct OrientedBox
 			return false;
 
 		// Radius of B projected on axis L = Ai x Bj, first calculated for all i per j and then transposed to get all j per i
-		Mat44 rb_cross_t = new Mat44(new Vec4(abs_c2 * by + abs_c1 * bz), new Vec4(abs_c2 * bx + abs_c0 * bz), new Vec4(abs_c1 * bx + abs_c0 * by), Vec4.sZero());
+		Mat44 rb_cross_t = new(new Vec4(abs_c2 * by + abs_c1 * bz), new Vec4(abs_c2 * bx + abs_c0 * bz), new Vec4(abs_c1 * bx + abs_c0 * by), Vec4.sZero());
 		Mat44 rb_cross = rb_cross_t.Transposed3x3();
 
 		// Test axes L = A0 x B0, L = A0 x B1, L = A0 x B2

@@ -7,7 +7,7 @@ public unsafe class TempAllocatorTests
 	[Fact]
 	public void ImplAllocatesAndFreesLifo()
 	{
-		using TempAllocatorImpl allocator = new TempAllocatorImpl(1024);
+		using TempAllocatorImpl allocator = new(1024);
 		Xunit.Assert.True(allocator.IsEmpty());
 		Xunit.Assert.Equal((size_t)1024, allocator.GetSize());
 
@@ -58,7 +58,7 @@ public unsafe class TempAllocatorTests
 	[Fact]
 	public void FallbackUsesMallocWhenFixedBlockIsFull()
 	{
-		using TempAllocatorImplWithMallocFallback allocator = new TempAllocatorImplWithMallocFallback(64);
+		using TempAllocatorImplWithMallocFallback allocator = new(64);
 		TempAllocator base_allocator = allocator;
 
 		uint8 *a = (uint8 *)base_allocator.Allocate(48);		// Fits in the fixed block

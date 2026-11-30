@@ -68,8 +68,8 @@ public class NarrowPhaseQuery
 
 		RRayCast mRay;
 		public RayCastResult mHit;
-		BodyLockInterface mBodyLockInterface;
-		BodyFilter mBodyFilter;
+		readonly BodyLockInterface mBodyLockInterface;
+		readonly BodyFilter mBodyFilter;
 	}
 
 	/// <summary>
@@ -84,7 +84,7 @@ public class NarrowPhaseQuery
 		inBodyFilter ??= new BodyFilter();
 
 		// Do broadphase test, note that the broadphase uses floats so we drop precision here
-		CastRay_MyCollector collector = new CastRay_MyCollector(inRay, ref ioHit, mBodyLockInterface, inBodyFilter);
+		CastRay_MyCollector collector = new(inRay, ref ioHit, mBodyLockInterface, inBodyFilter);
 		mBroadPhaseQuery.CastRay((RayCast)inRay, collector, inBroadPhaseLayerFilter, inObjectLayerFilter);
 		ioHit = collector.mHit;
 		return ioHit.mFraction <= 1.0f;
@@ -143,10 +143,10 @@ public class NarrowPhaseQuery
 
 		RRayCast mRay;
 		RayCastSettings mRayCastSettings;
-		CastRayCollector mCollector;
-		BodyLockInterface mBodyLockInterface;
-		BodyFilter mBodyFilter;
-		ShapeFilter mShapeFilter;
+		readonly CastRayCollector mCollector;
+		readonly BodyLockInterface mBodyLockInterface;
+		readonly BodyFilter mBodyFilter;
+		readonly ShapeFilter mShapeFilter;
 	}
 
 	/// <summary>
@@ -161,7 +161,7 @@ public class NarrowPhaseQuery
 		inShapeFilter ??= new ShapeFilter();
 
 		// Do broadphase test, note that the broadphase uses floats so we drop precision here
-		CastRay_MyCollector_2 collector = new CastRay_MyCollector_2(inRay, inRayCastSettings, ioCollector, mBodyLockInterface, inBodyFilter, inShapeFilter);
+		CastRay_MyCollector_2 collector = new(inRay, inRayCastSettings, ioCollector, mBodyLockInterface, inBodyFilter, inShapeFilter);
 		mBroadPhaseQuery.CastRay((RayCast)inRay, collector, inBroadPhaseLayerFilter, inObjectLayerFilter);
 	}
 
@@ -214,10 +214,10 @@ public class NarrowPhaseQuery
 		}
 
 		RVec3 mPoint;
-		CollidePointCollector mCollector;
-		BodyLockInterface mBodyLockInterface;
-		BodyFilter mBodyFilter;
-		ShapeFilter mShapeFilter;
+		readonly CollidePointCollector mCollector;
+		readonly BodyLockInterface mBodyLockInterface;
+		readonly BodyFilter mBodyFilter;
+		readonly ShapeFilter mShapeFilter;
 	}
 
 	/// <summary>
@@ -233,7 +233,7 @@ public class NarrowPhaseQuery
 		inShapeFilter ??= new ShapeFilter();
 
 		// Do broadphase test (note: truncates double to single precision since the broadphase uses single precision)
-		CollidePoint_MyCollector collector = new CollidePoint_MyCollector(inPoint, ioCollector, mBodyLockInterface, inBodyFilter, inShapeFilter);
+		CollidePoint_MyCollector collector = new(inPoint, ioCollector, mBodyLockInterface, inBodyFilter, inShapeFilter);
 		mBroadPhaseQuery.CollidePoint(inPoint,collector, inBroadPhaseLayerFilter, inObjectLayerFilter);
 	}
 
@@ -289,15 +289,15 @@ public class NarrowPhaseQuery
 			}
 		}
 
-		Shape mShape;
+		readonly Shape mShape;
 		Vec3 mShapeScale;
 		RMat44 mCenterOfMassTransform;
 		CollideShapeSettings mCollideShapeSettings;
 		RVec3 mBaseOffset;
-		CollideShapeCollector mCollector;
-		BodyLockInterface mBodyLockInterface;
-		BodyFilter mBodyFilter;
-		ShapeFilter mShapeFilter;
+		readonly CollideShapeCollector mCollector;
+		readonly BodyLockInterface mBodyLockInterface;
+		readonly BodyFilter mBodyFilter;
+		readonly ShapeFilter mShapeFilter;
 	}
 
 	/// <summary>
@@ -325,7 +325,7 @@ public class NarrowPhaseQuery
 		bounds.ExpandBy(Vec3.sReplicate(inCollideShapeSettings.mMaxSeparationDistance));
 
 		// Do broadphase test
-		CollideShape_MyCollector collector = new CollideShape_MyCollector(inShape, inShapeScale, inCenterOfMassTransform, inCollideShapeSettings, inBaseOffset, ioCollector, mBodyLockInterface, inBodyFilter, inShapeFilter);
+		CollideShape_MyCollector collector = new(inShape, inShapeScale, inCenterOfMassTransform, inCollideShapeSettings, inBaseOffset, ioCollector, mBodyLockInterface, inBodyFilter, inShapeFilter);
 		mBroadPhaseQuery.CollideAABox(bounds, collector, inBroadPhaseLayerFilter, inObjectLayerFilter);
 	}
 
@@ -339,7 +339,7 @@ public class NarrowPhaseQuery
 		settings.mActiveEdgeMode = EActiveEdgeMode.CollideWithAll;
 		settings.mCollectFacesMode = ECollectFacesMode.CollectFaces;
 
-		InternalEdgeRemovingCollector wrapper = new InternalEdgeRemovingCollector(ioCollector, settings.mInternalEdgeRemovalVertexToleranceSq);
+		InternalEdgeRemovingCollector wrapper = new(ioCollector, settings.mInternalEdgeRemovalVertexToleranceSq);
 		CollideShape(inShape, inShapeScale, inCenterOfMassTransform, settings, inBaseOffset, wrapper, inBroadPhaseLayerFilter, inObjectLayerFilter, inBodyFilter, inShapeFilter);
 	}
 
@@ -395,13 +395,13 @@ public class NarrowPhaseQuery
 			}
 		}
 
-		RShapeCast mShapeCast;
+		readonly RShapeCast mShapeCast;
 		ShapeCastSettings mShapeCastSettings;
 		RVec3 mBaseOffset;
-		CastShapeCollector mCollector;
-		BodyLockInterface mBodyLockInterface;
-		BodyFilter mBodyFilter;
-		ShapeFilter mShapeFilter;
+		readonly CastShapeCollector mCollector;
+		readonly BodyLockInterface mBodyLockInterface;
+		readonly BodyFilter mBodyFilter;
+		readonly ShapeFilter mShapeFilter;
 	}
 
 	/// <summary>
@@ -427,7 +427,7 @@ public class NarrowPhaseQuery
 		bounds.ExpandBy(Vec3.sReplicate(inShapeCastSettings.mExtraConvexRadius));
 
 		// Do broadphase test
-		CastShape_MyCollector collector = new CastShape_MyCollector(inShapeCast, inShapeCastSettings, inBaseOffset, ioCollector, mBodyLockInterface, inBodyFilter, inShapeFilter);
+		CastShape_MyCollector collector = new(inShapeCast, inShapeCastSettings, inBaseOffset, ioCollector, mBodyLockInterface, inBodyFilter, inShapeFilter);
 		mBroadPhaseQuery.CastAABox(new AABoxCast { mBox = bounds, mDirection = inShapeCast.mDirection }, collector, inBroadPhaseLayerFilter, inObjectLayerFilter);
 	}
 
@@ -480,10 +480,10 @@ public class NarrowPhaseQuery
 		}
 
 		AABox mBox;
-		TransformedShapeCollector mCollector;
-		BodyLockInterface mBodyLockInterface;
-		BodyFilter mBodyFilter;
-		ShapeFilter mShapeFilter;
+		readonly TransformedShapeCollector mCollector;
+		readonly BodyLockInterface mBodyLockInterface;
+		readonly BodyFilter mBodyFilter;
+		readonly ShapeFilter mShapeFilter;
 	}
 
 	/// <summary>
@@ -497,7 +497,7 @@ public class NarrowPhaseQuery
 		inShapeFilter ??= new ShapeFilter();
 
 		// Do broadphase test
-		CollectTransformedShapes_MyCollector collector = new CollectTransformedShapes_MyCollector(inBox, ioCollector, mBodyLockInterface, inBodyFilter, inShapeFilter);
+		CollectTransformedShapes_MyCollector collector = new(inBox, ioCollector, mBodyLockInterface, inBodyFilter, inShapeFilter);
 		mBroadPhaseQuery.CollideAABox(inBox, collector, inBroadPhaseLayerFilter, inObjectLayerFilter);
 	}
 

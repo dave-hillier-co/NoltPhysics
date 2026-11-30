@@ -10,7 +10,7 @@ public class ObjectLayerPairFilterTableTests
 	public void ObjectLayerPairFilterTableTest()
 	{
 		// Init object layers
-		ObjectLayerPairFilterTable obj_vs_obj_filter = new ObjectLayerPairFilterTable(Layers.NUM_LAYERS);
+		ObjectLayerPairFilterTable obj_vs_obj_filter = new(Layers.NUM_LAYERS);
 		obj_vs_obj_filter.EnableCollision(Layers.MOVING, Layers.NON_MOVING);
 		obj_vs_obj_filter.EnableCollision(Layers.MOVING, Layers.MOVING);
 		obj_vs_obj_filter.EnableCollision(Layers.MOVING, Layers.SENSOR);
@@ -50,7 +50,7 @@ public class ObjectLayerPairFilterTableTests
 		CHECK(!obj_vs_obj_filter.ShouldCollide(Layers.SENSOR, Layers.SENSOR));
 
 		// Init broad phase layers
-		BroadPhaseLayerInterfaceTable bp_layer_interface = new BroadPhaseLayerInterfaceTable(Layers.NUM_LAYERS, BroadPhaseLayers.NUM_LAYERS);
+		BroadPhaseLayerInterfaceTable bp_layer_interface = new(Layers.NUM_LAYERS, BroadPhaseLayers.NUM_LAYERS);
 		bp_layer_interface.MapObjectToBroadPhaseLayer(Layers.NON_MOVING, BroadPhaseLayers.NON_MOVING);
 		bp_layer_interface.MapObjectToBroadPhaseLayer(Layers.MOVING, BroadPhaseLayers.MOVING);
 		bp_layer_interface.MapObjectToBroadPhaseLayer(Layers.HQ_DEBRIS, BroadPhaseLayers.MOVING);
@@ -58,7 +58,7 @@ public class ObjectLayerPairFilterTableTests
 		bp_layer_interface.MapObjectToBroadPhaseLayer(Layers.SENSOR, BroadPhaseLayers.SENSOR);
 
 		// Init object vs broad phase layer filter
-		ObjectVsBroadPhaseLayerFilterTable obj_vs_bp_filter = new ObjectVsBroadPhaseLayerFilterTable(bp_layer_interface, BroadPhaseLayers.NUM_LAYERS, obj_vs_obj_filter, Layers.NUM_LAYERS);
+		ObjectVsBroadPhaseLayerFilterTable obj_vs_bp_filter = new(bp_layer_interface, BroadPhaseLayers.NUM_LAYERS, obj_vs_obj_filter, Layers.NUM_LAYERS);
 
 		// Check collision pairs
 		CHECK(!obj_vs_bp_filter.ShouldCollide(Layers.NON_MOVING, BroadPhaseLayers.NON_MOVING));
@@ -103,7 +103,7 @@ public class ObjectLayerPairFilterTableTests
 
 		foreach (var p in pairs)
 		{
-			ObjectLayerPairFilterTable obj_vs_obj_filter = new ObjectLayerPairFilterTable(n);
+			ObjectLayerPairFilterTable obj_vs_obj_filter = new(n);
 			obj_vs_obj_filter.EnableCollision(p.Item1, p.Item2);
 
 			for (ObjectLayer i = 0; i < n; ++i)

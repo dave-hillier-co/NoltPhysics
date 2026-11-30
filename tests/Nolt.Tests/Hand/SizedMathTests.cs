@@ -179,12 +179,12 @@ public class SizedMathTests
 	public void Matrix22Inversed()
 	{
 		// SetInverse is specialized for 2x2 matrices
-		Matrix_2_2 mat = new Matrix_2_2();
+		Matrix_2_2 mat = new();
 		mat[0, 0] = 1;
 		mat[0, 1] = 2;
 		mat[1, 0] = 3;
 		mat[1, 1] = 4;
-		Matrix_2_2 inverse = new Matrix_2_2();
+		Matrix_2_2 inverse = new();
 		Xunit.Assert.True(inverse.SetInversed(mat));
 		Matrix_2_2 identity = mat * inverse;
 		Xunit.Assert.True(identity == Matrix_2_2.sIdentity());
@@ -209,7 +209,7 @@ public class SizedMathTests
 		mat[3, 2] = 4;
 		mat[0, 3] = 8;
 		mat[2, 3] = 2;
-		Matrix_4_4 inverse = new Matrix_4_4();
+		Matrix_4_4 inverse = new();
 		Xunit.Assert.True(inverse.SetInversed(mat));
 		Matrix_4_4 identity = mat * inverse;
 		Xunit.Assert.True(identity == Matrix_4_4.sIdentity());

@@ -70,10 +70,10 @@ public class ObjectVsBroadPhaseLayerFilterTable : ObjectVsBroadPhaseLayerFilter
 	/// <summary>
 	/// The total number of broadphase layers
 	/// </summary>
-	private uint mNumBroadPhaseLayers;
+	private readonly uint mNumBroadPhaseLayers;
 
 	/// <summary>
 	/// The table of bits that indicates which layers collide
 	/// </summary>
-	private List<uint8> mTable = new List<uint8>();
+	private readonly List<uint8> mTable = new();
 }

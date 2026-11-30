@@ -24,7 +24,7 @@ public struct LinearCurve
 	/// <summary>
 	/// Remove all points
 	/// </summary>
-	public void Clear()
+	public readonly void Clear()
 	{
 		mPoints.Clear();
 	}
@@ -32,7 +32,7 @@ public struct LinearCurve
 	/// <summary>
 	/// Reserve memory for inNumPoints points
 	/// </summary>
-	public void Reserve(uint inNumPoints)
+	public readonly void Reserve(uint inNumPoints)
 	{
 		mPoints.EnsureCapacity((int)inNumPoints);
 	}
@@ -50,7 +50,7 @@ public struct LinearCurve
 	/// <summary>
 	/// Sort the points on X ascending
 	/// </summary>
-	public void Sort()
+	public readonly void Sort()
 	{
 		QuickSort(CollectionsMarshal.AsSpan(mPoints), 0, mPoints.Count, (inLHS, inRHS) => inLHS.mX < inRHS.mX);
 	}

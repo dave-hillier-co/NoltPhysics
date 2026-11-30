@@ -22,7 +22,7 @@ public class LoggingBodyActivationListener : BodyActivationListener
 		public LogEntry() { }
 
 		public EType mType;
-		public BodyID mBodyID = new BodyID();
+		public BodyID mBodyID = new();
 	}
 
 	public override void OnBodyActivated(in BodyID inBodyID, uint64 inBodyUserData)
@@ -57,6 +57,6 @@ public class LoggingBodyActivationListener : BodyActivationListener
 		return false;
 	}
 
-	private Lock mLogMutex = new Lock(); // Callbacks are made from a thread, make sure we don't corrupt the log
-	private List<LogEntry> mLog = new List<LogEntry>();
+	private readonly Lock mLogMutex = new(); // Callbacks are made from a thread, make sure we don't corrupt the log
+	private readonly List<LogEntry> mLog = new();
 }

@@ -138,7 +138,7 @@ public sealed class RotatedTranslatedShape : DecoratedShape
 		// We don't use any bits in the sub shape ID
 		outRemainder = inSubShapeID;
 
-		TransformedShape ts = new TransformedShape((RVec3)inPositionCOM, inRotation * mRotation, mInnerShape, new BodyID());
+		TransformedShape ts = new((RVec3)inPositionCOM, inRotation * mRotation, mInnerShape, new BodyID());
 		ts.SetShapeScale(TransformScale(inScale));
 		return ts;
 	}
@@ -407,7 +407,7 @@ public sealed class RotatedTranslatedShape : DecoratedShape
 		// Transform the shape cast and update the shape
 		Mat44 transform = inShapeCast.mCenterOfMassStart * Mat44.sRotation(shape1.mRotation);
 		Vec3 scale = shape1.TransformScale(inShapeCast.mScale);
-		ShapeCast shape_cast = new ShapeCast(shape1.mInnerShape, scale, transform, inShapeCast.mDirection);
+		ShapeCast shape_cast = new(shape1.mInnerShape, scale, transform, inShapeCast.mDirection);
 
 		CollisionDispatch.sCastShapeVsShapeLocalSpace(shape_cast, inShapeCastSettings, inShape, inScale, inShapeFilter, inCenterOfMassTransform2, inSubShapeIDCreator1, inSubShapeIDCreator2, ioCollector);
 	}
@@ -440,7 +440,7 @@ public sealed class RotatedTranslatedShape : DecoratedShape
 		// Transform the shape cast and update the shape
 		Mat44 transform = (local_transform2_transposed * inShapeCast.mCenterOfMassStart) * Mat44.sRotation(shape1.mRotation);
 		Vec3 scale = shape1.TransformScale(inShapeCast.mScale);
-		ShapeCast shape_cast = new ShapeCast(shape1.mInnerShape, scale, transform, local_transform2_transposed.Multiply3x3(inShapeCast.mDirection));
+		ShapeCast shape_cast = new(shape1.mInnerShape, scale, transform, local_transform2_transposed.Multiply3x3(inShapeCast.mDirection));
 
 		CollisionDispatch.sCastShapeVsShapeLocalSpace(shape_cast, inShapeCastSettings, shape2.mInnerShape, shape2.TransformScale(inScale), inShapeFilter, inCenterOfMassTransform2 * local_transform2, inSubShapeIDCreator1, inSubShapeIDCreator2, ioCollector);
 	}

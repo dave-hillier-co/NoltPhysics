@@ -244,7 +244,7 @@ public sealed class DistanceConstraint : TwoBodyConstraint
 
 	public override ConstraintSettings GetConstraintSettings()
 	{
-		DistanceConstraintSettings settings = new DistanceConstraintSettings();
+		DistanceConstraintSettings settings = new();
 		ToConstraintSettings(settings);
 		settings.mSpace = EConstraintSpace.LocalToBodyCOM;
 		settings.mPoint1 = (RVec3)mLocalSpacePosition1;

@@ -108,7 +108,7 @@ public class ClosestHitCollisionCollector<ResultType, TraitsType> : CollisionCol
 		return mHadHit;
 	}
 
-	public ResultType mHit = new ResultType();
+	public ResultType mHit = new();
 
 	private bool mHadHit = false;
 }
@@ -247,7 +247,7 @@ public class AnyHitCollisionCollector<ResultType, TraitsType> : CollisionCollect
 		return mHadHit;
 	}
 
-	public ResultType mHit = new ResultType();
+	public ResultType mHit = new();
 
 	private bool mHadHit = false;
 }

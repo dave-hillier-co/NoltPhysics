@@ -21,7 +21,7 @@ public class ConvexHullPileScene : PerformanceTestScene
 		var random = new Mt19937();
 		var random_float = () => { return (float)random.Invoke() / (float)(random.max() - random.min()) * 2.0f - 1.0f; };
 
-		List<Vec3> points = new List<Vec3>();
+		List<Vec3> points = new();
 		int cNumPoints = 40;
 		points.EnsureCapacity(cNumPoints);
 		for (int i = 0; i < 100; ++i)
@@ -40,7 +40,7 @@ public class ConvexHullPileScene : PerformanceTestScene
 		BodyInterface bi = inPhysicsSystem.GetBodyInterface();
 
 		// Create floor
-		BodyCreationSettings floor = new BodyCreationSettings(new BoxShape(new Vec3(50.0f, 1.0f, 50.0f)), new RVec3(0, -(Real)0.5, 0), Quat.sIdentity(), EMotionType.Static, Layers.NON_MOVING);
+		BodyCreationSettings floor = new(new BoxShape(new Vec3(50.0f, 1.0f, 50.0f)), new RVec3(0, -(Real)0.5, 0), Quat.sIdentity(), EMotionType.Static, Layers.NON_MOVING);
 		floor.mFriction = 1.0f;
 		bi.CreateAndAddBody(floor, EActivation.DontActivate);
 
@@ -51,12 +51,12 @@ public class ConvexHullPileScene : PerformanceTestScene
 			for (int y = 0; y < 40; ++y)
 				for (int z = 0; z < 10; ++z)
 				{
-					BodyCreationSettings bcs = new BodyCreationSettings(mShapes[next_shape], new RVec3(x * (Real)2.0 - (Real)10.0, y * (Real)2.0 + (Real)1.0, z * (Real)2.0 - (Real)10.0), Quat.sRandom(random), EMotionType.Dynamic, Layers.MOVING);
+					BodyCreationSettings bcs = new(mShapes[next_shape], new RVec3(x * (Real)2.0 - (Real)10.0, y * (Real)2.0 + (Real)1.0, z * (Real)2.0 - (Real)10.0), Quat.sRandom(random), EMotionType.Dynamic, Layers.MOVING);
 					bcs.mFriction = 1.0f;
 					bi.CreateAndAddBody(bcs, EActivation.Activate);
 					next_shape = (next_shape + 1) % (int)mShapes.Count;
 				}
 	}
 
-	private List<Shape> mShapes = new List<Shape>();
+	private readonly List<Shape> mShapes = new();
 }

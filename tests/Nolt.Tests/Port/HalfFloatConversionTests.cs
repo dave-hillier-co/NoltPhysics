@@ -9,7 +9,7 @@ public class HalfFloatConversionTests
 	{
 		for (uint h = 0; h < 0x10000; h += 4)
 		{
-			UVec4 packed = new UVec4(h | ((h + 1) << 16), (h + 2) | ((h + 3) << 16), 0, 0);
+			UVec4 packed = new(h | ((h + 1) << 16), (h + 2) | ((h + 3) << 16), 0, 0);
 			UVec4 expected = HalfFloatConversion.ToFloatFallback(packed).ReinterpretAsInt();
 			UVec4 actual = HalfFloatConversion.ToFloatNeon(packed).ReinterpretAsInt();
 			for (uint i = 0; i < 4; ++i)
@@ -22,7 +22,7 @@ public class HalfFloatConversionTests
 	{
 		for (uint h = 0; h < 0x10000; h += 4)
 		{
-			UVec4 packed = new UVec4(0x12345678, 0x9abcdef0, h | ((h + 1) << 16), (h + 2) | ((h + 3) << 16));
+			UVec4 packed = new(0x12345678, 0x9abcdef0, h | ((h + 1) << 16), (h + 2) | ((h + 3) << 16));
 			UVec4 expected = HalfFloatConversion.ToFloatFallback(packed.Swizzle(2, 3, 0, 0)).ReinterpretAsInt();
 			UVec4 actual = HalfFloatConversion.ToFloatUpper(packed).ReinterpretAsInt();
 			for (uint i = 0; i < 4; ++i)
@@ -35,7 +35,7 @@ public class HalfFloatConversionTests
 	{
 		for (uint h = 0; h < 0x10000; h += 4)
 		{
-			UVec4 packed = new UVec4(h | ((h + 1) << 16), (h + 2) | ((h + 3) << 16), (h ^ 0x8000) | ((h + 1) << 16), (h + 2) | (((h + 3) ^ 0x8000) << 16));
+			UVec4 packed = new(h | ((h + 1) << 16), (h + 2) | ((h + 3) << 16), (h ^ 0x8000) | ((h + 1) << 16), (h + 2) | (((h + 3) ^ 0x8000) << 16));
 			HalfFloatConversion.ToFloatLowerUpper(packed, out Vec4 lower, out Vec4 upper);
 			UVec4 expected_lower = HalfFloatConversion.ToFloatFallback(packed).ReinterpretAsInt();
 			UVec4 expected_upper = HalfFloatConversion.ToFloatFallback(packed.Swizzle(2, 3, 0, 0)).ReinterpretAsInt();

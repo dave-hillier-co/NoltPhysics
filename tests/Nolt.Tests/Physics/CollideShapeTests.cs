@@ -30,13 +30,13 @@ public class CollideShapeTests
 	}
 
 	// Locations of test sphere
-	private static readonly RVec3 TestCollideShapeSphere_cPosition1A = new RVec3(10.0f, 11.0f, 12.0f);
-	private static readonly RVec3 TestCollideShapeSphere_cPosition1B = new RVec3(10.0f, 21.0f, 12.0f);
+	private static readonly RVec3 TestCollideShapeSphere_cPosition1A = new(10.0f, 11.0f, 12.0f);
+	private static readonly RVec3 TestCollideShapeSphere_cPosition1B = new(10.0f, 21.0f, 12.0f);
 	private const float TestCollideShapeSphere_cRadius1 = 2.0f;
 
 	// Locations of sphere in the physics system
-	private static readonly RVec3 TestCollideShapeSphere_cPosition2A = new RVec3(13.0f, 11.0f, 12.0f);
-	private static readonly RVec3 TestCollideShapeSphere_cPosition2B = new RVec3(13.0f, 22.0f, 12.0f);
+	private static readonly RVec3 TestCollideShapeSphere_cPosition2A = new(13.0f, 11.0f, 12.0f);
+	private static readonly RVec3 TestCollideShapeSphere_cPosition2B = new(13.0f, 22.0f, 12.0f);
 	private const float TestCollideShapeSphere_cRadius2 = 1.5f;
 
 	// Collector that fails the test
@@ -65,7 +65,7 @@ public class CollideShapeTests
 
 		public bool mWasHit = false;
 
-		private Body mBody2;
+		private readonly Body mBody2;
 	}
 
 	// Callback that tests that collision happens at position B
@@ -92,7 +92,7 @@ public class CollideShapeTests
 
 		public bool mWasHit = false;
 
-		private Body mBody2;
+		private readonly Body mBody2;
 	}
 
 	// Test CollideShape function for spheres
@@ -105,26 +105,26 @@ public class CollideShapeTests
 		RMat44 shape1_transform = RMat44.sTranslation(TestCollideShapeSphere_cPosition1A) * Mat44.sRotationX(0.1f * JPH_PI) * shape1_com;
 
 		// Create sphere to collide against (shape 2)
-		PhysicsTestContext c = new PhysicsTestContext();
+		PhysicsTestContext c = new();
 		Body body2 = c.CreateSphere(TestCollideShapeSphere_cPosition2A, TestCollideShapeSphere_cRadius2, EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING);
 
 		// Filters
-		SpecifiedBroadPhaseLayerFilter broadphase_moving_filter = new SpecifiedBroadPhaseLayerFilter(BroadPhaseLayers.MOVING);
-		SpecifiedBroadPhaseLayerFilter broadphase_non_moving_filter = new SpecifiedBroadPhaseLayerFilter(BroadPhaseLayers.NON_MOVING);
-		SpecifiedObjectLayerFilter object_moving_filter = new SpecifiedObjectLayerFilter(Layers.MOVING);
-		SpecifiedObjectLayerFilter object_non_moving_filter = new SpecifiedObjectLayerFilter(Layers.NON_MOVING);
+		SpecifiedBroadPhaseLayerFilter broadphase_moving_filter = new(BroadPhaseLayers.MOVING);
+		SpecifiedBroadPhaseLayerFilter broadphase_non_moving_filter = new(BroadPhaseLayers.NON_MOVING);
+		SpecifiedObjectLayerFilter object_moving_filter = new(Layers.MOVING);
+		SpecifiedObjectLayerFilter object_non_moving_filter = new(Layers.NON_MOVING);
 
-		TestCollideShapeSphere_FailCollideShapeCollector fail_collector = new TestCollideShapeSphere_FailCollideShapeCollector();
+		TestCollideShapeSphere_FailCollideShapeCollector fail_collector = new();
 
 		// Set settings
-		CollideShapeSettings settings = new CollideShapeSettings();
+		CollideShapeSettings settings = new();
 		settings.mActiveEdgeMode = EActiveEdgeMode.CollideWithAll;
 		settings.mBackFaceMode = EBackFaceMode.CollideWithBackFaces;
 
 		// Test against wrong layer
 		c.GetSystem().GetNarrowPhaseQuery().CollideShape(shape1, Vec3.sOne(), shape1_transform, settings, RVec3.sZero(), fail_collector, broadphase_moving_filter, object_moving_filter);
 
-		TestCollideShapeSphere_PositionACollideShapeCollector position_a_collector = new TestCollideShapeSphere_PositionACollideShapeCollector(body2);
+		TestCollideShapeSphere_PositionACollideShapeCollector position_a_collector = new(body2);
 
 		// Test collision against correct layer
 		CHECK(!position_a_collector.mWasHit);
@@ -143,7 +143,7 @@ public class CollideShapeTests
 		// Test against wrong layer
 		c.GetSystem().GetNarrowPhaseQuery().CollideShape(shape1, Vec3.sOne(), shape1_transform, settings, RVec3.sZero(), fail_collector, broadphase_moving_filter, object_moving_filter);
 
-		TestCollideShapeSphere_PositionBCollideShapeCollector position_b_collector = new TestCollideShapeSphere_PositionBCollideShapeCollector(body2);
+		TestCollideShapeSphere_PositionBCollideShapeCollector position_b_collector = new(body2);
 
 		// Test collision
 		CHECK(!position_b_collector.mWasHit);
@@ -167,16 +167,16 @@ public class CollideShapeTests
 	[Fact]
 	public void TestCollideShapeSphereVsBox()
 	{
-		PhysicsTestContext c = new PhysicsTestContext();
+		PhysicsTestContext c = new();
 
 		// Create box to collide against (shape 2)
 		// The box is scaled up by a factor 10 in the X axis and then rotated so that the X axis is up
-		BoxShapeSettings box = new BoxShapeSettings(Vec3.sOne());
-		ScaledShapeSettings scaled_box = new ScaledShapeSettings(box, new Vec3(10, 1, 1));
+		BoxShapeSettings box = new(Vec3.sOne());
+		ScaledShapeSettings scaled_box = new(box, new Vec3(10, 1, 1));
 		Body body2 = c.CreateBody(scaled_box, new RVec3(0, 1, 0), Quat.sRotation(Vec3.sAxisZ(), 0.5f * JPH_PI), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, EActivation.DontActivate);
 
 		// Set settings
-		CollideShapeSettings settings = new CollideShapeSettings();
+		CollideShapeSettings settings = new();
 		settings.mActiveEdgeMode = EActiveEdgeMode.CollideWithAll;
 		settings.mBackFaceMode = EBackFaceMode.CollideWithBackFaces;
 
@@ -185,7 +185,7 @@ public class CollideShapeTests
 			Shape normal_sphere = new SphereShape(1.0f);
 
 			// Collect hit with normal sphere
-			AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape>();
+			AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
 			c.GetSystem().GetNarrowPhaseQuery().CollideShape(normal_sphere, Vec3.sOne(), RMat44.sTranslation(new RVec3(0, 11, 0)), settings, RVec3.sZero(), collector);
 			CHECK(collector.mHits.Count == 1);
 			ref readonly CollideShapeResult result = ref CollectionsMarshal.AsSpan(collector.mHits)[0];
@@ -202,7 +202,7 @@ public class CollideShapeTests
 			Shape scaled_sphere = new ScaledShape(new SphereShape(0.1f), Vec3.sReplicate(5.0f));
 
 			// Collect hit with scaled sphere
-			AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape>();
+			AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
 			c.GetSystem().GetNarrowPhaseQuery().CollideShape(scaled_sphere, Vec3.sReplicate(2.0f), RMat44.sTranslation(new RVec3(0, 11, 0)), settings, RVec3.sZero(), collector);
 			CHECK(collector.mHits.Count == 1);
 			ref readonly CollideShapeResult result = ref CollectionsMarshal.AsSpan(collector.mHits)[0];
@@ -221,27 +221,27 @@ public class CollideShapeTests
 	public void TestCollideShapeLongCapsuleVsEmbeddedBox()
 	{
 		// Create box
-		Vec3 box_min = new Vec3(-1.0f, -2.0f, 0.5f);
-		Vec3 box_max = new Vec3(2.0f, -0.5f, 3.0f);
-		RotatedTranslatedShapeSettings box_settings = new RotatedTranslatedShapeSettings(0.5f * (box_min + box_max), Quat.sIdentity(), new BoxShapeSettings(0.5f * (box_max - box_min)));
+		Vec3 box_min = new(-1.0f, -2.0f, 0.5f);
+		Vec3 box_max = new(2.0f, -0.5f, 3.0f);
+		RotatedTranslatedShapeSettings box_settings = new(0.5f * (box_min + box_max), Quat.sIdentity(), new BoxShapeSettings(0.5f * (box_max - box_min)));
 		Shape box_shape = box_settings.Create().Get();
-		Mat44 box_transform = new Mat44(new Vec4(0.516170502f, -0.803887904f, -0.295520246f, 0.0f), new Vec4(0.815010250f, 0.354940295f, 0.458012700f, 0.0f), new Vec4(-0.263298869f, -0.477264702f, 0.838386655f, 0.0f), new Vec4(-10.2214508f, -18.6808319f, 40.7468987f, 1.0f));
+		Mat44 box_transform = new(new Vec4(0.516170502f, -0.803887904f, -0.295520246f, 0.0f), new Vec4(0.815010250f, 0.354940295f, 0.458012700f, 0.0f), new Vec4(-0.263298869f, -0.477264702f, 0.838386655f, 0.0f), new Vec4(-10.2214508f, -18.6808319f, 40.7468987f, 1.0f));
 
 		// Create capsule
 		float capsule_half_height = 75.0f;
 		float capsule_radius = 1.5f;
-		RotatedTranslatedShapeSettings capsule_settings = new RotatedTranslatedShapeSettings(new Vec3(0, 0, 75), new Quat(0.499999970f, -0.499999970f, -0.499999970f, 0.499999970f), new CapsuleShapeSettings(capsule_half_height, capsule_radius));
+		RotatedTranslatedShapeSettings capsule_settings = new(new Vec3(0, 0, 75), new Quat(0.499999970f, -0.499999970f, -0.499999970f, 0.499999970f), new CapsuleShapeSettings(capsule_half_height, capsule_radius));
 		Shape capsule_shape = capsule_settings.Create().Get();
 		Mat44 capsule_transform = Mat44.sTranslation(new Vec3(-9.68538570f, -18.0328083f, 41.3212280f));
 
 		// Collision settings
-		CollideShapeSettings settings = new CollideShapeSettings();
+		CollideShapeSettings settings = new();
 		settings.mActiveEdgeMode = EActiveEdgeMode.CollideWithAll;
 		settings.mBackFaceMode = EBackFaceMode.CollideWithBackFaces;
 		settings.mCollectFacesMode = ECollectFacesMode.NoFaces;
 
 		// Collide the two shapes
-		AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape>();
+		AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
 		CollisionDispatch.sCollideShapeVsShape(capsule_shape, box_shape, Vec3.sOne(), Vec3.sOne(), capsule_transform, box_transform, new SubShapeIDCreator(), new SubShapeIDCreator(), settings, collector);
 
 		// Check that there was a hit
@@ -265,9 +265,9 @@ public class CollideShapeTests
 	public void TestCollideShapeSmallTriangleVsLargeBox()
 	{
 		// Triangle vertices
-		Vec3 v0 = new Vec3(-81.5637589f, -126.987244f, -146.771729f);
-		Vec3 v1 = new Vec3(-81.8749924f, -127.270691f, -146.544403f);
-		Vec3 v2 = new Vec3(-81.6972275f, -127.383545f, -146.773254f);
+		Vec3 v0 = new(-81.5637589f, -126.987244f, -146.771729f);
+		Vec3 v1 = new(-81.8749924f, -127.270691f, -146.544403f);
+		Vec3 v2 = new(-81.6972275f, -127.383545f, -146.773254f);
 
 		// Oriented box vertices
 		List<Vec3> obox_points = [
@@ -280,20 +280,20 @@ public class CollideShapeTests
 			new Vec3(-326.102631f, -136.898834f, 506.828949f),
 			new Vec3(-132.543304f, 164.551971f, 617.646362f)
 		];
-		ConvexHullShapeSettings hull_settings = new ConvexHullShapeSettings(obox_points, 0.0f);
+		ConvexHullShapeSettings hull_settings = new(obox_points, 0.0f);
 		ConvexShape convex_hull = (ConvexShape)hull_settings.Create().Get();
 
 		// Create triangle support function
-		TriangleConvexSupport triangle = new TriangleConvexSupport(v0, v1, v2);
+		TriangleConvexSupport triangle = new(v0, v1, v2);
 
 		// Create the convex hull support function
-		ConvexShape.SupportBuffer buffer = new ConvexShape.SupportBuffer();
+		ConvexShape.SupportBuffer buffer = new();
 		ConvexShape.Support support = convex_hull.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer, Vec3.sOne());
 
 		// Triangle is close enough to make GJK report indeterminate
 		Vec3 penetration_axis = Vec3.sAxisX();
-		Vec3 point1 = new Vec3(), point2 = new Vec3();
-		EPAPenetrationDepth pen_depth = new EPAPenetrationDepth();
+		Vec3 point1 = new(), point2 = new();
+		EPAPenetrationDepth pen_depth = new();
 		EPAPenetrationDepth.EStatus status = pen_depth.GetPenetrationDepthStepGJK(ref support, support.GetConvexRadius(), ref triangle, 0.0f, cDefaultCollisionTolerance, ref penetration_axis, out point1, out point2);
 		CHECK(status == EPAPenetrationDepth.EStatus.Indeterminate);
 
@@ -305,17 +305,17 @@ public class CollideShapeTests
 	[Fact]
 	public void TestCollideParallelTriangleVsCapsule()
 	{
-		Vec3 v1 = new Vec3(-0.479988575f, -1.36185002f, 0.269966960f);
-		Vec3 v2 = new Vec3(-0.104996204f, 0.388152480f, 0.269967079f);
-		Vec3 v3 = new Vec3(-0.104996204f, -1.36185002f, 0.269966960f);
-		TriangleShape triangle = new TriangleShape(v1, v2, v3);
+		Vec3 v1 = new(-0.479988575f, -1.36185002f, 0.269966960f);
+		Vec3 v2 = new(-0.104996204f, 0.388152480f, 0.269967079f);
+		Vec3 v3 = new(-0.104996204f, -1.36185002f, 0.269966960f);
+		TriangleShape triangle = new(v1, v2, v3);
 
 		float capsule_radius = 0.37f;
 		float capsule_half_height = 0.5f;
-		CapsuleShape capsule = new CapsuleShape(capsule_half_height, capsule_radius);
+		CapsuleShape capsule = new(capsule_half_height, capsule_radius);
 
-		CollideShapeSettings settings = new CollideShapeSettings();
-		AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape>();
+		CollideShapeSettings settings = new();
+		AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
 		CollisionDispatch.sCollideShapeVsShape(triangle, capsule, Vec3.sOne(), Vec3.sOne(), Mat44.sIdentity(), Mat44.sIdentity(), new SubShapeIDCreator(), new SubShapeIDCreator(), settings, collector);
 
 		// The capsule's center is closest to the triangle's edge v2 v3
@@ -338,21 +338,21 @@ public class CollideShapeTests
 	[Fact]
 	public void TestCollideParallelTriangleVsCapsule2()
 	{
-		Vec3 v1 = new Vec3(-0.0904417038f, -4.72410202f, 0.307858467f);
-		Vec3 v2 = new Vec3(-0.0904417038f, 5.27589798f, 0.307857513f);
-		Vec3 v3 = new Vec3(9.90955830f, 5.27589798f, 0.307864189f);
-		TriangleShape triangle = new TriangleShape(v1, v2, v3);
+		Vec3 v1 = new(-0.0904417038f, -4.72410202f, 0.307858467f);
+		Vec3 v2 = new(-0.0904417038f, 5.27589798f, 0.307857513f);
+		Vec3 v3 = new(9.90955830f, 5.27589798f, 0.307864189f);
+		TriangleShape triangle = new(v1, v2, v3);
 
 		float capsule_radius = 0.42f;
 		float capsule_half_height = 0.675f;
-		CapsuleShape capsule = new CapsuleShape(capsule_half_height, capsule_radius);
+		CapsuleShape capsule = new(capsule_half_height, capsule_radius);
 
-		CollideShapeSettings settings = new CollideShapeSettings();
-		AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape>();
+		CollideShapeSettings settings = new();
+		AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
 		CollisionDispatch.sCollideShapeVsShape(triangle, capsule, Vec3.sOne(), Vec3.sOne(), Mat44.sIdentity(), Mat44.sIdentity(), new SubShapeIDCreator(), new SubShapeIDCreator(), settings, collector);
 
 		// The capsule intersects with the triangle and the closest point is in the interior of the triangle
-		Vec3 expected_penetration_axis = new Vec3(0, 0, -1); // Triangle is in the XY plane so the normal is Z
+		Vec3 expected_penetration_axis = new(0, 0, -1); // Triangle is in the XY plane so the normal is Z
 		float expected_penetration_depth = capsule_radius - v1.GetZ();
 
 		CHECK(collector.mHits.Count == 1);
@@ -368,18 +368,18 @@ public class CollideShapeTests
 	[Fact]
 	public void TestCollideParallelTriangleVsCapsule3()
 	{
-		Vec3 v1 = new Vec3(-0.474807739f, 17.2921791f, 0.212532043f);
-		Vec3 v2 = new Vec3(-0.474807739f, -2.70782185f, 0.212535858f);
-		Vec3 v3 = new Vec3(-0.857490540f, -2.70782185f, -0.711341858f);
-		TriangleShape triangle = new TriangleShape(v1, v2, v3);
+		Vec3 v1 = new(-0.474807739f, 17.2921791f, 0.212532043f);
+		Vec3 v2 = new(-0.474807739f, -2.70782185f, 0.212535858f);
+		Vec3 v3 = new(-0.857490540f, -2.70782185f, -0.711341858f);
+		TriangleShape triangle = new(v1, v2, v3);
 
 		float capsule_radius = 0.5f;
 		float capsule_half_height = 0.649999976f;
-		CapsuleShape capsule = new CapsuleShape(capsule_half_height, capsule_radius);
+		CapsuleShape capsule = new(capsule_half_height, capsule_radius);
 
-		CollideShapeSettings settings = new CollideShapeSettings();
+		CollideShapeSettings settings = new();
 		settings.mMaxSeparationDistance = 0.120000005f;
-		ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape>();
+		ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
 		CollisionDispatch.sCollideShapeVsShape(capsule, triangle, Vec3.sOne(), Vec3.sOne(), Mat44.sIdentity(), Mat44.sIdentity(), new SubShapeIDCreator(), new SubShapeIDCreator(), settings, collector);
 
 		CHECK(collector.HadHit());
@@ -394,18 +394,18 @@ public class CollideShapeTests
 	[Fact]
 	public void TestCollideParallelTriangleVsCylinder()
 	{
-		CylinderShape cylinder = new CylinderShape(0.85f, 0.25f, 0.02f);
+		CylinderShape cylinder = new(0.85f, 0.25f, 0.02f);
 
 		Mat44 cylinder_transform = Mat44.sTranslation(new Vec3(-42.8155518f, -4.32299995f, 12.1734285f));
 
-		CollideShapeSettings settings = new CollideShapeSettings();
+		CollideShapeSettings settings = new();
 		settings.mMaxSeparationDistance = 0.001f;
-		ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape>();
-		CollideConvexVsTriangles c = new CollideConvexVsTriangles(cylinder, Vec3.sOne(), Vec3.sOne(), cylinder_transform, Mat44.sIdentity(), new SubShapeID(), settings, collector);
+		ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
+		CollideConvexVsTriangles c = new(cylinder, Vec3.sOne(), Vec3.sOne(), cylinder_transform, Mat44.sIdentity(), new SubShapeID(), settings, collector);
 
-		Vec3 v0 = new Vec3(-42.7954292f, -0.647318780f, 12.4227943f);
-		Vec3 v1 = new Vec3(-29.9111290f, -0.647318780f, 12.4227943f);
-		Vec3 v2 = new Vec3(-42.7954292f, -4.86970234f, 12.4227943f);
+		Vec3 v0 = new(-42.7954292f, -0.647318780f, 12.4227943f);
+		Vec3 v1 = new(-29.9111290f, -0.647318780f, 12.4227943f);
+		Vec3 v2 = new(-42.7954292f, -4.86970234f, 12.4227943f);
 		c.Collide(v0, v1, v2, 0, new SubShapeID());
 
 		// Check there was a hit
@@ -418,11 +418,11 @@ public class CollideShapeTests
 	[Fact]
 	public void TestCollideBoxVsLineTriangle()
 	{
-		BoxShape box = new BoxShape(Vec3.sReplicate(1.0f));
+		BoxShape box = new(Vec3.sReplicate(1.0f));
 		Mat44 box_transform = Mat44.sTranslation(new Vec3(2.5f, 0, 0));
-		CollideShapeSettings settings = new CollideShapeSettings();
-		ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape>();
-		CollideConvexVsTriangles c = new CollideConvexVsTriangles(box, Vec3.sOne(), Vec3.sOne(), box_transform, Mat44.sIdentity(), new SubShapeID(), settings, collector);
+		CollideShapeSettings settings = new();
+		ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
+		CollideConvexVsTriangles c = new(box, Vec3.sOne(), Vec3.sOne(), box_transform, Mat44.sIdentity(), new SubShapeID(), settings, collector);
 
 		// A triangle that forms a line
 		c.Collide(new Vec3(0, 0, 0), new Vec3(1, 0, 0), new Vec3(2, 0, 0), 0, new SubShapeID());
@@ -439,11 +439,11 @@ public class CollideShapeTests
 	[Fact]
 	public void TestCollideBoxVsPointTriangle()
 	{
-		BoxShape box = new BoxShape(Vec3.sReplicate(1.0f));
+		BoxShape box = new(Vec3.sReplicate(1.0f));
 		Mat44 box_transform = Mat44.sTranslation(new Vec3(2.5f, 0, 0));
-		CollideShapeSettings settings = new CollideShapeSettings();
-		ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape>();
-		CollideConvexVsTriangles c = new CollideConvexVsTriangles(box, Vec3.sOne(), Vec3.sOne(), box_transform, Mat44.sIdentity(), new SubShapeID(), settings, collector);
+		CollideShapeSettings settings = new();
+		ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
+		CollideConvexVsTriangles c = new(box, Vec3.sOne(), Vec3.sOne(), box_transform, Mat44.sIdentity(), new SubShapeID(), settings, collector);
 
 		// A triangle that forms a point
 		c.Collide(new Vec3(3, 0, 0), new Vec3(3, 0, 0), new Vec3(3, 0, 0), 0, new SubShapeID());
@@ -460,11 +460,11 @@ public class CollideShapeTests
 	[Fact]
 	public void TestCollideSphereVsLineTriangle()
 	{
-		SphereShape sphere = new SphereShape(1.0f);
+		SphereShape sphere = new(1.0f);
 		Mat44 sphere_transform = Mat44.sTranslation(new Vec3(2.5f, 0, 0));
-		CollideShapeSettings settings = new CollideShapeSettings();
-		ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape>();
-		CollideSphereVsTriangles c = new CollideSphereVsTriangles(sphere, Vec3.sOne(), Vec3.sOne(), sphere_transform, Mat44.sIdentity(), new SubShapeID(), settings, collector);
+		CollideShapeSettings settings = new();
+		ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
+		CollideSphereVsTriangles c = new(sphere, Vec3.sOne(), Vec3.sOne(), sphere_transform, Mat44.sIdentity(), new SubShapeID(), settings, collector);
 
 		// A triangle that forms a line
 		c.Collide(new Vec3(0, 0, 0), new Vec3(1, 0, 0), new Vec3(2, 0, 0), 0, new SubShapeID());
@@ -481,11 +481,11 @@ public class CollideShapeTests
 	[Fact]
 	public void TestCollideSphereVsPointTriangle()
 	{
-		SphereShape sphere = new SphereShape(1.0f);
+		SphereShape sphere = new(1.0f);
 		Mat44 sphere_transform = Mat44.sTranslation(new Vec3(2.5f, 0, 0));
-		CollideShapeSettings settings = new CollideShapeSettings();
-		ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape>();
-		CollideSphereVsTriangles c = new CollideSphereVsTriangles(sphere, Vec3.sOne(), Vec3.sOne(), sphere_transform, Mat44.sIdentity(), new SubShapeID(), settings, collector);
+		CollideShapeSettings settings = new();
+		ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
+		CollideSphereVsTriangles c = new(sphere, Vec3.sOne(), Vec3.sOne(), sphere_transform, Mat44.sIdentity(), new SubShapeID(), settings, collector);
 
 		// A triangle that forms a point
 		c.Collide(new Vec3(3, 0, 0), new Vec3(3, 0, 0), new Vec3(3, 0, 0), 0, new SubShapeID());
@@ -507,22 +507,22 @@ public class CollideShapeTests
 		const float hull_height = 0.25f;
 
 		// Box with no convex radius
-		BoxShapeSettings box_settings = new BoxShapeSettings(new Vec3(0.25f, 0.75f, 0.375f), 0.0f);
+		BoxShapeSettings box_settings = new(new Vec3(0.25f, 0.75f, 0.375f), 0.0f);
 		Shape box_shape = box_settings.Create().Get();
 
 		// Convex hull (also a box) with no convex radius
 		Vec3[] hull_points =
 		{
-			new Vec3(-2.5f, -hull_height, -1.5f),
-			new Vec3(-2.5f, hull_height, -1.5f),
-			new Vec3(2.5f, -hull_height, -1.5f),
-			new Vec3(-2.5f, -hull_height, 1.5f),
-			new Vec3(-2.5f, hull_height, 1.5f),
-			new Vec3(2.5f, hull_height, -1.5f),
-			new Vec3(2.5f, -hull_height, 1.5f),
-			new Vec3(2.5f, hull_height, 1.5f)
+			new(-2.5f, -hull_height, -1.5f),
+			new(-2.5f, hull_height, -1.5f),
+			new(2.5f, -hull_height, -1.5f),
+			new(-2.5f, -hull_height, 1.5f),
+			new(-2.5f, hull_height, 1.5f),
+			new(2.5f, hull_height, -1.5f),
+			new(2.5f, -hull_height, 1.5f),
+			new(2.5f, hull_height, 1.5f)
 		};
-		ConvexHullShapeSettings hull_settings = new ConvexHullShapeSettings(hull_points, 0.0f);
+		ConvexHullShapeSettings hull_settings = new(hull_points, 0.0f);
 		Shape hull_shape = hull_settings.Create().Get();
 
 		float angle = 0.0f;
@@ -536,9 +536,9 @@ public class CollideShapeTests
 			Mat44 box_local_transform = box_local_translation * box_local_rotation;
 			Mat44 box_transform = hull_transform * box_local_transform;
 
-			CollideShapeSettings settings = new CollideShapeSettings();
+			CollideShapeSettings settings = new();
 			settings.mMaxSeparationDistance = separation_distance;
-			ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape>();
+			ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
 			CollisionDispatch.sCollideShapeVsShape(box_shape, hull_shape, Vec3.sOne(), Vec3.sOne(), box_transform, hull_transform, new SubShapeIDCreator(), new SubShapeIDCreator(), settings, collector);
 
 			// Check that there was a hit and that the contact normal is correct
@@ -565,9 +565,9 @@ public class CollideShapeTests
 		foreach (float x in distances)
 			foreach (float max_separation in distances)
 			{
-				CollideShapeSettings collide_settings = new CollideShapeSettings();
+				CollideShapeSettings collide_settings = new();
 				collide_settings.mMaxSeparationDistance = max_separation;
-				ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape>();
+				ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
 				CollisionDispatch.sCollideShapeVsShape(box_shape, sphere_shape, Vec3.sOne(), Vec3.sOne(), Mat44.sIdentity(), Mat44.sTranslation(new Vec3(x, 0, 0)), new SubShapeIDCreator(), new SubShapeIDCreator(), collide_settings, collector);
 
 				float expected_penetration = cHalfExtent - (x - cRadius);
@@ -589,11 +589,11 @@ public class CollideShapeTests
 		Shape box_shape = new BoxShape(Vec3.sReplicate(cHalfExtent));
 		float[] distances = { 0.0f, 0.5f, 1.0f, 5.0f, 10.0f, 50.0f, 100.0f, 500.0f, 1000.0f, 5000.0f, 10000.0f };
 		// C++ declares the collector inside the loop but its mHit is left uninitialized, so the no-hit branch reads the previous iteration's stack contents. Reuse one collector to keep that.
-		ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape>();
+		ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
 		foreach (float x in distances)
 			foreach (float max_separation in distances)
 			{
-				CollideShapeSettings collide_settings = new CollideShapeSettings();
+				CollideShapeSettings collide_settings = new();
 				collide_settings.mMaxSeparationDistance = max_separation;
 				collector.Reset();
 				CollisionDispatch.sCollideShapeVsShape(triangle_shape, box_shape, Vec3.sOne(), Vec3.sOne(), Mat44.sIdentity(), Mat44.sTranslation(new Vec3(x, 0, 0)), new SubShapeIDCreator(), new SubShapeIDCreator(), collide_settings, collector);
@@ -620,8 +620,8 @@ public class CollideShapeTests
 		// A triangle in the XY plane with its tip just pointing in the origin
 		Shape t2 = new TriangleShape(new Vec3(-1, 1, 0), new Vec3(1, 1, 0), new Vec3(0, -cPenetration, 0));
 
-		CollideShapeSettings collide_settings = new CollideShapeSettings();
-		ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape>();
+		CollideShapeSettings collide_settings = new();
+		ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
 		CollisionDispatch.sCollideShapeVsShape(t1, t2, Vec3.sOne(), Vec3.sOne(), Mat44.sIdentity(), Mat44.sIdentity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collide_settings, collector);
 
 		CHECK(collector.HadHit());

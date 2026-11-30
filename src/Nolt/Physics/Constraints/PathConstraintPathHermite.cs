@@ -179,7 +179,7 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 
 	/// <summary>Points on the Hermite spline</summary>
 	[Serialize(0)]
-	private List<Point> mPoints = new List<Point>();
+	private List<Point> mPoints = new();
 
 	// Calculate position and tangent for a Cubic Hermite Spline segment
 	private static void sCalculatePositionAndTangent(Vec3Arg inP1, Vec3Arg inM1, Vec3Arg inP2, Vec3Arg inM2, float inT, out Vec3 outPosition, out Vec3 outTangent)

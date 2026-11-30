@@ -64,7 +64,7 @@ public struct CastConvexVsTriangles
 			return;
 
 		// Create triangle support function
-		TriangleConvexSupport triangle = new TriangleConvexSupport(v0, v1, v2);
+		TriangleConvexSupport triangle = new(v0, v1, v2);
 
 		// Check if we already created the cast shape support function
 		if (mSupport == null)
@@ -78,7 +78,7 @@ public struct CastConvexVsTriangles
 
 		System.Runtime.CompilerServices.Unsafe.SkipInit(out EPAPenetrationDepth epa); epa.Init(); // Port: the source leaves the GJK simplex arrays uninitialised, a constructed struct zeroes them (228 bytes) per call
 		float fraction = mCollector.GetEarlyOutFraction();
-		Vec3 contact_point_a = new Vec3(), contact_point_b = new Vec3(), contact_normal = new Vec3();
+		Vec3 contact_point_a = new(), contact_point_b = new(), contact_normal = new();
 		if (epa.CastShape(mShapeCast.mCenterOfMassStart, mShapeCast.mDirection, mShapeCastSettings.mCollisionTolerance, mShapeCastSettings.mPenetrationTolerance, mSupport, ref triangle, mSupport.GetConvexRadius() + mShapeCastSettings.mExtraConvexRadius, 0.0f, mShapeCastSettings.mReturnDeepestPoint, ref fraction, ref contact_point_a, ref contact_point_b, ref contact_normal))
 		{
 			// Check if we have enabled active edge detection
@@ -100,7 +100,7 @@ public struct CastConvexVsTriangles
 			Vec3 contact_normal_world = mCenterOfMassTransform2.Multiply3x3(contact_normal);
 
 			// Its a hit, store the sub shape id's
-			ShapeCastResult result = new ShapeCastResult(fraction, contact_point_a, contact_point_b, contact_normal_world, back_facing, mSubShapeIDCreator1.GetID(), inSubShapeID2, TransformedShape.sGetBodyID(mCollector.GetContext()));
+			ShapeCastResult result = new(fraction, contact_point_a, contact_point_b, contact_normal_world, back_facing, mSubShapeIDCreator1.GetID(), inSubShapeID2, TransformedShape.sGetBodyID(mCollector.GetContext()));
 
 			// Early out if this hit is deeper than the collector's early out value
 			if (fraction == 0.0f && -result.mPenetrationDepth >= mCollector.GetEarlyOutFraction())
@@ -160,5 +160,5 @@ public struct CastConvexVsTriangles
 	/// <summary>
 	/// Sign of the scale, -1 if object is inside out, 1 if not
 	/// </summary>
-	private float mScaleSign;
+	private readonly float mScaleSign;
 }

@@ -63,7 +63,7 @@ public struct CollideSphereVsTriangles
 	/// </summary>
 	// Perf: locals are not zeroed on entry (the source leaves them uninitialised); every local is written before it is read, and the method has no stackalloc
 	[System.Runtime.CompilerServices.SkipLocalsInit]
-	public void Collide(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 inActiveEdges, in SubShapeID inSubShapeID2)
+	public readonly void Collide(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 inActiveEdges, in SubShapeID inSubShapeID2)
 	{
 		// Scale triangle and make it relative to the center of the sphere
 		Vec3 v0 = mScale2 * inV0 - mSphereCenterIn2;
@@ -118,7 +118,7 @@ public struct CollideSphereVsTriangles
 		Vec3 penetration_axis_world = mTransform2.Multiply3x3(penetration_axis);
 
 		// Create collision result
-		CollideShapeResult result = new CollideShapeResult(point1, point2, penetration_axis_world, penetration_depth, mSubShapeID1, inSubShapeID2, TransformedShape.sGetBodyID(mCollector.GetContext()));
+		CollideShapeResult result = new(point1, point2, penetration_axis_world, penetration_depth, mSubShapeID1, inSubShapeID2, TransformedShape.sGetBodyID(mCollector.GetContext()));
 
 		// Gather faces
 		if (mCollideShapeSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)

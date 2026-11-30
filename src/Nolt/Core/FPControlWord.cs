@@ -17,7 +17,7 @@ public struct FPControlWord : IDisposable
 	{
 	}
 
-	public void Dispose()
+	public readonly void Dispose()
 	{
 	}
 }

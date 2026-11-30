@@ -26,10 +26,10 @@ public class FixedSizeFreeListTests
 	[Fact]
 	public void ConstructGetDestructStruct()
 	{
-		FixedSizeFreeList<TestNode> list = new FixedSizeFreeList<TestNode>();
+		FixedSizeFreeList<TestNode> list = new();
 		list.Init(16, 4);
 
-		HashSet<uint> indices = new HashSet<uint>();
+		HashSet<uint> indices = new();
 		for (int i = 0; i < 16; ++i)
 		{
 			uint index = list.ConstructObject(new TestNode(i, 100 + i));
@@ -50,7 +50,7 @@ public class FixedSizeFreeListTests
 		// Free one by index and one by object, they are reused
 		list.DestructObject(3);
 		list.DestructObject(in list.Get(7));
-		HashSet<uint> reused = new HashSet<uint> { list.ConstructObject(new TestNode(50, 0)), list.ConstructObject(new TestNode(51, 0)) };
+		HashSet<uint> reused = new() { list.ConstructObject(new TestNode(50, 0)), list.ConstructObject(new TestNode(51, 0)) };
 		Xunit.Assert.Equal(new HashSet<uint> { 3, 7 }, reused);
 		Xunit.Assert.Equal(FixedSizeFreeList<TestNode>.cInvalidObjectIndex, list.ConstructObject(new TestNode(-1, -1)));
 
@@ -62,14 +62,14 @@ public class FixedSizeFreeListTests
 	[Fact]
 	public void BatchStruct()
 	{
-		FixedSizeFreeList<TestNode> list = new FixedSizeFreeList<TestNode>();
+		FixedSizeFreeList<TestNode> list = new();
 		list.Init(8, 8);
 
 		uint[] indices = new uint[8];
 		for (int i = 0; i < 8; ++i)
 			indices[i] = list.ConstructObject(new TestNode(i, i));
 
-		FixedSizeFreeList<TestNode>.Batch batch = new FixedSizeFreeList<TestNode>.Batch();
+		FixedSizeFreeList<TestNode>.Batch batch = new();
 		Xunit.Assert.Equal(FixedSizeFreeList<TestNode>.cInvalidObjectIndex, batch.mFirstObjectIndex);
 		list.AddObjectToBatch(ref batch, indices[1]);
 		list.AddObjectToBatch(ref batch, indices[4]);
@@ -77,7 +77,7 @@ public class FixedSizeFreeListTests
 		Xunit.Assert.Equal(3u, batch.mNumObjects);
 		list.DestructObjectBatch(ref batch);
 
-		HashSet<uint> reused = new HashSet<uint>();
+		HashSet<uint> reused = new();
 		for (int i = 0; i < 3; ++i)
 			reused.Add(list.ConstructObject(new TestNode(0, 0)));
 		Xunit.Assert.Equal(new HashSet<uint> { indices[1], indices[4], indices[6] }, reused);
@@ -87,10 +87,10 @@ public class FixedSizeFreeListTests
 	[Fact]
 	public void ClassElementsAreClearedOnDestruct()
 	{
-		FixedSizeFreeList<TestJob> list = new FixedSizeFreeList<TestJob>();
+		FixedSizeFreeList<TestJob> list = new();
 		list.Init(4, 2);
 
-		TestJob job = new TestJob(1, 2);
+		TestJob job = new(1, 2);
 		uint index = list.ConstructObject(job);
 		Xunit.Assert.Same(job, list.Get(index));
 		Xunit.Assert.Equal(index, list.GetObjectIndex(job));
@@ -100,7 +100,7 @@ public class FixedSizeFreeListTests
 		Xunit.Assert.Null(list.Get(index));
 		Xunit.Assert.Equal(FixedSizeFreeList<TestJob>.cInvalidObjectIndex, list.GetObjectIndex(job));
 
-		FixedSizeFreeList<TestJob>.Batch batch = new FixedSizeFreeList<TestJob>.Batch();
+		FixedSizeFreeList<TestJob>.Batch batch = new();
 		list.AddObjectToBatch(ref batch, index2);
 		list.DestructObjectBatch(ref batch);
 		Xunit.Assert.Null(list.Get(index2));
@@ -122,7 +122,7 @@ public class FixedSizeFreeListTests
 			int thread_id = t;
 			threads[t] = new Thread(() =>
 			{
-				List<uint> held = new List<uint>();
+				List<uint> held = new();
 				for (int i = 0; i < cIterations; ++i)
 				{
 					uint index = inList.ConstructObject(inCreate(thread_id, i));
@@ -148,7 +148,7 @@ public class FixedSizeFreeListTests
 						}
 						else
 						{
-							FixedSizeFreeList<T>.Batch batch = new FixedSizeFreeList<T>.Batch();
+							FixedSizeFreeList<T>.Batch batch = new();
 							foreach (uint h in held)
 								inList.AddObjectToBatch(ref batch, h);
 							inList.DestructObjectBatch(ref batch);
@@ -171,7 +171,7 @@ public class FixedSizeFreeListTests
 		Xunit.Assert.Equal(0, failures);
 
 		// Everything was returned: all slots can be taken again exactly once
-		HashSet<uint> all = new HashSet<uint>();
+		HashSet<uint> all = new();
 		for (int i = 0; i < inMaxObjects; ++i)
 		{
 			uint index = inList.ConstructObject(inCreate(99, i));
@@ -186,7 +186,7 @@ public class FixedSizeFreeListTests
 	public void MultiThreadedStressStruct()
 	{
 		const int cMaxObjects = 256;
-		FixedSizeFreeList<TestNode> list = new FixedSizeFreeList<TestNode>();
+		FixedSizeFreeList<TestNode> list = new();
 		list.Init(cMaxObjects, 16);
 		Stress(list, cMaxObjects, (t, i) => new TestNode(t, i), n => n.mA, n => (int)n.mB);
 	}
@@ -195,7 +195,7 @@ public class FixedSizeFreeListTests
 	public void MultiThreadedStressClass()
 	{
 		const int cMaxObjects = 256;
-		FixedSizeFreeList<TestJob> list = new FixedSizeFreeList<TestJob>();
+		FixedSizeFreeList<TestJob> list = new();
 		list.Init(cMaxObjects, 16);
 		Stress(list, cMaxObjects, (t, i) => new TestJob(t, i), j => j.mOwner, j => j.mValue);
 	}

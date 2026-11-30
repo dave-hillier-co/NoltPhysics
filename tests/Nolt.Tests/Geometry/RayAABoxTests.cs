@@ -9,7 +9,7 @@ public class RayAABoxTests
 	[Fact]
 	public void TestRayAABox()
 	{
-		AABox box = new AABox(Vec3.sReplicate(-1.0f), Vec3.sOne());
+		AABox box = new(Vec3.sReplicate(-1.0f), Vec3.sOne());
 
 		for (int axis = 0; axis < 3; ++axis)
 		{
@@ -74,9 +74,9 @@ public class RayAABoxTests
 
 		{
 			// Test ray that hits top plane under an angle
-			Vec3 expected_hit = new Vec3(0, 1, 0);
+			Vec3 expected_hit = new(0, 1, 0);
 			float expected_fraction = 0.123f;
-			Vec3 direction = new Vec3(4, -4, 0);
+			Vec3 direction = new(4, -4, 0);
 			Vec3 origin = expected_hit - expected_fraction * direction;
 			float fraction = RayAABox(origin, new RayInvDirection(direction), box.mMin, box.mMax);
 			CHECK_APPROX_EQUAL(expected_fraction, fraction, 1.0e-6f);

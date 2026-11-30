@@ -10,7 +10,7 @@ namespace Nolt;
 /// Ellipse centered around the origin
 /// @see https://en.wikipedia.org/wiki/Ellipse
 /// </summary>
-public struct Ellipse
+public readonly struct Ellipse
 {
 	/// <summary>
 	/// Construct ellipse with radius A along the X-axis and B along the Y-axis
@@ -83,10 +83,10 @@ public struct Ellipse
 	/// <summary>
 	/// Radius along X-axis
 	/// </summary>
-	private float mA;
+	private readonly float mA;
 
 	/// <summary>
 	/// Radius along Y-axis
 	/// </summary>
-	private float mB;
+	private readonly float mB;
 }

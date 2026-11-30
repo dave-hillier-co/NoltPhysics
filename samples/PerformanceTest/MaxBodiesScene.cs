@@ -48,11 +48,11 @@ public class MaxBodiesScene : PerformanceTestScene
 		// Create the bodies
 		uint num_bodies = inPhysicsSystem.GetMaxBodies();
 		uint num_constraints = 0;
-		BodyIDVector body_ids = new BodyIDVector();
+		BodyIDVector body_ids = new();
 		body_ids.EnsureCapacity((int)num_bodies);
 		uint num_per_axis = (uint)MathF.Pow((float)num_bodies, 1.0f / 3.0f) + 1;
 		Vec3 half_extent = Vec3.sReplicate(0.5f);
-		BodyCreationSettings bcs = new BodyCreationSettings(new BoxShape(half_extent), RVec3.sZero(), Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
+		BodyCreationSettings bcs = new(new BoxShape(half_extent), RVec3.sZero(), Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
 		bcs.mOverrideMassProperties = EOverrideMassProperties.MassAndInertiaProvided;
 		bcs.mMassPropertiesOverride.SetMassAndInertiaOfSolidBox(2.0f * half_extent, 1000.0f);
 		for (uint z = 0; z < num_per_axis && body_ids.Count < num_bodies; ++z)

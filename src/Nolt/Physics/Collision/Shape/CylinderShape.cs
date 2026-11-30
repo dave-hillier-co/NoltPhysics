@@ -53,21 +53,21 @@ public sealed class CylinderShape : ConvexShape
 	// Approximation of top face with 8 vertices
 	private static readonly Vec3[] cCylinderTopFace = new Vec3[]
 	{
-		new Vec3(0.0f,			1.0f,	1.0f),
-		new Vec3(0.707106769f,	1.0f,	0.707106769f),
-		new Vec3(1.0f,			1.0f,	0.0f),
-		new Vec3(0.707106769f,	1.0f,	-0.707106769f),
-		new Vec3(0.0f,			1.0f,	-1.0f),
-		new Vec3(-0.707106769f,	1.0f,	-0.707106769f),
-		new Vec3(-1.0f,			1.0f,	0.0f),
-		new Vec3(-0.707106769f,	1.0f,	0.707106769f)
+		new(0.0f,			1.0f,	1.0f),
+		new(0.707106769f,	1.0f,	0.707106769f),
+		new(1.0f,			1.0f,	0.0f),
+		new(0.707106769f,	1.0f,	-0.707106769f),
+		new(0.0f,			1.0f,	-1.0f),
+		new(-0.707106769f,	1.0f,	-0.707106769f),
+		new(-1.0f,			1.0f,	0.0f),
+		new(-0.707106769f,	1.0f,	0.707106769f)
 	};
 
 	private static readonly StaticArray<Vec3, Storage_96<Vec3>> sUnitCylinderTriangles = new Func<StaticArray<Vec3, Storage_96<Vec3>>>(() =>
 	{
-		StaticArray<Vec3, Storage_96<Vec3>> verts = new StaticArray<Vec3, Storage_96<Vec3>>();
+		StaticArray<Vec3, Storage_96<Vec3>> verts = new();
 
-		Vec3 bottom_offset = new Vec3(0.0f, -2.0f, 0.0f);
+		Vec3 bottom_offset = new(0.0f, -2.0f, 0.0f);
 
 		int num_verts = cCylinderTopFace.Length;
 		for (int i = 0; i < num_verts; ++i)
@@ -172,7 +172,7 @@ public sealed class CylinderShape : ConvexShape
 	// See Shape::GetLocalBounds
 	public override AABox GetLocalBounds()
 	{
-		Vec3 extent = new Vec3(mRadius, mHalfHeight, mRadius);
+		Vec3 extent = new(mRadius, mHalfHeight, mRadius);
 		return new AABox(-extent, extent);
 	}
 
@@ -185,7 +185,7 @@ public sealed class CylinderShape : ConvexShape
 	// See Shape::GetMassProperties
 	public override MassProperties GetMassProperties()
 	{
-		MassProperties p = new MassProperties();
+		MassProperties p = new();
 
 		// Mass is surface of circle * height
 		float radius_sq = Square(mRadius);
@@ -209,7 +209,7 @@ public sealed class CylinderShape : ConvexShape
 		JPH.Assert(inSubShapeID.IsEmpty(), "Invalid subshape ID");
 
 		// Calculate distance to infinite cylinder surface
-		Vec3 local_surface_position_xz = new Vec3(inLocalSurfacePosition.GetX(), 0, inLocalSurfacePosition.GetZ());
+		Vec3 local_surface_position_xz = new(inLocalSurfacePosition.GetX(), 0, inLocalSurfacePosition.GetZ());
 		float local_surface_position_xz_len = local_surface_position_xz.Length();
 		float distance_to_curved_surface = MathF.Abs(local_surface_position_xz_len - mRadius);
 
@@ -397,7 +397,7 @@ public sealed class CylinderShape : ConvexShape
 	// See Shape::GetTrianglesStart
 	public override void GetTrianglesStart(ref GetTrianglesContext ioContext, in AABox inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale)
 	{
-		Mat44 unit_cylinder_transform = new Mat44(new Vec4(mRadius, 0, 0, 0), new Vec4(0, mHalfHeight, 0, 0), new Vec4(0, 0, mRadius, 0), new Vec4(0, 0, 0, 1));
+		Mat44 unit_cylinder_transform = new(new Vec4(mRadius, 0, 0, 0), new Vec4(0, mHalfHeight, 0, 0), new Vec4(0, 0, mRadius, 0), new Vec4(0, 0, 0, 1));
 		ioContext.mData = new GetTrianglesContextVertexList(inPositionCOM, inRotation, inScale, unit_cylinder_transform, sUnitCylinderTriangles.AsSpan(), GetMaterial());
 	}
 

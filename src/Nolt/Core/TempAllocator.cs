@@ -171,7 +171,7 @@ public sealed unsafe class TempAllocatorImpl : TempAllocator, IDisposable
 	}
 
 	private uint8 *mBase;							///< Base address of the memory block
-	private size_t mSize;							///< Size of the memory block
+	private readonly size_t mSize;							///< Size of the memory block
 	private size_t mTop = 0;						///< End of currently allocated area
 }
 
@@ -258,6 +258,6 @@ public sealed unsafe class TempAllocatorImplWithMallocFallback : TempAllocator, 
 		}
 	}
 
-	private TempAllocatorImpl mAllocator;
-	private TempAllocatorMalloc mFallbackAllocator = new TempAllocatorMalloc();
+	private readonly TempAllocatorImpl mAllocator;
+	private readonly TempAllocatorMalloc mFallbackAllocator = new();
 }

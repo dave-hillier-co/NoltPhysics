@@ -168,10 +168,10 @@ public abstract class TriangleSplitter
 	/// <summary>
 	/// Unsorted centroids of triangles
 	/// </summary>
-	protected List<Float3> mCentroids = new List<Float3>();
+	protected List<Float3> mCentroids = new();
 
 	/// <summary>
 	/// Indices to sort triangles
 	/// </summary>
-	protected List<uint> mSortedTriangleIdx = new List<uint>();
+	protected List<uint> mSortedTriangleIdx = new();
 }

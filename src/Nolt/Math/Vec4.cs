@@ -58,7 +58,7 @@ public struct Vec4
 		mValue = inRHS;
 	}
 
-	public static implicit operator Vec4(Vector128<float> inRHS) => new Vec4(inRHS);
+	public static implicit operator Vec4(Vector128<float> inRHS) => new(inRHS);
 
 	/// <summary>Create a vector from 4 components</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -647,9 +647,9 @@ public struct Vec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static bool operator !=(Vec4Arg inLHS, Vec4Arg inV2) { return !(inLHS == inV2); }
 
-	public override bool Equals(object inObj) => inObj is Vec4 inV && this == inV;
+	public override readonly bool Equals(object inObj) => inObj is Vec4 inV && this == inV;
 
-	public override int GetHashCode() => throw new NotSupportedException();
+	public override readonly int GetHashCode() => throw new NotSupportedException();
 
 	/// <summary>Test if two vectors are close</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1700,9 +1700,9 @@ public struct Vec4
 		return inStream;
 	}
 
-	public override string ToString()
+	public override readonly string ToString()
 	{
-		StringWriter writer = new StringWriter(CultureInfo.InvariantCulture);
+		StringWriter writer = new(CultureInfo.InvariantCulture);
 		WriteToStream(writer, this);
 		return writer.ToString();
 	}

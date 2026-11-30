@@ -86,7 +86,7 @@ public class ConstraintManager
 	{
 		using var @lock = mConstraintsMutex.EnterScope();
 
-		Constraints copy = new Constraints(mConstraints);
+		Constraints copy = new(mConstraints);
 		return copy;
 	}
 
@@ -243,7 +243,7 @@ public class ConstraintManager
 		if (inFilter != null)
 		{
 			// Determine which constraints to save
-			List<Constraint> constraints = new List<Constraint>();
+			List<Constraint> constraints = new();
 			constraints.EnsureCapacity(mConstraints.Count);
 			foreach (Constraint c in mConstraints)
 				if (inFilter.ShouldSaveConstraint(c))
@@ -344,10 +344,10 @@ public class ConstraintManager
 	}
 
 #if JPH_ENABLE_ASSERTS
-	private PhysicsLockContext mLockContext;
+	private readonly PhysicsLockContext mLockContext;
 #endif // JPH_ENABLE_ASSERTS
-	private Constraints mConstraints = new Constraints();
-	private Lock mConstraintsMutex = new Lock();
+	private readonly Constraints mConstraints = new();
+	private readonly Lock mConstraintsMutex = new();
 
 	// The lambda of sSortConstraints, as a struct so that QuickSort is compiled for it (see ILess)
 	private readonly ref struct SortConstraints_Less : ILess<uint>

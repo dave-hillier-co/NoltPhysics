@@ -185,8 +185,8 @@ public static partial class JPH
 		outResult.mFrictionPoint = 0.5f * (friction_point1 + friction_point2);
 
 		// Initialize friction constraints
-		ContactConstraintPart friction1 = new ContactConstraintPart(), friction2 = new ContactConstraintPart();
-		AngularFrictionConstraintPart angular_friction = new AngularFrictionConstraintPart();
+		ContactConstraintPart friction1 = new(), friction2 = new();
+		AngularFrictionConstraintPart angular_friction = new();
 		angular_friction.SetTotalLambda(0.0f);
 		friction1.SetTotalLambda(0.0f);
 		friction2.SetTotalLambda(0.0f);

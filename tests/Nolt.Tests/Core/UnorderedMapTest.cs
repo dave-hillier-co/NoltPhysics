@@ -9,7 +9,7 @@ public class UnorderedMapTest
 	[Fact]
 	public void TestUnorderedMap()
 	{
-		UnorderedMap<int, int> map = new UnorderedMap<int, int>();
+		UnorderedMap<int, int> map = new();
 		map.reserve(10);
 
 		// Insert some entries
@@ -52,7 +52,7 @@ public class UnorderedMapTest
 		CHECK(!visited[5]);
 
 		// Copy the map
-		UnorderedMap<int, int> map2 = new UnorderedMap<int, int>();
+		UnorderedMap<int, int> map2 = new();
 		map2.Assign(map);
 		CHECK(map2.find(1).GetValue().Item2 == 2);
 		CHECK(map2.find(3).GetValue().Item2 == 4);
@@ -65,7 +65,7 @@ public class UnorderedMapTest
 		CHECK(map.find(7).GetValue().Item2 == 8);
 
 		// Swap
-		UnorderedMap<int, int> map3 = new UnorderedMap<int, int>();
+		UnorderedMap<int, int> map3 = new();
 		map3.swap(map);
 		CHECK(map3.find(1).GetValue().Item2 == 2);
 		CHECK(map3.find(3).GetValue().Item2 == 4);
@@ -75,7 +75,7 @@ public class UnorderedMapTest
 		CHECK(map.empty());
 
 		// Copy construct
-		UnorderedMap<int, int> map4 = new UnorderedMap<int, int>(map3);
+		UnorderedMap<int, int> map4 = new(map3);
 		CHECK(map4.find(1).GetValue().Item2 == 2);
 		CHECK(map4.find(3).GetValue().Item2 == 4);
 		CHECK(map4.find(5).GetValue().Item2 == 7);
@@ -86,7 +86,7 @@ public class UnorderedMapTest
 	[Fact]
 	public void TestUnorderedMapGrow()
 	{
-		UnorderedMap<int, int> map = new UnorderedMap<int, int>();
+		UnorderedMap<int, int> map = new();
 		for (int i = 0; i < 10000; ++i)
 			CHECK(map.try_emplace(i, ~i).Item2);
 
@@ -129,7 +129,7 @@ public class UnorderedMapTest
 	[Fact]
 	public void TestUnorderedMapModifyThroughIterator()
 	{
-		UnorderedMap<int, int> map = new UnorderedMap<int, int>();
+		UnorderedMap<int, int> map = new();
 		for (int i = 0; i < 20; ++i)
 			map.insert((i, i));
 
@@ -163,7 +163,7 @@ public class UnorderedMapTest
 	[Fact]
 	public void TestUnorderedMapIterationOrder()
 	{
-		UnorderedMap<int, int> map = new UnorderedMap<int, int>();
+		UnorderedMap<int, int> map = new();
 		for (int i = 0; i < 10; ++i)
 			map[i] = i * 10;
 		int[] expected = { 8, 3, 4, 6, 0, 9, 2, 5, 7, 1 };
@@ -181,7 +181,7 @@ public class UnorderedMapTest
 	[Fact]
 	public void TestUnorderedMapStructKey()
 	{
-		UnorderedMap<BodyID, uint32> map = new UnorderedMap<BodyID, uint32>();
+		UnorderedMap<BodyID, uint32> map = new();
 		map[new BodyID()] = 7;
 		for (uint32 i = 0; i < 100; ++i)
 			map[new BodyID(i, 1)] = i;

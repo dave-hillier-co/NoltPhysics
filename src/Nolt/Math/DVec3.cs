@@ -81,7 +81,7 @@ public struct DVec3 : IHashable
 		CheckW();
 	}
 
-	public static implicit operator DVec3(Vector256<double> v) => new DVec3(v);
+	public static implicit operator DVec3(Vector256<double> v) => new(v);
 
 	/// <summary>
 	/// Create a vector from 3 components
@@ -1497,7 +1497,7 @@ public struct DVec3 : IHashable
 
 	public override readonly string ToString()
 	{
-		StringWriter writer = new StringWriter(CultureInfo.InvariantCulture);
+		StringWriter writer = new(CultureInfo.InvariantCulture);
 		WriteToStream(writer, this);
 		return writer.ToString();
 	}

@@ -54,7 +54,7 @@ public class DVec3Tests
 	[Fact]
 	public void TestDVec3ConstructComponents()
 	{
-		DVec3 v = new DVec3(1, 2, 3);
+		DVec3 v = new(1, 2, 3);
 
 		// Test component access
 		CHECK(v.GetX() == 1);
@@ -113,7 +113,7 @@ public class DVec3Tests
 
 		{
 			// Repeat with flush denormals to zero
-			FPFlushDenormals flush_denormals = new FPFlushDenormals();
+			FPFlushDenormals flush_denormals = new();
 			_ = flush_denormals;
 
 			// Check rounding up and down (the value is loaded after the FP control word has been changed)
@@ -127,8 +127,8 @@ public class DVec3Tests
 	[Fact]
 	public void TestVec3MinMax()
 	{
-		DVec3 v1 = new DVec3(1, 5, 3);
-		DVec3 v2 = new DVec3(4, 2, 6);
+		DVec3 v1 = new(1, 5, 3);
+		DVec3 v2 = new(4, 2, 6);
 
 		CHECK(DVec3.sMin(v1, v2) == new DVec3(1, 2, 3));
 		CHECK(DVec3.sMax(v1, v2) == new DVec3(4, 5, 6));
@@ -137,9 +137,9 @@ public class DVec3Tests
 	[Fact]
 	public void TestDVec3Clamp()
 	{
-		DVec3 v1 = new DVec3(1, 2, 3);
-		DVec3 v2 = new DVec3(4, 5, 6);
-		DVec3 v = new DVec3(-1, 3, 7);
+		DVec3 v1 = new(1, 2, 3);
+		DVec3 v2 = new(4, 5, 6);
+		DVec3 v = new(-1, 3, 7);
 
 		CHECK(DVec3.sClamp(v, v1, v2) == new DVec3(1, 3, 6));
 	}
@@ -207,8 +207,8 @@ public class DVec3Tests
 	public void TestDVec3BitOps()
 	{
 		// Test all bit permutations
-		DVec3 v1 = new DVec3(BitCast<double, uint64>(0b0011), BitCast<double, uint64>(0b00110), BitCast<double, uint64>(0b001100));
-		DVec3 v2 = new DVec3(BitCast<double, uint64>(0b0101), BitCast<double, uint64>(0b01010), BitCast<double, uint64>(0b010100));
+		DVec3 v1 = new(BitCast<double, uint64>(0b0011), BitCast<double, uint64>(0b00110), BitCast<double, uint64>(0b001100));
+		DVec3 v2 = new(BitCast<double, uint64>(0b0101), BitCast<double, uint64>(0b01010), BitCast<double, uint64>(0b010100));
 
 		CHECK(DVec3.sOr(v1, v2) == new DVec3(BitCast<double, uint64>(0b0111), BitCast<double, uint64>(0b01110), BitCast<double, uint64>(0b011100)));
 		CHECK(DVec3.sXor(v1, v2) == new DVec3(BitCast<double, uint64>(0b0110), BitCast<double, uint64>(0b01100), BitCast<double, uint64>(0b011000)));
@@ -256,7 +256,7 @@ public class DVec3Tests
 		CHECK(new DVec3(1, 2, 3) / 2 == new DVec3(0.5, 1.0, 1.5));
 		CHECK(new DVec3(1, 2, 3) / new DVec3(2, 8, 24) == new DVec3(0.5, 0.25, 0.125));
 
-		DVec3 v = new DVec3(1, 2, 3);
+		DVec3 v = new(1, 2, 3);
 		v *= new DVec3(4, 5, 6);
 		CHECK(v == new DVec3(4, 10, 18));
 		v *= 2;
@@ -315,10 +315,10 @@ public class DVec3Tests
 		Span<double> d4 = [1, 2, 3, 4];
 		ref Double3 d3 = ref Unsafe.As<double, Double3>(ref d4[0]);
 		DVec3 v = DVec3.sLoadDouble3Unsafe(d3);
-		DVec3 v2 = new DVec3(1, 2, 3);
+		DVec3 v2 = new(1, 2, 3);
 		CHECK(v == v2);
 
-		Double3 d3_out = new Double3();
+		Double3 d3_out = new();
 		new DVec3(1, 2, 3).StoreDouble3(ref d3_out);
 		CHECK(d3 == d3_out);
 	}
@@ -328,8 +328,8 @@ public class DVec3Tests
 	{
 		// Negative, zero, and large values to stress SIMD lane handling
 		{
-			DVec3 v = new DVec3(-1.23456789, 0.0, 1.23456789e10);
-			Double3 @out = new Double3();
+			DVec3 v = new(-1.23456789, 0.0, 1.23456789e10);
+			Double3 @out = new();
 			v.StoreDouble3(ref @out);
 			CHECK(@out.x == v.GetX());
 			CHECK(@out.y == v.GetY());
@@ -338,8 +338,8 @@ public class DVec3Tests
 
 		// Negative zero can expose SIMD mask bugs
 		{
-			DVec3 v = new DVec3(-0.0, -0.0, -0.0);
-			Double3 @out = new Double3();
+			DVec3 v = new(-0.0, -0.0, -0.0);
+			Double3 @out = new();
 			v.StoreDouble3(ref @out);
 			CHECK(BitCast<uint64, double>(@out.x) == BitCast<uint64, double>(v.GetX()));
 			CHECK(BitCast<uint64, double>(@out.y) == BitCast<uint64, double>(v.GetY()));
@@ -384,7 +384,7 @@ public class DVec3Tests
 	[Fact]
 	public void TestDVec3ConvertToString()
 	{
-		DVec3 v = new DVec3(1, 2, 3);
+		DVec3 v = new(1, 2, 3);
 		CHECK(ConvertToString(v) == "1, 2, 3");
 	}
 }

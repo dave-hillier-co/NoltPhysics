@@ -26,7 +26,7 @@ public struct PhysicsTestContext : IDisposable
 	// Port: the source's default arguments; a struct needs this constructor for `new PhysicsTestContext()` to use them
 	public PhysicsTestContext() : this(1.0f / 60.0f, 1, 0, 1024, 4096, 1024) { }
 
-	public void Dispose()
+	public readonly void Dispose()
 	{
 #if JPH_DEBUG_RENDERER
 		// delete mDebugRenderer;
@@ -39,15 +39,15 @@ public struct PhysicsTestContext : IDisposable
 	}
 
 	// Set the gravity to zero
-	public void ZeroGravity()
+	public readonly void ZeroGravity()
 	{
 		mSystem.SetGravity(Vec3.sZero());
 	}
 
 	// Create a floor at Y = 0
-	public Body CreateFloor()
+	public readonly Body CreateFloor()
 	{
-		BodyCreationSettings settings = new BodyCreationSettings();
+		BodyCreationSettings settings = new();
 		settings.SetShape(new BoxShape(new Vec3(100.0f, 1.0f, 100.0f), 0.0f));
 		settings.mPosition = new RVec3(0.0f, -1.0f, 0.0f);
 		settings.mMotionType = EMotionType.Static;
@@ -61,7 +61,7 @@ public struct PhysicsTestContext : IDisposable
 	/// <summary>
 	/// Create a body and add it to the world
 	/// </summary>
-	public Body CreateBody(BodyCreationSettings inSettings, EActivation inActivation)
+	public readonly Body CreateBody(BodyCreationSettings inSettings, EActivation inActivation)
 	{
 		Body body = mSystem.GetBodyInterface().CreateBody(inSettings);
 		mSystem.GetBodyInterface().AddBody(body.GetID(), inActivation);
@@ -73,7 +73,7 @@ public struct PhysicsTestContext : IDisposable
 	/// </summary>
 	public Body CreateBody(ShapeSettings inShapeSettings, RVec3Arg inPosition, QuatArg inRotation, EMotionType inMotionType, EMotionQuality inMotionQuality, ObjectLayer inLayer, EActivation inActivation)
 	{
-		BodyCreationSettings settings = new BodyCreationSettings();
+		BodyCreationSettings settings = new();
 		settings.SetShapeSettings(inShapeSettings);
 		settings.mPosition = inPosition;
 		settings.mRotation = inRotation;
@@ -99,7 +99,7 @@ public struct PhysicsTestContext : IDisposable
 	}
 
 	// Create a constraint and add it to the world
-	public T CreateConstraint<T>(Body inBody1, Body inBody2, TwoBodyConstraintSettings inSettings) where T : TwoBodyConstraint
+	public readonly T CreateConstraint<T>(Body inBody1, Body inBody2, TwoBodyConstraintSettings inSettings) where T : TwoBodyConstraint
 	{
 		T constraint = (T)inSettings.Create(inBody1, inBody2);
 		mSystem.AddConstraint(constraint);
@@ -107,7 +107,7 @@ public struct PhysicsTestContext : IDisposable
 	}
 
 	// Call the update with zero delta time
-	public EPhysicsUpdateError SimulateNoDeltaTime()
+	public readonly EPhysicsUpdateError SimulateNoDeltaTime()
 	{
 		EPhysicsUpdateError errors = mSystem.Update(0.0f, mCollisionSteps, mTempAllocator, mJobSystem);
 		JPH.Assert(((TempAllocatorImpl)mTempAllocator).IsEmpty());
@@ -115,7 +115,7 @@ public struct PhysicsTestContext : IDisposable
 	}
 
 	// Simulate only for one delta time step
-	public EPhysicsUpdateError SimulateSingleStep()
+	public readonly EPhysicsUpdateError SimulateSingleStep()
 	{
 		EPhysicsUpdateError errors = mSystem.Update(mDeltaTime, mCollisionSteps, mTempAllocator, mJobSystem);
 		JPH.Assert(((TempAllocatorImpl)mTempAllocator).IsEmpty());
@@ -255,17 +255,17 @@ public struct PhysicsTestContext : IDisposable
 
 #endif // JPH_DEBUG_RENDERER
 
-	private TempAllocator mTempAllocator;
-	private JobSystem mJobSystem;
-	private BPLayerInterfaceImpl mBroadPhaseLayerInterface;
-	private ObjectVsBroadPhaseLayerFilterImpl mObjectVsBroadPhaseLayerFilter;
-	private ObjectLayerPairFilterImpl mObjectVsObjectLayerFilter;
-	private PhysicsSystem mSystem;
+	private readonly TempAllocator mTempAllocator;
+	private readonly JobSystem mJobSystem;
+	private readonly BPLayerInterfaceImpl mBroadPhaseLayerInterface;
+	private readonly ObjectVsBroadPhaseLayerFilterImpl mObjectVsBroadPhaseLayerFilter;
+	private readonly ObjectLayerPairFilterImpl mObjectVsObjectLayerFilter;
+	private readonly PhysicsSystem mSystem;
 #if JPH_DEBUG_RENDERER
 	private DebugRendererRecorder? mDebugRenderer = null;
 	private Stream? mStream = null;
 	private StreamOutWrapper? mStreamWrapper = null;
 #endif // JPH_DEBUG_RENDERER
-	private float mDeltaTime;
-	private int mCollisionSteps;
+	private readonly float mDeltaTime;
+	private readonly int mCollisionSteps;
 }

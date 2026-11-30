@@ -68,7 +68,7 @@ public abstract class JobSystem
 	/// </summary>
 	public class JobHandle
 	{
-		private Job? mBase;
+		private readonly Job? mBase;
 
 		// Constructor
 		// inline JobHandle()	= default;
@@ -384,11 +384,11 @@ public abstract class JobSystem
 		public const uint cDoneState = 0xd0d0d0d0;
 
 		/// <summary>Value to use when the barrier has been triggered</summary>
-		public static readonly object cBarrierDoneState = new object();
+		public static readonly object cBarrierDoneState = new();
 
 		// Main job function (first member because it fills an entire cache line)
 		private Action mJobFunction;
-		private JobSystem mJobSystem; // The job system we belong to
+		private readonly JobSystem mJobSystem; // The job system we belong to
 		private object? mBarrier = null; // Barrier that this job is associated with (is a Barrier pointer)
 		private uint mNumDependencies; // Amount of jobs that need to complete before this job can run
 	}

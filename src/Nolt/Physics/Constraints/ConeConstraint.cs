@@ -270,7 +270,7 @@ public sealed class ConeConstraint : TwoBodyConstraint
 
 	public override ConstraintSettings GetConstraintSettings()
 	{
-		ConeConstraintSettings settings = new ConeConstraintSettings();
+		ConeConstraintSettings settings = new();
 		ToConstraintSettings(settings);
 		settings.mSpace = EConstraintSpace.LocalToBodyCOM;
 		settings.mPoint1 = (RVec3)mLocalSpacePosition1;

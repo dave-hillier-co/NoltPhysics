@@ -53,7 +53,7 @@ public struct EPAPenetrationDepth
 	/// <summary>
 	/// The GJK algorithm, used to start the EPA algorithm
 	/// </summary>
-	private GJKClosestPoint mGJK = new GJKClosestPoint();
+	private GJKClosestPoint mGJK = new();
 
 #if JPH_ENABLE_ASSERTS
 	/// <summary>
@@ -248,9 +248,9 @@ public struct EPAPenetrationDepth
 		JPH.Assert(inTolerance >= FLT_EPSILON);
 
 		// Fetch the simplex from GJK algorithm
-		SupportPoints support_points = new SupportPoints();
+		SupportPoints support_points = new();
 		// Perf: returns support_points.mY to its thread slot on every exit, see EPAConvexHullBuilder.Points.sAcquire
-		using EPAConvexHullBuilder.ScopedRelease points_release = new EPAConvexHullBuilder.ScopedRelease(null, support_points.mY);
+		using EPAConvexHullBuilder.ScopedRelease points_release = new(null, support_points.mY);
 		// StaticArray.AsSpan() only spans the used elements (size 0 here), while C++ writes into the raw storage, so receive into a full capacity buffer and push
 		SupportPoints.mP_Array simplex_y = default;
 		mGJK.GetClosestPointsSimplex(simplex_y, support_points.mP, support_points.mQ, out uint simplex_size);
@@ -309,7 +309,7 @@ public struct EPAPenetrationDepth
 		JPH.Assert(support_points.mY.mBase.size() >= 3);
 		// Perf: per-thread instance returned on every exit, see EPAConvexHullBuilder.sAcquire
 		EPAConvexHullBuilder hull = EPAConvexHullBuilder.sAcquire(support_points.mY);
-		using EPAConvexHullBuilder.ScopedRelease hull_release = new EPAConvexHullBuilder.ScopedRelease(hull, null);
+		using EPAConvexHullBuilder.ScopedRelease hull_release = new(hull, null);
 		hull.Initialize(0, 1, 2);
 		// The loop index has the unsigned size type of the points list, as the source's size_type is unsigned
 		for (uint i = 3; i < support_points.mY.mBase.size(); ++i)

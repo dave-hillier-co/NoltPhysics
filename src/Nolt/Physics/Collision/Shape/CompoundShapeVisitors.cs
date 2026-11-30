@@ -106,7 +106,7 @@ public partial class CompoundShape
 		/// Test the ray against a single subshape
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void VisitShape(in SubShape inSubShape, uint32 inSubShapeIndex)
+		public readonly void VisitShape(in SubShape inSubShape, uint32 inSubShapeIndex)
 		{
 			// Create ID for sub shape
 			SubShapeIDCreator shape2_sub_shape_id = mSubShapeIDCreator.PushID(inSubShapeIndex, mSubShapeBits);
@@ -163,7 +163,7 @@ public partial class CompoundShape
 		/// Test the point against a single subshape
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void VisitShape(in SubShape inSubShape, uint32 inSubShapeIndex)
+		public readonly void VisitShape(in SubShape inSubShape, uint32 inSubShapeIndex)
 		{
 			// Create ID for sub shape
 			SubShapeIDCreator shape2_sub_shape_id = mSubShapeIDCreator.PushID(inSubShapeIndex, mSubShapeBits);
@@ -234,7 +234,7 @@ public partial class CompoundShape
 		/// Test the cast shape against a single subshape
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void VisitShape(in SubShape inSubShape, uint32 inSubShapeIndex)
+		public readonly void VisitShape(in SubShape inSubShape, uint32 inSubShapeIndex)
 		{
 			JPH.Assert(inSubShape.IsValidScale(mScale));
 
@@ -313,7 +313,7 @@ public partial class CompoundShape
 		/// Collect the transformed sub shapes for a single subshape
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void VisitShape(in SubShape inSubShape, uint32 inSubShapeIndex)
+		public readonly void VisitShape(in SubShape inSubShape, uint32 inSubShapeIndex)
 		{
 			JPH.Assert(inSubShape.IsValidScale(mScale));
 
@@ -328,7 +328,7 @@ public partial class CompoundShape
 			inSubShape.mShape.CollectTransformedShapes(mBox, position, rotation, inSubShape.TransformScale(mScale), sub_shape_id, mCollector, mShapeFilter);
 		}
 
-		public AABox						mBox = new AABox();
+		public AABox						mBox = new();
 		public OrientedBox					mLocalBox;
 		public Vec3							mPositionCOM;
 		public Quat							mRotation;
@@ -394,7 +394,7 @@ public partial class CompoundShape
 		/// Test the shape against a single subshape
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void VisitShape(in SubShape inSubShape, uint32 inSubShapeIndex)
+		public readonly void VisitShape(in SubShape inSubShape, uint32 inSubShapeIndex)
 		{
 			// Get world transform of 1
 			Mat44 transform1 = mTransform1 * inSubShape.GetLocalTransformNoScale(mScale1);
@@ -412,7 +412,7 @@ public partial class CompoundShape
 		public Vec3							mScale2;
 		public Mat44						mTransform1;
 		public Mat44						mTransform2;
-		public AABox						mBoundsOf2InSpaceOf1 = new AABox();
+		public AABox						mBoundsOf2InSpaceOf1 = new();
 		public SubShapeIDCreator			mSubShapeIDCreator1;
 		public SubShapeIDCreator			mSubShapeIDCreator2;
 		public uint							mSubShapeBits;
@@ -474,7 +474,7 @@ public partial class CompoundShape
 		/// Test the shape against a single subshape
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void VisitShape(in SubShape inSubShape, uint32 inSubShapeIndex)
+		public readonly void VisitShape(in SubShape inSubShape, uint32 inSubShapeIndex)
 		{
 			// Create ID for sub shape
 			SubShapeIDCreator shape2_sub_shape_id = mSubShapeIDCreator2.PushID(inSubShapeIndex, mSubShapeBits);
@@ -492,7 +492,7 @@ public partial class CompoundShape
 		public Vec3							mScale2;
 		public Mat44						mTransform1;
 		public Mat44						mTransform2;
-		public AABox						mBoundsOf1InSpaceOf2 = new AABox();
+		public AABox						mBoundsOf1InSpaceOf2 = new();
 		public SubShapeIDCreator			mSubShapeIDCreator1;
 		public SubShapeIDCreator			mSubShapeIDCreator2;
 		public uint							mSubShapeBits;
@@ -557,10 +557,10 @@ public partial class CompoundShape
 			return mNumResults;
 		}
 
-		private BoxType				mBox;
-		private uint[]				mSubShapeIndices;
+		private readonly BoxType				mBox;
+		private readonly uint[]				mSubShapeIndices;
 		private int					mSubShapeIndexOffset;
-		private int					mMaxSubShapeIndices;
+		private readonly int					mMaxSubShapeIndices;
 		private int					mNumResults = 0;
 	}
 }

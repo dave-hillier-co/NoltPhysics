@@ -86,7 +86,7 @@ public sealed class ConvexHullShape : ConvexShape
 
 		// Build convex hull
 		string? error = null;
-		ConvexHullBuilder builder = new ConvexHullBuilder(inSettings.mPoints);
+		ConvexHullBuilder builder = new(inSettings.mPoints);
 		ConvexHullBuilder.EResult result = builder.Initialize(cMaxPointsInHull, inSettings.mHullTolerance, out error);
 		if (result != ConvexHullBuilder.EResult.Success && result != ConvexHullBuilder.EResult.MaxVerticesReached)
 		{
@@ -116,7 +116,7 @@ public sealed class ConvexHullShape : ConvexShape
 		// See:
 		// - Why the inertia tensor is the inertia tensor - Jonathan Blow (http://number-none.com/blow/inertia/deriving_i.html)
 		// - How to find the inertia tensor (or other mass properties) of a 3D solid body represented by a triangle mesh (Draft) - Jonathan Blow, Atman J Binstock (http://number-none.com/blow/inertia/bb_inertia.doc)
-		Mat44 covariance_canonical = new Mat44(new Vec4(1.0f / 60.0f, 1.0f / 120.0f, 1.0f / 120.0f, 0), new Vec4(1.0f / 120.0f, 1.0f / 60.0f, 1.0f / 120.0f, 0), new Vec4(1.0f / 120.0f, 1.0f / 120.0f, 1.0f / 60.0f, 0), new Vec4(0, 0, 0, 1));
+		Mat44 covariance_canonical = new(new Vec4(1.0f / 60.0f, 1.0f / 120.0f, 1.0f / 120.0f, 0), new Vec4(1.0f / 120.0f, 1.0f / 60.0f, 1.0f / 120.0f, 0), new Vec4(1.0f / 120.0f, 1.0f / 120.0f, 1.0f / 60.0f, 0), new Vec4(0, 0, 0, 1));
 		Mat44 covariance_matrix = Mat44.sZero();
 		foreach (ConvexHullBuilder.Face f in builder_faces)
 		{
@@ -135,7 +135,7 @@ public sealed class ConvexHullShape : ConvexShape
 				Vec3 v3 = inSettings.mPoints[e.mStartIdx] - mCenterOfMass;
 
 				// Affine transform that transforms a unit tetrahedron (with vertices (0, 0, 0), (1, 0, 0), (0, 1, 0) and (0, 0, 1) to this tetrahedron
-				Mat44 a = new Mat44(new Vec4(v1, 0), new Vec4(v2, 0), new Vec4(v3, 0), new Vec4(0, 0, 0, 1));
+				Mat44 a = new(new Vec4(v1, 0), new Vec4(v2, 0), new Vec4(v3, 0), new Vec4(0, 0, 0, 1));
 
 				// Calculate covariance matrix for this tetrahedron
 				float det_a = a.GetDeterminant3x3();
@@ -154,7 +154,7 @@ public sealed class ConvexHullShape : ConvexShape
 
 		// Convert polygons from the builder to our internal representation
 		// using VtxMap = UnorderedMap<int, uint8>;
-		UnorderedMap<int, uint8> vertex_map = new UnorderedMap<int, uint8>();
+		UnorderedMap<int, uint8> vertex_map = new();
 		vertex_map.reserve((uint32)inSettings.mPoints.Count);
 		foreach (ConvexHullBuilder.Face builder_face in builder_faces)
 		{
@@ -223,7 +223,7 @@ public sealed class ConvexHullShape : ConvexShape
 		for (int p = 0; p < (int)mPoints.Count; ++p)
 		{
 			// For each point, find faces that use the point
-			List<uint16> faces = new List<uint16>();
+			List<uint16> faces = new();
 			for (uint16 f = 0; f < (uint16)mFaces.Count; ++f)
 			{
 				ref readonly Face face = ref CollectionsMarshal.AsSpan(mFaces)[f];
@@ -420,7 +420,7 @@ public sealed class ConvexHullShape : ConvexShape
 	// See Shape::GetMassProperties
 	public override MassProperties GetMassProperties()
 	{
-		MassProperties p = new MassProperties();
+		MassProperties p = new();
 
 		float density = GetDensity();
 
@@ -709,7 +709,7 @@ public sealed class ConvexHullShape : ConvexShape
 		Vec3[] positions = new Vec3[num_points];
 		for (int p = 0; p < num_points; ++p)
 			positions[p] = mPoints[p].mPosition;
-		PolyhedronSubmergedVolumeCalculator submerged_vol_calc = new PolyhedronSubmergedVolumeCalculator(inCenterOfMassTransform * Mat44.sScale(inScale), positions, Unsafe.SizeOf<Vec3>(), inSurface, buffer
+		PolyhedronSubmergedVolumeCalculator submerged_vol_calc = new(inCenterOfMassTransform * Mat44.sScale(inScale), positions, Unsafe.SizeOf<Vec3>(), inSurface, buffer
 #if JPH_DEBUG_RENDERER
 			, inBaseOffset
 #endif
@@ -892,7 +892,7 @@ public sealed class ConvexHullShape : ConvexShape
 			&& min_fraction < ioCollector.GetEarlyOutFraction()) // Check if this is closer than the early out fraction
 		{
 			// Better hit than the current hit
-			RayCastResult hit = new RayCastResult();
+			RayCastResult hit = new();
 			hit.mBodyID = TransformedShape.sGetBodyID(ioCollector.GetContext());
 			hit.mSubShapeID2 = inSubShapeIDCreator.GetID();
 
@@ -1555,7 +1555,7 @@ public sealed class ConvexHullShape : ConvexShape
 	private Mat44 mInertia;
 
 	/// <summary>Local bounding box for the convex hull</summary>
-	private AABox mLocalBounds = new AABox();
+	private AABox mLocalBounds = new();
 
 	/// <summary>Points on the convex hull surface</summary>
 	private List<Point> mPoints = [];

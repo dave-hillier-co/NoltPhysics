@@ -26,8 +26,8 @@ public class LoggingCharacterContactListener : CharacterContactListener
 
 		public EType mType;
 		public CharacterVirtual mCharacter;
-		public BodyID mBody2 = new BodyID();
-		public CharacterID mCharacterID2 = new CharacterID();
+		public BodyID mBody2 = new();
+		public CharacterID mCharacterID2 = new();
 		public SubShapeID mSubShapeID2;
 	}
 
@@ -164,5 +164,5 @@ public class LoggingCharacterContactListener : CharacterContactListener
 		return Find(inType, inCharacter, inOtherCharacterID, inSubShapeID2) >= 0;
 	}
 
-	private List<LogEntry> mLog = new List<LogEntry>();
+	private readonly List<LogEntry> mLog = new();
 }

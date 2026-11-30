@@ -88,7 +88,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 			QuadTree tree = mLayers[l];
 			if (tree.HasBodies() || tree.IsDirty())
 			{
-				QuadTree.UpdateState update_state = new QuadTree.UpdateState();
+				QuadTree.UpdateState update_state = new();
 				tree.UpdatePrepare(mBodyManager.GetBodies(), mTracking, out update_state, true);
 				tree.UpdateFinalize(mBodyManager.GetBodies(), mTracking, update_state);
 			}
@@ -118,9 +118,9 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		JPH.Assert(mUpdateMutex.IsWriteLockHeld);
 
 		// Create update state
-		UpdateState update_state = new UpdateState();
+		UpdateState update_state = new();
 		// The C++ reinterprets the UpdateState storage as an UpdateStateImpl; here the impl is kept in a local and boxed into the first slot of UpdateState.mData
-		UpdateStateImpl update_state_impl = new UpdateStateImpl();
+		UpdateStateImpl update_state_impl = new();
 
 		// Loop until we've seen all layers
 		for (uint iteration = 0; iteration < mNumLayers; ++iteration)
@@ -606,7 +606,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		// Prevent this from running in parallel with node deletion in FrameSync(), see notes there
 		using var @lock = mQueryLocks[Volatile.Read(ref mQueryLockIdx)].ReadScope();
 
-		AABox bounds = new AABox();
+		AABox bounds = new();
 		for (uint8 l = 0; l < mNumLayers; ++l)
 			bounds.Encapsulate(mLayers[l].GetBounds());
 		return bounds;
@@ -646,12 +646,12 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 	/// <summary>
 	/// Array that for each BodyID keeps track of where it is located in which tree
 	/// </summary>
-	private List<Tracking> mTracking = new List<Tracking>();
+	private readonly List<Tracking> mTracking = new();
 
 	/// <summary>
 	/// Node allocator for all trees
 	/// </summary>
-	private FixedSizeFreeList<QuadTree.Node> mAllocator = new FixedSizeFreeList<QuadTree.Node>();
+	private readonly FixedSizeFreeList<QuadTree.Node> mAllocator = new();
 
 	/// <summary>
 	/// Information about broad phase layers
@@ -679,13 +679,13 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 	/// <summary>
 	/// Mutex that prevents object modification during UpdatePrepare/Finalize()
 	/// </summary>
-	private SharedMutex mUpdateMutex = new SharedMutex();
+	private readonly SharedMutex mUpdateMutex = new();
 
 	/// <summary>
 	/// We double buffer all trees so that we can query while building the next one and we destroy the old tree the next physics update.
 	/// This structure ensures that we wait for queries that are still using the old tree.
 	/// </summary>
-	private SharedMutex[] mQueryLocks = [new SharedMutex(), new SharedMutex()];
+	private readonly SharedMutex[] mQueryLocks = [new SharedMutex(), new SharedMutex()];
 
 	/// <summary>
 	/// This index indicates which lock is currently active, it alternates between 0 and 1

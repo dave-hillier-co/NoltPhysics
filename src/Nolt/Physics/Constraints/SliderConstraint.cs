@@ -108,7 +108,7 @@ public sealed class SliderConstraintSettings : TwoBodyConstraintSettings
 	/// In case the constraint is powered, this determines the motor settings around the sliding axis
 	/// </summary>
 	[Serialize(14)]
-	public MotorSettings mMotorSettings = new MotorSettings();
+	public MotorSettings mMotorSettings = new();
 
 	// See: ConstraintSettings::RestoreBinaryState
 	protected override void RestoreBinaryState(StreamIn inStream)
@@ -434,7 +434,7 @@ public sealed class SliderConstraint : TwoBodyConstraint
 
 	public override ConstraintSettings GetConstraintSettings()
 	{
-		SliderConstraintSettings settings = new SliderConstraintSettings();
+		SliderConstraintSettings settings = new();
 		ToConstraintSettings(settings);
 		settings.mSpace = EConstraintSpace.LocalToBodyCOM;
 		settings.mPoint1 = (RVec3)mLocalSpacePosition1;
@@ -698,7 +698,7 @@ public sealed class SliderConstraint : TwoBodyConstraint
 	private float mMaxFrictionForce;
 
 	// Motor controls
-	private MotorSettings mMotorSettings = new MotorSettings();
+	private MotorSettings mMotorSettings = new();
 	private EMotorState mMotorState = EMotorState.Off;
 	private float mTargetVelocity = 0.0f;
 	private float mTargetPosition = 0.0f;

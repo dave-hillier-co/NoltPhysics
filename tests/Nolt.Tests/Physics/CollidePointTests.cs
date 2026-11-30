@@ -7,65 +7,65 @@ namespace Nolt;
 public class CollidePointTests
 {
 	// Probe directions in the direction of the faces
-	private static Vec3[] cube_probes = new Vec3[] {
-		new Vec3(-1.0f, 0, 0),
-		new Vec3(1.0f, 0, 0),
-		new Vec3(0, -1.0f, 0),
-		new Vec3(0, 1.0f, 0),
-		new Vec3(0, 0, -1.0f),
-		new Vec3(0, 0, 1.0f)
+	private static readonly Vec3[] cube_probes = new Vec3[] {
+		new(-1.0f, 0, 0),
+		new(1.0f, 0, 0),
+		new(0, -1.0f, 0),
+		new(0, 1.0f, 0),
+		new(0, 0, -1.0f),
+		new(0, 0, 1.0f)
 	};
 
 	// Probe directions in the direction of the faces
-	private static Vec3[] cube_and_zero_probes = new Vec3[] {
-		new Vec3(0, 0, 0),
-		new Vec3(-1.0f, 0, 0),
-		new Vec3(1.0f, 0, 0),
-		new Vec3(0, -1.0f, 0),
-		new Vec3(0, 1.0f, 0),
-		new Vec3(0, 0, -1.0f),
-		new Vec3(0, 0, 1.0f)
+	private static readonly Vec3[] cube_and_zero_probes = new Vec3[] {
+		new(0, 0, 0),
+		new(-1.0f, 0, 0),
+		new(1.0f, 0, 0),
+		new(0, -1.0f, 0),
+		new(0, 1.0f, 0),
+		new(0, 0, -1.0f),
+		new(0, 0, 1.0f)
 	};
 
 	// Probes in the xy-plane
-	private static Vec3[] xy_probes = new Vec3[] {
-		new Vec3(-1.0f, 0, 0),
-		new Vec3(1.0f, 0, 0),
-		new Vec3(0, 0, -1.0f),
-		new Vec3(0, 0, 1.0f)
+	private static readonly Vec3[] xy_probes = new Vec3[] {
+		new(-1.0f, 0, 0),
+		new(1.0f, 0, 0),
+		new(0, 0, -1.0f),
+		new(0, 0, 1.0f)
 	};
 
 	// Probes in the xy-plane and zero
-	private static Vec3[] xy_and_zero_probes = new Vec3[] {
-		new Vec3(0, 0, 0),
-		new Vec3(-1.0f, 0, 0),
-		new Vec3(1.0f, 0, 0),
-		new Vec3(0, 0, -1.0f),
-		new Vec3(0, 0, 1.0f)
+	private static readonly Vec3[] xy_and_zero_probes = new Vec3[] {
+		new(0, 0, 0),
+		new(-1.0f, 0, 0),
+		new(1.0f, 0, 0),
+		new(0, 0, -1.0f),
+		new(0, 0, 1.0f)
 	};
 
 	// Vertices of a cube
-	private static Vec3[] cube_vertices = new Vec3[] {
-		new Vec3(-1.0f, -1.0f, -1.0f),
-		new Vec3( 1.0f, -1.0f, -1.0f),
-		new Vec3(-1.0f, -1.0f,  1.0f),
-		new Vec3( 1.0f, -1.0f,  1.0f),
-		new Vec3(-1.0f,  1.0f, -1.0f),
-		new Vec3( 1.0f,  1.0f, -1.0f),
-		new Vec3(-1.0f,  1.0f,  1.0f),
-		new Vec3( 1.0f,  1.0f,  1.0f)
+	private static readonly Vec3[] cube_vertices = new Vec3[] {
+		new(-1.0f, -1.0f, -1.0f),
+		new( 1.0f, -1.0f, -1.0f),
+		new(-1.0f, -1.0f,  1.0f),
+		new( 1.0f, -1.0f,  1.0f),
+		new(-1.0f,  1.0f, -1.0f),
+		new( 1.0f,  1.0f, -1.0f),
+		new(-1.0f,  1.0f,  1.0f),
+		new( 1.0f,  1.0f,  1.0f)
 	};
 
 	private static void sTestHit(Shape inShape, Vec3Arg inPosition)
 	{
-		AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint>();
+		AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new();
 		inShape.CollidePoint(inPosition - inShape.GetCenterOfMass(), new SubShapeIDCreator(), collector);
 		CHECK(collector.mHits.Count == 1);
 	}
 
 	private static void sTestHit(NarrowPhaseQuery inNarrowPhase, RVec3Arg inPosition, in BodyID inBodyID)
 	{
-		AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint>();
+		AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new();
 		inNarrowPhase.CollidePoint(inPosition, collector);
 		CHECK(collector.mHits.Count == 1);
 		CHECK(collector.mHits[0].mBodyID == inBodyID);
@@ -73,14 +73,14 @@ public class CollidePointTests
 
 	private static void sTestMiss(Shape inShape, Vec3Arg inPosition)
 	{
-		AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint>();
+		AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new();
 		inShape.CollidePoint(inPosition - inShape.GetCenterOfMass(), new SubShapeIDCreator(), collector);
 		CHECK(collector.mHits.Count == 0);
 	}
 
 	private static void sTestMiss(NarrowPhaseQuery inNarrowPhase, RVec3Arg inPosition)
 	{
-		AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint>();
+		AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new();
 		inNarrowPhase.CollidePoint(inPosition, collector);
 		CHECK(collector.mHits.Count == 0);
 	}
@@ -88,7 +88,7 @@ public class CollidePointTests
 	[Fact]
 	public void TestCollidePointVsBox()
 	{
-		Vec3 half_box_size = new Vec3(0.1f, 0.2f, 0.3f);
+		Vec3 half_box_size = new(0.1f, 0.2f, 0.3f);
 		ShapeRefC shape = new BoxShape(half_box_size);
 
 		// Hits
@@ -144,7 +144,7 @@ public class CollidePointTests
 		const float half_height = 0.4f;
 		const float top_radius = 0.1f;
 		const float bottom_radius = 0.2f;
-		TaperedCapsuleShapeSettings settings = new TaperedCapsuleShapeSettings(half_height, top_radius, bottom_radius);
+		TaperedCapsuleShapeSettings settings = new(half_height, top_radius, bottom_radius);
 		ShapeRefC shape = settings.Create().Get();
 
 		// Top hits
@@ -195,10 +195,10 @@ public class CollidePointTests
 	[Fact]
 	public void TestCollidePointVsConvexHull()
 	{
-		Vec3 half_box_size = new Vec3(0.1f, 0.2f, 0.3f);
-		Vec3 offset = new Vec3(10.0f, 11.0f, 12.0f);
+		Vec3 half_box_size = new(0.1f, 0.2f, 0.3f);
+		Vec3 offset = new(10.0f, 11.0f, 12.0f);
 
-		ConvexHullShapeSettings settings = new ConvexHullShapeSettings();
+		ConvexHullShapeSettings settings = new();
 		for (uint i = 0; i < cube_vertices.Length; ++i)
 			settings.mPoints.Add(offset + cube_vertices[i] * half_box_size);
 		ShapeRefC shape = settings.Create().Get();
@@ -215,12 +215,12 @@ public class CollidePointTests
 	[Fact]
 	public void TestCollidePointVsRotatedTranslated()
 	{
-		Vec3 translation = new Vec3(10.0f, 11.0f, 12.0f);
+		Vec3 translation = new(10.0f, 11.0f, 12.0f);
 		Quat rotation = Quat.sRotation(new Vec3(1, 2, 3).Normalized(), 0.3f * JPH_PI);
 		Mat44 transform = Mat44.sRotationTranslation(rotation, translation);
 
-		Vec3 half_box_size = new Vec3(0.1f, 0.2f, 0.3f);
-		RotatedTranslatedShapeSettings settings = new RotatedTranslatedShapeSettings(translation, rotation, new BoxShape(half_box_size));
+		Vec3 half_box_size = new(0.1f, 0.2f, 0.3f);
+		RotatedTranslatedShapeSettings settings = new(translation, rotation, new BoxShape(half_box_size));
 		ShapeRefC shape = settings.Create().Get();
 
 		// Hits
@@ -235,8 +235,8 @@ public class CollidePointTests
 	[Fact]
 	public void TestCollidePointVsScaled()
 	{
-		Vec3 scale = new Vec3(2.0f, 3.0f, -4.0f);
-		Vec3 half_box_size = new Vec3(0.1f, 0.2f, 0.3f);
+		Vec3 scale = new(2.0f, 3.0f, -4.0f);
+		Vec3 half_box_size = new(0.1f, 0.2f, 0.3f);
 		ShapeRefC shape = new ScaledShape(new BoxShape(half_box_size), scale);
 
 		// Hits
@@ -251,9 +251,9 @@ public class CollidePointTests
 	[Fact]
 	public void TestCollidePointVsOffsetCenterOfMass()
 	{
-		Vec3 offset = new Vec3(10.0f, 11.0f, 12.0f);
-		Vec3 half_box_size = new Vec3(0.1f, 0.2f, 0.3f);
-		OffsetCenterOfMassShapeSettings settings = new OffsetCenterOfMassShapeSettings(offset, new BoxShape(half_box_size));
+		Vec3 offset = new(10.0f, 11.0f, 12.0f);
+		Vec3 half_box_size = new(0.1f, 0.2f, 0.3f);
+		OffsetCenterOfMassShapeSettings settings = new(offset, new BoxShape(half_box_size));
 		ShapeRefC shape = settings.Create().Get();
 
 		// Hits
@@ -268,18 +268,18 @@ public class CollidePointTests
 	[Fact]
 	public void TestCollidePointVsStaticCompound()
 	{
-		Vec3 translation1 = new Vec3(10.0f, 11.0f, 12.0f);
+		Vec3 translation1 = new(10.0f, 11.0f, 12.0f);
 		Quat rotation1 = Quat.sRotation(new Vec3(1, 2, 3).Normalized(), 0.3f * JPH_PI);
 		Mat44 transform1 = Mat44.sRotationTranslation(rotation1, translation1);
 
-		Vec3 translation2 = new Vec3(-1.0f, -2.0f, -3.0f);
+		Vec3 translation2 = new(-1.0f, -2.0f, -3.0f);
 		Quat rotation2 = Quat.sRotation(new Vec3(4, 5, 6).Normalized(), 0.2f * JPH_PI);
 		Mat44 transform2 = Mat44.sRotationTranslation(rotation2, translation2);
 
-		Vec3 half_box_size = new Vec3(0.1f, 0.2f, 0.3f);
+		Vec3 half_box_size = new(0.1f, 0.2f, 0.3f);
 		ShapeRefC box = new BoxShape(half_box_size);
 
-		StaticCompoundShapeSettings settings = new StaticCompoundShapeSettings();
+		StaticCompoundShapeSettings settings = new();
 		settings.AddShape(translation1, rotation1, box);
 		settings.AddShape(translation2, rotation2, box);
 		ShapeRefC shape = settings.Create().Get();
@@ -304,18 +304,18 @@ public class CollidePointTests
 	[Fact]
 	public void TestCollidePointVsMutableCompound()
 	{
-		Vec3 translation1 = new Vec3(10.0f, 11.0f, 12.0f);
+		Vec3 translation1 = new(10.0f, 11.0f, 12.0f);
 		Quat rotation1 = Quat.sRotation(new Vec3(1, 2, 3).Normalized(), 0.3f * JPH_PI);
 		Mat44 transform1 = Mat44.sRotationTranslation(rotation1, translation1);
 
-		Vec3 translation2 = new Vec3(-1.0f, -2.0f, -3.0f);
+		Vec3 translation2 = new(-1.0f, -2.0f, -3.0f);
 		Quat rotation2 = Quat.sRotation(new Vec3(4, 5, 6).Normalized(), 0.2f * JPH_PI);
 		Mat44 transform2 = Mat44.sRotationTranslation(rotation2, translation2);
 
-		Vec3 half_box_size = new Vec3(0.1f, 0.2f, 0.3f);
+		Vec3 half_box_size = new(0.1f, 0.2f, 0.3f);
 		ShapeRefC box = new BoxShape(half_box_size);
 
-		MutableCompoundShapeSettings settings = new MutableCompoundShapeSettings();
+		MutableCompoundShapeSettings settings = new();
 		settings.AddShape(translation1, rotation1, box);
 		settings.AddShape(translation2, rotation2, box);
 		ShapeRefC shape = settings.Create().Get();
@@ -358,11 +358,11 @@ public class CollidePointTests
 
 		const int grid_size = 2;
 
-		UnitTestRandom random = new UnitTestRandom();
-		UniformRealDistribution<float> range = new UniformRealDistribution<float>(0.1f, 0.3f);
+		UnitTestRandom random = new();
+		UniformRealDistribution<float> range = new(0.1f, 0.3f);
 
 		// Create a grid of closed shapes
-		MeshShapeSettings settings = new MeshShapeSettings();
+		MeshShapeSettings settings = new();
 		// settings.SetEmbedded(); (Ref<T> convention: SetEmbedded is deleted)
 		int num_cubes = Cubed(2 * grid_size + 1);
 		settings.mTriangleVertices.EnsureCapacity(num_cubes * cube_vertices.Length);
@@ -371,7 +371,7 @@ public class CollidePointTests
 			for (int y = -grid_size; y <= grid_size; ++y)
 				for (int z = -grid_size; z <= grid_size; ++z)
 				{
-					Vec3 center = new Vec3((float)x, (float)y, (float)z);
+					Vec3 center = new((float)x, (float)y, (float)z);
 
 					// Create vertices with randomness
 					uint vtx = (uint)settings.mTriangleVertices.Count;
@@ -393,7 +393,7 @@ public class CollidePointTests
 				}
 
 		// Create body with random orientation
-		PhysicsTestContext context = new PhysicsTestContext();
+		PhysicsTestContext context = new();
 		Body mesh_body = context.CreateBody(settings, Vec3.sRandom(random), Quat.sRandom(random), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, EActivation.DontActivate);
 
 		// Get the shape
@@ -411,7 +411,7 @@ public class CollidePointTests
 			for (int y = -grid_size; y <= grid_size; ++y)
 				for (int z = -grid_size; z <= grid_size; ++z)
 				{
-					Vec3 center = new Vec3((float)x, (float)y, (float)z);
+					Vec3 center = new((float)x, (float)y, (float)z);
 
 					// The center point should hit
 					sTestHit(mesh_shape, center);

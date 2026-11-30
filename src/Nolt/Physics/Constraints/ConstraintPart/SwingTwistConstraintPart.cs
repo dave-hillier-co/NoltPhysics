@@ -306,8 +306,8 @@ public struct SwingTwistConstraintPart
 			if (mSwingType == ESwingType.Cone)
 			{
 				// Use ellipse to solve limits
-				Ellipse ellipse = new Ellipse(mSinSwingYHalfMaxAngle, mSinSwingZHalfMaxAngle);
-				Float2 point = new Float2(ioSwing.GetY(), ioSwing.GetZ());
+				Ellipse ellipse = new(mSinSwingYHalfMaxAngle, mSinSwingZHalfMaxAngle);
+				Float2 point = new(ioSwing.GetY(), ioSwing.GetZ());
 				if (!ellipse.IsInside(point))
 				{
 					Float2 closest = ellipse.GetClosestPoint(point);
@@ -323,8 +323,8 @@ public struct SwingTwistConstraintPart
 				// [q.x, q.y, q.z, q.w] = [-sin(y / 2) * sin(z / 2), sin(y / 2) * cos(z / 2), cos(y / 2) * sin(z / 2), cos(y / 2) * cos(z / 2)]
 				// So we can calculate y / 2 = atan2(q.y, q.w) and z / 2 = atan2(q.z, q.w)
 				Vec4 half_angle = Vec4.sATan2(ioSwing.GetXYZW().Swizzle(SWIZZLE_Y, SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_Z), ioSwing.GetXYZW().SplatW());
-				Vec4 min_half_angle = new Vec4(mSwingYHalfMinAngle, mSwingYHalfMinAngle, mSwingZHalfMinAngle, mSwingZHalfMinAngle);
-				Vec4 max_half_angle = new Vec4(mSwingYHalfMaxAngle, mSwingYHalfMaxAngle, mSwingZHalfMaxAngle, mSwingZHalfMaxAngle);
+				Vec4 min_half_angle = new(mSwingYHalfMinAngle, mSwingYHalfMinAngle, mSwingZHalfMinAngle, mSwingZHalfMinAngle);
+				Vec4 max_half_angle = new(mSwingYHalfMaxAngle, mSwingYHalfMaxAngle, mSwingZHalfMaxAngle, mSwingZHalfMaxAngle);
 				Vec4 clamped_half_angle = Vec4.sMin(Vec4.sMax(half_angle, min_half_angle), max_half_angle);
 				UVec4 unclamped = Vec4.sEquals(half_angle, clamped_half_angle);
 				if (!unclamped.TestAllTrue())
@@ -533,7 +533,7 @@ public struct SwingTwistConstraintPart
 		// Solve rotation violations
 		if (clamped_axis != 0)
 		{
-			RotationEulerConstraintPart part = new RotationEulerConstraintPart();
+			RotationEulerConstraintPart part = new();
 			Quat inv_initial_orientation = inConstraintToBody2 * (inConstraintToBody1 * q_swing * q_twist).Conjugated();
 			part.CalculateConstraintProperties(ioBody1, Mat44.sRotation(ioBody1.GetRotation()), ioBody2, Mat44.sRotation(ioBody2.GetRotation()));
 			return part.SolvePositionConstraint(ioBody1, ioBody2, inv_initial_orientation, inBaumgarte);

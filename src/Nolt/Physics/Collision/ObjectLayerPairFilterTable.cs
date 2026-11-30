@@ -84,10 +84,10 @@ public class ObjectLayerPairFilterTable : ObjectLayerPairFilter
 	/// <summary>
 	/// The number of layers that this table supports
 	/// </summary>
-	private uint mNumObjectLayers;
+	private readonly uint mNumObjectLayers;
 
 	/// <summary>
 	/// The table of bits that indicates which layers collide
 	/// </summary>
-	private List<uint8> mTable = [];
+	private readonly List<uint8> mTable = [];
 }

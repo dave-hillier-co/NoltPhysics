@@ -159,5 +159,5 @@ public sealed class GroupFilterTable : GroupFilter
 	/// The table of bits that indicates which pairs collide
 	/// </summary>
 	[Serialize(1)]
-	private List<uint8> mTable = new List<uint8>();
+	private List<uint8> mTable = new();
 }

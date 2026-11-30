@@ -201,7 +201,7 @@ public class ContactConstraintManager : IDisposable
 		}
 
 		// Find the cached body pair
-		BodyPair body_pair_key = new BodyPair(body1.GetID(), body2.GetID());
+		BodyPair body_pair_key = new(body1.GetID(), body2.GetID());
 		uint64 body_pair_hash = body_pair_key.GetHash();
 		LockFreeHashMap<BodyPair, CachedBodyPair>.KeyValue* kv = mCache[mReadCache].Find(body_pair_key, body_pair_hash);
 		if (kv == null)
@@ -275,7 +275,7 @@ public class ContactConstraintManager : IDisposable
 		}
 
 		// Add an entry
-		BodyPair body_pair_key = new BodyPair(body1.GetID(), body2.GetID());
+		BodyPair body_pair_key = new(body1.GetID(), body2.GetID());
 		uint64 body_pair_hash = body_pair_key.GetHash();
 		LockFreeHashMap<BodyPair, CachedBodyPair>.KeyValue* body_pair_kv = mCache[mWriteCache].Create(ioContactAllocator, body_pair_key, body_pair_hash);
 		if (body_pair_kv == null)
@@ -434,7 +434,7 @@ public class ContactConstraintManager : IDisposable
 	{
 		// The body pair needs to be in the cache and it needs to have a manifold (otherwise it's just a record indicating that there are no collisions)
 		ref readonly ManifoldCache read_cache = ref mCache[mCacheWriteIdx ^ 1];
-		BodyPair key = new BodyPair();
+		BodyPair key = new();
 		if (inBody1ID < inBody2ID)
 			key = new BodyPair(inBody1ID, inBody2ID);
 		else
@@ -822,7 +822,7 @@ public class ContactConstraintManager : IDisposable
 			}
 
 			// Calculate hash
-			SubShapeIDPair key = new SubShapeIDPair(body1.GetID(), manifold.mSubShapeID1, body2.GetID(), manifold.mSubShapeID2);
+			SubShapeIDPair key = new(body1.GetID(), manifold.mSubShapeID1, body2.GetID(), manifold.mSubShapeID2);
 			uint64 key_hash = key.GetHash();
 
 			// Check if we already created this contact this physics update
@@ -1123,7 +1123,7 @@ public class ContactConstraintManager : IDisposable
 		/// <summary>
 		/// Initialize the cache
 		/// </summary>
-		public void Init(uint inMaxBodyPairs, uint inMaxContactConstraints, uint inCachedManifoldsSize)
+		public readonly void Init(uint inMaxBodyPairs, uint inMaxContactConstraints, uint inCachedManifoldsSize)
 		{
 			JPH.Assert(inMaxContactConstraints <= cMaxContactConstraintsLimit); // Should have been enforced by caller
 
@@ -1156,7 +1156,7 @@ public class ContactConstraintManager : IDisposable
 		/// Prepare cache before creating new contacts.
 		/// inExpectedNumBodyPairs / inExpectedNumManifolds are the amount of body pairs / manifolds found in the previous step and is used to determine the amount of buckets the contact cache hash map will use.
 		/// </summary>
-		public void Prepare(uint inExpectedNumBodyPairs, uint inExpectedNumManifolds)
+		public readonly void Prepare(uint inExpectedNumBodyPairs, uint inExpectedNumManifolds)
 		{
 			// Minimum amount of buckets to use in the hash map
 			uint32 cMinBuckets = 1024;
@@ -1182,7 +1182,7 @@ public class ContactConstraintManager : IDisposable
 			return mCachedManifolds.Find(inKey, inKeyHash);
 		}
 
-		public unsafe LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValue* Create(ContactAllocator ioContactAllocator, in SubShapeIDPair inKey, uint64 inKeyHash, int inNumContactPoints)
+		public readonly unsafe LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValue* Create(ContactAllocator ioContactAllocator, in SubShapeIDPair inKey, uint64 inKeyHash, int inNumContactPoints)
 		{
 #if JPH_ENABLE_ASSERTS
 			JPH.Assert(!mIsFinalized);
@@ -1241,7 +1241,7 @@ public class ContactConstraintManager : IDisposable
 			return mCachedBodyPairs.Find(inKey, inKeyHash);
 		}
 
-		public unsafe LockFreeHashMap<BodyPair, CachedBodyPair>.KeyValue* Create(ContactAllocator ioContactAllocator, in BodyPair inKey, uint64 inKeyHash)
+		public readonly unsafe LockFreeHashMap<BodyPair, CachedBodyPair>.KeyValue* Create(ContactAllocator ioContactAllocator, in BodyPair inKey, uint64 inKeyHash)
 		{
 #if JPH_ENABLE_ASSERTS
 			JPH.Assert(!mIsFinalized);
@@ -1305,7 +1305,7 @@ public class ContactConstraintManager : IDisposable
 			});
 		}
 
-		public unsafe void ContactPointRemovedCallbacks(ContactListener inListener)
+		public readonly unsafe void ContactPointRemovedCallbacks(ContactListener inListener)
 		{
 			foreach (ref LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValue kv in mCachedManifolds)
 				if ((Volatile.Read(ref kv.GetValue().mFlags) & (uint16)CachedManifold.EFlags.ContactPersisted) == 0)
@@ -1343,7 +1343,7 @@ public class ContactConstraintManager : IDisposable
 #endif
 
 			// Get contents of cache
-			List<LockFreeHashMap<BodyPair, CachedBodyPair>.KeyValuePtr> all_bp = new List<LockFreeHashMap<BodyPair, CachedBodyPair>.KeyValuePtr>();
+			List<LockFreeHashMap<BodyPair, CachedBodyPair>.KeyValuePtr> all_bp = new();
 			GetAllBodyPairsSorted(ref all_bp);
 
 			// Determine which ones to save
@@ -1372,7 +1372,7 @@ public class ContactConstraintManager : IDisposable
 				bp.SaveState(inStream);
 
 				// Get attached manifolds
-				List<LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValuePtr> all_m = new List<LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValuePtr>();
+				List<LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValuePtr> all_m = new();
 				GetAllManifoldsSorted(bp, ref all_m);
 
 				// Write num manifolds
@@ -1400,7 +1400,7 @@ public class ContactConstraintManager : IDisposable
 			}
 
 			// Get CCD manifolds
-			List<LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValuePtr> all_m2 = new List<LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValuePtr>();
+			List<LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValuePtr> all_m2 = new();
 			GetAllCCDManifoldsSorted(ref all_m2);
 
 			// Determine which ones to save
@@ -1435,7 +1435,7 @@ public class ContactConstraintManager : IDisposable
 			ContactAllocator contact_allocator = GetContactAllocator();
 
 			// When validating, get all existing body pairs
-			List<LockFreeHashMap<BodyPair, CachedBodyPair>.KeyValuePtr> all_bp = new List<LockFreeHashMap<BodyPair, CachedBodyPair>.KeyValuePtr>();
+			List<LockFreeHashMap<BodyPair, CachedBodyPair>.KeyValuePtr> all_bp = new();
 			if (inStream.IsValidating())
 				inReadCache.GetAllBodyPairsSorted(ref all_bp);
 
@@ -1449,7 +1449,7 @@ public class ContactConstraintManager : IDisposable
 			for (uint32 i = 0; i < num_body_pairs; ++i)
 			{
 				// Read key
-				BodyPair body_pair_key = new BodyPair();
+				BodyPair body_pair_key = new();
 				if (inStream.IsValidating() && i < all_bp.Count)
 					body_pair_key = all_bp[(int)i].GetKey();
 				inStream.Read(ref body_pair_key);
@@ -1476,7 +1476,7 @@ public class ContactConstraintManager : IDisposable
 					bp.RestoreState(inStream);
 
 					// When validating, get all existing manifolds
-					List<LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValuePtr> all_m = new List<LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValuePtr>();
+					List<LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValuePtr> all_m = new();
 					if (inStream.IsValidating() && i < all_bp.Count)
 						inReadCache.GetAllManifoldsSorted(all_bp[(int)i].GetValue(), ref all_m);
 
@@ -1490,7 +1490,7 @@ public class ContactConstraintManager : IDisposable
 					for (uint32 j = 0; j < num_manifolds; ++j)
 					{
 						// Read key
-						SubShapeIDPair sub_shape_key = new SubShapeIDPair();
+						SubShapeIDPair sub_shape_key = new();
 						if (inStream.IsValidating() && j < all_m.Count)
 							sub_shape_key = all_m[(int)j].GetKey();
 						inStream.Read(ref sub_shape_key);
@@ -1529,17 +1529,17 @@ public class ContactConstraintManager : IDisposable
 				else
 				{
 					// Skip the contact
-					CachedBodyPair bp = new CachedBodyPair();
+					CachedBodyPair bp = new();
 					bp.RestoreState(inStream);
 					uint32 num_manifolds = 0;
 					inStream.Read(ref num_manifolds);
 					for (uint32 j = 0; j < num_manifolds; ++j)
 					{
-						SubShapeIDPair sub_shape_key = new SubShapeIDPair();
+						SubShapeIDPair sub_shape_key = new();
 						inStream.Read(ref sub_shape_key);
 						uint16 num_contact_points = default; // C#: zeroed for definite assignment, uninitialised in the source; Read now takes ref
 						inStream.Read(ref num_contact_points);
-						CachedManifold cm = new CachedManifold();
+						CachedManifold cm = new();
 						cm.RestoreState(inStream);
 						for (uint32 k = 0; k < num_contact_points; ++k)
 							cm.mContactPoints[0].RestoreState(inStream);
@@ -1548,7 +1548,7 @@ public class ContactConstraintManager : IDisposable
 			}
 
 			// When validating, get all existing CCD manifolds
-			List<LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValuePtr> all_m2 = new List<LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValuePtr>();
+			List<LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValuePtr> all_m2 = new();
 			if (inStream.IsValidating())
 				inReadCache.GetAllCCDManifoldsSorted(ref all_m2);
 
@@ -1561,7 +1561,7 @@ public class ContactConstraintManager : IDisposable
 			for (uint32 j = 0; j < num_manifolds2; ++j)
 			{
 				// Read key
-				SubShapeIDPair sub_shape_key = new SubShapeIDPair();
+				SubShapeIDPair sub_shape_key = new();
 				if (inStream.IsValidating() && j < all_m2.Count)
 					sub_shape_key = all_m2[(int)j].GetKey();
 				inStream.Read(ref sub_shape_key);
@@ -1600,17 +1600,17 @@ public class ContactConstraintManager : IDisposable
 		/// <summary>
 		/// Allocator used by both mCachedManifolds and mCachedBodyPairs, this makes it more likely that a body pair and its manifolds are close in memory
 		/// </summary>
-		private LFHMAllocator mAllocator;
+		private readonly LFHMAllocator mAllocator;
 
 		/// <summary>
 		/// Simple hash map for SubShapeIDPair -> CachedManifold
 		/// </summary>
-		private LockFreeHashMap<SubShapeIDPair, CachedManifold> mCachedManifolds;
+		private readonly LockFreeHashMap<SubShapeIDPair, CachedManifold> mCachedManifolds;
 
 		/// <summary>
 		/// Simple hash map for BodyPair -> CachedBodyPair
 		/// </summary>
-		private LockFreeHashMap<BodyPair, CachedBodyPair> mCachedBodyPairs;
+		private readonly LockFreeHashMap<BodyPair, CachedBodyPair> mCachedBodyPairs;
 
 #if JPH_ENABLE_ASSERTS
 		/// <summary>
@@ -1633,7 +1633,7 @@ public class ContactConstraintManager : IDisposable
 	/// <summary>
 	/// We have one cache to read from and one to write to
 	/// </summary>
-	private ManifoldCache[] mCache = [new ManifoldCache(), new ManifoldCache()];
+	private readonly ManifoldCache[] mCache = [new ManifoldCache(), new ManifoldCache()];
 
 	/// <summary>
 	/// Which cache we're currently writing to
@@ -2151,7 +2151,7 @@ public class ContactConstraintManager : IDisposable
 			output_handle = mCache[mWriteCache].ToHandle(output_kv);
 
 			// Calculate default contact settings
-			ContactSettings settings = new ContactSettings();
+			ContactSettings settings = new();
 			settings.mCombinedFriction = mCombineFriction(inBody1, input_key.GetSubShapeID1(), inBody2, input_key.GetSubShapeID2());
 			settings.mCombinedRestitution = mCombineRestitution(inBody1, input_key.GetSubShapeID1(), inBody2, input_key.GetSubShapeID2());
 			settings.mIsSensor = inBody1.IsSensor() || inBody2.IsSensor();
@@ -2298,7 +2298,7 @@ public class ContactConstraintManager : IDisposable
 	private unsafe void TemplatedAddContactConstraint<Type1, Type2>(ContactAllocator ioContactAllocator, ref bool ioActivateAndLinkBodies, void* inBodyPairHandle, Body inBody1, Body inBody2, in ContactManifold inManifold) where Type1 : struct, IMotionTypeArg where Type2 : struct, IMotionTypeArg
 	{
 		// Calculate hash
-		SubShapeIDPair key = new SubShapeIDPair(inBody1.GetID(), inManifold.mSubShapeID1, inBody2.GetID(), inManifold.mSubShapeID2);
+		SubShapeIDPair key = new(inBody1.GetID(), inManifold.mSubShapeID1, inBody2.GetID(), inManifold.mSubShapeID2);
 		uint64 key_hash = key.GetHash();
 
 		// Determine number of contact points
@@ -2321,7 +2321,7 @@ public class ContactConstraintManager : IDisposable
 		inverse_transform_body2.Multiply3x3(inManifold.mWorldSpaceNormal).Normalized().StoreFloat3(out new_manifold.mContactNormal);
 
 		// Settings object that gets passed to the callback
-		ContactSettings settings = new ContactSettings();
+		ContactSettings settings = new();
 		settings.mCombinedFriction = mCombineFriction(inBody1, inManifold.mSubShapeID1, inBody2, inManifold.mSubShapeID2);
 		settings.mCombinedRestitution = mCombineRestitution(inBody1, inManifold.mSubShapeID1, inBody2, inManifold.mSubShapeID2);
 		settings.mIsSensor = inBody1.IsSensor() || inBody2.IsSensor();

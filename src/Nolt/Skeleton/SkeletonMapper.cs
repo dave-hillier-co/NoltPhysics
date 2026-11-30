@@ -65,12 +65,12 @@ public class SkeletonMapper
 		/// <summary>
 		/// Joint chain from skeleton 1
 		/// </summary>
-		public List<int> mJointIndices1 = new List<int>();
+		public List<int> mJointIndices1 = new();
 
 		/// <summary>
 		/// Corresponding joint chain from skeleton 2
 		/// </summary>
-		public List<int> mJointIndices2 = new List<int>();
+		public List<int> mJointIndices2 = new();
 	}
 
 	/// <summary>
@@ -146,9 +146,9 @@ public class SkeletonMapper
 		JPH.Assert(n1 <= n2, "Skeleton 1 should be the low detail skeleton!");
 
 		// Keep track of mapped joints (initialize to false)
-		List<bool> mapped1 = new List<bool>();
+		List<bool> mapped1 = new();
 		mapped1.Resize(n1, false);
-		List<bool> mapped2 = new List<bool>();
+		List<bool> mapped2 = new();
 		mapped2.Resize(n2, false);
 
 		// Find joints that can be mapped directly
@@ -168,12 +168,12 @@ public class SkeletonMapper
 					break;
 				}
 
-		List<int> cur_chain = new List<int>(); // Taken out of the loop to minimize amount of allocations
+		List<int> cur_chain = new(); // Taken out of the loop to minimize amount of allocations
 
 		// Find joint chains
 		for (int m1 = 0; m1 < (int)mMappings.Count; ++m1)
 		{
-			List<int> chain2 = new List<int>();
+			List<int> chain2 = new();
 			int chain2_m = -1;
 
 			for (int m2 = m1 + 1; m2 < (int)mMappings.Count; ++m2)
@@ -203,7 +203,7 @@ public class SkeletonMapper
 			if (chain2.Count != 0)
 			{
 				// Get the chain for 1
-				List<int> chain1 = new List<int>();
+				List<int> chain1 = new();
 				int start = mMappings[m1].mJointIdx1;
 				int cur = mMappings[chain2_m].mJointIdx1;
 				do
@@ -263,7 +263,7 @@ public class SkeletonMapper
 		for (int i = 0; i < n; ++i)
 			if (inLockedTranslations[i])
 			{
-				Locked l = new Locked();
+				Locked l = new();
 				l.mJointIdx = i;
 				l.mParentJointIdx = inSkeleton2.GetJoint(i).mParentJointIndex;
 				if (l.mParentJointIdx >= 0)
@@ -440,14 +440,14 @@ public class SkeletonMapper
 	/// <summary>
 	/// Joint mappings
 	/// </summary>
-	private List<Mapping> mMappings = new List<Mapping>();
+	private readonly List<Mapping> mMappings = new();
 
-	private List<Chain> mChains = new List<Chain>();
+	private readonly List<Chain> mChains = new();
 
 	/// <summary>
 	/// Joint indices that could not be mapped from 1 to 2 (these are indices in 2)
 	/// </summary>
-	private List<Unmapped> mUnmapped = new List<Unmapped>();
+	private readonly List<Unmapped> mUnmapped = new();
 
-	private List<Locked> mLockedTranslations = new List<Locked>();
+	private readonly List<Locked> mLockedTranslations = new();
 }

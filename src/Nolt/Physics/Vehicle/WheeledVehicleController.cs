@@ -79,13 +79,13 @@ public class WheelSettingsWV : WheelSettings
 	/// On the Y-axis: friction in the forward direction of the tire. Friction is normally between 0 (no friction) and 1 (full friction) although friction can be a little bit higher than 1 because of the profile of a tire. On the X-axis: the slip ratio (fraction) defined as (omega_wheel * r_wheel - v_longitudinal) / |v_longitudinal|. You can see slip ratio as the amount the wheel is spinning relative to the floor: 0 means the wheel has full traction and is rolling perfectly in sync with the ground, 1 is for example when the wheel is locked and sliding over the ground.
 	/// </summary>
 	[Serialize(3)]
-	public LinearCurve mLongitudinalFriction = new LinearCurve();
+	public LinearCurve mLongitudinalFriction = new();
 
 	/// <summary>
 	/// On the Y-axis: friction in the sideways direction of the tire. Friction is normally between 0 (no friction) and 1 (full friction) although friction can be a little bit higher than 1 because of the profile of a tire. On the X-axis: the slip angle (degrees) defined as angle between relative contact velocity and tire direction.
 	/// </summary>
 	[Serialize(4)]
-	public LinearCurve mLateralFriction = new LinearCurve();
+	public LinearCurve mLateralFriction = new();
 
 	/// <summary>
 	/// How much torque (Nm) the brakes can apply to this wheel
@@ -262,20 +262,20 @@ public class WheeledVehicleControllerSettings : VehicleControllerSettings
 	/// </summary>
 	[SerializeInstance]
 	[Serialize(0)]
-	public VehicleEngineSettings mEngine = new VehicleEngineSettings();
+	public VehicleEngineSettings mEngine = new();
 
 	/// <summary>
 	/// The properties of the transmission (aka gear box)
 	/// </summary>
 	[SerializeInstance]
 	[Serialize(1)]
-	public VehicleTransmissionSettings mTransmission = new VehicleTransmissionSettings();
+	public VehicleTransmissionSettings mTransmission = new();
 
 	/// <summary>
 	/// List of differentials and their properties
 	/// </summary>
 	[Serialize(2)]
-	public List<VehicleDifferentialSettings> mDifferentials = new List<VehicleDifferentialSettings>();
+	public List<VehicleDifferentialSettings> mDifferentials = new();
 
 	/// <summary>
 	/// Ratio max / min average wheel speed of each differential (measured at the clutch). When the ratio is exceeded all torque gets distributed to the differential with the minimal average velocity. This allows implementing a limited slip differential between differentials. Set to FLT_MAX for an open differential. Value should be &gt; 1.
@@ -463,7 +463,7 @@ public class WheeledVehicleController : VehicleController
 	// See: VehicleController
 	public override VehicleControllerSettings GetSettings()
 	{
-		WheeledVehicleControllerSettings settings = new WheeledVehicleControllerSettings();
+		WheeledVehicleControllerSettings settings = new();
 		ToSettings(settings);
 		return settings;
 	}
@@ -556,7 +556,7 @@ public class WheeledVehicleController : VehicleController
 		float engine_torque = mEngine.GetTorque(forward_input);
 
 		// Collect driven differentials and their speeds
-		List<PostCollide_DrivenDifferential> driven_differentials = new List<PostCollide_DrivenDifferential>();
+		List<PostCollide_DrivenDifferential> driven_differentials = new();
 		driven_differentials.EnsureCapacity(mDifferentials.Count);
 		float differential_omega_min = FLT_MAX, differential_omega_max = 0.0f;
 		foreach (VehicleDifferentialSettings d in mDifferentials)
@@ -620,7 +620,7 @@ public class WheeledVehicleController : VehicleController
 		JPH.Assert(MathF.Abs(sum_torque_factors - 1.0f) < 1.0e-6f);
 #endif // JPH_ENABLE_ASSERTS
 
-		List<PostCollide_DrivenWheel> driven_wheels = new List<PostCollide_DrivenWheel>();
+		List<PostCollide_DrivenWheel> driven_wheels = new();
 		driven_wheels.EnsureCapacity(wheels.Count);
 
 		// Collect driven wheels
@@ -732,8 +732,8 @@ public class WheeledVehicleController : VehicleController
 			int engine = n - 1;
 
 			// Define a and b
-			DynMatrix a = new DynMatrix((uint)n, (uint)n);
-			DynMatrix b = new DynMatrix((uint)n, 1);
+			DynMatrix a = new((uint)n, (uint)n);
+			DynMatrix b = new((uint)n, 1);
 
 			// Get number of driven wheels as a float
 			float num_driven_wheels_float = (float)driven_wheels.Count;
@@ -1120,17 +1120,17 @@ public class WheeledVehicleController : VehicleController
 	/// <summary>
 	/// Engine state of the vehicle
 	/// </summary>
-	protected VehicleEngine mEngine = new VehicleEngine();
+	protected VehicleEngine mEngine = new();
 
 	/// <summary>
 	/// Transmission state of the vehicle
 	/// </summary>
-	protected VehicleTransmission mTransmission = new VehicleTransmission();
+	protected VehicleTransmission mTransmission = new();
 
 	/// <summary>
 	/// Differential states of the vehicle
 	/// </summary>
-	protected List<VehicleDifferentialSettings> mDifferentials = new List<VehicleDifferentialSettings>();
+	protected List<VehicleDifferentialSettings> mDifferentials = new();
 
 	/// <summary>
 	/// Ratio max / min average wheel speed of each differential (measured at the clutch).

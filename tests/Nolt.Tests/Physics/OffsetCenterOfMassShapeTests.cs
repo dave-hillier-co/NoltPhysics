@@ -9,16 +9,16 @@ public class OffsetCenterOfMassShapeTests
 	[Fact]
 	public void TestAddAngularImpulseCOMZero()
 	{
-		PhysicsTestContext c = new PhysicsTestContext();
+		PhysicsTestContext c = new();
 		c.ZeroGravity();
 
 		// Create box
-		Vec3 cHalfExtent = new Vec3(0.5f, 1.0f, 1.5f);
-		BoxShapeSettings box = new BoxShapeSettings(cHalfExtent);
+		Vec3 cHalfExtent = new(0.5f, 1.0f, 1.5f);
+		BoxShapeSettings box = new(cHalfExtent);
 		// box.SetEmbedded(); (Ref<T> convention: SetEmbedded is deleted)
 
 		// Create body with COM offset 0
-		OffsetCenterOfMassShapeSettings com = new OffsetCenterOfMassShapeSettings(Vec3.sZero(), box);
+		OffsetCenterOfMassShapeSettings com = new(Vec3.sZero(), box);
 		// com.SetEmbedded(); (Ref<T> convention: SetEmbedded is deleted)
 		Body body = c.CreateBody(com, RVec3.sZero(), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, EActivation.DontActivate);
 
@@ -29,7 +29,7 @@ public class OffsetCenterOfMassShapeTests
 		CHECK_APPROX_EQUAL(body.GetMotionProperties().GetInverseInertiaForRotation(Mat44.sIdentity())[1, 1], 1.0f / inertia_y);
 
 		// Add impulse
-		Vec3 cImpulse = new Vec3(0, 10000, 0);
+		Vec3 cImpulse = new(0, 10000, 0);
 		CHECK(!body.IsActive());
 		c.GetBodyInterface().AddAngularImpulse(body.GetID(), cImpulse);
 		CHECK(body.IsActive());
@@ -44,17 +44,17 @@ public class OffsetCenterOfMassShapeTests
 	[Fact]
 	public void TestAddAngularImpulseCOMOffset()
 	{
-		PhysicsTestContext c = new PhysicsTestContext();
+		PhysicsTestContext c = new();
 		c.ZeroGravity();
 
 		// Create box
-		Vec3 cHalfExtent = new Vec3(0.5f, 1.0f, 1.5f);
-		BoxShapeSettings box = new BoxShapeSettings(cHalfExtent);
+		Vec3 cHalfExtent = new(0.5f, 1.0f, 1.5f);
+		BoxShapeSettings box = new(cHalfExtent);
 		// box.SetEmbedded(); (Ref<T> convention: SetEmbedded is deleted)
 
 		// Create body with COM offset
-		Vec3 cCOMOffset = new Vec3(5.0f, 0, 0);
-		OffsetCenterOfMassShapeSettings com = new OffsetCenterOfMassShapeSettings(cCOMOffset, box);
+		Vec3 cCOMOffset = new(5.0f, 0, 0);
+		OffsetCenterOfMassShapeSettings com = new(cCOMOffset, box);
 		// com.SetEmbedded(); (Ref<T> convention: SetEmbedded is deleted)
 		Body body = c.CreateBody(com, RVec3.sZero(), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, EActivation.DontActivate);
 
@@ -65,7 +65,7 @@ public class OffsetCenterOfMassShapeTests
 		CHECK_APPROX_EQUAL(body.GetMotionProperties().GetInverseInertiaForRotation(Mat44.sIdentity())[1, 1], 1.0f / inertia_y);
 
 		// Add impulse
-		Vec3 cImpulse = new Vec3(0, 10000, 0);
+		Vec3 cImpulse = new(0, 10000, 0);
 		CHECK(!body.IsActive());
 		c.GetBodyInterface().AddAngularImpulse(body.GetID(), cImpulse);
 		CHECK(body.IsActive());
@@ -80,16 +80,16 @@ public class OffsetCenterOfMassShapeTests
 	[Fact]
 	public void TestAddTorqueCOMZero()
 	{
-		PhysicsTestContext c = new PhysicsTestContext();
+		PhysicsTestContext c = new();
 		c.ZeroGravity();
 
 		// Create box
-		Vec3 cHalfExtent = new Vec3(0.5f, 1.0f, 1.5f);
-		BoxShapeSettings box = new BoxShapeSettings(cHalfExtent);
+		Vec3 cHalfExtent = new(0.5f, 1.0f, 1.5f);
+		BoxShapeSettings box = new(cHalfExtent);
 		// box.SetEmbedded(); (Ref<T> convention: SetEmbedded is deleted)
 
 		// Create body with COM offset 0
-		OffsetCenterOfMassShapeSettings com = new OffsetCenterOfMassShapeSettings(Vec3.sZero(), box);
+		OffsetCenterOfMassShapeSettings com = new(Vec3.sZero(), box);
 		// com.SetEmbedded(); (Ref<T> convention: SetEmbedded is deleted)
 		Body body = c.CreateBody(com, RVec3.sZero(), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, EActivation.DontActivate);
 
@@ -100,7 +100,7 @@ public class OffsetCenterOfMassShapeTests
 		CHECK_APPROX_EQUAL(body.GetMotionProperties().GetInverseInertiaForRotation(Mat44.sIdentity())[1, 1], 1.0f / inertia_y);
 
 		// Add torque
-		Vec3 cTorque = new Vec3(0, 100000, 0);
+		Vec3 cTorque = new(0, 100000, 0);
 		CHECK(!body.IsActive());
 		c.GetBodyInterface().AddTorque(body.GetID(), cTorque);
 		CHECK(body.IsActive());
@@ -117,17 +117,17 @@ public class OffsetCenterOfMassShapeTests
 	[Fact]
 	public void TestAddTorqueCOMOffset()
 	{
-		PhysicsTestContext c = new PhysicsTestContext();
+		PhysicsTestContext c = new();
 		c.ZeroGravity();
 
 		// Create box
-		Vec3 cHalfExtent = new Vec3(0.5f, 1.0f, 1.5f);
-		BoxShapeSettings box = new BoxShapeSettings(cHalfExtent);
+		Vec3 cHalfExtent = new(0.5f, 1.0f, 1.5f);
+		BoxShapeSettings box = new(cHalfExtent);
 		// box.SetEmbedded(); (Ref<T> convention: SetEmbedded is deleted)
 
 		// Create body with COM offset
-		Vec3 cCOMOffset = new Vec3(5.0f, 0, 0);
-		OffsetCenterOfMassShapeSettings com = new OffsetCenterOfMassShapeSettings(cCOMOffset, box);
+		Vec3 cCOMOffset = new(5.0f, 0, 0);
+		OffsetCenterOfMassShapeSettings com = new(cCOMOffset, box);
 		// com.SetEmbedded(); (Ref<T> convention: SetEmbedded is deleted)
 		Body body = c.CreateBody(com, RVec3.sZero(), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, EActivation.DontActivate);
 
@@ -138,7 +138,7 @@ public class OffsetCenterOfMassShapeTests
 		CHECK_APPROX_EQUAL(body.GetMotionProperties().GetInverseInertiaForRotation(Mat44.sIdentity())[1, 1], 1.0f / inertia_y);
 
 		// Add torque
-		Vec3 cTorque = new Vec3(0, 100000, 0);
+		Vec3 cTorque = new(0, 100000, 0);
 		CHECK(!body.IsActive());
 		c.GetBodyInterface().AddTorque(body.GetID(), cTorque);
 		CHECK(body.IsActive());
@@ -158,16 +158,16 @@ public class OffsetCenterOfMassShapeTests
 	[Fact]
 	public void TestMotionQualityLinearCastVsOffsetCOM()
 	{
-		foreach (Vec3 com_offset in new Vec3[] { Vec3.sZero(), new Vec3(0, 3, 0) })
+		foreach (Vec3 com_offset in new Vec3[] { Vec3.sZero(), new(0, 3, 0) })
 		{
-			PhysicsTestContext c = new PhysicsTestContext();
+			PhysicsTestContext c = new();
 			c.ZeroGravity();
 
 			// Static floor: 0.1 m thick, top at y = 0.05
 			c.GetBodyInterface().CreateAndAddBody(new BodyCreationSettings(new BoxShape(new Vec3(50, TestMotionQualityLinearCastVsOffsetCOM_cHalfFloorHeight, 50)), RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, Layers.NON_MOVING), EActivation.DontActivate);
 
 			// Dynamic panel: 0.1 m thick, center of mass moved inCOMOffset away from the box center
-			BodyCreationSettings s = new BodyCreationSettings(new OffsetCenterOfMassShapeSettings(com_offset, new BoxShape(new Vec3(2, TestMotionQualityLinearCastVsOffsetCOM_cHalfPanelHeight, 2))), new RVec3(0, 0.5f, 0), Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
+			BodyCreationSettings s = new(new OffsetCenterOfMassShapeSettings(com_offset, new BoxShape(new Vec3(2, TestMotionQualityLinearCastVsOffsetCOM_cHalfPanelHeight, 2))), new RVec3(0, 0.5f, 0), Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
 			s.mMotionQuality = EMotionQuality.LinearCast;
 			s.mLinearVelocity = new Vec3(0, -60, 0); // 1 m per step
 			BodyID panel_id = c.GetBodyInterface().CreateAndAddBody(s, EActivation.Activate);
@@ -176,7 +176,7 @@ public class OffsetCenterOfMassShapeTests
 
 			// Check that the panel is resting on the floor and not below it (which would indicate that CCD failed)
 			RVec3 position = c.GetBodyInterface().GetPosition(panel_id);
-			RVec3 expected_position = new RVec3(0, TestMotionQualityLinearCastVsOffsetCOM_cHalfFloorHeight + TestMotionQualityLinearCastVsOffsetCOM_cHalfPanelHeight * (1.0f - c.GetSystem().GetPhysicsSettings().mLinearCastMaxPenetration), 0);
+			RVec3 expected_position = new(0, TestMotionQualityLinearCastVsOffsetCOM_cHalfFloorHeight + TestMotionQualityLinearCastVsOffsetCOM_cHalfPanelHeight * (1.0f - c.GetSystem().GetPhysicsSettings().mLinearCastMaxPenetration), 0);
 			CHECK_APPROX_EQUAL(position, expected_position);
 		}
 	}

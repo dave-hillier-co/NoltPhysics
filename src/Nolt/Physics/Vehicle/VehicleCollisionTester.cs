@@ -163,17 +163,17 @@ public class VehicleCollisionTesterRay : VehicleCollisionTester
 		DefaultObjectLayerFilter default_object_layer_filter = inPhysicsSystem.GetDefaultLayerFilter(mObjectLayer);
 		ObjectLayerFilter object_layer_filter = mObjectLayerFilter != null ? mObjectLayerFilter : default_object_layer_filter;
 
-		IgnoreSingleBodyFilter default_body_filter = new IgnoreSingleBodyFilter(inVehicleBodyID);
+		IgnoreSingleBodyFilter default_body_filter = new(inVehicleBodyID);
 		BodyFilter body_filter = mBodyFilter != null ? mBodyFilter : default_body_filter;
 
 		WheelSettings wheel_settings = inVehicleConstraint.GetWheel(inWheelIndex).GetSettings();
 		float wheel_radius = wheel_settings.mRadius;
 		float ray_length = wheel_settings.mSuspensionMaxLength + wheel_radius;
-		RRayCast ray = new RRayCast(inOrigin, ray_length * inDirection);
+		RRayCast ray = new(inOrigin, ray_length * inDirection);
 
-		RayCastSettings settings = new RayCastSettings();
+		RayCastSettings settings = new();
 
-		Collide_MyCollector collector = new Collide_MyCollector(inPhysicsSystem, ray, mUp, mCosMaxSlopeAngle);
+		Collide_MyCollector collector = new(inPhysicsSystem, ray, mUp, mCosMaxSlopeAngle);
 		inPhysicsSystem.GetNarrowPhaseQueryNoLock().CastRay(ray, settings, collector, broadphase_layer_filter, object_layer_filter, body_filter);
 		if (collector.mBody == null)
 			return false;
@@ -208,7 +208,7 @@ public class VehicleCollisionTesterRay : VehicleCollisionTester
 	}
 
 	private Vec3 mUp;
-	private float mCosMaxSlopeAngle;
+	private readonly float mCosMaxSlopeAngle;
 }
 
 /// <summary>
@@ -297,21 +297,21 @@ public class VehicleCollisionTesterCastSphere : VehicleCollisionTester
 		DefaultObjectLayerFilter default_object_layer_filter = inPhysicsSystem.GetDefaultLayerFilter(mObjectLayer);
 		ObjectLayerFilter object_layer_filter = mObjectLayerFilter != null ? mObjectLayerFilter : default_object_layer_filter;
 
-		IgnoreSingleBodyFilter default_body_filter = new IgnoreSingleBodyFilter(inVehicleBodyID);
+		IgnoreSingleBodyFilter default_body_filter = new(inVehicleBodyID);
 		BodyFilter body_filter = mBodyFilter != null ? mBodyFilter : default_body_filter;
 
-		SphereShape sphere = new SphereShape(mRadius);
+		SphereShape sphere = new(mRadius);
 
 		WheelSettings wheel_settings = inVehicleConstraint.GetWheel(inWheelIndex).GetSettings();
 		float wheel_radius = wheel_settings.mRadius;
 		float shape_cast_length = wheel_settings.mSuspensionMaxLength + wheel_radius - mRadius;
-		RShapeCast shape_cast = new RShapeCast(sphere, Vec3.sOne(), RMat44.sTranslation(inOrigin), inDirection * shape_cast_length);
+		RShapeCast shape_cast = new(sphere, Vec3.sOne(), RMat44.sTranslation(inOrigin), inDirection * shape_cast_length);
 
-		ShapeCastSettings settings = new ShapeCastSettings();
+		ShapeCastSettings settings = new();
 		settings.mUseShrunkenShapeAndConvexRadius = true;
 		settings.mReturnDeepestPoint = true;
 
-		Collide_MyCollector collector = new Collide_MyCollector(inPhysicsSystem, shape_cast, mUp, mCosMaxSlopeAngle);
+		Collide_MyCollector collector = new(inPhysicsSystem, shape_cast, mUp, mCosMaxSlopeAngle);
 		inPhysicsSystem.GetNarrowPhaseQueryNoLock().CastShape(shape_cast, settings, shape_cast.mCenterOfMassStart.GetTranslation(), collector, broadphase_layer_filter, object_layer_filter, body_filter);
 		if (collector.mBody == null)
 			return false;
@@ -348,9 +348,9 @@ public class VehicleCollisionTesterCastSphere : VehicleCollisionTester
 		}
 	}
 
-	private float mRadius;
+	private readonly float mRadius;
 	private Vec3 mUp;
-	private float mCosMaxSlopeAngle;
+	private readonly float mCosMaxSlopeAngle;
 }
 
 /// <summary>
@@ -426,7 +426,7 @@ public class VehicleCollisionTesterCastCylinder : VehicleCollisionTester
 		DefaultObjectLayerFilter default_object_layer_filter = inPhysicsSystem.GetDefaultLayerFilter(mObjectLayer);
 		ObjectLayerFilter object_layer_filter = mObjectLayerFilter != null ? mObjectLayerFilter : default_object_layer_filter;
 
-		IgnoreSingleBodyFilter default_body_filter = new IgnoreSingleBodyFilter(inVehicleBodyID);
+		IgnoreSingleBodyFilter default_body_filter = new(inVehicleBodyID);
 		BodyFilter body_filter = mBodyFilter != null ? mBodyFilter : default_body_filter;
 
 		WheelSettings wheel_settings = inVehicleConstraint.GetWheel(inWheelIndex).GetSettings();
@@ -438,15 +438,15 @@ public class VehicleCollisionTesterCastCylinder : VehicleCollisionTester
 
 		// Construct a cylinder with the dimensions of the wheel
 		float wheel_half_width = 0.5f * wheel_settings.mWidth;
-		CylinderShape cylinder = new CylinderShape(wheel_half_width, wheel_settings.mRadius, (wheel_settings.mRadius < wheel_half_width ? wheel_settings.mRadius : wheel_half_width) * mConvexRadiusFraction);
+		CylinderShape cylinder = new(wheel_half_width, wheel_settings.mRadius, (wheel_settings.mRadius < wheel_half_width ? wheel_settings.mRadius : wheel_half_width) * mConvexRadiusFraction);
 
-		RShapeCast shape_cast = new RShapeCast(cylinder, Vec3.sOne(), shape_cast_start, inDirection * max_suspension_length);
+		RShapeCast shape_cast = new(cylinder, Vec3.sOne(), shape_cast_start, inDirection * max_suspension_length);
 
-		ShapeCastSettings settings = new ShapeCastSettings();
+		ShapeCastSettings settings = new();
 		settings.mUseShrunkenShapeAndConvexRadius = true;
 		settings.mReturnDeepestPoint = true;
 
-		Collide_MyCollector collector = new Collide_MyCollector(inPhysicsSystem, shape_cast);
+		Collide_MyCollector collector = new(inPhysicsSystem, shape_cast);
 		inPhysicsSystem.GetNarrowPhaseQueryNoLock().CastShape(shape_cast, settings, shape_cast.mCenterOfMassStart.GetTranslation(), collector, broadphase_layer_filter, object_layer_filter, body_filter);
 		if (collector.mBody == null)
 			return false;
@@ -505,5 +505,5 @@ public class VehicleCollisionTesterCastCylinder : VehicleCollisionTester
 		}
 	}
 
-	private float mConvexRadiusFraction;
+	private readonly float mConvexRadiusFraction;
 }

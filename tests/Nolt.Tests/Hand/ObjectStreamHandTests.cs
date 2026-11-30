@@ -59,11 +59,11 @@ public class OSHandBase
 	[Serialize(8)]
 	public string mString = "";
 	[Serialize(9)]
-	public Float3 mFloat3 = new Float3();
+	public Float3 mFloat3 = new();
 	[Serialize(10)]
-	public Float4 mFloat4 = new Float4();
+	public Float4 mFloat4 = new();
 	[Serialize(11)]
-	public Double3 mDouble3 = new Double3();
+	public Double3 mDouble3 = new();
 	[Serialize(12)]
 	public Vec3 mVec3 = Vec3.sZero();
 	[Serialize(13)]
@@ -95,21 +95,21 @@ public class OSHandDerived : OSHandBase
 	[Serialize(0)]
 	public OSHandEnum mEnum = OSHandEnum.A;
 	[Serialize(1)]
-	public List<int> mInts = new List<int>();
+	public List<int> mInts = new();
 	[Serialize(2)]
-	public StaticArray<bool, Storage_10<bool>> mBools = new StaticArray<bool, Storage_10<bool>>();
+	public StaticArray<bool, Storage_10<bool>> mBools = new();
 	[Serialize(3)]
 	public float[] mFloats = new float[3];
 	[Serialize(4)]
-	public List<List<int>> mNested = new List<List<int>>();
+	public List<List<int>> mNested = new();
 	[Serialize(5)]
-	public OSHandStruct mStruct = new OSHandStruct();
+	public OSHandStruct mStruct = new();
 	[Serialize(6)]
-	public List<OSHandStruct> mStructs = new List<OSHandStruct>();
+	public List<OSHandStruct> mStructs = new();
 	[Serialize(7)]
-	public Inner mInner = new Inner();
+	public Inner mInner = new();
 	[Serialize(8), SerializeInstance]
-	public List<OSHandValueClass> mValueClasses = new List<OSHandValueClass>();
+	public List<OSHandValueClass> mValueClasses = new();
 	[Serialize(9)]
 	public OSHandBase? mRef = null;
 	[Serialize(10)]
@@ -117,7 +117,7 @@ public class OSHandDerived : OSHandBase
 	[Serialize(11), SerializePointer]
 	public OSHandDerived? mPointer = null;
 	[Serialize(12)]
-	public List<OSHandBase?> mRefs = new List<OSHandBase?>();
+	public List<OSHandBase?> mRefs = new();
 }
 
 public class OSHandSmall
@@ -150,15 +150,15 @@ public struct OSHandLink
 	[Serialize(0)]
 	public int mId = 0;
 	[Serialize(1)]
-	public OSHandLinkInner mInner = new OSHandLinkInner();
+	public OSHandLinkInner mInner = new();
 }
 
 public class OSHandHolder
 {
 	[Serialize(0)]
-	public List<OSHandLink> mLinks = new List<OSHandLink>();
+	public List<OSHandLink> mLinks = new();
 	[Serialize(1)]
-	public StaticArray<OSHandLink, Storage_4<OSHandLink>> mFixed = new StaticArray<OSHandLink, Storage_4<OSHandLink>>();
+	public StaticArray<OSHandLink, Storage_4<OSHandLink>> mFixed = new();
 	[Serialize(2)]
 	public OSHandSmall? mOwner = null;
 }
@@ -232,9 +232,9 @@ public class ObjectStreamHandTests
 
 	private static OSHandDerived CreateFull()
 	{
-		OSHandDerived a = new OSHandDerived();
-		OSHandDerived b = new OSHandDerived();
-		OSHandBase c = new OSHandBase();
+		OSHandDerived a = new();
+		OSHandDerived b = new();
+		OSHandBase c = new();
 		a.mUInt8 = 0xab;
 		a.mUInt16 = 0xbeef;
 		a.mInt = -123456;
@@ -265,8 +265,8 @@ public class ObjectStreamHandTests
 		a.mNested = [[10, 11], [], [12, 13, 14]];
 		a.mStruct.mX = 0.5f;
 		a.mStruct.mIdx[0] = 1; a.mStruct.mIdx[1] = 2; a.mStruct.mIdx[2] = 3;
-		OSHandStruct s1 = new OSHandStruct(); s1.mX = 1.25f; s1.mIdx[0] = 4; s1.mIdx[1] = 5; s1.mIdx[2] = 6;
-		OSHandStruct s2 = new OSHandStruct(); s2.mX = 2.5f; s2.mIdx[0] = 7; s2.mIdx[1] = 8; s2.mIdx[2] = 9;
+		OSHandStruct s1 = new(); s1.mX = 1.25f; s1.mIdx[0] = 4; s1.mIdx[1] = 5; s1.mIdx[2] = 6;
+		OSHandStruct s2 = new(); s2.mX = 2.5f; s2.mIdx[0] = 7; s2.mIdx[1] = 8; s2.mIdx[2] = 9;
 		a.mStructs = [s1, s2];
 		a.mInner.mValue = 42;
 		a.mValueClasses = [new OSHandValueClass { mName = "a" }, new OSHandValueClass { mName = "value" }];
@@ -356,14 +356,14 @@ public class ObjectStreamHandTests
 
 	private static byte[] Write<T>(T inObject, ObjectStream.EStreamType inType)
 	{
-		using MemoryStream stream = new MemoryStream();
+		using MemoryStream stream = new();
 		Xunit.Assert.True(ObjectStreamOut.sWriteObject(stream, inType, inObject));
 		return stream.ToArray();
 	}
 
 	private static T Read<T>(byte[] inData) where T : class
 	{
-		using MemoryStream stream = new MemoryStream(inData);
+		using MemoryStream stream = new(inData);
 		Xunit.Assert.True(ObjectStreamIn.sReadObject(stream, out T? result));
 		return result!;
 	}
@@ -393,7 +393,7 @@ public class ObjectStreamHandTests
 		OSHandDerived a = CreateFull();
 		foreach (ObjectStream.EStreamType type in new[] { ObjectStream.EStreamType.Text, ObjectStream.EStreamType.Binary })
 		{
-			StringBuilder stream = new StringBuilder();
+			StringBuilder stream = new();
 			Xunit.Assert.True(ObjectStreamOut.sWriteObject(stream, type, a));
 			Xunit.Assert.True(ObjectStreamIn.sReadObject(stream, out OSHandDerived? r));
 			CompareGraph(a, r!);
@@ -422,7 +422,7 @@ public class ObjectStreamHandTests
 
 	private static OSHandSmall CreateSmall()
 	{
-		OSHandSmall b = new OSHandSmall { mA = 2, mName = "ab" };
+		OSHandSmall b = new() { mA = 2, mName = "ab" };
 		return new OSHandSmall { mA = 1, mName = "ab", mNext = b };
 	}
 
@@ -470,7 +470,7 @@ public class ObjectStreamHandTests
 
 		// What ObjectStreamBinaryOut writes for CreateSmall: EOSDataType as 4 bytes (Declare 0, Object 1, Instance 2, T_uint32 8, T_String 12),
 		// a new string as its length and bytes, a repeated one as its id (0x80000000 for the first string written)
-		List<byte> expected = new List<byte>();
+		List<byte> expected = new();
 		expected.AddRange(Encoding.ASCII.GetBytes("BOS 1.00"));
 		Add(expected, 0);						// Declare
 		Add(expected, "OSHandSmall");			// 0x80000000
@@ -569,11 +569,11 @@ public class ObjectStreamHandTests
 	public void ReadRejectsBadHeaderAndVersion()
 	{
 		Register();
-		using (MemoryStream s = new MemoryStream(Encoding.ASCII.GetBytes("XOS 1.00")))
+		using (MemoryStream s = new(Encoding.ASCII.GetBytes("XOS 1.00")))
 			Xunit.Assert.False(ObjectStreamIn.sReadObject(s, out OSHandSmall? _));
-		using (MemoryStream s = new MemoryStream(Encoding.ASCII.GetBytes("TOS 2.00\r\n")))
+		using (MemoryStream s = new(Encoding.ASCII.GetBytes("TOS 2.00\r\n")))
 			Xunit.Assert.False(ObjectStreamIn.sReadObject(s, out OSHandSmall? _));
-		using (MemoryStream s = new MemoryStream(Encoding.ASCII.GetBytes("TOS 1.01\r\n")))
+		using (MemoryStream s = new(Encoding.ASCII.GetBytes("TOS 1.01\r\n")))
 			Xunit.Assert.False(ObjectStreamIn.sReadObject(s, out OSHandSmall? _));
 
 		// Main object of another type
@@ -586,7 +586,7 @@ public class ObjectStreamHandTests
 	{
 		Register();
 		OSHandSmall owner = CreateSmall();
-		OSHandHolder holder = new OSHandHolder { mOwner = owner };
+		OSHandHolder holder = new() { mOwner = owner };
 		holder.mLinks.Add(new OSHandLink { mId = 1, mInner = new OSHandLinkInner { mTarget = owner.mNext } });
 		holder.mLinks.Add(new OSHandLink { mId = 2, mInner = new OSHandLinkInner { mTarget = owner } });
 		holder.mFixed.push_back(new OSHandLink { mId = 3, mInner = new OSHandLinkInner { mTarget = owner } });
@@ -620,16 +620,16 @@ public class ObjectStreamHandTests
 
 	private static string FormatFloat(float inValue)
 	{
-		using MemoryStream stream = new MemoryStream();
-		ObjectStreamTextOut writer = new ObjectStreamTextOut(stream);
+		using MemoryStream stream = new();
+		ObjectStreamTextOut writer = new(stream);
 		writer.WritePrimitiveData(inValue);
 		return Encoding.ASCII.GetString(stream.ToArray(), 8, (int)stream.Length - 8);
 	}
 
 	private static string FormatDouble(double inValue)
 	{
-		using MemoryStream stream = new MemoryStream();
-		ObjectStreamTextOut writer = new ObjectStreamTextOut(stream);
+		using MemoryStream stream = new();
+		ObjectStreamTextOut writer = new(stream);
 		writer.WritePrimitiveData(inValue);
 		return Encoding.ASCII.GetString(stream.ToArray(), 8, (int)stream.Length - 8);
 	}
@@ -667,7 +667,7 @@ public class ObjectStreamHandTests
 		uint32[] bits = [0x00000001, 0x007fffff, 0x00800000, 0x3f800001, 0x7f7fffff, 0x80000000, 0xbf9d70a4, 0x3dcccccd, 0x4e6e6b28];
 		foreach (uint32 b in bits)
 		{
-			OSHandBase o = new OSHandBase { mFloat = BitConverter.UInt32BitsToSingle(b), mDouble = BitConverter.UInt32BitsToSingle(b) / 3.0 };
+			OSHandBase o = new() { mFloat = BitConverter.UInt32BitsToSingle(b), mDouble = BitConverter.UInt32BitsToSingle(b) / 3.0 };
 			OSHandBase r = Read<OSHandBase>(Write(o, ObjectStream.EStreamType.Text));
 			Xunit.Assert.Equal(b, BitConverter.SingleToUInt32Bits(r.mFloat));
 			Xunit.Assert.Equal(BitConverter.DoubleToUInt64Bits(o.mDouble), BitConverter.DoubleToUInt64Bits(r.mDouble));

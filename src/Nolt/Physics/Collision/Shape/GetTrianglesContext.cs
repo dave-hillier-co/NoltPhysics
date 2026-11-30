@@ -103,15 +103,15 @@ public struct GetTrianglesContextVertexList
 	public static void sCreateUnitOpenCylinder<A>(ref A ioVertices, int inDetailLevel)
 		where A : IList<Vec3>, allows ref struct
 	{
-		Vec3 bottom_offset = new Vec3(0.0f, -2.0f, 0.0f);
+		Vec3 bottom_offset = new(0.0f, -2.0f, 0.0f);
 		int num_verts = 4 * (1 << inDetailLevel);
 		for (int i = 0; i < num_verts; ++i)
 		{
 			float angle1 = 2.0f * JPH_PI * ((float)i / num_verts);
 			float angle2 = 2.0f * JPH_PI * ((float)(i + 1) / num_verts);
 
-			Vec3 t1 = new Vec3(Sin(angle1), 1.0f, Cos(angle1));
-			Vec3 t2 = new Vec3(Sin(angle2), 1.0f, Cos(angle2));
+			Vec3 t1 = new(Sin(angle1), 1.0f, Cos(angle1));
+			Vec3 t2 = new(Sin(angle2), 1.0f, Cos(angle2));
 			Vec3 b1 = t1 + bottom_offset;
 			Vec3 b2 = t2 + bottom_offset;
 
@@ -152,11 +152,11 @@ public struct GetTrianglesContextVertexList
 	}
 
 	private Mat44 mLocalToWorld;
-	private Vec3[] mTriangleVertices;
-	private size_t mNumTriangleVertices;
+	private readonly Vec3[] mTriangleVertices;
+	private readonly size_t mNumTriangleVertices;
 	private size_t mCurrentVertex = 0;
-	private PhysicsMaterial mMaterial;
-	private bool mIsInsideOut;
+	private readonly PhysicsMaterial mMaterial;
+	private readonly bool mIsInsideOut;
 }
 
 /// <summary>
@@ -265,6 +265,6 @@ public struct GetTrianglesContextMultiVertexList
 	private StaticArray<Part, Storage_3<Part>> mParts;
 	private uint mCurrentPart = 0;
 	private size_t mCurrentVertex = 0;
-	private PhysicsMaterial mMaterial;
-	private bool mIsInsideOut;
+	private readonly PhysicsMaterial mMaterial;
+	private readonly bool mIsInsideOut;
 }

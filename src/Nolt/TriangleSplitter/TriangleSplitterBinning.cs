@@ -38,7 +38,7 @@ public class TriangleSplitterBinning : TriangleSplitter
 		int end = (int)inTriangles.mEnd;
 
 		// Calculate bounds for this range
-		AABox centroid_bounds = new AABox();
+		AABox centroid_bounds = new();
 		for (int t = begin; t < end; ++t)
 			centroid_bounds.Encapsulate(Vec3.sLoadFloat3Unsafe(mCentroids[(int)mSortedTriangleIdx[t]]));
 
@@ -106,7 +106,7 @@ public class TriangleSplitterBinning : TriangleSplitter
 			Span<Bin> bins_dim = CollectionsMarshal.AsSpan(mBins).Slice((int)(num_bins * dim));
 
 			// Calculate totals left to right
-			AABox prev_bounds = new AABox();
+			AABox prev_bounds = new();
 			int prev_triangles = 0;
 			for (uint b = 0; b < num_bins; ++b)
 			{
@@ -161,17 +161,17 @@ public class TriangleSplitterBinning : TriangleSplitter
 		public Bin() { }
 
 		// Properties of this bin
-		public AABox mBounds = new AABox();
+		public AABox mBounds = new();
 		public float mMinCentroid;
 		public uint mNumTriangles;
 
 		// Accumulated data from left most / right most bin to current (including this bin)
-		public AABox mBoundsAccumulatedLeft = new AABox();
-		public AABox mBoundsAccumulatedRight = new AABox();
+		public AABox mBoundsAccumulatedLeft = new();
+		public AABox mBoundsAccumulatedRight = new();
 		public uint mNumTrianglesAccumulatedLeft;
 		public uint mNumTrianglesAccumulatedRight;
 	}
 
 	// Scratch area to store the bins
-	private List<Bin> mBins = new List<Bin>();
+	private readonly List<Bin> mBins = new();
 }

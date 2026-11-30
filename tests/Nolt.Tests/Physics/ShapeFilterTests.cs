@@ -18,8 +18,8 @@ public class ShapeFilterTests
 			return true;
 		}
 
-		public BodyID mPlatformID = new BodyID();
-		public BodyID mCompoundID = new BodyID();
+		public BodyID mPlatformID = new();
+		public BodyID mCompoundID = new();
 	}
 
 	// Tests two spheres in one simulated body, one collides with a static platform, the other doesn't
@@ -29,14 +29,14 @@ public class ShapeFilterTests
 		// Test once per motion quality type
 		for (int q = 0; q < 2; ++q)
 		{
-			PhysicsTestContext c = new PhysicsTestContext();
+			PhysicsTestContext c = new();
 
 			// Log contacts
-			LoggingContactListener contact_listener = new LoggingContactListener();
+			LoggingContactListener contact_listener = new();
 			c.GetSystem().SetContactListener(contact_listener);
 
 			// Install simulation shape filter
-			TestSimShapeFilter_Filter shape_filter = new TestSimShapeFilter_Filter();
+			TestSimShapeFilter_Filter shape_filter = new();
 			c.GetSystem().SetSimShapeFilter(shape_filter);
 
 			// Floor
@@ -50,11 +50,11 @@ public class ShapeFilterTests
 			Shape sphere = new SphereShape(0.5f);
 			sphere.SetUserData(1); // Don't want sphere to collide with the platform
 			Shape sphere2 = new SphereShape(0.5f);
-			StaticCompoundShapeSettings compound_settings = new StaticCompoundShapeSettings();
+			StaticCompoundShapeSettings compound_settings = new();
 			compound_settings.AddShape(new Vec3(0, -2, 0), Quat.sIdentity(), sphere);
 			compound_settings.AddShape(new Vec3(0, 2, 0), Quat.sIdentity(), sphere2);
 			StaticCompoundShape compound = (StaticCompoundShape)compound_settings.Create().Get();
-			BodyCreationSettings bcs = new BodyCreationSettings(compound, new RVec3(0, 7, 0), Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
+			BodyCreationSettings bcs = new(compound, new RVec3(0, 7, 0), Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
 			if (q == 1)
 			{
 				// For the 2nd iteration activate CCD

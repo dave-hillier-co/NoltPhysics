@@ -182,14 +182,14 @@ public class TrackedVehicleControllerSettings : VehicleControllerSettings
 	/// </summary>
 	[SerializeInstance]
 	[Serialize(0)]
-	public VehicleEngineSettings mEngine = new VehicleEngineSettings();
+	public VehicleEngineSettings mEngine = new();
 
 	/// <summary>
 	/// The properties of the transmission (aka gear box)
 	/// </summary>
 	[SerializeInstance]
 	[Serialize(1)]
-	public VehicleTransmissionSettings mTransmission = new VehicleTransmissionSettings();
+	public VehicleTransmissionSettings mTransmission = new();
 
 	/// <summary>
 	/// List of tracks and their properties
@@ -382,7 +382,7 @@ public class TrackedVehicleController : VehicleController
 	// See: VehicleController
 	public override VehicleControllerSettings GetSettings()
 	{
-		TrackedVehicleControllerSettings settings = new TrackedVehicleControllerSettings();
+		TrackedVehicleControllerSettings settings = new();
 		settings.mEngine = new VehicleEngineSettings(mEngine);
 		settings.mTransmission = new VehicleTransmissionSettings(mTransmission);
 		for (int i = 0; i < mTracks.Length; ++i)
@@ -776,12 +776,12 @@ public class TrackedVehicleController : VehicleController
 	/// <summary>
 	/// Engine state of the vehicle
 	/// </summary>
-	protected VehicleEngine mEngine = new VehicleEngine();
+	protected VehicleEngine mEngine = new();
 
 	/// <summary>
 	/// Transmission state of the vehicle
 	/// </summary>
-	protected VehicleTransmission mTransmission = new VehicleTransmission();
+	protected VehicleTransmission mTransmission = new();
 
 	/// <summary>
 	/// Tracks of the vehicle

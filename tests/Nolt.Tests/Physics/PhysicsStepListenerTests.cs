@@ -25,7 +25,7 @@ public class StepListenerTest
 	// Perform the actual listener test with a variable amount of collision steps
 	private static void DoTest(int inCollisionSteps)
 	{
-		PhysicsTestContext c = new PhysicsTestContext(1.0f / 60.0f, inCollisionSteps);
+		PhysicsTestContext c = new(1.0f / 60.0f, inCollisionSteps);
 
 		// Initialize and add listeners
 		TestStepListener[] listeners = new TestStepListener[10];
@@ -115,16 +115,16 @@ public class StepListenerTest
 			}
 		}
 
-		private BodyInterface mBodyInterface;
-		private BodyID mBodyID = new BodyID();
+		private readonly BodyInterface mBodyInterface;
+		private BodyID mBodyID = new();
 	}
 
-	private static readonly Vec3 TestActivateInStepListener_cVelocity = new Vec3(10.0f, 0, 0);
+	private static readonly Vec3 TestActivateInStepListener_cVelocity = new(10.0f, 0, 0);
 
 	[Fact]
 	public void TestActivateInStepListener()
 	{
-		PhysicsTestContext c = new PhysicsTestContext(1.0f / 60.0f, 2);
+		PhysicsTestContext c = new(1.0f / 60.0f, 2);
 		c.ZeroGravity();
 
 		// Create a box
@@ -132,7 +132,7 @@ public class StepListenerTest
 		body.GetMotionProperties().SetLinearDamping(0.0f);
 		BodyID body_id = body.GetID();
 
-		TestActivateInStepListener_MyStepListener listener = new TestActivateInStepListener_MyStepListener(body_id, c.GetSystem().GetBodyInterfaceNoLock());
+		TestActivateInStepListener_MyStepListener listener = new(body_id, c.GetSystem().GetBodyInterfaceNoLock());
 		c.GetSystem().AddStepListener(listener);
 
 		c.SimulateSingleStep();

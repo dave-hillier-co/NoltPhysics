@@ -89,7 +89,7 @@ public struct DualAxisConstraintPart
 		//
 		// lambda = -K^-1 (J v + b)
 		Vec3 delta_lin = inBody1.GetLinearVelocity() - inBody2.GetLinearVelocity();
-		Vector_2 jv = new Vector_2();
+		Vector_2 jv = new();
 		jv[0] = inN1.Dot(delta_lin) + mR1PlusUxN1.Dot(inBody1.GetAngularVelocity()) - mR2xN1.Dot(inBody2.GetAngularVelocity());
 		jv[1] = inN2.Dot(delta_lin) + mR1PlusUxN2.Dot(inBody1.GetAngularVelocity()) - mR2xN2.Dot(inBody2.GetAngularVelocity());
 		outLambda = mEffectiveMass * jv;
@@ -110,7 +110,7 @@ public struct DualAxisConstraintPart
 		mR2xN2 = inR2.Cross(inN2);
 
 		// Calculate effective mass: K^-1 = (J M^-1 J^T)^-1, eq 59
-		Matrix_2_2 inv_effective_mass = new Matrix_2_2();
+		Matrix_2_2 inv_effective_mass = new();
 		if (inBody1.IsDynamic())
 		{
 			MotionProperties mp1 = inBody1.GetMotionProperties();
@@ -204,7 +204,7 @@ public struct DualAxisConstraintPart
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly bool SolvePositionConstraint(Body ioBody1, Body ioBody2, Vec3Arg inU, Vec3Arg inN1, Vec3Arg inN2, float inBaumgarte)
 	{
-		Vector_2 c = new Vector_2();
+		Vector_2 c = new();
 		c[0] = inU.Dot(inN1);
 		c[1] = inU.Dot(inN2);
 		if (!c.IsZero())

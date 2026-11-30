@@ -9,7 +9,7 @@ public class LinearCurveTest
 	[Fact]
 	public void Test0PointCurve()
 	{
-		LinearCurve curve = new LinearCurve();
+		LinearCurve curve = new();
 
 		CHECK(curve.GetValue(1.0f) == 0.0f);
 	}
@@ -17,7 +17,7 @@ public class LinearCurveTest
 	[Fact]
 	public void Test1PointCurve()
 	{
-		LinearCurve curve = new LinearCurve();
+		LinearCurve curve = new();
 		curve.AddPoint(1.0f, 20.0f);
 
 		CHECK(curve.GetValue(0.9f) == 20.0f);
@@ -28,7 +28,7 @@ public class LinearCurveTest
 	[Fact]
 	public void Test2PointCurve()
 	{
-		LinearCurve curve = new LinearCurve();
+		LinearCurve curve = new();
 		curve.AddPoint(-1.0f, 40.0f);
 		curve.AddPoint(-3.0f, 20.0f);
 		curve.Sort();
@@ -43,7 +43,7 @@ public class LinearCurveTest
 	[Fact]
 	public void Test3PointCurve()
 	{
-		LinearCurve curve = new LinearCurve();
+		LinearCurve curve = new();
 		curve.AddPoint(1.0f, 20.0f);
 		curve.AddPoint(5.0f, 60.0f);
 		curve.AddPoint(3.0f, 40.0f);

@@ -11,14 +11,14 @@ public class DistanceConstraintTests
 	public void TestDistanceSpring()
 	{
 		// Configuration of the spring
-		RVec3 cInitialPosition = new RVec3(10, 0, 0);
+		RVec3 cInitialPosition = new(10, 0, 0);
 		const float cFrequency = 2.0f;
 		const float cDamping = 0.1f;
 
 		for (int mode = 0; mode < 2; ++mode)
 		{
 			// Create a sphere
-			PhysicsTestContext context = new PhysicsTestContext();
+			PhysicsTestContext context = new();
 			context.ZeroGravity();
 			Body body = context.CreateSphere(cInitialPosition, 0.5f, EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING);
 			body.GetMotionProperties().SetLinearDamping(0.0f);
@@ -30,7 +30,7 @@ public class DistanceConstraintTests
 			float c = 2.0f * m * cDamping * omega;
 
 			// Create spring
-			DistanceConstraintSettings constraint = new DistanceConstraintSettings();
+			DistanceConstraintSettings constraint = new();
 			constraint.mPoint2 = cInitialPosition;
 			if (mode == 0)
 			{

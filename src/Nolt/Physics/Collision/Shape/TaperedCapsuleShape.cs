@@ -72,7 +72,7 @@ public class TaperedCapsuleShapeSettings : ConvexShapeSettings
 				// Offset sphere if needed
 				if (MathF.Abs(center) > 1.0e-6f)
 				{
-					RotatedTranslatedShapeSettings rot_trans = new RotatedTranslatedShapeSettings(new Vec3(0, center, 0), Quat.sIdentity(), shape);
+					RotatedTranslatedShapeSettings rot_trans = new(new Vec3(0, center, 0), Quat.sIdentity(), shape);
 					mCachedResult = rot_trans.Create();
 				}
 				else
@@ -81,7 +81,7 @@ public class TaperedCapsuleShapeSettings : ConvexShapeSettings
 			else if (mTopRadius == mBottomRadius)
 			{
 				// Create capsule
-				CapsuleShapeSettings settings = new CapsuleShapeSettings(mHalfHeightOfTaperedCylinder, mTopRadius, mMaterial);
+				CapsuleShapeSettings settings = new(mHalfHeightOfTaperedCylinder, mTopRadius, mMaterial);
 				shape = new CapsuleShape(settings, ref mCachedResult);
 			}
 			else
@@ -229,7 +229,7 @@ public class TaperedCapsuleShape : ConvexShape
 	{
 		AABox box = GetInertiaApproximation();
 
-		MassProperties p = new MassProperties();
+		MassProperties p = new();
 		p.SetMassAndInertiaOfSolidBox(box.GetSize(), GetDensity());
 		return p;
 	}
@@ -274,8 +274,8 @@ public class TaperedCapsuleShape : ConvexShape
 		Vec3 abs_scale = inScale.Abs();
 		float scale_xz = abs_scale.GetX();
 		float scale_y = inScale.GetY(); // The sign of y is important as it flips the tapered capsule
-		Vec3 scaled_top_center = new Vec3(0, scale_y * mTopCenter, 0);
-		Vec3 scaled_bottom_center = new Vec3(0, scale_y * mBottomCenter, 0);
+		Vec3 scaled_top_center = new(0, scale_y * mTopCenter, 0);
+		Vec3 scaled_bottom_center = new(0, scale_y * mBottomCenter, 0);
 		float scaled_top_radius = scale_xz * mTopRadius;
 		float scaled_bottom_radius = scale_xz * mBottomRadius;
 
@@ -304,8 +304,8 @@ public class TaperedCapsuleShape : ConvexShape
 		Vec3 abs_scale = inScale.Abs();
 		float scale_xz = abs_scale.GetX();
 		float scale_y = inScale.GetY(); // The sign of y is important as it flips the tapered capsule
-		Vec3 scaled_top_center = new Vec3(0, scale_y * mTopCenter, 0);
-		Vec3 scaled_bottom_center = new Vec3(0, scale_y * mBottomCenter, 0);
+		Vec3 scaled_top_center = new(0, scale_y * mTopCenter, 0);
+		Vec3 scaled_bottom_center = new(0, scale_y * mBottomCenter, 0);
 		float scaled_top_radius = scale_xz * mTopRadius;
 		float scaled_bottom_radius = scale_xz * mBottomRadius;
 		float scaled_convex_radius = scale_xz * mConvexRadius;
@@ -342,9 +342,9 @@ public class TaperedCapsuleShape : ConvexShape
 		Vec3 abs_scale = inScale.Abs();
 		float scale_y = abs_scale.GetY();
 		float scale_xz = abs_scale.GetX();
-		Vec3 scale_y_flip = new Vec3(1, Sign(inScale.GetY()), 1);
-		Vec3 scaled_top_center = new Vec3(0, scale_y * mTopCenter, 0);
-		Vec3 scaled_bottom_center = new Vec3(0, scale_y * mBottomCenter, 0);
+		Vec3 scale_y_flip = new(1, Sign(inScale.GetY()), 1);
+		Vec3 scaled_top_center = new(0, scale_y * mTopCenter, 0);
+		Vec3 scaled_bottom_center = new(0, scale_y * mBottomCenter, 0);
 		float scaled_top_radius = scale_xz * mTopRadius;
 		float scaled_bottom_radius = scale_xz * mBottomRadius;
 

@@ -93,9 +93,9 @@ public class ConvexHullBuilder : IDisposable
 			JPH.Assert(inIdx0 != inIdx1 && inIdx0 != inIdx2 && inIdx1 != inIdx2);
 
 			// Create 3 edges
-			Edge e0 = new Edge(this, inIdx0);
-			Edge e1 = new Edge(this, inIdx1);
-			Edge e2 = new Edge(this, inIdx2);
+			Edge e0 = new(this, inIdx0);
+			Edge e1 = new(this, inIdx1);
+			Edge e2 = new(this, inIdx2);
 
 			// Link edges
 			e0.mNextEdge = e1;
@@ -181,7 +181,7 @@ public class ConvexHullBuilder : IDisposable
 		/// <summary>
 		/// Positions associated with this edge (that are closest to this edge). The last position in the list is the point that is furthest away from the face.
 		/// </summary>
-		public List<int> mConflictList = new List<int>();
+		public List<int> mConflictList = new();
 		/// <summary>
 		/// First edge of this face
 		/// </summary>
@@ -358,14 +358,14 @@ public class ConvexHullBuilder : IDisposable
 			// First project all points in 2D space
 			Vec3 base1 = initial_plane_normal.GetNormalizedPerpendicular();
 			Vec3 base2 = initial_plane_normal.Cross(base1);
-			List<Vec3> positions_2d = new List<Vec3>();
+			List<Vec3> positions_2d = new();
 			positions_2d.EnsureCapacity(mPositions.Count);
 			foreach (Vec3 v in mPositions)
 				positions_2d.Add(new Vec3(base1.Dot(v), base2.Dot(v), 0.0f));
 
 			// Build hull
-			List<int> edges_2d = new List<int>();
-			ConvexHullBuilder2D builder_2d = new ConvexHullBuilder2D(positions_2d);
+			List<int> edges_2d = new();
+			ConvexHullBuilder2D builder_2d = new(positions_2d);
 			ConvexHullBuilder2D.EResult result = builder_2d.Initialize(idx1, idx2, idx3, inMaxVertices, inTolerance, ref edges_2d);
 
 			// Create faces (back to back)
@@ -373,11 +373,11 @@ public class ConvexHullBuilder : IDisposable
 			Face f2 = CreateFace();
 
 			// Create edges for face 1
-			List<Edge> edges_f1 = new List<Edge>();
+			List<Edge> edges_f1 = new();
 			edges_f1.EnsureCapacity(edges_2d.Count);
 			foreach (int start_idx in edges_2d)
 			{
-				Edge edge = new Edge(f1, start_idx);
+				Edge edge = new(f1, start_idx);
 				if (edges_f1.Count == 0)
 					f1.mFirstEdge = edge;
 				else
@@ -387,11 +387,11 @@ public class ConvexHullBuilder : IDisposable
 			edges_f1[^1].mNextEdge = f1.mFirstEdge;
 
 			// Create edges for face 2
-			List<Edge> edges_f2 = new List<Edge>();
+			List<Edge> edges_f2 = new();
 			edges_f2.EnsureCapacity(edges_2d.Count);
 			for (int i = (int)edges_2d.Count - 1; i >= 0; --i)
 			{
-				Edge edge = new Edge(f2, edges_2d[i]);
+				Edge edge = new(f2, edges_2d[i]);
 				if (edges_f2.Count == 0)
 					f2.mFirstEdge = edge;
 				else
@@ -464,7 +464,7 @@ public class ConvexHullBuilder : IDisposable
 			else if (!(mCoplanarList.Count == 0))
 			{
 				// Try to assign points to faces (this also recalculates the distance to the hull for the coplanar vertices)
-				List<Coplanar> coplanar = new List<Coplanar>();
+				List<Coplanar> coplanar = new();
 				(mCoplanarList, coplanar) = (coplanar, mCoplanarList);
 				bool added = false;
 				foreach (Coplanar c in coplanar)
@@ -528,7 +528,7 @@ public class ConvexHullBuilder : IDisposable
 			++num_vertices_used;
 
 			// Add the point to the hull
-			List<Face> new_faces = new List<Face>();
+			List<Face> new_faces = new();
 			AddPoint(face_with_furthest_point, furthest_point_idx, coplanar_tolerance_sq, ref new_faces);
 
 			// Redistribute points on conflict lists belonging to removed faces
@@ -557,7 +557,7 @@ public class ConvexHullBuilder : IDisposable
 	/// </summary>
 	public int GetNumVerticesUsed()
 	{
-		UnorderedSet<int> used_verts = new UnorderedSet<int>();
+		UnorderedSet<int> used_verts = new();
 		used_verts.reserve((uint32)mPositions.Count);
 		foreach (Face f in mFaces)
 		{
@@ -906,7 +906,7 @@ public class ConvexHullBuilder : IDisposable
 #endif
 
 		// Find edge of convex hull of faces that are not facing the new vertex
-		List<FullEdge> edges = new List<FullEdge>();
+		List<FullEdge> edges = new();
 		FindEdge(inFacingFace, pos, ref edges);
 		JPH.Assert(edges.Count >= 3);
 
@@ -927,7 +927,7 @@ public class ConvexHullBuilder : IDisposable
 		}
 
 		// Loop on faces that were modified until nothing needs to be checked anymore
-		List<Face> affected_faces = new List<Face>(outNewFaces);
+		List<Face> affected_faces = new(outNewFaces);
 		while (!(affected_faces.Count == 0))
 		{
 			// Take the next face
@@ -973,7 +973,7 @@ public class ConvexHullBuilder : IDisposable
 	private Face CreateFace()
 	{
 		// Call provider to create face
-		Face f = new Face();
+		Face f = new();
 
 
 		// Add to list
@@ -1148,7 +1148,7 @@ public class ConvexHullBuilder : IDisposable
 						else
 						{
 							// Vertex behind, keep edge
-							FullEdge full = new FullEdge();
+							FullEdge full = new();
 							full.mNeighbourEdge = ne;
 							full.mStartIdx = e.mStartIdx;
 							full.mEndIdx = ne.mStartIdx;
@@ -1560,7 +1560,7 @@ public class ConvexHullBuilder : IDisposable
 	/// <summary>
 	/// List of faces that are part of the hull (if !mRemoved)
 	/// </summary>
-	private List<Face> mFaces = new List<Face>();
+	private readonly List<Face> mFaces = new();
 
 	private struct Coplanar
 	{
@@ -1578,6 +1578,6 @@ public class ConvexHullBuilder : IDisposable
 	/// <summary>
 	/// List of positions that are coplanar to a face but outside of the face, these are added to the hull at the end
 	/// </summary>
-	private List<Coplanar> mCoplanarList = new List<Coplanar>();
+	private List<Coplanar> mCoplanarList = new();
 
 }

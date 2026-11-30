@@ -15,7 +15,7 @@ public class PortRTTITests
 	public class BoxShapeSettings : Shape
 	{
 		[Serialize(1, "Extent")] public float mHalfExtent;
-		[Serialize(0)] private int mDerivedFirst = 0;
+		[Serialize(0)] private readonly int mDerivedFirst = 0;
 
 		public int DerivedFirst => mDerivedFirst;
 	}
@@ -52,7 +52,7 @@ public class PortRTTITests
 	{
 		[SerializeMember(1, nameof(SpringBox.mFrequency), "mFrequency")]
 		[SerializeMember(0, nameof(SpringBox.mMode), "mMode")]
-		public SpringBox mBox = new SpringBox();
+		public SpringBox mBox = new();
 		[Serialize(2)] public int mAfter;
 	}
 

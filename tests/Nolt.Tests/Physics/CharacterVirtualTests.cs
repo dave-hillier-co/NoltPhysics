@@ -34,7 +34,7 @@ public class CharacterVirtualTests
 			mContext.SimulateSingleStep();
 
 			// Determine new basic velocity
-			Vec3 current_vertical_velocity = new Vec3(0, mCharacter.GetLinearVelocity().GetY(), 0);
+			Vec3 current_vertical_velocity = new(0, mCharacter.GetLinearVelocity().GetY(), 0);
 			Vec3 ground_velocity = mCharacter.GetGroundVelocity();
 			Vec3 new_velocity;
 			if (mCharacter.GetGroundState() == CharacterVirtual.EGroundState.OnGround // If on ground
@@ -64,7 +64,7 @@ public class CharacterVirtualTests
 			RVec3 start_pos = GetPosition();
 
 			// Update the character position
-			TempAllocatorMalloc allocator = new TempAllocatorMalloc();
+			TempAllocatorMalloc allocator = new();
 			mCharacter.ExtendedUpdate(delta_time,
 				system.GetGravity(),
 				mUpdateSettings,
@@ -114,8 +114,8 @@ public class CharacterVirtualTests
 		public RVec3 mInitialPosition = RVec3.sZero();
 		public float mHeightStanding = 1.35f;
 		public float mRadiusStanding = 0.3f;
-		public CharacterVirtualSettings mCharacterSettings = new CharacterVirtualSettings();
-		public CharacterVirtual.ExtendedUpdateSettings mUpdateSettings = new CharacterVirtual.ExtendedUpdateSettings();
+		public CharacterVirtualSettings mCharacterSettings = new();
+		public CharacterVirtual.ExtendedUpdateSettings mUpdateSettings = new();
 
 		// Character movement settings (update to control the movement of the character)
 		public Vec3 mHorizontalSpeed = Vec3.sZero();
@@ -125,13 +125,13 @@ public class CharacterVirtualTests
 		public CharacterVirtual mCharacter;
 
 		// Character vs character
-		public CharacterVsCharacterCollisionSimple mCharacterVsCharacter = new CharacterVsCharacterCollisionSimple();
+		public CharacterVsCharacterCollisionSimple mCharacterVsCharacter = new();
 
 		// Calculated effective velocity after a step
 		public Vec3 mEffectiveVelocity = Vec3.sZero();
 
 		// Log of contact events
-		public LoggingCharacterContactListener mContactLog = new LoggingCharacterContactListener();
+		public LoggingCharacterContactListener mContactLog = new();
 
 		// CharacterContactListener callback
 		public override bool OnContactValidate(CharacterVirtual inCharacter, in CharacterContact inContact)
@@ -188,11 +188,11 @@ public class CharacterVirtualTests
 	public void TestFallingAndJumping()
 	{
 		// Create floor
-		PhysicsTestContext c = new PhysicsTestContext();
+		PhysicsTestContext c = new();
 		c.CreateFloor();
 
 		// Create character
-		Character character = new Character(c);
+		Character character = new(c);
 		character.mInitialPosition = new RVec3(0, 2, 0);
 		character.Create();
 
@@ -209,7 +209,7 @@ public class CharacterVirtualTests
 		// Jump
 		character.mJumpSpeed = 1.0f;
 		character.Step();
-		Vec3 velocity = new Vec3(0, 1.0f + c.GetDeltaTime() * c.GetSystem().GetGravity().GetY(), 0);
+		Vec3 velocity = new(0, 1.0f + c.GetDeltaTime() * c.GetSystem().GetGravity().GetY(), 0);
 		CHECK_APPROX_EQUAL(character.GetPosition(), (velocity * c.GetDeltaTime()));
 		CHECK_APPROX_EQUAL(character.mEffectiveVelocity, velocity);
 		CHECK(character.mCharacter.GetGroundState() == CharacterBase.EGroundState.InAir);
@@ -231,12 +231,12 @@ public class CharacterVirtualTests
 		for (float slope_angle = DegreesToRadians(5.0f); slope_angle < DegreesToRadians(85.0f); slope_angle += DegreesToRadians(10.0f))
 		{
 			// Create sloped floor
-			PhysicsTestContext c = new PhysicsTestContext();
+			PhysicsTestContext c = new();
 			Quat slope_rotation = Quat.sRotation(Vec3.sAxisZ(), slope_angle);
 			c.CreateBox(RVec3.sZero(), slope_rotation, EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, new Vec3(100.0f, cFloorHalfHeight, 100.0f));
 
 			// Create character so that it is touching the slope
-			Character character = new Character(c);
+			Character character = new(c);
 			float radius_and_padding = character.mRadiusStanding + character.mCharacterSettings.mCharacterPadding;
 			character.mInitialPosition = new RVec3(0, (radius_and_padding + cFloorHalfHeight) / Cos(slope_angle) - radius_and_padding, 0);
 			character.Create();
@@ -318,12 +318,12 @@ public class CharacterVirtualTests
 			bool stick_to_floor = mode == 0;
 
 			// Create sloped floor
-			PhysicsTestContext c = new PhysicsTestContext();
+			PhysicsTestContext c = new();
 			Quat slope_rotation = Quat.sRotation(Vec3.sAxisZ(), cSlopeAngle);
 			Body floor = c.CreateBox(RVec3.sZero(), slope_rotation, EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, new Vec3(100.0f, cFloorHalfHeight, 100.0f));
 
 			// Create character so that it is touching the slope
-			Character character = new Character(c);
+			Character character = new(c);
 			float radius_and_padding = character.mRadiusStanding + character.mCharacterSettings.mCharacterPadding;
 			character.mInitialPosition = new RVec3(0, (radius_and_padding + cFloorHalfHeight) / Cos(cSlopeAngle) - radius_and_padding, 0);
 			character.mUpdateSettings.mStickToFloorStepDown = stick_to_floor ? new Vec3(0, -0.5f, 0) : Vec3.sZero();
@@ -406,22 +406,22 @@ public class CharacterVirtualTests
 	[Fact]
 	public void TestStickToFloorCharacter()
 	{
-		PhysicsTestContext ctx = new PhysicsTestContext();
+		PhysicsTestContext ctx = new();
 
 		const float cRadius = 0.3f;
 		const float cHalfHeight = 0.6f;
 		float cHeight = 2.0f * (cHalfHeight + cRadius);
 
-		CharacterVirtualSettings s = new CharacterVirtualSettings();
+		CharacterVirtualSettings s = new();
 		s.mShape = new RotatedTranslatedShape(new Vec3(0, 0.5f * cHeight, 0), Quat.sIdentity(), new CapsuleShape(cHalfHeight, cRadius));
 		s.mSupportingVolume = new Plane(Vec3.sAxisY(), -cRadius);
-		CharacterContactListener listener = new CharacterContactListener();
-		CharacterVsCharacterCollisionSimple cvc = new CharacterVsCharacterCollisionSimple();
-		CharacterVirtual a = new CharacterVirtual(s, new RVec3(0, cHeight + 2.0f * s.mCharacterPadding + 0.05f, 0), Quat.sIdentity(), 0, ctx.GetSystem()); // 5 cm above B's head
+		CharacterContactListener listener = new();
+		CharacterVsCharacterCollisionSimple cvc = new();
+		CharacterVirtual a = new(s, new RVec3(0, cHeight + 2.0f * s.mCharacterPadding + 0.05f, 0), Quat.sIdentity(), 0, ctx.GetSystem()); // 5 cm above B's head
 		s.mID = CharacterID.sNextCharacterID();
-		CharacterVirtual b = new CharacterVirtual(s, new RVec3(0, 0, 0), Quat.sIdentity(), 0, ctx.GetSystem()); // Below A
+		CharacterVirtual b = new(s, new RVec3(0, 0, 0), Quat.sIdentity(), 0, ctx.GetSystem()); // Below A
 		s.mID = CharacterID.sNextCharacterID();
-		CharacterVirtual c = new CharacterVirtual(s, new RVec3(0.61f, cHeight + 2.0f * s.mCharacterPadding + 0.05f, 0), Quat.sIdentity(), 0, ctx.GetSystem()); // 1 cm beside A, should not affect A's position when sticking to floor
+		CharacterVirtual c = new(s, new RVec3(0.61f, cHeight + 2.0f * s.mCharacterPadding + 0.05f, 0), Quat.sIdentity(), 0, ctx.GetSystem()); // 1 cm beside A, should not affect A's position when sticking to floor
 		foreach (CharacterVirtual ch in new[] { a, b, c })
 		{
 			cvc.Add(ch);
@@ -441,11 +441,11 @@ public class CharacterVirtualTests
 		const int cNumSteps = 10;
 
 		// Create stairs from triangles
-		TriangleList triangles = new TriangleList();
+		TriangleList triangles = new();
 		for (int i = 0; i < cNumSteps; ++i)
 		{
 			// Start of step
-			Vec3 @base = new Vec3(0, cStepHeight * i, cStepHeight * i);
+			Vec3 @base = new(0, cStepHeight * i, cStepHeight * i);
 
 			// Left side
 			Vec3 b1 = @base + new Vec3(2.0f, 0, 0);
@@ -453,7 +453,7 @@ public class CharacterVirtualTests
 			Vec3 p1 = s1 + new Vec3(0, 0, cStepHeight);
 
 			// Right side
-			Vec3 width = new Vec3(-4.0f, 0, 0);
+			Vec3 width = new(-4.0f, 0, 0);
 			Vec3 b2 = b1 + width;
 			Vec3 s2 = s1 + width;
 			Vec3 p2 = p1 + width;
@@ -464,9 +464,9 @@ public class CharacterVirtualTests
 			triangles.Add(new Triangle(s1, s2, p2));
 		}
 
-		MeshShapeSettings mesh = new MeshShapeSettings(triangles);
+		MeshShapeSettings mesh = new(triangles);
 		// mesh.SetEmbedded(); (RefTarget ownership is dropped in C#)
-		BodyCreationSettings mesh_stairs = new BodyCreationSettings(mesh, RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, Layers.NON_MOVING);
+		BodyCreationSettings mesh_stairs = new(mesh, RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, Layers.NON_MOVING);
 
 		// Stair stepping is very delta time sensitive, so test various update frequencies
 		float[] frequencies = { 60.0f, 120.0f, 240.0f, 360.0f };
@@ -474,12 +474,12 @@ public class CharacterVirtualTests
 		{
 			float time_step = 1.0f / frequency;
 
-			PhysicsTestContext c = new PhysicsTestContext(time_step);
+			PhysicsTestContext c = new(time_step);
 			c.CreateFloor();
 			c.GetBodyInterface().CreateAndAddBody(mesh_stairs, EActivation.DontActivate);
 
 			// Create character so that it is touching the slope
-			Character character = new Character(c);
+			Character character = new(c);
 			character.mInitialPosition = new RVec3(0, 0, -2.0f); // Start in front of the stairs
 			character.mUpdateSettings.mWalkStairsStepUp = Vec3.sZero(); // No stair walking
 			character.Create();
@@ -535,14 +535,14 @@ public class CharacterVirtualTests
 		float cCharacterPosition = 0.9f * cFloorHalfWidth;
 		float cAngularVelocity = 2.0f * JPH_PI;
 
-		PhysicsTestContext c = new PhysicsTestContext();
+		PhysicsTestContext c = new();
 
 		// Create box
 		Body box = c.CreateBox(RVec3.sZero(), Quat.sIdentity(), EMotionType.Kinematic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(cFloorHalfWidth, cFloorHalfHeight, cFloorHalfWidth));
 		box.SetAllowSleeping(false);
 
 		// Create character so that it is touching the box at the
-		Character character = new Character(c);
+		Character character = new(c);
 		character.mInitialPosition = new RVec3(cCharacterPosition, cFloorHalfHeight, 0);
 		character.Create();
 
@@ -573,14 +573,14 @@ public class CharacterVirtualTests
 		float cFloorHalfWidth = 10.0f;
 		float cLinearVelocity = 0.5f;
 
-		PhysicsTestContext c = new PhysicsTestContext();
+		PhysicsTestContext c = new();
 
 		// Create box
 		Body box = c.CreateBox(RVec3.sZero(), Quat.sIdentity(), EMotionType.Kinematic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(cFloorHalfWidth, cFloorHalfHeight, cFloorHalfWidth));
 		box.SetAllowSleeping(false);
 
 		// Create character so that it is touching the box at the
-		Character character = new Character(c);
+		Character character = new(c);
 		character.mInitialPosition = new RVec3(0, cFloorHalfHeight, 0);
 		character.Create();
 
@@ -620,11 +620,11 @@ public class CharacterVirtualTests
 	[Fact]
 	public void TestContactPointLimit()
 	{
-		PhysicsTestContext ctx = new PhysicsTestContext();
+		PhysicsTestContext ctx = new();
 		Body floor = ctx.CreateFloor();
 
 		// Create character at the origin
-		Character character = new Character(ctx);
+		Character character = new(ctx);
 		character.mInitialPosition = new RVec3(0, 1, 0);
 		character.mUpdateSettings.mStickToFloorStepDown = Vec3.sZero();
 		character.mUpdateSettings.mWalkStairsStepUp = Vec3.sZero();
@@ -634,8 +634,8 @@ public class CharacterVirtualTests
 		float character_radius = character.mRadiusStanding + character.mCharacterSettings.mCharacterPadding;
 
 		// Create a half cylinder with caps for testing contact point limit
-		VertexList vertices = new VertexList();
-		IndexedTriangleList triangles = new IndexedTriangleList();
+		VertexList vertices = new();
+		IndexedTriangleList triangles = new();
 
 		// The half cylinder
 		const int cPosSegments = 2;
@@ -671,14 +671,14 @@ public class CharacterVirtualTests
 		}
 
 		// Create test body
-		MeshShapeSettings mesh = new MeshShapeSettings(vertices, triangles);
+		MeshShapeSettings mesh = new(vertices, triangles);
 		// mesh.SetEmbedded(); (RefTarget ownership is dropped in C#)
-		BodyCreationSettings mesh_cylinder = new BodyCreationSettings(mesh, character.mInitialPosition, Quat.sIdentity(), EMotionType.Static, Layers.NON_MOVING);
+		BodyCreationSettings mesh_cylinder = new(mesh, character.mInitialPosition, Quat.sIdentity(), EMotionType.Static, Layers.NON_MOVING);
 		BodyID cylinder_id = ctx.GetBodyInterface().CreateAndAddBody(mesh_cylinder, EActivation.DontActivate);
 
 		// End positions that can be reached by character
-		RVec3 pos_end = new RVec3((Real)0.5 * cCylinderLength - character_radius, 1, 0);
-		RVec3 neg_end = new RVec3(-(Real)0.5 * cCylinderLength + character_radius, 1, 0);
+		RVec3 pos_end = new((Real)0.5 * cCylinderLength - character_radius, 1, 0);
+		RVec3 neg_end = new(-(Real)0.5 * cCylinderLength + character_radius, 1, 0);
 
 		// Move towards positive cap and test if we hit the end
 		character.mHorizontalSpeed = new Vec3(cCylinderLength, 0, 0);
@@ -753,11 +753,11 @@ public class CharacterVirtualTests
 		{
 			float time_step = 1.0f / frequency;
 
-			PhysicsTestContext c = new PhysicsTestContext(time_step);
+			PhysicsTestContext c = new(time_step);
 			c.CreateFloor();
 
 			// Create character
-			Character character = new Character(c);
+			Character character = new(c);
 			character.Create();
 
 			// Create a wall
@@ -777,7 +777,7 @@ public class CharacterVirtualTests
 	[Fact]
 	public void TestInitiallyIntersecting()
 	{
-		PhysicsTestContext c = new PhysicsTestContext();
+		PhysicsTestContext c = new();
 		c.CreateFloor();
 
 		// Create box that is intersecting with the character
@@ -787,7 +787,7 @@ public class CharacterVirtualTests
 		foreach (float penetration_recovery in new float[] { 0.0f, 0.5f, 0.75f, 1.0f })
 		{
 			// Create character
-			Character character = new Character(c);
+			Character character = new(c);
 			character.mCharacterSettings.mPenetrationRecoverySpeed = penetration_recovery;
 			character.Create();
 			CHECK_APPROX_EQUAL(character.GetPosition(), RVec3.sZero());
@@ -811,7 +811,7 @@ public class CharacterVirtualTests
 	[Fact]
 	public void TestInitiallyIntersecting2()
 	{
-		PhysicsTestContext c = new PhysicsTestContext();
+		PhysicsTestContext c = new();
 		c.CreateFloor();
 
 		// Create box that is intersecting with the character
@@ -822,13 +822,13 @@ public class CharacterVirtualTests
 		const float cThickness = 0.1f;
 		float cSlopeAngle = DegreesToRadians(75.0f);
 		Shape box = new BoxShape(new Vec3(cSize, cThickness, cSize));
-		BodyCreationSettings settings = new BodyCreationSettings(box, new RVec3(0, 0, 0), Quat.sRotation(Vec3.sAxisZ(), cSlopeAngle), EMotionType.Static, Layers.NON_MOVING);
+		BodyCreationSettings settings = new(box, new RVec3(0, 0, 0), Quat.sRotation(Vec3.sAxisZ(), cSlopeAngle), EMotionType.Static, Layers.NON_MOVING);
 		c.GetBodyInterface().CreateAndAddBody(settings, EActivation.DontActivate);
 		settings.mRotation = Quat.sRotation(Vec3.sAxisZ(), -cSlopeAngle);
 		c.GetBodyInterface().CreateAndAddBody(settings, EActivation.DontActivate);
 
 		// Create character
-		Character character = new Character(c);
+		Character character = new(c);
 		character.Create();
 		CHECK_APPROX_EQUAL(character.GetPosition(), RVec3.sZero());
 
@@ -859,17 +859,17 @@ public class CharacterVirtualTests
 	[Fact]
 	public void TestCharacterVsCharacter()
 	{
-		PhysicsTestContext c = new PhysicsTestContext();
+		PhysicsTestContext c = new();
 		BodyID floor_id = c.CreateFloor().GetID();
 
 		// Create characters with different radii and padding
-		Character character1 = new Character(c);
+		Character character1 = new(c);
 		character1.mInitialPosition = RVec3.sZero();
 		character1.mRadiusStanding = 0.2f;
 		character1.mCharacterSettings.mCharacterPadding = 0.04f;
 		character1.Create();
 
-		Character character2 = new Character(c);
+		Character character2 = new(c);
 		character2.mInitialPosition = new RVec3(1, 0, 0);
 		character2.mRadiusStanding = 0.3f;
 		character2.mCharacterSettings.mCharacterPadding = 0.03f;
@@ -880,7 +880,7 @@ public class CharacterVirtualTests
 		character2.mCharacterVsCharacter.Add(character1.mCharacter);
 
 		// Add a box behind character 2, we should never hit this
-		Vec3 box_extent = new Vec3(0.1f, 1.0f, 1.0f);
+		Vec3 box_extent = new(0.1f, 1.0f, 1.0f);
 		c.CreateBox(new RVec3(1.5f, 0, 0), Quat.sIdentity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, box_extent, EActivation.DontActivate);
 
 		// Move character 1 towards character 2 so that in 1 step it will hit both character 2 and the box
@@ -919,7 +919,7 @@ public class CharacterVirtualTests
 		character1.mCharacter.SetLinearVelocity(Vec3.sZero());
 
 		// Add a box in between the characters
-		RVec3 box_position = new RVec3(0.5f, 0, 0);
+		RVec3 box_position = new(0.5f, 0, 0);
 		BodyID box_id = c.CreateBox(box_position, Quat.sIdentity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, box_extent, EActivation.DontActivate).GetID();
 
 		// Move character 1 so that it will step through both the box and the character in 1 time step

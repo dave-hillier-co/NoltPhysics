@@ -12,15 +12,15 @@ public class SensorTests
 	[Fact]
 	public void TestDynamicVsSensor()
 	{
-		PhysicsTestContext c = new PhysicsTestContext();
+		PhysicsTestContext c = new();
 		c.ZeroGravity();
 
 		// Register listener
-		LoggingContactListener listener = new LoggingContactListener();
+		LoggingContactListener listener = new();
 		c.GetSystem().SetContactListener(listener);
 
 		// Sensor
-		BodyCreationSettings sensor_settings = new BodyCreationSettings(new BoxShape(Vec3.sReplicate(1)), RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, Layers.SENSOR);
+		BodyCreationSettings sensor_settings = new(new BoxShape(Vec3.sReplicate(1)), RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, Layers.SENSOR);
 		sensor_settings.mIsSensor = true;
 		BodyID sensor_id = c.GetBodyInterface().CreateAndAddBody(sensor_settings, EActivation.DontActivate);
 
@@ -52,14 +52,14 @@ public class SensorTests
 	[Fact]
 	public void TestKinematicVsSensor()
 	{
-		PhysicsTestContext c = new PhysicsTestContext();
+		PhysicsTestContext c = new();
 
 		// Register listener
-		LoggingContactListener listener = new LoggingContactListener();
+		LoggingContactListener listener = new();
 		c.GetSystem().SetContactListener(listener);
 
 		// Sensor
-		BodyCreationSettings sensor_settings = new BodyCreationSettings(new BoxShape(Vec3.sReplicate(1)), RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, Layers.SENSOR);
+		BodyCreationSettings sensor_settings = new(new BoxShape(Vec3.sReplicate(1)), RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, Layers.SENSOR);
 		sensor_settings.mIsSensor = true;
 		BodyID sensor_id = c.GetBodyInterface().CreateAndAddBody(sensor_settings, EActivation.DontActivate);
 
@@ -93,14 +93,14 @@ public class SensorTests
 	{
 		// Same as TestKinematicVsSensor but with the sensor being an active kinematic body
 
-		PhysicsTestContext c = new PhysicsTestContext();
+		PhysicsTestContext c = new();
 
 		// Register listener
-		LoggingContactListener listener = new LoggingContactListener();
+		LoggingContactListener listener = new();
 		c.GetSystem().SetContactListener(listener);
 
 		// Kinematic sensor
-		BodyCreationSettings sensor_settings = new BodyCreationSettings(new BoxShape(Vec3.sReplicate(1)), RVec3.sZero(), Quat.sIdentity(), EMotionType.Kinematic, Layers.SENSOR);
+		BodyCreationSettings sensor_settings = new(new BoxShape(Vec3.sReplicate(1)), RVec3.sZero(), Quat.sIdentity(), EMotionType.Kinematic, Layers.SENSOR);
 		sensor_settings.mIsSensor = true;
 		BodyID sensor_id = c.GetBodyInterface().CreateAndAddBody(sensor_settings, EActivation.Activate);
 
@@ -134,10 +134,10 @@ public class SensorTests
 	{
 		// Same as TestKinematicVsKinematicSensor but with bodies created in reverse order (this matters for Body::sFindCollidingPairsCanCollide because MotionProperties::mIndexInActiveBodies is swapped between the bodies)
 
-		PhysicsTestContext c = new PhysicsTestContext();
+		PhysicsTestContext c = new();
 
 		// Register listener
-		LoggingContactListener listener = new LoggingContactListener();
+		LoggingContactListener listener = new();
 		c.GetSystem().SetContactListener(listener);
 
 		// Kinematic body moving downwards
@@ -145,7 +145,7 @@ public class SensorTests
 		kinematic.SetLinearVelocity(new Vec3(0, -1, 0));
 
 		// Kinematic sensor
-		BodyCreationSettings sensor_settings = new BodyCreationSettings(new BoxShape(Vec3.sReplicate(1)), RVec3.sZero(), Quat.sIdentity(), EMotionType.Kinematic, Layers.SENSOR);
+		BodyCreationSettings sensor_settings = new(new BoxShape(Vec3.sReplicate(1)), RVec3.sZero(), Quat.sIdentity(), EMotionType.Kinematic, Layers.SENSOR);
 		sensor_settings.mIsSensor = true;
 		BodyID sensor_id = c.GetBodyInterface().CreateAndAddBody(sensor_settings, EActivation.Activate);
 
@@ -173,14 +173,14 @@ public class SensorTests
 	[Fact]
 	public void TestDynamicSleepingVsStaticSensor()
 	{
-		PhysicsTestContext c = new PhysicsTestContext();
+		PhysicsTestContext c = new();
 
 		// Register listener
-		LoggingContactListener listener = new LoggingContactListener();
+		LoggingContactListener listener = new();
 		c.GetSystem().SetContactListener(listener);
 
 		// Sensor
-		BodyCreationSettings sensor_settings = new BodyCreationSettings(new BoxShape(Vec3.sReplicate(1)), RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, Layers.SENSOR);
+		BodyCreationSettings sensor_settings = new(new BoxShape(Vec3.sReplicate(1)), RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, Layers.SENSOR);
 		sensor_settings.mIsSensor = true;
 		Body sensor = c.GetBodyInterface().CreateBody(sensor_settings);
 		c.GetBodyInterface().AddBody(sensor.GetID(), EActivation.DontActivate);
@@ -229,14 +229,14 @@ public class SensorTests
 	[Fact]
 	public void TestDynamicSleepingVsKinematicSensor()
 	{
-		PhysicsTestContext c = new PhysicsTestContext();
+		PhysicsTestContext c = new();
 
 		// Register listener
-		LoggingContactListener listener = new LoggingContactListener();
+		LoggingContactListener listener = new();
 		c.GetSystem().SetContactListener(listener);
 
 		// Kinematic sensor that is active (so will keep detecting contacts with sleeping bodies)
-		BodyCreationSettings sensor_settings = new BodyCreationSettings(new BoxShape(Vec3.sReplicate(1)), RVec3.sZero(), Quat.sIdentity(), EMotionType.Kinematic, Layers.SENSOR);
+		BodyCreationSettings sensor_settings = new(new BoxShape(Vec3.sReplicate(1)), RVec3.sZero(), Quat.sIdentity(), EMotionType.Kinematic, Layers.SENSOR);
 		sensor_settings.mIsSensor = true;
 		Body sensor = c.GetBodyInterface().CreateBody(sensor_settings);
 		c.GetBodyInterface().AddBody(sensor.GetID(), EActivation.Activate);
@@ -312,10 +312,10 @@ public class SensorTests
 		{
 			bool sensor_detects_sensor = test == 1;
 
-			PhysicsTestContext c = new PhysicsTestContext();
+			PhysicsTestContext c = new();
 
 			// Register listener
-			LoggingContactListener listener = new LoggingContactListener();
+			LoggingContactListener listener = new();
 			c.GetSystem().SetContactListener(listener);
 
 			// Depending on the iteration we either place the sensor in the moving layer which means it will collide with other sensors
@@ -323,7 +323,7 @@ public class SensorTests
 			ObjectLayer layer = sensor_detects_sensor ? Layers.MOVING : Layers.SENSOR;
 
 			// Sensor 1
-			BodyCreationSettings sensor_settings = new BodyCreationSettings(new BoxShape(Vec3.sReplicate(1)), RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, layer);
+			BodyCreationSettings sensor_settings = new(new BoxShape(Vec3.sReplicate(1)), RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, layer);
 			sensor_settings.mIsSensor = true;
 			BodyID sensor_id1 = c.GetBodyInterface().CreateAndAddBody(sensor_settings, EActivation.DontActivate);
 
@@ -388,17 +388,17 @@ public class SensorTests
 				ioSettings.mIsSensor = true;
 		}
 
-		public BodyID mBodyThatSeesSensorID = new BodyID();
+		public BodyID mBodyThatSeesSensorID = new();
 	}
 
 	[Fact]
 	public void TestContactListenerMakesSensor()
 	{
-		PhysicsTestContext c = new PhysicsTestContext();
+		PhysicsTestContext c = new();
 		c.ZeroGravity();
 
 		// Register listener
-		TestContactListenerMakesSensor_SensorOverridingListener listener = new TestContactListenerMakesSensor_SensorOverridingListener();
+		TestContactListenerMakesSensor_SensorOverridingListener listener = new();
 		c.GetSystem().SetContactListener(listener);
 
 		// Body that will appear as a sensor to one object and as static to another
@@ -463,34 +463,34 @@ public class SensorTests
 				ioSettings.mIsSensor = true;
 		}
 
-		public BodyID mBodyThatBecomesSensor = new BodyID();
+		public BodyID mBodyThatBecomesSensor = new();
 	}
 
 	[Fact]
 	public void TestContactListenerMakesSensorCCD()
 	{
-		PhysicsTestContext c = new PhysicsTestContext();
+		PhysicsTestContext c = new();
 		c.ZeroGravity();
 
 		float cPenetrationSlop = c.GetSystem().GetPhysicsSettings().mPenetrationSlop;
 
 		// Register listener
-		TestContactListenerMakesSensorCCD_SensorOverridingListener listener = new TestContactListenerMakesSensorCCD_SensorOverridingListener();
+		TestContactListenerMakesSensorCCD_SensorOverridingListener listener = new();
 		c.GetSystem().SetContactListener(listener);
 
 		// Body that blocks the path
 		BodyID static_id = c.GetBodyInterface().CreateAndAddBody(new BodyCreationSettings(new BoxShape(new Vec3(0.1f, 10, 10)), RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, Layers.NON_MOVING), EActivation.DontActivate);
 
 		// Dynamic body moving to the static object that will do a normal CCD collision
-		RVec3 dynamic1_pos = new RVec3(-0.5f, 2, 0);
-		Vec3 initial_velocity = new Vec3(500, 0, 0);
+		RVec3 dynamic1_pos = new(-0.5f, 2, 0);
+		Vec3 initial_velocity = new(500, 0, 0);
 		Body dynamic1 = c.CreateBox(dynamic1_pos, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.sReplicate(0.1f));
 		dynamic1.SetAllowSleeping(false);
 		dynamic1.SetLinearVelocity(initial_velocity);
 		dynamic1.SetRestitution(1.0f);
 
 		// Dynamic body moving through the static object that will become a sensor an thus pass through
-		RVec3 dynamic2_pos = new RVec3(-0.5f, -2, 0);
+		RVec3 dynamic2_pos = new(-0.5f, -2, 0);
 		Body dynamic2 = c.CreateBox(dynamic2_pos, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.sReplicate(0.1f));
 		dynamic2.SetAllowSleeping(false);
 		dynamic2.SetLinearVelocity(initial_velocity);
@@ -536,32 +536,32 @@ public class SensorTests
 	[Fact]
 	public void TestSensorVsSubShapes()
 	{
-		PhysicsTestContext c = new PhysicsTestContext();
+		PhysicsTestContext c = new();
 		BodyInterface bi = c.GetBodyInterface();
 
 		// Register listener
-		LoggingContactListener listener = new LoggingContactListener();
+		LoggingContactListener listener = new();
 		c.GetSystem().SetContactListener(listener);
 
 		// Create sensor
-		BodyCreationSettings sensor_settings = new BodyCreationSettings(new BoxShape(Vec3.sReplicate(5.0f)), new RVec3(0, 10, 0), Quat.sIdentity(), EMotionType.Static, Layers.SENSOR);
+		BodyCreationSettings sensor_settings = new(new BoxShape(Vec3.sReplicate(5.0f)), new RVec3(0, 10, 0), Quat.sIdentity(), EMotionType.Static, Layers.SENSOR);
 		sensor_settings.mIsSensor = true;
 		BodyID sensor_id = bi.CreateAndAddBody(sensor_settings, EActivation.DontActivate);
 
 		// We will be testing if we receive callbacks from the individual sub shapes
 
 		// Create compound with 3 sub shapes
-		StaticCompoundShapeSettings shape_settings = new StaticCompoundShapeSettings();
-		BoxShapeSettings shape1 = new BoxShapeSettings(Vec3.sReplicate(0.4f));
+		StaticCompoundShapeSettings shape_settings = new();
+		BoxShapeSettings shape1 = new(Vec3.sReplicate(0.4f));
 		shape1.mUserData = (uint64)TestSensorVsSubShapes_EUserData.Bottom;
-		BoxShapeSettings shape2 = new BoxShapeSettings(Vec3.sReplicate(0.4f));
+		BoxShapeSettings shape2 = new(Vec3.sReplicate(0.4f));
 		shape2.mUserData = (uint64)TestSensorVsSubShapes_EUserData.Middle;
-		BoxShapeSettings shape3 = new BoxShapeSettings(Vec3.sReplicate(0.4f));
+		BoxShapeSettings shape3 = new(Vec3.sReplicate(0.4f));
 		shape3.mUserData = (uint64)TestSensorVsSubShapes_EUserData.Top;
 		shape_settings.AddShape(new Vec3(0, -1.0f, 0), Quat.sIdentity(), shape1);
 		shape_settings.AddShape(new Vec3(0, 0.0f, 0), Quat.sIdentity(), shape2);
 		shape_settings.AddShape(new Vec3(0, 1.0f, 0), Quat.sIdentity(), shape3);
-		BodyCreationSettings compound_body_settings = new BodyCreationSettings(shape_settings, new RVec3(0, 20, 0), Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
+		BodyCreationSettings compound_body_settings = new(shape_settings, new RVec3(0, 20, 0), Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
 		compound_body_settings.mUseManifoldReduction = false; // Turn off manifold reduction for this body so that we can get proper callbacks for individual sub shapes
 		BodyID compound_body = bi.CreateAndAddBody(compound_body_settings, EActivation.Activate);
 
@@ -572,12 +572,12 @@ public class SensorTests
 		// The expected events
 		TestSensorVsSubShapes_Expected[] expected = new TestSensorVsSubShapes_Expected[]
 		{
-			new TestSensorVsSubShapes_Expected { mType = LoggingContactListener.EType.Add, mUserData = TestSensorVsSubShapes_EUserData.Bottom },
-			new TestSensorVsSubShapes_Expected { mType = LoggingContactListener.EType.Add, mUserData = TestSensorVsSubShapes_EUserData.Middle },
-			new TestSensorVsSubShapes_Expected { mType = LoggingContactListener.EType.Add, mUserData = TestSensorVsSubShapes_EUserData.Top },
-			new TestSensorVsSubShapes_Expected { mType = LoggingContactListener.EType.Remove, mUserData = TestSensorVsSubShapes_EUserData.Bottom },
-			new TestSensorVsSubShapes_Expected { mType = LoggingContactListener.EType.Remove, mUserData = TestSensorVsSubShapes_EUserData.Middle },
-			new TestSensorVsSubShapes_Expected { mType = LoggingContactListener.EType.Remove, mUserData = TestSensorVsSubShapes_EUserData.Top }
+			new() { mType = LoggingContactListener.EType.Add, mUserData = TestSensorVsSubShapes_EUserData.Bottom },
+			new() { mType = LoggingContactListener.EType.Add, mUserData = TestSensorVsSubShapes_EUserData.Middle },
+			new() { mType = LoggingContactListener.EType.Add, mUserData = TestSensorVsSubShapes_EUserData.Top },
+			new() { mType = LoggingContactListener.EType.Remove, mUserData = TestSensorVsSubShapes_EUserData.Bottom },
+			new() { mType = LoggingContactListener.EType.Remove, mUserData = TestSensorVsSubShapes_EUserData.Middle },
+			new() { mType = LoggingContactListener.EType.Remove, mUserData = TestSensorVsSubShapes_EUserData.Top }
 		};
 		// Source pointers next and end become indices into expected
 		int next = 0;
@@ -618,17 +618,17 @@ public class SensorTests
 	[Fact]
 	public void TestSensorVsStatic()
 	{
-		PhysicsTestContext c = new PhysicsTestContext();
+		PhysicsTestContext c = new();
 
 		// Register listener
-		LoggingContactListener listener = new LoggingContactListener();
+		LoggingContactListener listener = new();
 		c.GetSystem().SetContactListener(listener);
 
 		// Static body 1
 		Body static1 = c.CreateSphere(RVec3.sZero(), 1.0f, EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, EActivation.DontActivate);
 
 		// Sensor
-		BodyCreationSettings sensor_settings = new BodyCreationSettings(new BoxShape(Vec3.sReplicate(1)), RVec3.sZero(), Quat.sIdentity(), EMotionType.Kinematic, Layers.MOVING); // Put in layer that collides with static
+		BodyCreationSettings sensor_settings = new(new BoxShape(Vec3.sReplicate(1)), RVec3.sZero(), Quat.sIdentity(), EMotionType.Kinematic, Layers.MOVING); // Put in layer that collides with static
 		sensor_settings.mIsSensor = true;
 		Body sensor = c.GetBodyInterface().CreateBody(sensor_settings);
 		BodyID sensor_id = sensor.GetID();
@@ -673,9 +673,9 @@ public class SensorTests
 	private static void sCollideBodyVsBodyPerBody(Body inBody1, Body inBody2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, ref CollideShapeSettings ioCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
 	{
 		// Max 1 hit per body pair
-		AnyHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new AnyHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape>();
-		SubShapeIDCreator part1 = new SubShapeIDCreator();
-		SubShapeIDCreator part2 = new SubShapeIDCreator();
+		AnyHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
+		SubShapeIDCreator part1 = new();
+		SubShapeIDCreator part2 = new();
 		CollisionDispatch.sCollideShapeVsShape(inBody1.GetShape(), inBody2.GetShape(), Vec3.sOne(), Vec3.sOne(), inCenterOfMassTransform1, inCenterOfMassTransform2, part1, part2, ioCollideShapeSettings, collector);
 		if (collector.HadHit())
 			ioCollector.AddHit(collector.mHit);
@@ -684,8 +684,8 @@ public class SensorTests
 	private static void sCollideBodyVsBodyPerLeaf(Body inBody1, Body inBody2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, ref CollideShapeSettings ioCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
 	{
 		// Max 1 hit per leaf shape pair
-		SubShapeIDCreator part1 = new SubShapeIDCreator();
-		SubShapeIDCreator part2 = new SubShapeIDCreator();
+		SubShapeIDCreator part1 = new();
+		SubShapeIDCreator part2 = new();
 		CollideShapeVsShapePerLeaf<AnyHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape>>(inBody1.GetShape(), inBody2.GetShape(), Vec3.sOne(), Vec3.sOne(), inCenterOfMassTransform1, inCenterOfMassTransform2, part1, part2, ioCollideShapeSettings, ioCollector, inShapeFilter);
 	}
 
@@ -693,22 +693,22 @@ public class SensorTests
 	public void TestSimCollideBodyVsBody()
 	{
 		// Create pyramid with flat top
-		MeshShapeSettings pyramid = new MeshShapeSettings();
+		MeshShapeSettings pyramid = new();
 		pyramid.mTriangleVertices = [new Float3(1, 0, 1), new Float3(1, 0, -1), new Float3(-1, 0, -1), new Float3(-1, 0, 1), new Float3(0.1f, 1, 0.1f), new Float3(0.1f, 1, -0.1f), new Float3(-0.1f, 1, -0.1f), new Float3(-0.1f, 1, 0.1f)];
 		pyramid.mIndexedTriangles = [new IndexedTriangle(0, 1, 4), new IndexedTriangle(4, 1, 5), new IndexedTriangle(1, 2, 5), new IndexedTriangle(2, 6, 5), new IndexedTriangle(2, 3, 6), new IndexedTriangle(3, 7, 6), new IndexedTriangle(3, 0, 7), new IndexedTriangle(0, 4, 7), new IndexedTriangle(4, 5, 6), new IndexedTriangle(4, 6, 7)];
 
 		// Create floor of many pyramids
-		StaticCompoundShapeSettings compound = new StaticCompoundShapeSettings();
+		StaticCompoundShapeSettings compound = new();
 		for (int x = -10; x <= 10; ++x)
 			for (int z = -10; z <= 10; ++z)
 				compound.AddShape(new Vec3(x * 2.0f, 0, z * 2.0f), Quat.sIdentity(), pyramid);
 
 		for (int type = 0; type < 3; ++type)
 		{
-			PhysicsTestContext c = new PhysicsTestContext();
+			PhysicsTestContext c = new();
 
 			// Register listener
-			LoggingContactListener listener = new LoggingContactListener();
+			LoggingContactListener listener = new();
 			c.GetSystem().SetContactListener(listener);
 
 			// Create floor
@@ -716,7 +716,7 @@ public class SensorTests
 
 			// A kinematic sensor that also detects static bodies
 			// Note that the size has been picked so that it is slightly smaller than 11 x 11 pyramids and incorporates all triangles in those pyramids
-			BodyCreationSettings sensor_settings = new BodyCreationSettings(new BoxShape(Vec3.sReplicate(10.99f)), new RVec3(0, 5, 0), Quat.sIdentity(), EMotionType.Kinematic, Layers.MOVING); // Put in a layer that collides with static
+			BodyCreationSettings sensor_settings = new(new BoxShape(Vec3.sReplicate(10.99f)), new RVec3(0, 5, 0), Quat.sIdentity(), EMotionType.Kinematic, Layers.MOVING); // Put in a layer that collides with static
 			sensor_settings.mIsSensor = true;
 			sensor_settings.mCollideKinematicVsNonDynamic = true;
 			sensor_settings.mUseManifoldReduction = false;

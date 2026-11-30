@@ -44,7 +44,7 @@ public class RagdollSettings
 
 		// The skeleton can contain one or more static bodies. We can't modify the mass for those so we start a new stabilization chain for each joint under a static body until we reach the next static body.
 		// This array keeps track of which joints have been processed.
-		List<bool> visited = new List<bool>();
+		List<bool> visited = new();
 		visited.Resize(mSkeleton.GetJointCount());
 		for (size_t v = 0; v < (size_t)visited.Count; ++v)
 		{
@@ -69,7 +69,7 @@ public class RagdollSettings
 			{
 				// Find all children of first_idx and their children up to the next static part
 				int next_to_process = 0;
-				List<int> indices = new List<int>();
+				List<int> indices = new();
 				indices.EnsureCapacity(mSkeleton.GetJointCount());
 				visited[first_idx] = true;
 				indices.Add(first_idx);
@@ -93,7 +93,7 @@ public class RagdollSettings
 
 				// Ensure that the mass ratio from parent to child is within a range
 				float total_mass_ratio = 1.0f;
-				List<float> mass_ratios = new List<float>();
+				List<float> mass_ratios = new();
 				mass_ratios.Resize(mSkeleton.GetJointCount());
 				mass_ratios[indices[0]] = 1.0f;
 				for (int i = 1; i < (int)indices.Count; ++i)
@@ -127,7 +127,7 @@ public class RagdollSettings
 				const float cMaxInertiaIncrease = 2.0f;
 
 				// Get the principal moments of inertia for all parts
-				List<Stabilize_Principal> principals = new List<Stabilize_Principal>();
+				List<Stabilize_Principal> principals = new();
 				principals.Resize(mParts.Count);
 				foreach (int i in indices)
 					if (!mParts[i].mMassPropertiesOverride.DecomposePrincipalMomentsOfInertia(out CollectionsMarshal.AsSpan(principals)[i].mRotation, ref CollectionsMarshal.AsSpan(principals)[i].mDiagonal))
@@ -177,7 +177,7 @@ public class RagdollSettings
 		JPH.Assert(mSkeleton.AreJointsCorrectlyOrdered());
 
 		// Calculate priority for each part. Start with the base priority and increment towards the root
-		List<uint32> priorities = new List<uint32>();
+		List<uint32> priorities = new();
 		priorities.Resize(mParts.Count, inBasePriority);
 		for (int i = (int)mParts.Count - 1; i >= 0; --i)
 		{
@@ -223,7 +223,7 @@ public class RagdollSettings
 		JPH.Assert(joint_count == (int)mParts.Count);
 
 		// Create a group filter table that disables collisions between parent and child
-		GroupFilterTable group_filter = new GroupFilterTable((uint)joint_count);
+		GroupFilterTable group_filter = new((uint)joint_count);
 		for (int joint_idx = 0; joint_idx < joint_count; ++joint_idx)
 		{
 			int parent_joint = mSkeleton.GetJoint(joint_idx).mParentJointIndex;
@@ -254,7 +254,7 @@ public class RagdollSettings
 						Mat44 com2 = (inJointMatrices[j2].PreTranslated(shape2.GetCenterOfMass())).Decompose(out scale2);
 
 						// Collision settings
-						CollideShapeSettings settings = new CollideShapeSettings();
+						CollideShapeSettings settings = new();
 						settings.mActiveEdgeMode = EActiveEdgeMode.CollideWithAll;
 						settings.mBackFaceMode = EBackFaceMode.CollideWithBackFaces;
 						settings.mMaxSeparationDistance = inMinSeparationDistance;
@@ -263,7 +263,7 @@ public class RagdollSettings
 						if (part1.HasMassProperties() || part2.HasMassProperties())
 						{
 							// If there is a collision, disable the collision between the joints
-							AnyHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new AnyHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape>();
+							AnyHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
 							if (part1.HasMassProperties()) // Ensure that the first shape is always a dynamic one (we can't check mesh vs convex but we can check convex vs mesh)
 								CollisionDispatch.sCollideShapeVsShape(shape1, shape2, scale1, scale2, com1, com2, new SubShapeIDCreator(), new SubShapeIDCreator(), settings, collector);
 							else
@@ -292,9 +292,9 @@ public class RagdollSettings
 	/// </summary>
 	public void SaveBinaryState(StreamOut inStream, bool inSaveShapes, bool inSaveGroupFilter)
 	{
-		Dictionary<Shape, uint32> shape_to_id = new Dictionary<Shape, uint32>();
-		Dictionary<PhysicsMaterial, uint32> material_to_id = new Dictionary<PhysicsMaterial, uint32>();
-		Dictionary<GroupFilter, uint32> group_filter_to_id = new Dictionary<GroupFilter, uint32>();
+		Dictionary<Shape, uint32> shape_to_id = new();
+		Dictionary<PhysicsMaterial, uint32> material_to_id = new();
+		Dictionary<GroupFilter, uint32> group_filter_to_id = new();
 
 		// Save skeleton
 		mSkeleton.SaveBinaryState(inStream);
@@ -331,7 +331,7 @@ public class RagdollSettings
 	/// </summary>
 	public static Result<RagdollSettings> sRestoreFromBinaryState(StreamIn inStream)
 	{
-		Result<RagdollSettings> result = new Result<RagdollSettings>();
+		Result<RagdollSettings> result = new();
 
 		// Restore skeleton
 		Result<Skeleton> skeleton_result = Skeleton.sRestoreFromBinaryState(inStream);
@@ -342,12 +342,12 @@ public class RagdollSettings
 		}
 
 		// Create ragdoll
-		RagdollSettings ragdoll = new RagdollSettings();
+		RagdollSettings ragdoll = new();
 		ragdoll.mSkeleton = skeleton_result.Get();
 
-		List<Shape> id_to_shape = new List<Shape>();
-		List<PhysicsMaterial> id_to_material = new List<PhysicsMaterial>();
-		List<GroupFilter> id_to_group_filter = new List<GroupFilter>();
+		List<Shape> id_to_shape = new();
+		List<PhysicsMaterial> id_to_material = new();
+		List<GroupFilter> id_to_group_filter = new();
 
 		// Reserve some memory to avoid frequent reallocations
 		id_to_shape.EnsureCapacity(1024);
@@ -418,7 +418,7 @@ public class RagdollSettings
 	/// </summary>
 	public Ragdoll CreateRagdoll(uint32 inCollisionGroup, uint64 inUserData, PhysicsSystem inSystem)
 	{
-		Ragdoll r = new Ragdoll(inSystem);
+		Ragdoll r = new(inSystem);
 		r.mRagdollSettings = this;
 		r.mBodyIDs.EnsureCapacity(mParts.Count);
 		r.mConstraints.EnsureCapacity(mParts.Count + mAdditionalConstraints.Count);
@@ -630,23 +630,23 @@ public class RagdollSettings
 	/// </summary>
 	[SerializeInstance]
 	[Serialize(1)]
-	public PartVector mParts = new PartVector();
+	public PartVector mParts = new();
 
 	/// <summary>
 	/// A list of constraints that connects two bodies in a ragdoll (for non parent child related constraints)
 	/// </summary>
 	[Serialize(2)]
-	public List<AdditionalConstraint> mAdditionalConstraints = new List<AdditionalConstraint>();
+	public List<AdditionalConstraint> mAdditionalConstraints = new();
 
 	/// <summary>
 	/// Table that maps a body index (index in mBodyIDs) to the constraint index with which it is connected to its parent. -1 if there is no constraint associated with the body.
 	/// </summary>
-	private List<int> mBodyIndexToConstraintIndex = new List<int>();
+	private readonly List<int> mBodyIndexToConstraintIndex = new();
 
 	/// <summary>
 	/// Table that maps a constraint index (index in mConstraints) to the indices of the bodies that the constraint is connected to (index in mBodyIDs)
 	/// </summary>
-	private List<System.ValueTuple<int, int>> mConstraintIndexToBodyIdxPair = new List<System.ValueTuple<int, int>>();
+	private readonly List<System.ValueTuple<int, int>> mConstraintIndexToBodyIdxPair = new();
 }
 
 /// <summary>
@@ -1082,7 +1082,7 @@ public class Ragdoll : IDisposable
 		using var @lock = new BodyLockMultiRead(sRagdollGetBodyLockInterface(mSystem, inLockBodies), CollectionsMarshal.AsSpan(mBodyIDs));
 
 		// Encapsulate all bodies
-		AABox bounds = new AABox();
+		AABox bounds = new();
 		for (int b = 0; b < body_count; ++b)
 		{
 			Body body = @lock.GetBody(b);
@@ -1111,12 +1111,12 @@ public class Ragdoll : IDisposable
 	/// <summary>
 	/// The bodies and constraints that this ragdoll consists of (1-on-1 with mRagdollSettings->mParts)
 	/// </summary>
-	internal List<BodyID> mBodyIDs = new List<BodyID>();
+	internal List<BodyID> mBodyIDs = new();
 
 	/// <summary>
 	/// Array of constraints that connect the bodies together
 	/// </summary>
-	internal List<TwoBodyConstraint> mConstraints = new List<TwoBodyConstraint>();
+	internal List<TwoBodyConstraint> mConstraints = new();
 
 	/// <summary>
 	/// Cached physics system

@@ -209,7 +209,7 @@ public class BodyCreationSettings
 		{
 			mShape = null;
 
-			Result<Shape> existing_result = new Result<Shape>();
+			Result<Shape> existing_result = new();
 			existing_result.Set(mShapePtr);
 			return existing_result;
 		}
@@ -217,7 +217,7 @@ public class BodyCreationSettings
 		// Check if we have shape settings
 		if (mShape == null)
 		{
-			Result<Shape> error_result = new Result<Shape>();
+			Result<Shape> error_result = new();
 			error_result.SetError("No shape present!");
 			return error_result;
 		}
@@ -273,7 +273,7 @@ public class BodyCreationSettings
 	public MassProperties GetMassProperties()
 	{
 		// Calculate mass properties
-		MassProperties mass_properties = new MassProperties();
+		MassProperties mass_properties = new();
 		switch (mOverrideMassProperties)
 		{
 		case EOverrideMassProperties.CalculateMassAndInertia:
@@ -398,10 +398,10 @@ public class BodyCreationSettings
 	/// </summary>
 	public static Result<BodyCreationSettings> sRestoreWithChildren(StreamIn inStream, ref List<Shape> ioShapeMap, ref List<PhysicsMaterial> ioMaterialMap, ref List<GroupFilter> ioGroupFilterMap)
 	{
-		Result<BodyCreationSettings> result = new Result<BodyCreationSettings>();
+		Result<BodyCreationSettings> result = new();
 
 		// Read creation settings
-		BodyCreationSettings settings = new BodyCreationSettings();
+		BodyCreationSettings settings = new();
 		settings.RestoreBinaryState(inStream);
 		if (inStream.IsEOF() || inStream.IsFailed())
 		{
@@ -473,7 +473,7 @@ public class BodyCreationSettings
 	/// The collision group this body belongs to (determines if two objects can collide)
 	/// </summary>
 	[Serialize(6)]
-	public CollisionGroup mCollisionGroup = new CollisionGroup();
+	public CollisionGroup mCollisionGroup = new();
 
 	// @name Simulation properties
 
@@ -609,7 +609,7 @@ public class BodyCreationSettings
 	/// Contains replacement mass settings which override the automatically calculated values
 	/// </summary>
 	[Serialize(29)]
-	public MassProperties mMassPropertiesOverride = new MassProperties();
+	public MassProperties mMassPropertiesOverride = new();
 
 	/// <summary>
 	/// Collision volume for the body. Shape settings, can be serialized. Mutually exclusive with mShapePtr

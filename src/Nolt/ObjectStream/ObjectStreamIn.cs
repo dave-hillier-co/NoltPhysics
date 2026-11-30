@@ -64,7 +64,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 		byte[] bytes = new byte[inStream.Length];
 		for (int i = 0; i < bytes.Length; ++i)
 			bytes[i] = (byte)inStream[i];
-		using MemoryStream stream = new MemoryStream(bytes, false);
+		using MemoryStream stream = new(bytes, false);
 		return sReadObject(stream, out outObject);
 	}
 
@@ -130,7 +130,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 		if (continue_reading)
 		{
 			// Resolve links
-			HashSet<object> referenced_objects = new HashSet<object>(ReferenceEqualityComparer.Instance);
+			HashSet<object> referenced_objects = new(ReferenceEqualityComparer.Instance);
 			foreach (Link link in mUnresolvedLinks)
 			{
 				if (mIdentifierMap.TryGetValue(link.mIdentifier, out ObjectInfo obj_info) && obj_info.mRTTI.IsAssignableTo(link.mRTTI))
@@ -260,7 +260,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 		SerializableAttribute[]? attributes = class_desc.mRTTI != null ? SerializableAttribute.sGetAttributes(class_desc.mRTTI) : null;
 		for (uint32 i = 0; i < count; ++i)
 		{
-			AttributeDescription attribute = new AttributeDescription();
+			AttributeDescription attribute = new();
 
 			// Read name
 			string attribute_name;
@@ -406,7 +406,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 			else
 			{
 				// Put pointer on the list to be resolved later on
-				Link link = new Link();
+				Link link = new();
 				link.mPointer = inPointer;
 				link.mIdentifier = identifier;
 				link.mRTTI = inRTTI;
@@ -780,8 +780,8 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 		if (mReachableClasses == null)
 		{
 			mReachableClasses = new Dictionary<string, System.Type>();
-			Queue<System.Type> queue = new Queue<System.Type>(factory.GetAllClasses());
-			HashSet<System.Type> visited = new HashSet<System.Type>();
+			Queue<System.Type> queue = new(factory.GetAllClasses());
+			HashSet<System.Type> visited = new();
 			while (queue.Count > 0)
 			{
 				System.Type t = queue.Dequeue();
@@ -822,7 +822,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 		}
 
 		public System.Type? mRTTI = null;
-		public List<AttributeDescription> mAttributes = new List<AttributeDescription>();
+		public List<AttributeDescription> mAttributes = new();
 	}
 
 	private struct ObjectInfo
@@ -847,7 +847,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 	// using IdentifierMap = UnorderedMap<Identifier, ObjectInfo>;
 	// using ClassDescriptionMap = UnorderedMap<String, ClassDescription>;
 
-	private Dictionary<string, ClassDescription> mClassDescriptionMap = new Dictionary<string, ClassDescription>();
-	private Dictionary<uint32, ObjectInfo> mIdentifierMap = new Dictionary<uint32, ObjectInfo>();			///< Links identifier to an object pointer
-	private List<Link> mUnresolvedLinks = new List<Link>();												///< All pointers (links) are resolved after reading the entire file, e.g. when all object exist
+	private readonly Dictionary<string, ClassDescription> mClassDescriptionMap = new();
+	private readonly Dictionary<uint32, ObjectInfo> mIdentifierMap = new();			///< Links identifier to an object pointer
+	private readonly List<Link> mUnresolvedLinks = new();												///< All pointers (links) are resolved after reading the entire file, e.g. when all object exist
 }

@@ -81,12 +81,12 @@ public class RagdollScene : PerformanceTestScene
 			for (int col = 0; col < mNumPilesPerAxis; ++col)
 			{
 				// Determine start location of ray
-				RVec3 start = new RVec3(cHorizontalSeparation * (col - (mNumPilesPerAxis - 1) / (Real)2.0), 100, cHorizontalSeparation * (row - (mNumPilesPerAxis - 1) / (Real)2.0));
+				RVec3 start = new(cHorizontalSeparation * (col - (mNumPilesPerAxis - 1) / (Real)2.0), 100, cHorizontalSeparation * (row - (mNumPilesPerAxis - 1) / (Real)2.0));
 
 				// Cast ray down to terrain
-				RayCastResult hit = new RayCastResult();
-				Vec3 ray_direction = new Vec3(0, -200, 0);
-				RRayCast ray = new RRayCast(start, ray_direction);
+				RayCastResult hit = new();
+				Vec3 ray_direction = new(0, -200, 0);
+				RRayCast ray = new(start, ray_direction);
 				if (inPhysicsSystem.GetNarrowPhaseQuery().CastRay(ray, ref hit, new SpecifiedBroadPhaseLayerFilter(BroadPhaseLayers.NON_MOVING), new SpecifiedObjectLayerFilter(Layers.NON_MOVING)))
 					start = ray.GetPointOnRay(hit.mFraction);
 
@@ -96,7 +96,7 @@ public class RagdollScene : PerformanceTestScene
 					Ragdoll ragdoll = mRagdollSettings.CreateRagdoll(group_id++, 0, inPhysicsSystem);
 
 					// Override root
-					SkeletonPose pose_copy = new SkeletonPose(mPose);
+					SkeletonPose pose_copy = new(mPose);
 					pose_copy.SetRootOffset(start);
 					ref SkeletalAnimation.JointState root = ref pose_copy.GetJoint(0);
 					root.mTranslation = new Vec3(0, mVerticalSeparation * (i + 1), 0);
@@ -123,12 +123,12 @@ public class RagdollScene : PerformanceTestScene
 		mRagdolls.Clear();
 	}
 
-	private int mNumPilesPerAxis;
-	private int mPileSize;
-	private float mVerticalSeparation;
+	private readonly int mNumPilesPerAxis;
+	private readonly int mPileSize;
+	private readonly float mVerticalSeparation;
 	private RagdollSettings mRagdollSettings;
 	private SkeletalAnimation mAnimation;
-	private SkeletonPose mPose = new SkeletonPose();
+	private SkeletonPose mPose = new();
 	private PhysicsScene mBackground;
-	private List<Ragdoll> mRagdolls = new List<Ragdoll>();
+	private readonly List<Ragdoll> mRagdolls = new();
 }

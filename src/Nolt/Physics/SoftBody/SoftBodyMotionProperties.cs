@@ -170,7 +170,7 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// </summary>
 	public void CalculateMassAndInertia()
 	{
-		MassProperties mp = new MassProperties();
+		MassProperties mp = new();
 
 		foreach (ref readonly SoftBodyVertex v in CollectionsMarshal.AsSpan(mVertices))
 			if (v.mInvMass > 0.0f)
@@ -599,7 +599,7 @@ public class SoftBodyMotionProperties : MotionProperties
 	public void CustomUpdate(float inDeltaTime, Body ioSoftBody, PhysicsSystem inSystem)
 	{
 		// Create update context
-		SoftBodyUpdateContext context = new SoftBodyUpdateContext();
+		SoftBodyUpdateContext context = new();
 		InitializeUpdateContext(inDeltaTime, ioSoftBody, inSystem, context);
 
 		// Determine bodies we're colliding with
@@ -675,7 +675,7 @@ public class SoftBodyMotionProperties : MotionProperties
 				mHits.Add(new LeafShape(Mat44.sRotationTranslation(inResult.mShapeRotation, inResult.mShapePositionCOM), inResult.GetShapeScale(), inResult.mShape));
 			}
 
-			public List<LeafShape> mHits = new List<LeafShape>();
+			public List<LeafShape> mHits = new();
 		}
 
 		public override void AddHit(in BodyID inResult)
@@ -689,7 +689,7 @@ public class SoftBodyMotionProperties : MotionProperties
 					&& soft_body.GetCollisionGroup().CanCollide(body.GetCollisionGroup())
 					&& mWorldBounds.Overlaps(body.GetWorldSpaceBounds())) // In the broadphase we widen the bounding box when a body moves, do a final check to see if the bounding boxes actually overlap
 				{
-					SoftBodyContactSettings settings = new SoftBodyContactSettings();
+					SoftBodyContactSettings settings = new();
 					settings.mIsSensor = body.IsSensor();
 
 					if (mContext.mContactListener == null)
@@ -716,14 +716,14 @@ public class SoftBodyMotionProperties : MotionProperties
 
 					// Collect leaf shapes
 					mShapeFilter.SetBody2(body);
-					AddHit_LeafShapeCollector collector = new AddHit_LeafShapeCollector();
+					AddHit_LeafShapeCollector collector = new();
 					body.GetShape().CollectTransformedShapes(mLocalBounds, com.GetTranslation(), com.GetQuaternion(), Vec3.sOne(), new SubShapeIDCreator(), collector, mShapeFilter.GetFilter());
 					if (collector.mHits.Count == 0)
 						return;
 
 					if (settings.mIsSensor)
 					{
-						CollidingSensor cs = new CollidingSensor();
+						CollidingSensor cs = new();
 						cs.mCenterOfMassTransform = com;
 						cs.mShapes = collector.mHits;
 						cs.mBodyID = inResult;
@@ -731,7 +731,7 @@ public class SoftBodyMotionProperties : MotionProperties
 					}
 					else
 					{
-						CollidingShape cs = new CollidingShape();
+						CollidingShape cs = new();
 						cs.mCenterOfMassTransform = com;
 						cs.mShapes = collector.mHits;
 						cs.mBodyID = inResult;
@@ -754,16 +754,16 @@ public class SoftBodyMotionProperties : MotionProperties
 			}
 		}
 
-		private SoftBodyUpdateContext mContext;
+		private readonly SoftBodyUpdateContext mContext;
 		private RMat44 mInverseTransform;
-		private AABox mLocalBounds = new AABox();
-		private AABox mWorldBounds = new AABox();
-		private BodyLockInterface mBodyLockInterface;
-		private delegate*<Body, in SubShapeID, Body, in SubShapeID, float> mCombineFriction;
-		private delegate*<Body, in SubShapeID, Body, in SubShapeID, float> mCombineRestitution;
-		private SimShapeFilterWrapper mShapeFilter;
-		private List<CollidingShape> mHits;
-		private List<CollidingSensor> mSensors;
+		private AABox mLocalBounds = new();
+		private AABox mWorldBounds = new();
+		private readonly BodyLockInterface mBodyLockInterface;
+		private readonly delegate*<Body, in SubShapeID, Body, in SubShapeID, float> mCombineFriction;
+		private readonly delegate*<Body, in SubShapeID, Body, in SubShapeID, float> mCombineRestitution;
+		private readonly SimShapeFilterWrapper mShapeFilter;
+		private readonly List<CollidingShape> mHits;
+		private readonly List<CollidingSensor> mSensors;
 	}
 
 	/// <summary>
@@ -780,9 +780,9 @@ public class SoftBodyMotionProperties : MotionProperties
 		AABox world_bounds = local_bounds.Transformed(inContext.mCenterOfMassTransform);
 
 		// Create shape filter
-		SimShapeFilterWrapper shape_filter = new SimShapeFilterWrapper(inContext.mSimShapeFilter, inContext.mBody);
+		SimShapeFilterWrapper shape_filter = new(inContext.mSimShapeFilter, inContext.mBody);
 
-		DetermineCollidingShapes_Collector collector = new DetermineCollidingShapes_Collector(inContext, inSystem, inBodyLockInterface, local_bounds, world_bounds, shape_filter, mCollidingShapes, mCollidingSensors);
+		DetermineCollidingShapes_Collector collector = new(inContext, inSystem, inBodyLockInterface, local_bounds, world_bounds, shape_filter, mCollidingShapes, mCollidingSensors);
 		ObjectLayer layer = inContext.mBody.GetObjectLayer();
 		DefaultBroadPhaseLayerFilter broadphase_layer_filter = inSystem.GetDefaultBroadPhaseLayerFilter(layer);
 		DefaultObjectLayerFilter object_layer_filter = inSystem.GetDefaultLayerFilter(layer);
@@ -922,11 +922,11 @@ public class SoftBodyMotionProperties : MotionProperties
 		/// <summary>
 		/// Leaf shapes of the body we hit
 		/// </summary>
-		public List<LeafShape> mShapes = new List<LeafShape>();
+		public List<LeafShape> mShapes = new();
 		/// <summary>
 		/// Body ID of the body we hit
 		/// </summary>
-		public BodyID mBodyID = new BodyID();
+		public BodyID mBodyID = new();
 		/// <summary>
 		/// Motion type of the body we hit
 		/// </summary>
@@ -995,11 +995,11 @@ public class SoftBodyMotionProperties : MotionProperties
 		/// <summary>
 		/// Leaf shapes of the body we hit
 		/// </summary>
-		public List<LeafShape> mShapes = new List<LeafShape>();
+		public List<LeafShape> mShapes = new();
 		/// <summary>
 		/// Body ID of the body we hit
 		/// </summary>
-		public BodyID mBodyID = new BodyID();
+		public BodyID mBodyID = new();
 		/// <summary>
 		/// If the sensor collided with the soft body
 		/// </summary>
@@ -1071,7 +1071,7 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// </summary>
 	internal unsafe void DetermineSensorCollisions(CollidingSensor ioSensor)
 	{
-		Plane collision_plane = new Plane();
+		Plane collision_plane = new();
 		float largest_penetration = -FLT_MAX;
 		int colliding_shape_idx = -1;
 
@@ -1079,7 +1079,7 @@ public class SoftBodyMotionProperties : MotionProperties
 		// mVertices (and the locals the stride 0 pointers refer to) are pinned for the whole block; vertex_iterator must not be stored beyond it
 		fixed (SoftBodyVertex* vertices_data = CollectionsMarshal.AsSpan(mVertices))
 		{
-			CollideSoftBodyVertexIterator vertex_iterator = new CollideSoftBodyVertexIterator(
+			CollideSoftBodyVertexIterator vertex_iterator = new(
 				new StridedPtr<Vec3>(&vertices_data->mPosition, sizeof(SoftBodyVertex)), // The position and mass come from the soft body vertex
 				new StridedPtr<float>(&vertices_data->mInvMass, sizeof(SoftBodyVertex)),
 				new StridedPtr<Plane>(&collision_plane, 0), // We want all vertices to result in a single collision so we pass stride 0
@@ -1444,7 +1444,7 @@ public class SoftBodyMotionProperties : MotionProperties
 			v0.mPosition = x0 + v0.mInvMass * delta;
 			v1.mPosition = x1 - v1.mInvMass * delta;
 			// q * e3_bar = q * (0, 0, -1, 0) = [-qy, qx, -qw, qz]
-			Quat q_e3_bar = new Quat(rotation.GetXYZW().Swizzle(SWIZZLE_Y, SWIZZLE_X, SWIZZLE_W, SWIZZLE_Z).FlipSign(-1, 1, -1, 1));
+			Quat q_e3_bar = new(rotation.GetXYZW().Swizzle(SWIZZLE_Y, SWIZZLE_X, SWIZZLE_W, SWIZZLE_Z).FlipSign(-1, 1, -1, 1));
 			rotation += (2.0f * r.mInvMass * r.mLength) * Quat.sMultiplyImaginary(delta, q_e3_bar);
 
 			// Renormalize
@@ -1479,7 +1479,7 @@ public class SoftBodyMotionProperties : MotionProperties
 			Vec4 omega_min_omega0 = (omega - omega0).GetXYZW();
 			Vec4 omega_plus_omega0 = (omega + omega0).GetXYZW();
 			// Take the shortest of the two rotations
-			Quat delta_omega = new Quat(Vec4.sSelect(omega_min_omega0, omega_plus_omega0, Vec4.sLess(omega_plus_omega0.DotV(omega_plus_omega0), omega_min_omega0.DotV(omega_min_omega0))));
+			Quat delta_omega = new(Vec4.sSelect(omega_min_omega0, omega_plus_omega0, Vec4.sLess(omega_plus_omega0.DotV(omega_plus_omega0), omega_min_omega0.DotV(omega_min_omega0))));
 			delta_omega /= denom;
 			delta_omega.SetW(0.0f); // Scalar part needs to be zero because the real part of the Darboux vector doesn't vanish, see text between eq. 39 and 40.
 			Quat delta_rod2 = rod2.mInvMass * rotation1 * delta_omega;
@@ -1893,7 +1893,7 @@ public class SoftBodyMotionProperties : MotionProperties
 	internal void ProcessGroup(SoftBodyUpdateContext ioContext, uint inGroupIndex)
 	{
 		// Determine start and end
-		SoftBodySharedSettings.UpdateGroup start = new SoftBodySharedSettings.UpdateGroup(); // { 0, 0, 0, 0, 0, 0, 0 }
+		SoftBodySharedSettings.UpdateGroup start = new(); // { 0, 0, 0, 0, 0, 0, 0 }
 		ref readonly SoftBodySharedSettings.UpdateGroup prev = ref (inGroupIndex > 0 ? ref CollectionsMarshal.AsSpan(mSettings.mUpdateGroups)[(int)inGroupIndex - 1] : ref start);
 		ref readonly SoftBodySharedSettings.UpdateGroup current = ref CollectionsMarshal.AsSpan(mSettings.mUpdateGroups)[(int)inGroupIndex];
 
@@ -1970,23 +1970,23 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Current state of all vertices in the simulation
 	/// </summary>
-	internal List<SoftBodyVertex> mVertices = new List<SoftBodyVertex>();
+	internal List<SoftBodyVertex> mVertices = new();
 	/// <summary>
 	/// Current state of all rods in the simulation
 	/// </summary>
-	internal List<RodState> mRodStates = new List<RodState>();
+	internal List<RodState> mRodStates = new();
 	/// <summary>
 	/// List of colliding shapes retrieved during the last update
 	/// </summary>
-	internal List<CollidingShape> mCollidingShapes = new List<CollidingShape>();
+	internal List<CollidingShape> mCollidingShapes = new();
 	/// <summary>
 	/// List of colliding sensors retrieved during the last update
 	/// </summary>
-	internal List<CollidingSensor> mCollidingSensors = new List<CollidingSensor>();
+	internal List<CollidingSensor> mCollidingSensors = new();
 	/// <summary>
 	/// List of skinned positions (1-on-1 with mVertices but only those that are used by the skinning constraints are filled in)
 	/// </summary>
-	internal List<SkinState> mSkinState = new List<SkinState>();
+	internal List<SkinState> mSkinState = new();
 	/// <summary>
 	/// The matrix that transforms mSkinState to world space
 	/// </summary>
@@ -1994,11 +1994,11 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Bounding box of all vertices
 	/// </summary>
-	internal AABox mLocalBounds = new AABox();
+	internal AABox mLocalBounds = new();
 	/// <summary>
 	/// Predicted bounding box for all vertices using extrapolation of velocity by last step delta time
 	/// </summary>
-	internal AABox mLocalPredictedBounds = new AABox();
+	internal AABox mLocalPredictedBounds = new();
 	/// <summary>
 	/// Number of solver iterations
 	/// </summary>

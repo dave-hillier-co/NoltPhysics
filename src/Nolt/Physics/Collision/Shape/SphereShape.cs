@@ -88,7 +88,7 @@ public sealed class SphereShape : ConvexShape
 	{
 		float scaled_radius = GetScaledRadius(inScale);
 		Vec3 half_extent = Vec3.sReplicate(scaled_radius);
-		AABox bounds = new AABox(-half_extent, half_extent);
+		AABox bounds = new(-half_extent, half_extent);
 		bounds.Translate(inCenterOfMassTransform.GetTranslation());
 		return bounds;
 	}
@@ -100,7 +100,7 @@ public sealed class SphereShape : ConvexShape
 	// See Shape::GetMassProperties
 	public override MassProperties GetMassProperties()
 	{
-		MassProperties p = new MassProperties();
+		MassProperties p = new();
 
 		// Calculate mass
 		float r2 = mRadius * mRadius;
@@ -237,7 +237,7 @@ public sealed class SphereShape : ConvexShape
 			&& min_fraction < ioCollector.GetEarlyOutFraction()) // Start of ray should be before early out fraction
 		{
 			// Better hit than the current hit
-			RayCastResult hit = new RayCastResult();
+			RayCastResult hit = new();
 			hit.mBodyID = TransformedShape.sGetBodyID(ioCollector.GetContext());
 			hit.mSubShapeID2 = inSubShapeIDCreator.GetID();
 

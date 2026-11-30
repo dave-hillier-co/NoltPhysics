@@ -146,7 +146,7 @@ public sealed class PointConstraint : TwoBodyConstraint
 
 	public override ConstraintSettings GetConstraintSettings()
 	{
-		PointConstraintSettings settings = new PointConstraintSettings();
+		PointConstraintSettings settings = new();
 		ToConstraintSettings(settings);
 		settings.mSpace = EConstraintSpace.LocalToBodyCOM;
 		settings.mPoint1 = (RVec3)mLocalSpacePosition1;

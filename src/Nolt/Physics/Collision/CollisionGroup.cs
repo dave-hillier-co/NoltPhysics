@@ -48,7 +48,7 @@ public struct CollisionGroup
 		return !(inLHS == inRHS);
 	}
 
-	public override bool Equals(object? obj)
+	public override readonly bool Equals(object? obj)
 	{
 		return obj is CollisionGroup other && this == other;
 	}
@@ -135,7 +135,7 @@ public struct CollisionGroup
 	/// <summary>
 	/// An invalid collision group
 	/// </summary>
-	public static readonly CollisionGroup sInvalid = new CollisionGroup();
+	public static readonly CollisionGroup sInvalid = new();
 
 	[Serialize(0)]
 	private GroupFilter? mGroupFilter;

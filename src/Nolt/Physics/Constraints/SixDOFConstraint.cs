@@ -197,12 +197,12 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 
 		// Calculate rotation needed to go from constraint space to body1 local space
 		Vec3 axis_z1 = inSettings.mAxisX1.Cross(inSettings.mAxisY1);
-		Mat44 c_to_b1 = new Mat44(new Vec4(inSettings.mAxisX1, 0), new Vec4(inSettings.mAxisY1, 0), new Vec4(axis_z1, 0), new Vec4(0, 0, 0, 1));
+		Mat44 c_to_b1 = new(new Vec4(inSettings.mAxisX1, 0), new Vec4(inSettings.mAxisY1, 0), new Vec4(axis_z1, 0), new Vec4(0, 0, 0, 1));
 		mConstraintToBody1 = c_to_b1.GetQuaternion();
 
 		// Calculate rotation needed to go from constraint space to body2 local space
 		Vec3 axis_z2 = inSettings.mAxisX2.Cross(inSettings.mAxisY2);
-		Mat44 c_to_b2 = new Mat44(new Vec4(inSettings.mAxisX2, 0), new Vec4(inSettings.mAxisY2, 0), new Vec4(axis_z2, 0), new Vec4(0, 0, 0, 1));
+		Mat44 c_to_b2 = new(new Vec4(inSettings.mAxisX2, 0), new Vec4(inSettings.mAxisY2, 0), new Vec4(axis_z2, 0), new Vec4(0, 0, 0, 1));
 		mConstraintToBody2 = c_to_b2.GetQuaternion();
 
 		if (inSettings.mSpace == EConstraintSpace.WorldSpace)
@@ -807,7 +807,7 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 
 	public override ConstraintSettings GetConstraintSettings()
 	{
-		SixDOFConstraintSettings settings = new SixDOFConstraintSettings();
+		SixDOFConstraintSettings settings = new();
 		ToConstraintSettings(settings);
 		settings.mSpace = EConstraintSpace.LocalToBodyCOM;
 		settings.mPosition1 = (RVec3)(mLocalSpacePosition1);
@@ -1152,18 +1152,18 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 	private bool mRotationMotorActive = false;								// If any of the rotational frictions / motors are active
 	private uint8 mRotationPositionMotorActive = 0;							// Bitmask of axis that have position motor active (bit 0 = RotationX)
 	private bool mHasSpringLimits = false;									// If any of the limit springs have a non-zero frequency/stiffness
-	private float[] mLimitMin = new float[(int)SixDOFConstraintSettings.EAxis.Num];
-	private float[] mLimitMax = new float[(int)SixDOFConstraintSettings.EAxis.Num];
-	private SpringSettings[] mLimitsSpringSettings = new SpringSettings[(int)SixDOFConstraintSettings.EAxis.NumTranslation];
+	private readonly float[] mLimitMin = new float[(int)SixDOFConstraintSettings.EAxis.Num];
+	private readonly float[] mLimitMax = new float[(int)SixDOFConstraintSettings.EAxis.Num];
+	private readonly SpringSettings[] mLimitsSpringSettings = new SpringSettings[(int)SixDOFConstraintSettings.EAxis.NumTranslation];
 
 	// Motor settings for each axis
-	private MotorSettings[] mMotorSettings = Array.ConvertAll(new MotorSettings[(int)SixDOFConstraintSettings.EAxis.Num], _ => new MotorSettings());
+	private readonly MotorSettings[] mMotorSettings = Array.ConvertAll(new MotorSettings[(int)SixDOFConstraintSettings.EAxis.Num], _ => new MotorSettings());
 
 	// Friction settings for each axis
-	private float[] mMaxFriction = new float[(int)SixDOFConstraintSettings.EAxis.Num];
+	private readonly float[] mMaxFriction = new float[(int)SixDOFConstraintSettings.EAxis.Num];
 
 	// Motor controls
-	private EMotorState[] mMotorState = new EMotorState[(int)SixDOFConstraintSettings.EAxis.Num] { EMotorState.Off, EMotorState.Off, EMotorState.Off, EMotorState.Off, EMotorState.Off, EMotorState.Off };
+	private readonly EMotorState[] mMotorState = new EMotorState[(int)SixDOFConstraintSettings.EAxis.Num] { EMotorState.Off, EMotorState.Off, EMotorState.Off, EMotorState.Off, EMotorState.Off, EMotorState.Off };
 	private Vec3 mTargetVelocity = Vec3.sZero();
 	private Vec3 mTargetAngularVelocity = Vec3.sZero();
 	private Vec3 mTargetPosition = Vec3.sZero();
@@ -1172,14 +1172,14 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 	// RUN TIME PROPERTIES FOLLOW
 
 	// Constraint space axis in world space
-	private Vec3[] mTranslationAxis = new Vec3[3];
-	private Vec3[] mRotationAxis = new Vec3[3];
+	private readonly Vec3[] mTranslationAxis = new Vec3[3];
+	private readonly Vec3[] mRotationAxis = new Vec3[3];
 
 	// Translation displacement (valid when translation axis has a range limit)
-	private float[] mDisplacement = new float[3];
+	private readonly float[] mDisplacement = new float[3];
 
 	// Individual constraint parts for translation, or a combined point constraint part if all axis are fixed
-	private AxisConstraintPart[] mTranslationConstraintPart = new AxisConstraintPart[3];
+	private readonly AxisConstraintPart[] mTranslationConstraintPart = new AxisConstraintPart[3];
 	private PointConstraintPart mPointConstraintPart;
 
 	// Individual constraint parts for rotation or a combined constraint part if rotation is fixed
@@ -1187,6 +1187,6 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 	private RotationEulerConstraintPart mRotationConstraintPart;
 
 	// Motor or friction constraints
-	private AxisConstraintPart[] mMotorTranslationConstraintPart = new AxisConstraintPart[3];
-	private AngleConstraintPart[] mMotorRotationConstraintPart = new AngleConstraintPart[3];
+	private readonly AxisConstraintPart[] mMotorTranslationConstraintPart = new AxisConstraintPart[3];
+	private readonly AngleConstraintPart[] mMotorRotationConstraintPart = new AngleConstraintPart[3];
 }

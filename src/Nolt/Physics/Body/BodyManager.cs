@@ -156,7 +156,7 @@ public class BodyManager : IDisposable
 #endif
 			);
 
-		BodyStats stats = new BodyStats();
+		BodyStats stats = new();
 		stats.mNumBodies = mNumBodies;
 		stats.mMaxBodies = (uint)mBodiesCapacity;
 
@@ -204,7 +204,7 @@ public class BodyManager : IDisposable
 		Body body;
 		if (inBodyCreationSettings.HasMassProperties())
 		{
-			BodyWithMotionProperties bmp = new BodyWithMotionProperties();
+			BodyWithMotionProperties bmp = new();
 			body = bmp;
 			body.mMotionProperties = bmp.mMotionProperties;
 		}
@@ -224,7 +224,7 @@ public class BodyManager : IDisposable
 	public Body AllocateSoftBody(SoftBodyCreationSettings inSoftBodyCreationSettings)
 	{
 		// Fill in basic properties
-		SoftBodyWithMotionPropertiesAndShape bmp = new SoftBodyWithMotionPropertiesAndShape();
+		SoftBodyWithMotionPropertiesAndShape bmp = new();
 		SoftBodyMotionProperties mp = bmp.mMotionProperties;
 		SoftBodyShape shape = bmp.mShape;
 		Body body = bmp;
@@ -863,7 +863,7 @@ public class BodyManager : IDisposable
 			LockAllBodies();
 
 			// Determine which bodies to save
-			List<Body> bodies = new List<Body>();
+			List<Body> bodies = new();
 			bodies.EnsureCapacity((int)mNumBodies);
 			foreach (Body b in mBodies)
 				if (sIsValidBodyPointer(b) && b.IsInBroadPhase() && (inFilter == null || inFilter.ShouldSaveBody(b)))
@@ -888,7 +888,7 @@ public class BodyManager : IDisposable
 	/// </summary>
 	public bool RestoreState(StateRecorder inStream)
 	{
-		BodyIDVector bodies_to_activate = new BodyIDVector(), bodies_to_deactivate = new BodyIDVector();
+		BodyIDVector bodies_to_activate = new(), bodies_to_deactivate = new();
 
 		{
 			LockAllBodies();
@@ -941,7 +941,7 @@ public class BodyManager : IDisposable
 				// Iterate over the stored bodies and restore their state
 				for (uint32 idx = 0; idx < num_bodies; ++idx)
 				{
-					BodyID body_id = new BodyID();
+					BodyID body_id = new();
 					inStream.Read(ref body_id);
 					Body? b = TryGetBody(body_id);
 					if (b == null)
@@ -1355,7 +1355,7 @@ public class BodyManager : IDisposable
 			sSetOverrideAllowDeactivation(inAllowDeactivation);
 		}
 
-		public void Dispose()
+		public readonly void Dispose()
 		{
 			sSetOverrideAllowActivation(false);
 			sSetOverrideAllowDeactivation(false);
@@ -1519,7 +1519,7 @@ public class BodyManager : IDisposable
 	/// <summary>
 	/// List of pointers to all bodies. Contains invalid pointers for deleted bodies, check with sIsValidBodyPointer. Note that this array is reserved to the max bodies that is passed in the Init function so that adding bodies will not reallocate the array.
 	/// </summary>
-	private BodyVector mBodies = new BodyVector();
+	private readonly BodyVector mBodies = new();
 
 	/// <summary>
 	/// Deviation from the source: List.EnsureCapacity may round up, so the exact capacity C++ gets from mBodies.reserve(inMaxBodies) is kept here and used wherever C++ reads mBodies.capacity().
@@ -1529,7 +1529,7 @@ public class BodyManager : IDisposable
 	/// <summary>
 	/// Deviation from the source: C# has no pointer tagging, so a freed slot of mBodies holds null and the tagged freelist entry that C++ stores in the slot is kept at the same index here. Always the same length as mBodies.
 	/// </summary>
-	private List<nuint> mBodyFreeListNext = new List<nuint>();
+	private readonly List<nuint> mBodyFreeListNext = new();
 
 	/// <summary>
 	/// Current number of allocated bodies
@@ -1559,33 +1559,33 @@ public class BodyManager : IDisposable
 	/// <summary>
 	/// Protects mBodies array (but not the bodies it points to), mNumBodies and mBodyIDFreeListStart
 	/// </summary>
-	private Lock mBodiesMutex = new Lock();
+	private readonly Lock mBodiesMutex = new();
 
 	/// <summary>
 	/// An array of mutexes protecting the bodies in the mBodies array
 	/// </summary>
 	// using BodyMutexes = MutexArray<SharedMutex>;
-	private MutexArray<SharedMutex> mBodyMutexes = new MutexArray<SharedMutex>();
+	private readonly MutexArray<SharedMutex> mBodyMutexes = new();
 
 	/// <summary>
 	/// List of next sequence number for a body ID
 	/// </summary>
-	private List<uint8> mBodySequenceNumbers = new List<uint8>();
+	private readonly List<uint8> mBodySequenceNumbers = new();
 
 	/// <summary>
 	/// Mutex that protects the mActiveBodies array
 	/// </summary>
-	private Lock mActiveBodiesMutex = new Lock();
+	private readonly Lock mActiveBodiesMutex = new();
 
 	/// <summary>
 	/// List of all active dynamic bodies (size is equal to max amount of bodies)
 	/// </summary>
-	private BodyID[][] mActiveBodies = new BodyID[cBodyTypeCount][];
+	private readonly BodyID[][] mActiveBodies = new BodyID[cBodyTypeCount][];
 
 	/// <summary>
 	/// How many bodies there are in the list of active bodies
 	/// </summary>
-	private uint32[] mNumActiveBodies = new uint32[cBodyTypeCount];
+	private readonly uint32[] mNumActiveBodies = new uint32[cBodyTypeCount];
 
 	/// <summary>
 	/// How many of the active bodies have continuous collision detection enabled
@@ -1595,12 +1595,12 @@ public class BodyManager : IDisposable
 	/// <summary>
 	/// Mutex that protects the mBodiesCacheInvalid array
 	/// </summary>
-	private Lock mBodiesCacheInvalidMutex = new Lock();
+	private readonly Lock mBodiesCacheInvalidMutex = new();
 
 	/// <summary>
 	/// List of all bodies that should have their cache invalidated
 	/// </summary>
-	private BodyIDVector mBodiesCacheInvalid = new BodyIDVector();
+	private readonly BodyIDVector mBodiesCacheInvalid = new();
 
 	/// <summary>
 	/// Listener that is notified whenever a body is activated/deactivated
@@ -1649,7 +1649,7 @@ public class BodyManager : IDisposable
 /// </summary>
 public class BodyWithMotionProperties : Body
 {
-	public new MotionProperties mMotionProperties = new MotionProperties();
+	public new MotionProperties mMotionProperties = new();
 }
 // @endcond
 
@@ -1664,7 +1664,7 @@ public class SoftBodyWithMotionPropertiesAndShape : Body
 		// mShape.SetEmbedded(); (Ref<T> convention: SetEmbedded is deleted)
 	}
 
-	public new SoftBodyMotionProperties mMotionProperties = new SoftBodyMotionProperties();
-	public new SoftBodyShape mShape = new SoftBodyShape();
+	public new SoftBodyMotionProperties mMotionProperties = new();
+	public new SoftBodyShape mShape = new();
 }
 // @endcond

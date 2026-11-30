@@ -13,7 +13,7 @@ namespace Nolt;
 public class JobSystemManagedThreadPool : JobSystemManaged
 {
 	private Thread[] mThreads = Array.Empty<Thread>();
-	private readonly System.Threading.SemaphoreSlim mReadySignal = new System.Threading.SemaphoreSlim(0);
+	private readonly System.Threading.SemaphoreSlim mReadySignal = new(0);
 	private Action<int> mThreadInitFunction;
 	private Action<int> mThreadExitFunction;
 
@@ -41,7 +41,7 @@ public class JobSystemManagedThreadPool : JobSystemManaged
 		for (int i = 0; i < mThreads.Length; ++i)
 		{
 			int index = i;
-			Thread thread = new Thread(() => Worker(index)) { IsBackground = true, Name = "Worker " + (i + 1) };
+			Thread thread = new(() => Worker(index)) { IsBackground = true, Name = "Worker " + (i + 1) };
 			mThreads[i] = thread;
 			// Dedicated workers follow the same no-ExecutionContext-flow policy as shared workers.
 			if (ExecutionContext.IsFlowSuppressed())

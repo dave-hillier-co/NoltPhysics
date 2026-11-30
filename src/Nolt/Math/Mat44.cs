@@ -78,7 +78,7 @@ public struct Mat44
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Mat44 sLoadFloat4x4(ReadOnlySpan<Float4> inV)
 	{
-		Mat44 result = new Mat44();
+		Mat44 result = new();
 		for (int c = 0; c < 4; ++c)
 			result.mCol[c] = Vec4.sLoadFloat4(inV[c]);
 		return result;
@@ -88,7 +88,7 @@ public struct Mat44
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Mat44 sLoadFloat4x4Aligned(ReadOnlySpan<Float4> inV)
 	{
-		Mat44 result = new Mat44();
+		Mat44 result = new();
 		for (int c = 0; c < 4; ++c)
 			result.mCol[c] = Vec4.sLoadFloat4Aligned(inV[c]);
 		return result;
@@ -232,7 +232,7 @@ public struct Mat44
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Mat44 sOuterProduct(Vec3Arg inV1, Vec3Arg inV2)
 	{
-		Vec4 v1 = new Vec4(inV1, 0);
+		Vec4 v1 = new(inV1, 0);
 		return new Mat44(v1 * inV2.SplatX(), v1 * inV2.SplatY(), v1 * inV2.SplatZ(), new Vec4(0, 0, 0, 1));
 	}
 
@@ -546,7 +546,7 @@ public struct Mat44
 		JPH.Assert(mCol[1][3] == 0.0f);
 		JPH.Assert(mCol[2][3] == 0.0f);
 
-		Mat44 result = new Mat44();
+		Mat44 result = new();
 #if JPH_USE_SSE
 		{
 			for (int i = 0; i < 3; ++i)
@@ -587,7 +587,7 @@ public struct Mat44
 		Mat44 trans = Transposed3x3();
 
 		// Do 3x3 matrix multiply
-		Mat44 result = new Mat44();
+		Mat44 result = new();
 #if JPH_USE_NEON
 		// Port: clang folds the splat into a multiply by lane (fmul v, v, v[n]); RyuJIT does not, so use the by-element intrinsic. Same IEEE multiply and add order, no fusing.
 		{
@@ -616,7 +616,7 @@ public struct Mat44
 		JPH.Assert(mCol[1][3] == 0.0f);
 		JPH.Assert(mCol[2][3] == 0.0f);
 
-		Mat44 result = new Mat44();
+		Mat44 result = new();
 #if JPH_USE_NEON
 		// Port: multiply by lane, see Multiply3x3LeftTransposed.
 		{
@@ -642,7 +642,7 @@ public struct Mat44
 		Vec4 multiplier = Vec4.sReplicate(inV);
 
 		// Port: unrolled so every column index is constant and the result is not zeroed and kept on the stack (RyuJIT does not unroll the loop).
-		Mat44 result = new Mat44();
+		Mat44 result = new();
 		result.mCol[0] = inLHS.mCol[0] * multiplier;
 		result.mCol[1] = inLHS.mCol[1] * multiplier;
 		result.mCol[2] = inLHS.mCol[2] * multiplier;
@@ -663,7 +663,7 @@ public struct Mat44
 	public static Mat44 operator +(Mat44 inLHS, Mat44Arg inM)
 	{
 		// Port: unrolled, see operator * (Mat44, float).
-		Mat44 result = new Mat44();
+		Mat44 result = new();
 		result.mCol[0] = inLHS.mCol[0] + inM.mCol[0];
 		result.mCol[1] = inLHS.mCol[1] + inM.mCol[1];
 		result.mCol[2] = inLHS.mCol[2] + inM.mCol[2];
@@ -676,7 +676,7 @@ public struct Mat44
 	public static Mat44 operator -(Mat44 inLHS)
 	{
 		// Port: unrolled, see operator * (Mat44, float).
-		Mat44 result = new Mat44();
+		Mat44 result = new();
 		result.mCol[0] = -inLHS.mCol[0];
 		result.mCol[1] = -inLHS.mCol[1];
 		result.mCol[2] = -inLHS.mCol[2];
@@ -689,7 +689,7 @@ public struct Mat44
 	public static Mat44 operator -(Mat44 inLHS, Mat44Arg inM)
 	{
 		// Port: unrolled, see operator * (Mat44, float).
-		Mat44 result = new Mat44();
+		Mat44 result = new();
 		result.mCol[0] = inLHS.mCol[0] - inM.mCol[0];
 		result.mCol[1] = inLHS.mCol[1] - inM.mCol[1];
 		result.mCol[2] = inLHS.mCol[2] - inM.mCol[2];
@@ -770,7 +770,7 @@ public struct Mat44
 			Vector128<float> tmp4_0 = AdvSimd.Arm64.ZipLow(tmp1_1, tmp2_1);
 			Vector128<float> tmp4_1 = AdvSimd.Arm64.ZipHigh(tmp1_1, tmp2_1);
 
-			Mat44 result = new Mat44();
+			Mat44 result = new();
 			result.mCol[0].mValue = tmp3_0;
 			result.mCol[1].mValue = tmp3_1;
 			result.mCol[2].mValue = tmp4_0;
@@ -833,7 +833,7 @@ public struct Mat44
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Mat44 Transposed3x3()
 	{
-		Mat44 result = new Mat44();
+		Mat44 result = new();
 #if JPH_USE_SSE
 		{
 			Vector128<float> zero = Vector128<float>.Zero;
@@ -1030,7 +1030,7 @@ public struct Mat44
 			det = AdvSimd.DuplicateToVector128(AdvSimd.Arm64.AddPairwise(det_pairs, det_pairs).ToScalar());
 			det = AdvSimd.Arm64.Divide(AdvSimd.DuplicateToVector128(1.0f), det);
 
-			Mat44 result = new Mat44();
+			Mat44 result = new();
 			result.mCol[0].mValue = AdvSimd.Multiply(det, minor0);
 			result.mCol[1].mValue = AdvSimd.Multiply(det, minor1);
 			result.mCol[2].mValue = AdvSimd.Multiply(det, minor2);
@@ -1303,7 +1303,7 @@ public struct Mat44
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Mat44 PostScaled(Vec3Arg inScale)
 	{
-		Vec4 scale = new Vec4(inScale, 1);
+		Vec4 scale = new(inScale, 1);
 		return new Mat44(scale * mCol[0], scale * mCol[1], scale * mCol[2], scale * mCol[3]);
 	}
 
@@ -1366,7 +1366,7 @@ public struct Mat44
 
 	public override readonly string ToString()
 	{
-		StringWriter writer = new StringWriter(CultureInfo.InvariantCulture);
+		StringWriter writer = new(CultureInfo.InvariantCulture);
 		WriteToStream(writer, this);
 		return writer.ToString();
 	}

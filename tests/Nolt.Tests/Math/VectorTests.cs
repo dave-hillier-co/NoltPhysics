@@ -12,17 +12,17 @@ public class VectorTests
 	[Fact]
 	public void TestVectorEquals()
 	{
-		Vector_3 v1 = new Vector_3();
+		Vector_3 v1 = new();
 		v1[0] = 1;
 		v1[1] = 2;
 		v1[2] = 3;
 
-		Vector_3 v2 = new Vector_3();
+		Vector_3 v2 = new();
 		v2[0] = 1;
 		v2[1] = 2;
 		v2[2] = 3;
 
-		Vector_3 v3 = new Vector_3();
+		Vector_3 v3 = new();
 		v3[0] = 1;
 		v3[1] = 5;
 		v3[2] = 3;
@@ -36,7 +36,7 @@ public class VectorTests
 	[Fact]
 	public void TestVectorStream()
 	{
-		Vector_3 v1 = new Vector_3();
+		Vector_3 v1 = new();
 		v1[0] = 1;
 		v1[1] = 2;
 		v1[2] = 3;
@@ -49,7 +49,7 @@ public class VectorTests
 	[Fact]
 	public void TestVectorMultiplyFloat()
 	{
-		Vector_5 v = new Vector_5();
+		Vector_5 v = new();
 		v[0] = 1;
 		v[1] = 2;
 		v[2] = 3;
@@ -82,7 +82,7 @@ public class VectorTests
 	[Fact]
 	public void TestVectorNegate()
 	{
-		Vector_5 v = new Vector_5();
+		Vector_5 v = new();
 		v[0] = 1;
 		v[1] = 2;
 		v[2] = 3;
@@ -99,7 +99,7 @@ public class VectorTests
 	[Fact]
 	public void TestVectorLength()
 	{
-		Vector_5 v = new Vector_5();
+		Vector_5 v = new();
 		v[0] = 1;
 		v[1] = 2;
 		v[2] = 3;

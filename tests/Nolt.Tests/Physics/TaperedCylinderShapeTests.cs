@@ -11,7 +11,7 @@ public class TaperedCylinderShapeTests
 	{
 		{
 			// Regular tapered cylinder
-			TaperedCylinderShapeSettings tapered_settings = new TaperedCylinderShapeSettings(2.0f, 1.0f, 3.0f, 0.01f);
+			TaperedCylinderShapeSettings tapered_settings = new(2.0f, 1.0f, 3.0f, 0.01f);
 			Result<Shape> result = tapered_settings.Create();
 			CHECK(result.IsValid());
 			Shape shape = result.Get();
@@ -25,7 +25,7 @@ public class TaperedCylinderShapeTests
 
 		{
 			// Equal radii turns into a cylinder
-			TaperedCylinderShapeSettings cylinder_settings = new TaperedCylinderShapeSettings(2.0f, 1.0f, 1.0f, 0.01f);
+			TaperedCylinderShapeSettings cylinder_settings = new(2.0f, 1.0f, 1.0f, 0.01f);
 			Result<Shape> result = cylinder_settings.Create();
 			CHECK(result.IsValid());
 			CHECK(result.Get().GetSubType() == EShapeSubType.Cylinder);
@@ -43,10 +43,10 @@ public class TaperedCylinderShapeTests
 		const float cRadius = 5.0f;
 		const float cHeight = 7.0f;
 
-		TaperedCylinderShapeSettings settings1 = new TaperedCylinderShapeSettings(0.5f * cHeight, cRadius, 0.0f, 0.0f);
+		TaperedCylinderShapeSettings settings1 = new(0.5f * cHeight, cRadius, 0.0f, 0.0f);
 		settings1.SetDensity(cDensity);
 
-		TaperedCylinderShapeSettings settings2 = new TaperedCylinderShapeSettings(0.5f * cHeight, 0.0f, cRadius, 0.0f);
+		TaperedCylinderShapeSettings settings2 = new(0.5f * cHeight, 0.0f, cRadius, 0.0f);
 		settings2.SetDensity(cDensity);
 
 		TaperedCylinderShape cylinder1 = (TaperedCylinderShape)settings1.Create().Get();
@@ -67,7 +67,7 @@ public class TaperedCylinderShapeTests
 
 		// Center of mass for a cone is at 1/4 h (if cone runs from -h/2 to h/2)
 		// See: https://www.miniphysics.com/uy1-centre-of-mass-of-a-cone.html
-		Vec3 expected_com1 = new Vec3(0, cHeight / 4.0f, 0);
+		Vec3 expected_com1 = new(0, cHeight / 4.0f, 0);
 		Vec3 expected_com2 = -expected_com1;
 		CHECK_APPROX_EQUAL(cylinder1.GetCenterOfMass(), expected_com1);
 		CHECK_APPROX_EQUAL(cylinder2.GetCenterOfMass(), expected_com2);
@@ -95,14 +95,14 @@ public class TaperedCylinderShapeTests
 
 		Action<Vec3Arg> test_inside = (Vec3Arg inPoint) =>
 		{
-			AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint>();
+			AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new();
 			shape.CollidePoint(inPoint - shape.GetCenterOfMass(), new SubShapeIDCreator(), collector);
 			CHECK(collector.mHits.Count == 1);
 		};
 
 		Action<Vec3Arg> test_outside = (Vec3Arg inPoint) =>
 		{
-			AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint>();
+			AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new();
 			shape.CollidePoint(inPoint - shape.GetCenterOfMass(), new SubShapeIDCreator(), collector);
 			CHECK(collector.mHits.Count == 0);
 		};

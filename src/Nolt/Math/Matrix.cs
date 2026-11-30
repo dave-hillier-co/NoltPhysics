@@ -54,7 +54,7 @@ public struct Matrix_2_2 : IMatrix
 			mCol[(int)c].SetZero();
 	}
 
-	public static Matrix_2_2 sZero()															{ Matrix_2_2 m = new Matrix_2_2(); m.SetZero(); return m; }
+	public static Matrix_2_2 sZero()															{ Matrix_2_2 m = new(); m.SetZero(); return m; }
 
 	/// <summary>
 	/// Check if this matrix consists of all zeros
@@ -81,7 +81,7 @@ public struct Matrix_2_2 : IMatrix
 			mCol[(int)rc].mF32[(int)rc] = 1.0f;
 	}
 
-	public static Matrix_2_2 sIdentity()														{ Matrix_2_2 m = new Matrix_2_2(); m.SetIdentity(); return m; }
+	public static Matrix_2_2 sIdentity()														{ Matrix_2_2 m = new(); m.SetIdentity(); return m; }
 
 	/// <summary>
 	/// Check if this matrix is identity
@@ -103,7 +103,7 @@ public struct Matrix_2_2 : IMatrix
 
 	public static Matrix_2_2 sDiagonal(in Vector_2 inV)
 	{
-		Matrix_2_2 m = new Matrix_2_2();
+		Matrix_2_2 m = new();
 		m.SetDiagonal(inV);
 		return m;
 	}
@@ -148,7 +148,7 @@ public struct Matrix_2_2 : IMatrix
 	/// <summary>
 	/// Port: IMatrix access for generic algorithms (GaussianElimination, EigenValueSymmetric)
 	/// </summary>
-	ref float IMatrix.this[uint inRow, uint inColumn]
+	readonly ref float IMatrix.this[uint inRow, uint inColumn]
 	{
 		get
 		{
@@ -187,7 +187,7 @@ public struct Matrix_2_2 : IMatrix
 	public static Matrix_2_2 operator *(in Matrix_2_2 inLHS, in Matrix_2_2 inM)
 	{
 		const uint OtherCols = 2;
-		Matrix_2_2 m = new Matrix_2_2();
+		Matrix_2_2 m = new();
 		for (uint c = 0; c < OtherCols; ++c)
 			for (uint r = 0; r < Rows; ++r)
 			{
@@ -204,7 +204,7 @@ public struct Matrix_2_2 : IMatrix
 	/// </summary>
 	public static Vector_2 operator *(in Matrix_2_2 inLHS, in Vector_2 inV)
 	{
-		Vector_2 v = new Vector_2();
+		Vector_2 v = new();
 		for (uint r = 0; r < Rows; ++r)
 		{
 			float dot = 0.0f;
@@ -220,7 +220,7 @@ public struct Matrix_2_2 : IMatrix
 	/// </summary>
 	public static Matrix_2_2 operator *(in Matrix_2_2 inLHS, float inV)
 	{
-		Matrix_2_2 m = new Matrix_2_2();
+		Matrix_2_2 m = new();
 		for (uint c = 0; c < Cols; ++c)
 			m.mCol[(int)c] = inLHS.mCol[(int)c] * inV;
 		return m;
@@ -236,7 +236,7 @@ public struct Matrix_2_2 : IMatrix
 	/// </summary>
 	public static Matrix_2_2 operator +(in Matrix_2_2 inLHS, in Matrix_2_2 inM)
 	{
-		Matrix_2_2 m = new Matrix_2_2();
+		Matrix_2_2 m = new();
 		for (uint c = 0; c < Cols; ++c)
 			m.mCol[(int)c] = inLHS.mCol[(int)c] + inM.mCol[(int)c];
 		return m;
@@ -247,7 +247,7 @@ public struct Matrix_2_2 : IMatrix
 	/// </summary>
 	public static Matrix_2_2 operator -(in Matrix_2_2 inLHS, in Matrix_2_2 inM)
 	{
-		Matrix_2_2 m = new Matrix_2_2();
+		Matrix_2_2 m = new();
 		for (uint c = 0; c < Cols; ++c)
 			m.mCol[(int)c] = inLHS.mCol[(int)c] - inM.mCol[(int)c];
 		return m;
@@ -258,7 +258,7 @@ public struct Matrix_2_2 : IMatrix
 	/// </summary>
 	public readonly Matrix_2_2 Transposed()
 	{
-		Matrix_2_2 m = new Matrix_2_2();
+		Matrix_2_2 m = new();
 		for (uint r = 0; r < Rows; ++r)
 			for (uint c = 0; c < Cols; ++c)
 				m.mCol[(int)r].mF32[(int)c] = mCol[(int)c].mF32[(int)r];
@@ -292,7 +292,7 @@ public struct Matrix_2_2 : IMatrix
 
 	public readonly Matrix_2_2 Inversed()
 	{
-		Matrix_2_2 m = new Matrix_2_2();
+		Matrix_2_2 m = new();
 		m.SetInversed(this);
 		return m;
 	}
@@ -302,7 +302,7 @@ public struct Matrix_2_2 : IMatrix
 	/// </summary>
 	public override readonly string ToString()
 	{
-		StringBuilder inStream = new StringBuilder();
+		StringBuilder inStream = new();
 		for (uint i = 0; i < Cols - 1; ++i)
 			inStream.Append(mCol[(int)i].ToString()).Append(", ");
 		inStream.Append(mCol[(int)(Cols - 1)].ToString());
@@ -353,7 +353,7 @@ public struct Matrix_3_3 : IMatrix
 			mCol[(int)c].SetZero();
 	}
 
-	public static Matrix_3_3 sZero()															{ Matrix_3_3 m = new Matrix_3_3(); m.SetZero(); return m; }
+	public static Matrix_3_3 sZero()															{ Matrix_3_3 m = new(); m.SetZero(); return m; }
 
 	/// <summary>
 	/// Check if this matrix consists of all zeros
@@ -380,7 +380,7 @@ public struct Matrix_3_3 : IMatrix
 			mCol[(int)rc].mF32[(int)rc] = 1.0f;
 	}
 
-	public static Matrix_3_3 sIdentity()														{ Matrix_3_3 m = new Matrix_3_3(); m.SetIdentity(); return m; }
+	public static Matrix_3_3 sIdentity()														{ Matrix_3_3 m = new(); m.SetIdentity(); return m; }
 
 	/// <summary>
 	/// Check if this matrix is identity
@@ -402,7 +402,7 @@ public struct Matrix_3_3 : IMatrix
 
 	public static Matrix_3_3 sDiagonal(in Vector_3 inV)
 	{
-		Matrix_3_3 m = new Matrix_3_3();
+		Matrix_3_3 m = new();
 		m.SetDiagonal(inV);
 		return m;
 	}
@@ -447,7 +447,7 @@ public struct Matrix_3_3 : IMatrix
 	/// <summary>
 	/// Port: IMatrix access for generic algorithms (GaussianElimination, EigenValueSymmetric)
 	/// </summary>
-	ref float IMatrix.this[uint inRow, uint inColumn]
+	readonly ref float IMatrix.this[uint inRow, uint inColumn]
 	{
 		get
 		{
@@ -486,7 +486,7 @@ public struct Matrix_3_3 : IMatrix
 	public static Matrix_3_3 operator *(in Matrix_3_3 inLHS, in Matrix_3_3 inM)
 	{
 		const uint OtherCols = 3;
-		Matrix_3_3 m = new Matrix_3_3();
+		Matrix_3_3 m = new();
 		for (uint c = 0; c < OtherCols; ++c)
 			for (uint r = 0; r < Rows; ++r)
 			{
@@ -504,7 +504,7 @@ public struct Matrix_3_3 : IMatrix
 	public static Matrix_3_4 operator *(in Matrix_3_3 inLHS, in Matrix_3_4 inM)
 	{
 		const uint OtherCols = 4;
-		Matrix_3_4 m = new Matrix_3_4();
+		Matrix_3_4 m = new();
 		for (uint c = 0; c < OtherCols; ++c)
 			for (uint r = 0; r < Rows; ++r)
 			{
@@ -522,7 +522,7 @@ public struct Matrix_3_3 : IMatrix
 	public static Matrix_3_5 operator *(in Matrix_3_3 inLHS, in Matrix_3_5 inM)
 	{
 		const uint OtherCols = 5;
-		Matrix_3_5 m = new Matrix_3_5();
+		Matrix_3_5 m = new();
 		for (uint c = 0; c < OtherCols; ++c)
 			for (uint r = 0; r < Rows; ++r)
 			{
@@ -539,7 +539,7 @@ public struct Matrix_3_3 : IMatrix
 	/// </summary>
 	public static Vector_3 operator *(in Matrix_3_3 inLHS, in Vector_3 inV)
 	{
-		Vector_3 v = new Vector_3();
+		Vector_3 v = new();
 		for (uint r = 0; r < Rows; ++r)
 		{
 			float dot = 0.0f;
@@ -555,7 +555,7 @@ public struct Matrix_3_3 : IMatrix
 	/// </summary>
 	public static Matrix_3_3 operator *(in Matrix_3_3 inLHS, float inV)
 	{
-		Matrix_3_3 m = new Matrix_3_3();
+		Matrix_3_3 m = new();
 		for (uint c = 0; c < Cols; ++c)
 			m.mCol[(int)c] = inLHS.mCol[(int)c] * inV;
 		return m;
@@ -571,7 +571,7 @@ public struct Matrix_3_3 : IMatrix
 	/// </summary>
 	public static Matrix_3_3 operator +(in Matrix_3_3 inLHS, in Matrix_3_3 inM)
 	{
-		Matrix_3_3 m = new Matrix_3_3();
+		Matrix_3_3 m = new();
 		for (uint c = 0; c < Cols; ++c)
 			m.mCol[(int)c] = inLHS.mCol[(int)c] + inM.mCol[(int)c];
 		return m;
@@ -582,7 +582,7 @@ public struct Matrix_3_3 : IMatrix
 	/// </summary>
 	public static Matrix_3_3 operator -(in Matrix_3_3 inLHS, in Matrix_3_3 inM)
 	{
-		Matrix_3_3 m = new Matrix_3_3();
+		Matrix_3_3 m = new();
 		for (uint c = 0; c < Cols; ++c)
 			m.mCol[(int)c] = inLHS.mCol[(int)c] - inM.mCol[(int)c];
 		return m;
@@ -593,7 +593,7 @@ public struct Matrix_3_3 : IMatrix
 	/// </summary>
 	public readonly Matrix_3_3 Transposed()
 	{
-		Matrix_3_3 m = new Matrix_3_3();
+		Matrix_3_3 m = new();
 		for (uint r = 0; r < Rows; ++r)
 			for (uint c = 0; c < Cols; ++c)
 				m.mCol[(int)r].mF32[(int)c] = mCol[(int)c].mF32[(int)r];
@@ -617,7 +617,7 @@ public struct Matrix_3_3 : IMatrix
 
 	public readonly Matrix_3_3 Inversed()
 	{
-		Matrix_3_3 m = new Matrix_3_3();
+		Matrix_3_3 m = new();
 		m.SetInversed(this);
 		return m;
 	}
@@ -627,7 +627,7 @@ public struct Matrix_3_3 : IMatrix
 	/// </summary>
 	public override readonly string ToString()
 	{
-		StringBuilder inStream = new StringBuilder();
+		StringBuilder inStream = new();
 		for (uint i = 0; i < Cols - 1; ++i)
 			inStream.Append(mCol[(int)i].ToString()).Append(", ");
 		inStream.Append(mCol[(int)(Cols - 1)].ToString());
@@ -678,7 +678,7 @@ public struct Matrix_3_4 : IMatrix
 			mCol[(int)c].SetZero();
 	}
 
-	public static Matrix_3_4 sZero()															{ Matrix_3_4 m = new Matrix_3_4(); m.SetZero(); return m; }
+	public static Matrix_3_4 sZero()															{ Matrix_3_4 m = new(); m.SetZero(); return m; }
 
 	/// <summary>
 	/// Check if this matrix consists of all zeros
@@ -705,7 +705,7 @@ public struct Matrix_3_4 : IMatrix
 			mCol[(int)rc].mF32[(int)rc] = 1.0f;
 	}
 
-	public static Matrix_3_4 sIdentity()														{ Matrix_3_4 m = new Matrix_3_4(); m.SetIdentity(); return m; }
+	public static Matrix_3_4 sIdentity()														{ Matrix_3_4 m = new(); m.SetIdentity(); return m; }
 
 	/// <summary>
 	/// Check if this matrix is identity
@@ -727,7 +727,7 @@ public struct Matrix_3_4 : IMatrix
 
 	public static Matrix_3_4 sDiagonal(in Vector_3 inV)
 	{
-		Matrix_3_4 m = new Matrix_3_4();
+		Matrix_3_4 m = new();
 		m.SetDiagonal(inV);
 		return m;
 	}
@@ -772,7 +772,7 @@ public struct Matrix_3_4 : IMatrix
 	/// <summary>
 	/// Port: IMatrix access for generic algorithms (GaussianElimination, EigenValueSymmetric)
 	/// </summary>
-	ref float IMatrix.this[uint inRow, uint inColumn]
+	readonly ref float IMatrix.this[uint inRow, uint inColumn]
 	{
 		get
 		{
@@ -811,7 +811,7 @@ public struct Matrix_3_4 : IMatrix
 	public static Matrix_3_4 operator *(in Matrix_3_4 inLHS, in Matrix_4_4 inM)
 	{
 		const uint OtherCols = 4;
-		Matrix_3_4 m = new Matrix_3_4();
+		Matrix_3_4 m = new();
 		for (uint c = 0; c < OtherCols; ++c)
 			for (uint r = 0; r < Rows; ++r)
 			{
@@ -828,7 +828,7 @@ public struct Matrix_3_4 : IMatrix
 	/// </summary>
 	public static Vector_3 operator *(in Matrix_3_4 inLHS, in Vector_4 inV)
 	{
-		Vector_3 v = new Vector_3();
+		Vector_3 v = new();
 		for (uint r = 0; r < Rows; ++r)
 		{
 			float dot = 0.0f;
@@ -844,7 +844,7 @@ public struct Matrix_3_4 : IMatrix
 	/// </summary>
 	public static Matrix_3_4 operator *(in Matrix_3_4 inLHS, float inV)
 	{
-		Matrix_3_4 m = new Matrix_3_4();
+		Matrix_3_4 m = new();
 		for (uint c = 0; c < Cols; ++c)
 			m.mCol[(int)c] = inLHS.mCol[(int)c] * inV;
 		return m;
@@ -860,7 +860,7 @@ public struct Matrix_3_4 : IMatrix
 	/// </summary>
 	public static Matrix_3_4 operator +(in Matrix_3_4 inLHS, in Matrix_3_4 inM)
 	{
-		Matrix_3_4 m = new Matrix_3_4();
+		Matrix_3_4 m = new();
 		for (uint c = 0; c < Cols; ++c)
 			m.mCol[(int)c] = inLHS.mCol[(int)c] + inM.mCol[(int)c];
 		return m;
@@ -871,7 +871,7 @@ public struct Matrix_3_4 : IMatrix
 	/// </summary>
 	public static Matrix_3_4 operator -(in Matrix_3_4 inLHS, in Matrix_3_4 inM)
 	{
-		Matrix_3_4 m = new Matrix_3_4();
+		Matrix_3_4 m = new();
 		for (uint c = 0; c < Cols; ++c)
 			m.mCol[(int)c] = inLHS.mCol[(int)c] - inM.mCol[(int)c];
 		return m;
@@ -897,7 +897,7 @@ public struct Matrix_3_4 : IMatrix
 
 	public readonly Matrix_3_4 Inversed()
 	{
-		Matrix_3_4 m = new Matrix_3_4();
+		Matrix_3_4 m = new();
 		m.SetInversed(this);
 		return m;
 	}
@@ -907,7 +907,7 @@ public struct Matrix_3_4 : IMatrix
 	/// </summary>
 	public override readonly string ToString()
 	{
-		StringBuilder inStream = new StringBuilder();
+		StringBuilder inStream = new();
 		for (uint i = 0; i < Cols - 1; ++i)
 			inStream.Append(mCol[(int)i].ToString()).Append(", ");
 		inStream.Append(mCol[(int)(Cols - 1)].ToString());
@@ -958,7 +958,7 @@ public struct Matrix_3_5 : IMatrix
 			mCol[(int)c].SetZero();
 	}
 
-	public static Matrix_3_5 sZero()															{ Matrix_3_5 m = new Matrix_3_5(); m.SetZero(); return m; }
+	public static Matrix_3_5 sZero()															{ Matrix_3_5 m = new(); m.SetZero(); return m; }
 
 	/// <summary>
 	/// Check if this matrix consists of all zeros
@@ -985,7 +985,7 @@ public struct Matrix_3_5 : IMatrix
 			mCol[(int)rc].mF32[(int)rc] = 1.0f;
 	}
 
-	public static Matrix_3_5 sIdentity()														{ Matrix_3_5 m = new Matrix_3_5(); m.SetIdentity(); return m; }
+	public static Matrix_3_5 sIdentity()														{ Matrix_3_5 m = new(); m.SetIdentity(); return m; }
 
 	/// <summary>
 	/// Check if this matrix is identity
@@ -1007,7 +1007,7 @@ public struct Matrix_3_5 : IMatrix
 
 	public static Matrix_3_5 sDiagonal(in Vector_3 inV)
 	{
-		Matrix_3_5 m = new Matrix_3_5();
+		Matrix_3_5 m = new();
 		m.SetDiagonal(inV);
 		return m;
 	}
@@ -1052,7 +1052,7 @@ public struct Matrix_3_5 : IMatrix
 	/// <summary>
 	/// Port: IMatrix access for generic algorithms (GaussianElimination, EigenValueSymmetric)
 	/// </summary>
-	ref float IMatrix.this[uint inRow, uint inColumn]
+	readonly ref float IMatrix.this[uint inRow, uint inColumn]
 	{
 		get
 		{
@@ -1091,7 +1091,7 @@ public struct Matrix_3_5 : IMatrix
 	public static Matrix_3_4 operator *(in Matrix_3_5 inLHS, in Matrix_5_4 inM)
 	{
 		const uint OtherCols = 4;
-		Matrix_3_4 m = new Matrix_3_4();
+		Matrix_3_4 m = new();
 		for (uint c = 0; c < OtherCols; ++c)
 			for (uint r = 0; r < Rows; ++r)
 			{
@@ -1108,7 +1108,7 @@ public struct Matrix_3_5 : IMatrix
 	/// </summary>
 	public static Vector_3 operator *(in Matrix_3_5 inLHS, in Vector_5 inV)
 	{
-		Vector_3 v = new Vector_3();
+		Vector_3 v = new();
 		for (uint r = 0; r < Rows; ++r)
 		{
 			float dot = 0.0f;
@@ -1124,7 +1124,7 @@ public struct Matrix_3_5 : IMatrix
 	/// </summary>
 	public static Matrix_3_5 operator *(in Matrix_3_5 inLHS, float inV)
 	{
-		Matrix_3_5 m = new Matrix_3_5();
+		Matrix_3_5 m = new();
 		for (uint c = 0; c < Cols; ++c)
 			m.mCol[(int)c] = inLHS.mCol[(int)c] * inV;
 		return m;
@@ -1140,7 +1140,7 @@ public struct Matrix_3_5 : IMatrix
 	/// </summary>
 	public static Matrix_3_5 operator +(in Matrix_3_5 inLHS, in Matrix_3_5 inM)
 	{
-		Matrix_3_5 m = new Matrix_3_5();
+		Matrix_3_5 m = new();
 		for (uint c = 0; c < Cols; ++c)
 			m.mCol[(int)c] = inLHS.mCol[(int)c] + inM.mCol[(int)c];
 		return m;
@@ -1151,7 +1151,7 @@ public struct Matrix_3_5 : IMatrix
 	/// </summary>
 	public static Matrix_3_5 operator -(in Matrix_3_5 inLHS, in Matrix_3_5 inM)
 	{
-		Matrix_3_5 m = new Matrix_3_5();
+		Matrix_3_5 m = new();
 		for (uint c = 0; c < Cols; ++c)
 			m.mCol[(int)c] = inLHS.mCol[(int)c] - inM.mCol[(int)c];
 		return m;
@@ -1177,7 +1177,7 @@ public struct Matrix_3_5 : IMatrix
 
 	public readonly Matrix_3_5 Inversed()
 	{
-		Matrix_3_5 m = new Matrix_3_5();
+		Matrix_3_5 m = new();
 		m.SetInversed(this);
 		return m;
 	}
@@ -1187,7 +1187,7 @@ public struct Matrix_3_5 : IMatrix
 	/// </summary>
 	public override readonly string ToString()
 	{
-		StringBuilder inStream = new StringBuilder();
+		StringBuilder inStream = new();
 		for (uint i = 0; i < Cols - 1; ++i)
 			inStream.Append(mCol[(int)i].ToString()).Append(", ");
 		inStream.Append(mCol[(int)(Cols - 1)].ToString());
@@ -1238,7 +1238,7 @@ public struct Matrix_4_4 : IMatrix
 			mCol[(int)c].SetZero();
 	}
 
-	public static Matrix_4_4 sZero()															{ Matrix_4_4 m = new Matrix_4_4(); m.SetZero(); return m; }
+	public static Matrix_4_4 sZero()															{ Matrix_4_4 m = new(); m.SetZero(); return m; }
 
 	/// <summary>
 	/// Check if this matrix consists of all zeros
@@ -1265,7 +1265,7 @@ public struct Matrix_4_4 : IMatrix
 			mCol[(int)rc].mF32[(int)rc] = 1.0f;
 	}
 
-	public static Matrix_4_4 sIdentity()														{ Matrix_4_4 m = new Matrix_4_4(); m.SetIdentity(); return m; }
+	public static Matrix_4_4 sIdentity()														{ Matrix_4_4 m = new(); m.SetIdentity(); return m; }
 
 	/// <summary>
 	/// Check if this matrix is identity
@@ -1287,7 +1287,7 @@ public struct Matrix_4_4 : IMatrix
 
 	public static Matrix_4_4 sDiagonal(in Vector_4 inV)
 	{
-		Matrix_4_4 m = new Matrix_4_4();
+		Matrix_4_4 m = new();
 		m.SetDiagonal(inV);
 		return m;
 	}
@@ -1332,7 +1332,7 @@ public struct Matrix_4_4 : IMatrix
 	/// <summary>
 	/// Port: IMatrix access for generic algorithms (GaussianElimination, EigenValueSymmetric)
 	/// </summary>
-	ref float IMatrix.this[uint inRow, uint inColumn]
+	readonly ref float IMatrix.this[uint inRow, uint inColumn]
 	{
 		get
 		{
@@ -1371,7 +1371,7 @@ public struct Matrix_4_4 : IMatrix
 	public static Matrix_4_4 operator *(in Matrix_4_4 inLHS, in Matrix_4_4 inM)
 	{
 		const uint OtherCols = 4;
-		Matrix_4_4 m = new Matrix_4_4();
+		Matrix_4_4 m = new();
 		for (uint c = 0; c < OtherCols; ++c)
 			for (uint r = 0; r < Rows; ++r)
 			{
@@ -1388,7 +1388,7 @@ public struct Matrix_4_4 : IMatrix
 	/// </summary>
 	public static Vector_4 operator *(in Matrix_4_4 inLHS, in Vector_4 inV)
 	{
-		Vector_4 v = new Vector_4();
+		Vector_4 v = new();
 		for (uint r = 0; r < Rows; ++r)
 		{
 			float dot = 0.0f;
@@ -1404,7 +1404,7 @@ public struct Matrix_4_4 : IMatrix
 	/// </summary>
 	public static Matrix_4_4 operator *(in Matrix_4_4 inLHS, float inV)
 	{
-		Matrix_4_4 m = new Matrix_4_4();
+		Matrix_4_4 m = new();
 		for (uint c = 0; c < Cols; ++c)
 			m.mCol[(int)c] = inLHS.mCol[(int)c] * inV;
 		return m;
@@ -1420,7 +1420,7 @@ public struct Matrix_4_4 : IMatrix
 	/// </summary>
 	public static Matrix_4_4 operator +(in Matrix_4_4 inLHS, in Matrix_4_4 inM)
 	{
-		Matrix_4_4 m = new Matrix_4_4();
+		Matrix_4_4 m = new();
 		for (uint c = 0; c < Cols; ++c)
 			m.mCol[(int)c] = inLHS.mCol[(int)c] + inM.mCol[(int)c];
 		return m;
@@ -1431,7 +1431,7 @@ public struct Matrix_4_4 : IMatrix
 	/// </summary>
 	public static Matrix_4_4 operator -(in Matrix_4_4 inLHS, in Matrix_4_4 inM)
 	{
-		Matrix_4_4 m = new Matrix_4_4();
+		Matrix_4_4 m = new();
 		for (uint c = 0; c < Cols; ++c)
 			m.mCol[(int)c] = inLHS.mCol[(int)c] - inM.mCol[(int)c];
 		return m;
@@ -1442,7 +1442,7 @@ public struct Matrix_4_4 : IMatrix
 	/// </summary>
 	public readonly Matrix_4_4 Transposed()
 	{
-		Matrix_4_4 m = new Matrix_4_4();
+		Matrix_4_4 m = new();
 		for (uint r = 0; r < Rows; ++r)
 			for (uint c = 0; c < Cols; ++c)
 				m.mCol[(int)r].mF32[(int)c] = mCol[(int)c].mF32[(int)r];
@@ -1466,7 +1466,7 @@ public struct Matrix_4_4 : IMatrix
 
 	public readonly Matrix_4_4 Inversed()
 	{
-		Matrix_4_4 m = new Matrix_4_4();
+		Matrix_4_4 m = new();
 		m.SetInversed(this);
 		return m;
 	}
@@ -1476,7 +1476,7 @@ public struct Matrix_4_4 : IMatrix
 	/// </summary>
 	public override readonly string ToString()
 	{
-		StringBuilder inStream = new StringBuilder();
+		StringBuilder inStream = new();
 		for (uint i = 0; i < Cols - 1; ++i)
 			inStream.Append(mCol[(int)i].ToString()).Append(", ");
 		inStream.Append(mCol[(int)(Cols - 1)].ToString());
@@ -1527,7 +1527,7 @@ public struct Matrix_5_4 : IMatrix
 			mCol[(int)c].SetZero();
 	}
 
-	public static Matrix_5_4 sZero()															{ Matrix_5_4 m = new Matrix_5_4(); m.SetZero(); return m; }
+	public static Matrix_5_4 sZero()															{ Matrix_5_4 m = new(); m.SetZero(); return m; }
 
 	/// <summary>
 	/// Check if this matrix consists of all zeros
@@ -1554,7 +1554,7 @@ public struct Matrix_5_4 : IMatrix
 			mCol[(int)rc].mF32[(int)rc] = 1.0f;
 	}
 
-	public static Matrix_5_4 sIdentity()														{ Matrix_5_4 m = new Matrix_5_4(); m.SetIdentity(); return m; }
+	public static Matrix_5_4 sIdentity()														{ Matrix_5_4 m = new(); m.SetIdentity(); return m; }
 
 	/// <summary>
 	/// Check if this matrix is identity
@@ -1576,7 +1576,7 @@ public struct Matrix_5_4 : IMatrix
 
 	public static Matrix_5_4 sDiagonal(in Vector_4 inV)
 	{
-		Matrix_5_4 m = new Matrix_5_4();
+		Matrix_5_4 m = new();
 		m.SetDiagonal(inV);
 		return m;
 	}
@@ -1621,7 +1621,7 @@ public struct Matrix_5_4 : IMatrix
 	/// <summary>
 	/// Port: IMatrix access for generic algorithms (GaussianElimination, EigenValueSymmetric)
 	/// </summary>
-	ref float IMatrix.this[uint inRow, uint inColumn]
+	readonly ref float IMatrix.this[uint inRow, uint inColumn]
 	{
 		get
 		{
@@ -1660,7 +1660,7 @@ public struct Matrix_5_4 : IMatrix
 	public static Matrix_5_4 operator *(in Matrix_5_4 inLHS, in Matrix_4_4 inM)
 	{
 		const uint OtherCols = 4;
-		Matrix_5_4 m = new Matrix_5_4();
+		Matrix_5_4 m = new();
 		for (uint c = 0; c < OtherCols; ++c)
 			for (uint r = 0; r < Rows; ++r)
 			{
@@ -1677,7 +1677,7 @@ public struct Matrix_5_4 : IMatrix
 	/// </summary>
 	public static Vector_5 operator *(in Matrix_5_4 inLHS, in Vector_4 inV)
 	{
-		Vector_5 v = new Vector_5();
+		Vector_5 v = new();
 		for (uint r = 0; r < Rows; ++r)
 		{
 			float dot = 0.0f;
@@ -1693,7 +1693,7 @@ public struct Matrix_5_4 : IMatrix
 	/// </summary>
 	public static Matrix_5_4 operator *(in Matrix_5_4 inLHS, float inV)
 	{
-		Matrix_5_4 m = new Matrix_5_4();
+		Matrix_5_4 m = new();
 		for (uint c = 0; c < Cols; ++c)
 			m.mCol[(int)c] = inLHS.mCol[(int)c] * inV;
 		return m;
@@ -1709,7 +1709,7 @@ public struct Matrix_5_4 : IMatrix
 	/// </summary>
 	public static Matrix_5_4 operator +(in Matrix_5_4 inLHS, in Matrix_5_4 inM)
 	{
-		Matrix_5_4 m = new Matrix_5_4();
+		Matrix_5_4 m = new();
 		for (uint c = 0; c < Cols; ++c)
 			m.mCol[(int)c] = inLHS.mCol[(int)c] + inM.mCol[(int)c];
 		return m;
@@ -1720,7 +1720,7 @@ public struct Matrix_5_4 : IMatrix
 	/// </summary>
 	public static Matrix_5_4 operator -(in Matrix_5_4 inLHS, in Matrix_5_4 inM)
 	{
-		Matrix_5_4 m = new Matrix_5_4();
+		Matrix_5_4 m = new();
 		for (uint c = 0; c < Cols; ++c)
 			m.mCol[(int)c] = inLHS.mCol[(int)c] - inM.mCol[(int)c];
 		return m;
@@ -1746,7 +1746,7 @@ public struct Matrix_5_4 : IMatrix
 
 	public readonly Matrix_5_4 Inversed()
 	{
-		Matrix_5_4 m = new Matrix_5_4();
+		Matrix_5_4 m = new();
 		m.SetInversed(this);
 		return m;
 	}
@@ -1756,7 +1756,7 @@ public struct Matrix_5_4 : IMatrix
 	/// </summary>
 	public override readonly string ToString()
 	{
-		StringBuilder inStream = new StringBuilder();
+		StringBuilder inStream = new();
 		for (uint i = 0; i < Cols - 1; ++i)
 			inStream.Append(mCol[(int)i].ToString()).Append(", ");
 		inStream.Append(mCol[(int)(Cols - 1)].ToString());

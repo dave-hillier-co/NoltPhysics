@@ -9,16 +9,16 @@ public class MutableCompoundShapeTests
 	[Fact]
 	public void TestMutableCompoundShapeAddRemove()
 	{
-		MutableCompoundShapeSettings settings = new MutableCompoundShapeSettings();
+		MutableCompoundShapeSettings settings = new();
 		Shape sphere1 = new SphereShape(1.0f);
 		settings.AddShape(Vec3.sZero(), Quat.sIdentity(), sphere1);
 		MutableCompoundShape shape = (MutableCompoundShape)settings.Create().Get();
 
 		var check_shape_hit = (Vec3Arg inPosition) =>
 		{
-			AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint>();
+			AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new();
 			shape.CollidePoint(inPosition - shape.GetCenterOfMass(), new SubShapeIDCreator(), collector, new ShapeFilter());
-			SubShapeID remainder = new SubShapeID();
+			SubShapeID remainder = new();
 			CHECK(collector.mHits.Count <= 1);
 			return collector.mHits.Count != 0 ? shape.GetSubShape(shape.GetSubShapeIndexFromID(collector.mHits[0].mSubShapeID2, out remainder)).mShape : null;
 		};
@@ -124,7 +124,7 @@ public class MutableCompoundShapeTests
 	public void TestMutableCompoundShapeAdjustCenterOfMass()
 	{
 		// Start with a box at (-1 0 0)
-		MutableCompoundShapeSettings settings = new MutableCompoundShapeSettings();
+		MutableCompoundShapeSettings settings = new();
 		Shape box_shape1 = new BoxShape(Vec3.sOne());
 		box_shape1.SetUserData(1);
 		settings.AddShape(new Vec3(-1.0f, 0.0f, 0.0f), Quat.sIdentity(), box_shape1);
@@ -133,7 +133,7 @@ public class MutableCompoundShapeTests
 		CHECK(shape.GetLocalBounds() == new AABox(Vec3.sReplicate(-1.0f), Vec3.sOne()));
 
 		// Check that we can hit the box
-		AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint>();
+		AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new();
 		shape.CollidePoint(new Vec3(-0.5f, 0.0f, 0.0f) - shape.GetCenterOfMass(), new SubShapeIDCreator(), collector, new ShapeFilter());
 		CHECK((collector.mHits.Count == 1 && shape.GetSubShapeUserData(collector.mHits[0].mSubShapeID2) == 1));
 		collector.Reset();
@@ -172,10 +172,10 @@ public class MutableCompoundShapeTests
 	public void TestEmptyMutableCompoundShape()
 	{
 		// Create an empty compound shape
-		PhysicsTestContext c = new PhysicsTestContext();
-		MutableCompoundShapeSettings settings = new MutableCompoundShapeSettings();
+		PhysicsTestContext c = new();
+		MutableCompoundShapeSettings settings = new();
 		MutableCompoundShape shape = (MutableCompoundShape)settings.Create().Get();
-		BodyCreationSettings bcs = new BodyCreationSettings(shape, RVec3.sZero(), Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
+		BodyCreationSettings bcs = new(shape, RVec3.sZero(), Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
 		bcs.mLinearDamping = 0.0f;
 		bcs.mOverrideMassProperties = EOverrideMassProperties.MassAndInertiaProvided;
 		bcs.mMassPropertiesOverride.mMass = 1.0f;
@@ -189,7 +189,7 @@ public class MutableCompoundShapeTests
 
 		// Check that we can't hit the shape
 		Shape box_shape = new BoxShape(Vec3.sReplicate(10000));
-		AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape>();
+		AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
 		c.GetSystem().GetNarrowPhaseQuery().CollideShape(box_shape, Vec3.sOne(), RMat44.sIdentity(), new CollideShapeSettings(), RVec3.sZero(), collector);
 		CHECK(collector.mHits.Count == 0);
 

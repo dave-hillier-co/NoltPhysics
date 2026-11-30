@@ -51,7 +51,7 @@ public class IgnoreSingleBodyFilter : BodyFilter
 		return mBodyID != inBodyID;
 	}
 
-	private BodyID mBodyID = new BodyID();
+	private BodyID mBodyID = new();
 }
 
 /// <summary>
@@ -91,7 +91,7 @@ public class IgnoreMultipleBodiesFilter : BodyFilter
 		return mBodyIDs.IndexOf(inBodyID) == -1;
 	}
 
-	private List<BodyID> mBodyIDs = new List<BodyID>();
+	private readonly List<BodyID> mBodyIDs = new();
 }
 
 /// <summary>
@@ -131,7 +131,7 @@ public class IgnoreSingleBodyFilterChained : BodyFilter
 		return mFilter.ShouldCollideLocked(inBody);
 	}
 
-	private BodyID mBodyID = new BodyID();
+	private BodyID mBodyID = new();
 	private BodyFilter mFilter;
 }
 

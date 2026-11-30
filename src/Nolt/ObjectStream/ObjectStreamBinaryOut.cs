@@ -217,6 +217,6 @@ public class ObjectStreamBinaryOut : ObjectStreamOut
 
 	// using StringTable = UnorderedMap<String, uint32>;
 
-	private Dictionary<string, uint32> mStringTable = new Dictionary<string, uint32>(StringComparer.Ordinal);
+	private readonly Dictionary<string, uint32> mStringTable = new(StringComparer.Ordinal);
 	private uint32 mNextStringID = 0x80000000;
 }

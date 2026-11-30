@@ -332,14 +332,14 @@ public struct PolyhedronSubmergedVolumeCalculator
 	}
 
 	// The precalculated points for this polyhedron
-	private Point[] mPoints;
+	private readonly Point[] mPoints;
 
 	// If all points are above/below the surface
-	private bool mAllBelow = true;
-	private bool mAllAbove = true;
+	private readonly bool mAllBelow = true;
+	private readonly bool mAllAbove = true;
 
 	// The lowest point
-	private int mReferencePointIdx = 0;
+	private readonly int mReferencePointIdx = 0;
 
 	// Aggregator for submerged volume and center of buoyancy
 	private float mSubmergedVolume = 0.0f;

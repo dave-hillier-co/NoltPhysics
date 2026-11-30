@@ -160,8 +160,8 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 			return quantized_vertex[0] == quantized_vertex[1] || quantized_vertex[1] == quantized_vertex[2] || quantized_vertex[0] == quantized_vertex[2];
 		}
 
-		private VertexList mVertices;
-		private AABox mBounds = new AABox();
+		private readonly VertexList mVertices;
+		private AABox mBounds = new();
 	}
 
 	/// <summary>This class is used to encode and compress triangle data into a byte buffer</summary>
@@ -337,7 +337,7 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 				return;
 
 			// Calculate bounding box
-			AABox bounds = new AABox();
+			AABox bounds = new();
 			foreach (uint32 v in mVertices)
 				bounds.Encapsulate(new Vec3(inVertices[(int)v]));
 
@@ -370,10 +370,10 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 		private size_t mVerticesStartIdx = 0;
 
 		/// <summary>Output vertices as an index into the original vertex list (inVertices), sorted according to occurrence</summary>
-		private List<uint32> mVertices = new List<uint32>();
+		private readonly List<uint32> mVertices = new();
 
 		/// <summary>Maps from the original mesh vertex index (inVertices) to the index in our output vertices (mVertices)</summary>
-		private List<uint32> mVertexMap;
+		private readonly List<uint32> mVertexMap;
 	}
 
 	/// <summary>This class is used to decode and decompress triangle data packed by the EncodingContext</summary>
@@ -558,8 +558,8 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 				VertexData v3 = vertices[block->mIndices[2 * 4 + (int)block_triangle_idx]];
 
 				// Pack the vertices
-				UVec4 c1 = new UVec4(v1.mVertexXY, v2.mVertexXY, v3.mVertexXY, 0);
-				UVec4 c2 = new UVec4(v1.mVertexZY, v2.mVertexZY, v3.mVertexZY, 0);
+				UVec4 c1 = new(v1.mVertexXY, v2.mVertexXY, v3.mVertexXY, 0);
+				UVec4 c2 = new(v1.mVertexZY, v2.mVertexZY, v3.mVertexZY, 0);
 
 				// Unpack the x y and z component
 				UVec4 xc = UVec4.sAnd(c1, UVec4.sReplicate(COMPONENT_MASK));

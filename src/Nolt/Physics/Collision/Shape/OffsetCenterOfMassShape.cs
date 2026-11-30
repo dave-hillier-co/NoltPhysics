@@ -113,7 +113,7 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 		// We don't use any bits in the sub shape ID
 		outRemainder = inSubShapeID;
 
-		TransformedShape ts = new TransformedShape((RVec3)(inPositionCOM - inRotation * (inScale * mOffset)), inRotation, mInnerShape, new BodyID());
+		TransformedShape ts = new((RVec3)(inPositionCOM - inRotation * (inScale * mOffset)), inRotation, mInnerShape, new BodyID());
 		ts.SetShapeScale(inScale);
 		return ts;
 	}
@@ -300,7 +300,7 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 		OffsetCenterOfMassShape shape1 = JPH.sStaticCast<OffsetCenterOfMassShape>(inShapeCast.mShape);
 
 		// Transform the shape cast and update the shape
-		ShapeCast shape_cast = new ShapeCast(shape1.mInnerShape, inShapeCast.mScale, inShapeCast.mCenterOfMassStart.PreTranslated(-inShapeCast.mScale * shape1.mOffset), inShapeCast.mDirection);
+		ShapeCast shape_cast = new(shape1.mInnerShape, inShapeCast.mScale, inShapeCast.mCenterOfMassStart.PreTranslated(-inShapeCast.mScale * shape1.mOffset), inShapeCast.mDirection);
 
 		CollisionDispatch.sCastShapeVsShapeLocalSpace(shape_cast, inShapeCastSettings, inShape, inScale, inShapeFilter, inCenterOfMassTransform2, inSubShapeIDCreator1, inSubShapeIDCreator2, ioCollector);
 	}

@@ -35,8 +35,8 @@ public class PyramidScene : PerformanceTestScene
 			for (int j = i / 2; j < cPyramidHeight - (i + 1) / 2; ++j)
 				for (int k = i / 2; k < cPyramidHeight - (i + 1) / 2; ++k)
 				{
-					RVec3 position = new RVec3((Real)(-cPyramidHeight + cBoxSize * j + ((i & 1) != 0 ? cHalfBoxSize : 0.0f)), (Real)(1.0f + (cBoxSize + cBoxSeparation) * i), (Real)(-cPyramidHeight + cBoxSize * k + ((i & 1) != 0 ? cHalfBoxSize : 0.0f)));
-					BodyCreationSettings settings = new BodyCreationSettings(box_shape, position, Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
+					RVec3 position = new((Real)(-cPyramidHeight + cBoxSize * j + ((i & 1) != 0 ? cHalfBoxSize : 0.0f)), (Real)(1.0f + (cBoxSize + cBoxSeparation) * i), (Real)(-cPyramidHeight + cBoxSize * k + ((i & 1) != 0 ? cHalfBoxSize : 0.0f)));
+					BodyCreationSettings settings = new(box_shape, position, Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
 					settings.mAllowSleeping = false; // No sleeping to force the large island to stay awake
 					bi.CreateAndAddBody(settings, EActivation.Activate);
 				}

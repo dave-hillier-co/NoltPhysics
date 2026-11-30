@@ -30,7 +30,7 @@ public static partial class JPH
 	public static bool EigenValueSymmetric(in Matrix_3_3 inMatrix, ref Matrix_3_3 outEigVec, ref Vector_3 outEigVal)
 	{
 		// This algorithm can generate infinite values, see comment below
-		FPExceptionDisableInvalid disable_invalid = new FPExceptionDisableInvalid();
+		FPExceptionDisableInvalid disable_invalid = new();
 		_ = disable_invalid;
 
 		// Maximum number of sweeps to make
@@ -50,8 +50,8 @@ public static partial class JPH
 		// Get the matrix in a so we can mess with it
 		Matrix_3_3 a = inMatrix;
 
-		Vector_3 b = new Vector_3();
-		Vector_3 z = new Vector_3();
+		Vector_3 b = new();
+		Vector_3 z = new();
 
 		for (uint ip = 0; ip < n; ++ip)
 		{

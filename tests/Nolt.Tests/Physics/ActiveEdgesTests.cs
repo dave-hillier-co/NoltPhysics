@@ -13,14 +13,14 @@ public class ActiveEdgesTest
 	private static Shape sCreateProbeCapsule()
 	{
 		// Ensure capsule is long enough so that when active edges mode is on, we will always get a horizontal penetration axis rather than a vertical one
-		CapsuleShapeSettings capsule = new CapsuleShapeSettings(1.0f, cCapsuleRadius);
+		CapsuleShapeSettings capsule = new(1.0f, cCapsuleRadius);
 		return capsule.Create().Get();
 	}
 
 	// Create a flat mesh shape consisting of 7 x 7 quads, we know that only the outer edges of this shape are active
 	private static ShapeSettings sCreateMeshShape()
 	{
-		TriangleList triangles = new TriangleList();
+		TriangleList triangles = new();
 		for (int z = 0; z < 7; ++z)
 			for (int x = 0; x < 7; ++x)
 			{
@@ -88,7 +88,7 @@ public class ActiveEdgesTest
 	// Collide our probe against the test shape and validate the hit results
 	private static void sTestCollideShape(Shape inProbeShape, Shape inTestShape, Vec3Arg inTestShapeScale, in CollideShapeSettings inSettings, Vec3Arg inProbeShapePos, List<ExpectedHit> inExpectedHits)
 	{
-		AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape>();
+		AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
 		CollisionDispatch.sCollideShapeVsShape(inProbeShape, inTestShape, Vec3.sOne(), inTestShapeScale, Mat44.sTranslation(inProbeShapePos), Mat44.sIdentity(), new SubShapeIDCreator(), new SubShapeIDCreator(), inSettings, collector);
 
 		sCheckMatch(collector.mHits, inExpectedHits, 1.0e-8f);
@@ -97,7 +97,7 @@ public class ActiveEdgesTest
 	// Collide a probe shape against our test shape in various locations to verify active edge behavior
 	private static void sTestCollideShape(ShapeSettings inTestShape, Vec3Arg inTestShapeScale, bool inActiveEdgesOnly)
 	{
-		CollideShapeSettings settings = new CollideShapeSettings();
+		CollideShapeSettings settings = new();
 		settings.mActiveEdgeMode = inActiveEdgesOnly ? EActiveEdgeMode.CollideOnlyWithActive : EActiveEdgeMode.CollideWithAll;
 
 		Shape test_shape = inTestShape.Create().Get();
@@ -148,8 +148,8 @@ public class ActiveEdgesTest
 	// Cast our probe against the test shape and validate the hit results
 	private static void sTestCastShape(Shape inProbeShape, Shape inTestShape, Vec3Arg inTestShapeScale, in ShapeCastSettings inSettings, Vec3Arg inProbeShapePos, Vec3Arg inProbeShapeDirection, List<ExpectedHit> inExpectedHits)
 	{
-		AllHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new AllHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape>();
-		ShapeCast shape_cast = new ShapeCast(inProbeShape, Vec3.sOne(), Mat44.sTranslation(inProbeShapePos), inProbeShapeDirection);
+		AllHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new();
+		ShapeCast shape_cast = new(inProbeShape, Vec3.sOne(), Mat44.sTranslation(inProbeShapePos), inProbeShapeDirection);
 		CollisionDispatch.sCastShapeVsShapeLocalSpace(shape_cast, inSettings, inTestShape, inTestShapeScale, new ShapeFilter(), Mat44.sIdentity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collector);
 
 		sCheckMatch(collector.mHits, inExpectedHits, 1.0e-6f);
@@ -158,7 +158,7 @@ public class ActiveEdgesTest
 	// Cast a probe shape against our test shape in various locations to verify active edge behavior
 	private static void sTestCastShape(ShapeSettings inTestShape, Vec3Arg inTestShapeScale, bool inActiveEdgesOnly)
 	{
-		ShapeCastSettings settings = new ShapeCastSettings();
+		ShapeCastSettings settings = new();
 		settings.mActiveEdgeMode = inActiveEdgesOnly ? EActiveEdgeMode.CollideOnlyWithActive : EActiveEdgeMode.CollideWithAll;
 		settings.mReturnDeepestPoint = true;
 
@@ -207,12 +207,12 @@ public class ActiveEdgesTest
 	// Tests a discrete cube sliding over a mesh / heightfield shape
 	private static void sDiscreteCubeSlide(ShapeSettings inShape, bool inCheckActiveEdges)
 	{
-		PhysicsTestContext c = new PhysicsTestContext();
+		PhysicsTestContext c = new();
 
 		float cPenetrationSlop =c.GetSystem().GetPhysicsSettings().mPenetrationSlop;
 
 		// Set simulation settings
-		PhysicsSettings settings = new PhysicsSettings();
+		PhysicsSettings settings = new();
 		settings.mCheckActiveEdges = inCheckActiveEdges;
 		c.GetSystem().SetPhysicsSettings(settings);
 
@@ -221,8 +221,8 @@ public class ActiveEdgesTest
 		floor.SetFriction(0.0f);
 
 		// Create box sliding over the floor
-		RVec3 initial_position = new RVec3(-3, 0.1f - cPenetrationSlop, 0);
-		Vec3 initial_velocity = new Vec3(3, 0, 0);
+		RVec3 initial_position = new(-3, 0.1f - cPenetrationSlop, 0);
+		Vec3 initial_velocity = new(3, 0, 0);
 		Body box = c.CreateBox(initial_position, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sReplicate(0.1f));
 		box.SetLinearVelocity(initial_velocity);
 		box.SetFriction(0.0f);
@@ -280,12 +280,12 @@ public class ActiveEdgesTest
 	// Tests a linear cast cube sliding over a mesh / heightfield shape
 	private static void sLinearCastCubeSlide(ShapeSettings inShape, bool inCheckActiveEdges)
 	{
-		PhysicsTestContext c = new PhysicsTestContext();
+		PhysicsTestContext c = new();
 
 		float cPenetrationSlop = c.GetSystem().GetPhysicsSettings().mPenetrationSlop;
 
 		// Set simulation settings
-		PhysicsSettings settings = new PhysicsSettings();
+		PhysicsSettings settings = new();
 		settings.mCheckActiveEdges = inCheckActiveEdges;
 		c.GetSystem().SetPhysicsSettings(settings);
 
@@ -295,8 +295,8 @@ public class ActiveEdgesTest
 
 		// Create box starting a little bit above the floor and ending 0.5 * cPenetrationSlop below the floor so that if no internal edges are hit the motion should not be stopped
 		// Note that we need the vertical velocity or else back face culling will ignore the face
-		RVec3 initial_position = new RVec3(-3, 0.1f + cPenetrationSlop, 0);
-		Vec3 initial_velocity = new Vec3(6 * 60, -1.5f * cPenetrationSlop * 60, 0);
+		RVec3 initial_position = new(-3, 0.1f + cPenetrationSlop, 0);
+		Vec3 initial_velocity = new(6 * 60, -1.5f * cPenetrationSlop * 60, 0);
 		Body box = c.CreateBox(initial_position, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.sReplicate(0.1f));
 		box.SetLinearVelocity(initial_velocity);
 		box.SetFriction(0.0f);
@@ -358,7 +358,7 @@ public class ActiveEdgesTest
 	{
 		// Test 3 triangles in a plane that all share the same edge
 		// Normally the shared edge would not be active, but since the mesh is non-manifold we expect all of them to be active
-		TriangleList triangles = new TriangleList();
+		TriangleList triangles = new();
 		triangles.Add(new Triangle(new Float3(0, 0, -1), new Float3(0, 0, 1), new Float3(1, 0, 0), 0));
 		triangles.Add(new Triangle(new Float3(0, 0, 1), new Float3(0, 0, -1), new Float3(-1, 0, 0), 0));
 		triangles.Add(new Triangle(new Float3(0, 0, 1), new Float3(0, 0, -1), new Float3(-0.5f, 0, 0), 0));
@@ -367,13 +367,13 @@ public class ActiveEdgesTest
 
 		ShapeRefC sphere = new SphereShape(0.1f);
 
-		CollideShapeSettings settings = new CollideShapeSettings();
+		CollideShapeSettings settings = new();
 		settings.mActiveEdgeMode = EActiveEdgeMode.CollideOnlyWithActive;
 
 		// Collide a sphere on both sides of the active edge so that a 45 degree normal will be found then the edge is active.
 		// An inactive edge will return a normal that is perpendicular to the plane.
 		{
-			AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape>();
+			AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
 			CollisionDispatch.sCollideShapeVsShape(sphere, shape, Vec3.sOne(), Vec3.sOne(), Mat44.sTranslation(new Vec3(0.05f, 0.05f, 0)), Mat44.sIdentity(), new SubShapeIDCreator(), new SubShapeIDCreator(), settings, collector);
 			CHECK(collector.mHits.Count == 3);
 
@@ -395,7 +395,7 @@ public class ActiveEdgesTest
 		}
 
 		{
-			AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape>();
+			AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
 			CollisionDispatch.sCollideShapeVsShape(sphere, shape, Vec3.sOne(), Vec3.sOne(), Mat44.sTranslation(new Vec3(-0.05f, 0.05f, 0)), Mat44.sIdentity(), new SubShapeIDCreator(), new SubShapeIDCreator(), settings, collector);
 			CHECK(collector.mHits.Count == 3);
 

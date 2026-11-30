@@ -70,9 +70,9 @@ public struct IndexedTriangleNoMaterial : IHashable
 	/// </summary>
 	public readonly bool IsDegenerate(VertexList inVertices)
 	{
-		Vec3 v0 = new Vec3(inVertices[(int)mIdx[0]]);
-		Vec3 v1 = new Vec3(inVertices[(int)mIdx[1]]);
-		Vec3 v2 = new Vec3(inVertices[(int)mIdx[2]]);
+		Vec3 v0 = new(inVertices[(int)mIdx[0]]);
+		Vec3 v1 = new(inVertices[(int)mIdx[1]]);
+		Vec3 v2 = new(inVertices[(int)mIdx[2]]);
 
 		return (v1 - v0).Cross(v2 - v0).IsNearZero();
 	}
@@ -146,9 +146,9 @@ public struct IndexedTriangle : IHashable, IEquatable<IndexedTriangle>
 	/// </summary>
 	public readonly bool IsDegenerate(VertexList inVertices)
 	{
-		Vec3 v0 = new Vec3(inVertices[(int)mIdx[0]]);
-		Vec3 v1 = new Vec3(inVertices[(int)mIdx[1]]);
-		Vec3 v2 = new Vec3(inVertices[(int)mIdx[2]]);
+		Vec3 v0 = new(inVertices[(int)mIdx[0]]);
+		Vec3 v1 = new(inVertices[(int)mIdx[1]]);
+		Vec3 v2 = new(inVertices[(int)mIdx[2]]);
 
 		return (v1 - v0).Cross(v2 - v0).IsNearZero();
 	}

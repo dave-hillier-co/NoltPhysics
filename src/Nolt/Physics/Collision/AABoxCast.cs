@@ -14,7 +14,7 @@ public struct AABoxCast
 	/// <summary>
 	/// Axis aligned box at starting location
 	/// </summary>
-	public AABox mBox = new AABox();
+	public AABox mBox = new();
 
 	/// <summary>
 	/// Direction and length of the cast (anything beyond this length will not be reported as a hit)

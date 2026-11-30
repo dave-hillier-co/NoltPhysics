@@ -162,7 +162,7 @@ public struct MotorSettings
 	/// </summary>
 	// Renaming attributes to stay compatible with old versions of the library
 	[SerializeMember(0, nameof(SpringSettings.mMode), "mSpringMode"), SerializeMember(1, nameof(SpringSettings.mFrequency), "mFrequency"), SerializeMember(2, nameof(SpringSettings.mDamping), "mDamping")]
-	public SpringSettings mSpringSettings = new SpringSettings(ESpringMode.FrequencyAndDamping, 2.0f, 1.0f);
+	public SpringSettings mSpringSettings = new(ESpringMode.FrequencyAndDamping, 2.0f, 1.0f);
 
 	/// <summary>
 	/// Minimum force to apply in case of a linear constraint (N). Usually this is -mMaxForceLimit unless you want a motor that can e.g. push but not pull. Not used when motor is an angular motor.

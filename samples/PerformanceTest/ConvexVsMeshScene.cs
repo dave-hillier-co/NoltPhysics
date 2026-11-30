@@ -24,7 +24,7 @@ public class ConvexVsMeshScene : PerformanceTestScene
 
 		// Create vertices
 		const int num_vertices = (n + 1) * (n + 1);
-		VertexList vertices = new VertexList();
+		VertexList vertices = new();
 		vertices.Resize(num_vertices);
 		for (int x = 0; x <= n; ++x)
 			for (int z = 0; z <= n; ++z)
@@ -35,7 +35,7 @@ public class ConvexVsMeshScene : PerformanceTestScene
 
 		// Create regular grid of triangles
 		const int num_triangles = n * n * 2;
-		IndexedTriangleList indices = new IndexedTriangleList();
+		IndexedTriangleList indices = new();
 		indices.Resize(num_triangles);
 		Span<IndexedTriangle> next = CollectionsMarshal.AsSpan(indices);
 		for (int x = 0; x < n; ++x)
@@ -55,7 +55,7 @@ public class ConvexVsMeshScene : PerformanceTestScene
 			}
 
 		// Create mesh shape settings
-		MeshShapeSettings mesh_shape_settings = new MeshShapeSettings(vertices, indices);
+		MeshShapeSettings mesh_shape_settings = new(vertices, indices);
 		mesh_shape_settings.mMaxTrianglesPerLeaf = 4;
 
 		// Create mesh shape creation settings
@@ -95,7 +95,7 @@ public class ConvexVsMeshScene : PerformanceTestScene
 			for (int y = 0; y < (int)mShapes.Count; ++y)
 				for (int z = -10; z <= 10; ++z)
 				{
-					BodyCreationSettings creation_settings = new BodyCreationSettings();
+					BodyCreationSettings creation_settings = new();
 					creation_settings.mMotionType = EMotionType.Dynamic;
 					creation_settings.mMotionQuality = inMotionQuality;
 					creation_settings.mObjectLayer = Layers.MOVING;
@@ -107,6 +107,6 @@ public class ConvexVsMeshScene : PerformanceTestScene
 				}
 	}
 
-	private BodyCreationSettings mMeshSettings = new BodyCreationSettings();
-	private List<Shape> mShapes = new List<Shape>();
+	private readonly BodyCreationSettings mMeshSettings = new();
+	private List<Shape> mShapes = new();
 }

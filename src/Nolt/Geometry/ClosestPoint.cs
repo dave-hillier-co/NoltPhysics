@@ -426,14 +426,14 @@ public static partial class ClosestPoint
 		float signp1 = inA.Dot(ac_cross_ad); // ACD
 		float signp2 = inA.Dot(ad_cross_ab); // ADB
 		float signp3 = inB.Dot(bd_cross_bc); // BDC
-		Vec4 signp = new Vec4(signp0, signp1, signp2, signp3);
+		Vec4 signp = new(signp0, signp1, signp2, signp3);
 
 		// For each plane get the side that is outside (determined by the 4th point)
 		float signd0 = ad.Dot(ab_cross_ac);  // D
 		float signd1 = ab.Dot(ac_cross_ad);  // B
 		float signd2 = ac.Dot(ad_cross_ab);  // C
 		float signd3 = -ab.Dot(bd_cross_bc); // A
-		Vec4 signd = new Vec4(signd0, signd1, signd2, signd3);
+		Vec4 signd = new(signd0, signd1, signd2, signd3);
 
 		// The winding of all triangles has been chosen so that signd should have the
 		// same sign for all components. If this is not the case the tetrahedron

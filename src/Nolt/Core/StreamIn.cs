@@ -140,12 +140,12 @@ public abstract class StreamIn
 	/// </summary>
 	public void Read(ref DMat44 outVec)
 	{
-		Vec4 x = new Vec4(), y = new Vec4(), z = new Vec4();
+		Vec4 x = new(), y = new(), z = new();
 		Read(ref x);
 		Read(ref y);
 		Read(ref z);
 
-		DVec3 t = new DVec3();
+		DVec3 t = new();
 		Read(ref t);
 
 		outVec = new DMat44(x, y, z, t);

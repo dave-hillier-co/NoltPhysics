@@ -179,7 +179,7 @@ public struct CastSphereVsTriangles
 
 	internal CastShapeCollector mCollector;
 
-	private void AddHit(bool inBackFacing, in SubShapeID inSubShapeID2, float inFraction, Vec3Arg inContactPointA, Vec3Arg inContactPointB, Vec3Arg inContactNormal)
+	private readonly void AddHit(bool inBackFacing, in SubShapeID inSubShapeID2, float inFraction, Vec3Arg inContactPointA, Vec3Arg inContactPointB, Vec3Arg inContactNormal)
 	{
 		// Convert to world space
 		Vec3 contact_point_a = mCenterOfMassTransform2 * (mStart + inContactPointA);
@@ -187,7 +187,7 @@ public struct CastSphereVsTriangles
 		Vec3 contact_normal_world = mCenterOfMassTransform2.Multiply3x3(inContactNormal);
 
 		// Its a hit, store the sub shape id's
-		ShapeCastResult result = new ShapeCastResult(inFraction, contact_point_a, contact_point_b, contact_normal_world, inBackFacing, mSubShapeIDCreator1.GetID(), inSubShapeID2, TransformedShape.sGetBodyID(mCollector.GetContext()));
+		ShapeCastResult result = new(inFraction, contact_point_a, contact_point_b, contact_normal_world, inBackFacing, mSubShapeIDCreator1.GetID(), inSubShapeID2, TransformedShape.sGetBodyID(mCollector.GetContext()));
 
 		// Note: We don't gather faces here because that's only useful if both shapes have a face. Since the sphere always has only 1 contact point, the manifold is always a point.
 
@@ -263,5 +263,5 @@ public struct CastSphereVsTriangles
 	/// <summary>
 	/// Sign of the scale, -1 if object is inside out, 1 if not
 	/// </summary>
-	private float mScaleSign;
+	private readonly float mScaleSign;
 }

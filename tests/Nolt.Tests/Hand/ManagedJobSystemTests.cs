@@ -70,7 +70,7 @@ public class ManagedJobSystemTests
 			JobSystem.Barrier[] barriers = new JobSystem.Barrier[callers];
 			JobSystem.JobHandle[][] handles = new JobSystem.JobHandle[callers][];
 			int active = 0, maximum = 0, completed = 0;
-			using ManualResetEventSlim start = new ManualResetEventSlim();
+			using ManualResetEventSlim start = new();
 			Thread[] waiters = new Thread[callers];
 			for (int i = 0; i < callers; ++i)
 			{
@@ -167,7 +167,7 @@ public class ManagedJobSystemTests
 	{
 		Timed(() =>
 		{
-			AsyncLocal<string> context = new AsyncLocal<string>();
+			AsyncLocal<string> context = new();
 			context.Value = "caller";
 			using JobSystemManaged system = Create(1);
 			string workerValue = "not-run";

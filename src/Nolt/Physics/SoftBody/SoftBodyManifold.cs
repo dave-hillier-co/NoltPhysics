@@ -7,7 +7,7 @@ namespace Nolt;
 /// <summary>
 /// An interface to query which vertices of a soft body are colliding with other bodies
 /// </summary>
-public struct SoftBodyManifold
+public readonly struct SoftBodyManifold
 {
 	/// <summary>
 	/// Get the vertices of the soft body for iterating

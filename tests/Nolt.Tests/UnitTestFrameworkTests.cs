@@ -120,7 +120,7 @@ public class UnitTestFrameworkTests
 	[Fact]
 	public void ScopeTypesWorkAsLocalsAndUsing()
 	{
-		FPFlushDenormals flush = new FPFlushDenormals();
+		FPFlushDenormals flush = new();
 		using var enable = new FPExceptionsEnable();
 		using var disable = new FPExceptionDisableInvalid();
 		PrefetchL1(flush);

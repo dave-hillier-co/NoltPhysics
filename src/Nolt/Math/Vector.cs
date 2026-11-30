@@ -52,7 +52,7 @@ public struct Vector_2 : IVector
 			mF32[(int)r] = 0.0f;
 	}
 
-	public static Vector_2 sZero()															{ Vector_2 v = new Vector_2(); v.SetZero(); return v; }
+	public static Vector_2 sZero()															{ Vector_2 v = new(); v.SetZero(); return v; }
 
 	/// <summary>
 	/// Copy a (part) of another vector into this vector
@@ -79,7 +79,7 @@ public struct Vector_2 : IVector
 	/// <summary>
 	/// Port: IVector access for generic algorithms (GaussianElimination, EigenValueSymmetric)
 	/// </summary>
-	ref float IVector.this[uint inIndex]
+	readonly ref float IVector.this[uint inIndex]
 	{
 		get
 		{
@@ -143,7 +143,7 @@ public struct Vector_2 : IVector
 	/// </summary>
 	public static Vector_2 operator *(in Vector_2 inLHS, float inV2)
 	{
-		Vector_2 v = new Vector_2();
+		Vector_2 v = new();
 		for (uint r = 0; r < Rows; ++r)
 			v.mF32[(int)r] = inLHS.mF32[(int)r] * inV2;
 		return v;
@@ -162,7 +162,7 @@ public struct Vector_2 : IVector
 	/// </summary>
 	public static Vector_2 operator /(in Vector_2 inLHS, float inV2)
 	{
-		Vector_2 v = new Vector_2();
+		Vector_2 v = new();
 		for (uint r = 0; r < Rows; ++r)
 			v.mF32[(int)r] = inLHS.mF32[(int)r] / inV2;
 		return v;
@@ -173,7 +173,7 @@ public struct Vector_2 : IVector
 	/// </summary>
 	public static Vector_2 operator +(in Vector_2 inLHS, in Vector_2 inV2)
 	{
-		Vector_2 v = new Vector_2();
+		Vector_2 v = new();
 		for (uint r = 0; r < Rows; ++r)
 			v.mF32[(int)r] = inLHS.mF32[(int)r] + inV2.mF32[(int)r];
 		return v;
@@ -184,7 +184,7 @@ public struct Vector_2 : IVector
 	/// </summary>
 	public static Vector_2 operator -(in Vector_2 inLHS)
 	{
-		Vector_2 v = new Vector_2();
+		Vector_2 v = new();
 		for (uint r = 0; r < Rows; ++r)
 			v.mF32[(int)r] = -inLHS.mF32[(int)r];
 		return v;
@@ -195,7 +195,7 @@ public struct Vector_2 : IVector
 	/// </summary>
 	public static Vector_2 operator -(in Vector_2 inLHS, in Vector_2 inV2)
 	{
-		Vector_2 v = new Vector_2();
+		Vector_2 v = new();
 		for (uint r = 0; r < Rows; ++r)
 			v.mF32[(int)r] = inLHS.mF32[(int)r] - inV2.mF32[(int)r];
 		return v;
@@ -231,7 +231,7 @@ public struct Vector_2 : IVector
 	/// <summary>
 	/// Test if length^2 of this vector is within the range [1 - inTolerance, 1 + inTolerance]
 	/// </summary>
-	public bool IsNormalized(float inToleranceSq = 1.0e-6f)
+	public readonly bool IsNormalized(float inToleranceSq = 1.0e-6f)
 	{
 		return MathF.Abs(LengthSq() - 1.0f) <= inToleranceSq;
 	}
@@ -249,7 +249,7 @@ public struct Vector_2 : IVector
 	/// </summary>
 	public override readonly string ToString()
 	{
-		StringBuilder inStream = new StringBuilder();
+		StringBuilder inStream = new();
 		inStream.Append('[');
 		for (uint i = 0; i < Rows - 1; ++i)
 			inStream.Append(mF32[(int)i].ToString(CultureInfo.InvariantCulture)).Append(", ");
@@ -293,7 +293,7 @@ public struct Vector_3 : IVector
 			mF32[(int)r] = 0.0f;
 	}
 
-	public static Vector_3 sZero()															{ Vector_3 v = new Vector_3(); v.SetZero(); return v; }
+	public static Vector_3 sZero()															{ Vector_3 v = new(); v.SetZero(); return v; }
 
 	/// <summary>
 	/// Copy a (part) of another vector into this vector
@@ -320,7 +320,7 @@ public struct Vector_3 : IVector
 	/// <summary>
 	/// Port: IVector access for generic algorithms (GaussianElimination, EigenValueSymmetric)
 	/// </summary>
-	ref float IVector.this[uint inIndex]
+	readonly ref float IVector.this[uint inIndex]
 	{
 		get
 		{
@@ -384,7 +384,7 @@ public struct Vector_3 : IVector
 	/// </summary>
 	public static Vector_3 operator *(in Vector_3 inLHS, float inV2)
 	{
-		Vector_3 v = new Vector_3();
+		Vector_3 v = new();
 		for (uint r = 0; r < Rows; ++r)
 			v.mF32[(int)r] = inLHS.mF32[(int)r] * inV2;
 		return v;
@@ -403,7 +403,7 @@ public struct Vector_3 : IVector
 	/// </summary>
 	public static Vector_3 operator /(in Vector_3 inLHS, float inV2)
 	{
-		Vector_3 v = new Vector_3();
+		Vector_3 v = new();
 		for (uint r = 0; r < Rows; ++r)
 			v.mF32[(int)r] = inLHS.mF32[(int)r] / inV2;
 		return v;
@@ -414,7 +414,7 @@ public struct Vector_3 : IVector
 	/// </summary>
 	public static Vector_3 operator +(in Vector_3 inLHS, in Vector_3 inV2)
 	{
-		Vector_3 v = new Vector_3();
+		Vector_3 v = new();
 		for (uint r = 0; r < Rows; ++r)
 			v.mF32[(int)r] = inLHS.mF32[(int)r] + inV2.mF32[(int)r];
 		return v;
@@ -425,7 +425,7 @@ public struct Vector_3 : IVector
 	/// </summary>
 	public static Vector_3 operator -(in Vector_3 inLHS)
 	{
-		Vector_3 v = new Vector_3();
+		Vector_3 v = new();
 		for (uint r = 0; r < Rows; ++r)
 			v.mF32[(int)r] = -inLHS.mF32[(int)r];
 		return v;
@@ -436,7 +436,7 @@ public struct Vector_3 : IVector
 	/// </summary>
 	public static Vector_3 operator -(in Vector_3 inLHS, in Vector_3 inV2)
 	{
-		Vector_3 v = new Vector_3();
+		Vector_3 v = new();
 		for (uint r = 0; r < Rows; ++r)
 			v.mF32[(int)r] = inLHS.mF32[(int)r] - inV2.mF32[(int)r];
 		return v;
@@ -472,7 +472,7 @@ public struct Vector_3 : IVector
 	/// <summary>
 	/// Test if length^2 of this vector is within the range [1 - inTolerance, 1 + inTolerance]
 	/// </summary>
-	public bool IsNormalized(float inToleranceSq = 1.0e-6f)
+	public readonly bool IsNormalized(float inToleranceSq = 1.0e-6f)
 	{
 		return MathF.Abs(LengthSq() - 1.0f) <= inToleranceSq;
 	}
@@ -490,7 +490,7 @@ public struct Vector_3 : IVector
 	/// </summary>
 	public override readonly string ToString()
 	{
-		StringBuilder inStream = new StringBuilder();
+		StringBuilder inStream = new();
 		inStream.Append('[');
 		for (uint i = 0; i < Rows - 1; ++i)
 			inStream.Append(mF32[(int)i].ToString(CultureInfo.InvariantCulture)).Append(", ");
@@ -534,7 +534,7 @@ public struct Vector_4 : IVector
 			mF32[(int)r] = 0.0f;
 	}
 
-	public static Vector_4 sZero()															{ Vector_4 v = new Vector_4(); v.SetZero(); return v; }
+	public static Vector_4 sZero()															{ Vector_4 v = new(); v.SetZero(); return v; }
 
 	/// <summary>
 	/// Copy a (part) of another vector into this vector
@@ -561,7 +561,7 @@ public struct Vector_4 : IVector
 	/// <summary>
 	/// Port: IVector access for generic algorithms (GaussianElimination, EigenValueSymmetric)
 	/// </summary>
-	ref float IVector.this[uint inIndex]
+	readonly ref float IVector.this[uint inIndex]
 	{
 		get
 		{
@@ -625,7 +625,7 @@ public struct Vector_4 : IVector
 	/// </summary>
 	public static Vector_4 operator *(in Vector_4 inLHS, float inV2)
 	{
-		Vector_4 v = new Vector_4();
+		Vector_4 v = new();
 		for (uint r = 0; r < Rows; ++r)
 			v.mF32[(int)r] = inLHS.mF32[(int)r] * inV2;
 		return v;
@@ -644,7 +644,7 @@ public struct Vector_4 : IVector
 	/// </summary>
 	public static Vector_4 operator /(in Vector_4 inLHS, float inV2)
 	{
-		Vector_4 v = new Vector_4();
+		Vector_4 v = new();
 		for (uint r = 0; r < Rows; ++r)
 			v.mF32[(int)r] = inLHS.mF32[(int)r] / inV2;
 		return v;
@@ -655,7 +655,7 @@ public struct Vector_4 : IVector
 	/// </summary>
 	public static Vector_4 operator +(in Vector_4 inLHS, in Vector_4 inV2)
 	{
-		Vector_4 v = new Vector_4();
+		Vector_4 v = new();
 		for (uint r = 0; r < Rows; ++r)
 			v.mF32[(int)r] = inLHS.mF32[(int)r] + inV2.mF32[(int)r];
 		return v;
@@ -666,7 +666,7 @@ public struct Vector_4 : IVector
 	/// </summary>
 	public static Vector_4 operator -(in Vector_4 inLHS)
 	{
-		Vector_4 v = new Vector_4();
+		Vector_4 v = new();
 		for (uint r = 0; r < Rows; ++r)
 			v.mF32[(int)r] = -inLHS.mF32[(int)r];
 		return v;
@@ -677,7 +677,7 @@ public struct Vector_4 : IVector
 	/// </summary>
 	public static Vector_4 operator -(in Vector_4 inLHS, in Vector_4 inV2)
 	{
-		Vector_4 v = new Vector_4();
+		Vector_4 v = new();
 		for (uint r = 0; r < Rows; ++r)
 			v.mF32[(int)r] = inLHS.mF32[(int)r] - inV2.mF32[(int)r];
 		return v;
@@ -713,7 +713,7 @@ public struct Vector_4 : IVector
 	/// <summary>
 	/// Test if length^2 of this vector is within the range [1 - inTolerance, 1 + inTolerance]
 	/// </summary>
-	public bool IsNormalized(float inToleranceSq = 1.0e-6f)
+	public readonly bool IsNormalized(float inToleranceSq = 1.0e-6f)
 	{
 		return MathF.Abs(LengthSq() - 1.0f) <= inToleranceSq;
 	}
@@ -731,7 +731,7 @@ public struct Vector_4 : IVector
 	/// </summary>
 	public override readonly string ToString()
 	{
-		StringBuilder inStream = new StringBuilder();
+		StringBuilder inStream = new();
 		inStream.Append('[');
 		for (uint i = 0; i < Rows - 1; ++i)
 			inStream.Append(mF32[(int)i].ToString(CultureInfo.InvariantCulture)).Append(", ");
@@ -775,7 +775,7 @@ public struct Vector_5 : IVector
 			mF32[(int)r] = 0.0f;
 	}
 
-	public static Vector_5 sZero()															{ Vector_5 v = new Vector_5(); v.SetZero(); return v; }
+	public static Vector_5 sZero()															{ Vector_5 v = new(); v.SetZero(); return v; }
 
 	/// <summary>
 	/// Copy a (part) of another vector into this vector
@@ -802,7 +802,7 @@ public struct Vector_5 : IVector
 	/// <summary>
 	/// Port: IVector access for generic algorithms (GaussianElimination, EigenValueSymmetric)
 	/// </summary>
-	ref float IVector.this[uint inIndex]
+	readonly ref float IVector.this[uint inIndex]
 	{
 		get
 		{
@@ -866,7 +866,7 @@ public struct Vector_5 : IVector
 	/// </summary>
 	public static Vector_5 operator *(in Vector_5 inLHS, float inV2)
 	{
-		Vector_5 v = new Vector_5();
+		Vector_5 v = new();
 		for (uint r = 0; r < Rows; ++r)
 			v.mF32[(int)r] = inLHS.mF32[(int)r] * inV2;
 		return v;
@@ -885,7 +885,7 @@ public struct Vector_5 : IVector
 	/// </summary>
 	public static Vector_5 operator /(in Vector_5 inLHS, float inV2)
 	{
-		Vector_5 v = new Vector_5();
+		Vector_5 v = new();
 		for (uint r = 0; r < Rows; ++r)
 			v.mF32[(int)r] = inLHS.mF32[(int)r] / inV2;
 		return v;
@@ -896,7 +896,7 @@ public struct Vector_5 : IVector
 	/// </summary>
 	public static Vector_5 operator +(in Vector_5 inLHS, in Vector_5 inV2)
 	{
-		Vector_5 v = new Vector_5();
+		Vector_5 v = new();
 		for (uint r = 0; r < Rows; ++r)
 			v.mF32[(int)r] = inLHS.mF32[(int)r] + inV2.mF32[(int)r];
 		return v;
@@ -907,7 +907,7 @@ public struct Vector_5 : IVector
 	/// </summary>
 	public static Vector_5 operator -(in Vector_5 inLHS)
 	{
-		Vector_5 v = new Vector_5();
+		Vector_5 v = new();
 		for (uint r = 0; r < Rows; ++r)
 			v.mF32[(int)r] = -inLHS.mF32[(int)r];
 		return v;
@@ -918,7 +918,7 @@ public struct Vector_5 : IVector
 	/// </summary>
 	public static Vector_5 operator -(in Vector_5 inLHS, in Vector_5 inV2)
 	{
-		Vector_5 v = new Vector_5();
+		Vector_5 v = new();
 		for (uint r = 0; r < Rows; ++r)
 			v.mF32[(int)r] = inLHS.mF32[(int)r] - inV2.mF32[(int)r];
 		return v;
@@ -954,7 +954,7 @@ public struct Vector_5 : IVector
 	/// <summary>
 	/// Test if length^2 of this vector is within the range [1 - inTolerance, 1 + inTolerance]
 	/// </summary>
-	public bool IsNormalized(float inToleranceSq = 1.0e-6f)
+	public readonly bool IsNormalized(float inToleranceSq = 1.0e-6f)
 	{
 		return MathF.Abs(LengthSq() - 1.0f) <= inToleranceSq;
 	}
@@ -972,7 +972,7 @@ public struct Vector_5 : IVector
 	/// </summary>
 	public override readonly string ToString()
 	{
-		StringBuilder inStream = new StringBuilder();
+		StringBuilder inStream = new();
 		inStream.Append('[');
 		for (uint i = 0; i < Rows - 1; ++i)
 			inStream.Append(mF32[(int)i].ToString(CultureInfo.InvariantCulture)).Append(", ");

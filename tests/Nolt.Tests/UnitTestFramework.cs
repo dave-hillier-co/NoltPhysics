@@ -92,7 +92,7 @@ public struct ExpectAssert : IDisposable
 	private static int sCount = 0;
 
 	// Previous assert function
-	private AssertFailedFunction mPrevAssertFailed;
+	private readonly AssertFailedFunction mPrevAssertFailed;
 
 	/// <summary>Expect inCount asserts</summary>
 	public ExpectAssert(int inCount)
@@ -109,7 +109,7 @@ public struct ExpectAssert : IDisposable
 	}
 
 	/// <summary>Verifies that the expected number of asserts were triggered</summary>
-	public void Dispose()
+	public readonly void Dispose()
 	{
 		AssertFailed = mPrevAssertFailed;
 		int count = Volatile.Read(ref sCount);
@@ -145,7 +145,7 @@ public static class UnitTestFixture
 #endif
 
 		// Enable floating point exceptions: no-op in .NET
-		FPExceptionsEnable enable_exceptions = new FPExceptionsEnable();
+		FPExceptionsEnable enable_exceptions = new();
 		_ = enable_exceptions;
 
 		// Create a factory

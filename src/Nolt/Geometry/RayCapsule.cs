@@ -28,7 +28,7 @@ public static partial class JPH
 			return cylinder;
 
 		// Test upper and lower sphere
-		Vec3 sphere_center = new Vec3(0, inCapsuleHalfHeight, 0);
+		Vec3 sphere_center = new(0, inCapsuleHalfHeight, 0);
 		float upper = RaySphere(inRayOrigin, inRayDirection, sphere_center, inCapsuleRadius);
 		float lower = RaySphere(inRayOrigin, inRayDirection, -sphere_center, inCapsuleRadius);
 		return (lower < upper ? lower : upper);

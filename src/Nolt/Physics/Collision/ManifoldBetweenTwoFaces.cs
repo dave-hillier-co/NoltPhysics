@@ -39,8 +39,8 @@ public static partial class JPH
 		// Neither of those two terms should ever become zero, so we clamp against this minimum value
 		const float cMinDistanceSq = 1.0e-6f; // 1 mm
 
-		ContactPoints projected = new ContactPoints();
-		StaticArray<float, Storage_64<float>> penetration_depth_sq = new StaticArray<float, Storage_64<float>>();
+		ContactPoints projected = new();
+		StaticArray<float, Storage_64<float>> penetration_depth_sq = new();
 		for (uint i = 0; i < ioContactPointsOn1.size(); ++i)
 		{
 			// Project contact points on the plane through inCenterOfMass with normal inPenetrationAxis and center around the center of mass of body 1
@@ -108,7 +108,7 @@ public static partial class JPH
 			}
 
 		// Add points to array (in order so they form a polygon)
-		StaticArray<Vec3, Storage_4<Vec3>> points_to_keep_on_1 = new StaticArray<Vec3, Storage_4<Vec3>>(), points_to_keep_on_2 = new StaticArray<Vec3, Storage_4<Vec3>>();
+		StaticArray<Vec3, Storage_4<Vec3>> points_to_keep_on_1 = new(), points_to_keep_on_2 = new();
 		points_to_keep_on_1.push_back(ioContactPointsOn1[(int)point1]);
 		points_to_keep_on_2.push_back(ioContactPointsOn2[(int)point1]);
 		if (point3 != unchecked((uint)(-1)))
@@ -222,7 +222,7 @@ public static partial class JPH
 			Vec3 first_edge = shape1_face.at(1) - plane_origin;
 
 			Vec3 plane_normal;
-			StaticArray<Vec3, Storage_32<Vec3>> clipped_face = new StaticArray<Vec3, Storage_32<Vec3>>();
+			StaticArray<Vec3, Storage_32<Vec3>> clipped_face = new();
 			if (shape1_face.size() >= 3)
 			{
 				// Clip the polygon of face 2 against that of 1

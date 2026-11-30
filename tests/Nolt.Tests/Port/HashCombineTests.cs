@@ -102,7 +102,7 @@ public class HashCombineTests
 	private struct Hashable : IHashable
 	{
 		public float x, y, z;
-		public uint64 GetHash() { return HashCombineArgs(x, y, z); }
+		public readonly uint64 GetHash() { return HashCombineArgs(x, y, z); }
 	}
 
 	[Fact]

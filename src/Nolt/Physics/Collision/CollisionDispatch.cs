@@ -143,7 +143,7 @@ public unsafe struct CollisionDispatch
 			UpdateEarlyOutFraction(mCollector.GetEarlyOutFraction());
 		}
 
-		private CollideShapeCollector mCollector;
+		private readonly CollideShapeCollector mCollector;
 	}
 
 	/// <summary>
@@ -151,7 +151,7 @@ public unsafe struct CollisionDispatch
 	/// </summary>
 	public static void sReversedCollideShape(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
 	{
-		ReversedShapeFilter shape_filter = new ReversedShapeFilter(inShapeFilter);
+		ReversedShapeFilter shape_filter = new(inShapeFilter);
 		CollideShapeCollector collector = new sReversedCollideShape_ReversedCollector(ioCollector);
 		sCollideShapeVsShape(inShape2, inShape1, inScale2, inScale1, inCenterOfMassTransform2, inCenterOfMassTransform1, inSubShapeIDCreator2, inSubShapeIDCreator1, inCollideShapeSettings, collector, shape_filter);
 	}
@@ -176,7 +176,7 @@ public unsafe struct CollisionDispatch
 			UpdateEarlyOutFraction(mCollector.GetEarlyOutFraction());
 		}
 
-		private CastShapeCollector mCollector;
+		private readonly CastShapeCollector mCollector;
 		private Vec3 mWorldDirection;
 	}
 
@@ -187,7 +187,7 @@ public unsafe struct CollisionDispatch
 	{
 		// Reverse the shape cast (shape cast is in local space to shape 2)
 		Mat44 com_start_inv = inShapeCast.mCenterOfMassStart.InversedRotationTranslation();
-		ShapeCast local_shape_cast = new ShapeCast(inShape, inScale, com_start_inv, -com_start_inv.Multiply3x3(inShapeCast.mDirection));
+		ShapeCast local_shape_cast = new(inShape, inScale, com_start_inv, -com_start_inv.Multiply3x3(inShapeCast.mDirection));
 
 		// Calculate the center of mass of shape 1 at start of sweep
 		Mat44 shape1_com = inCenterOfMassTransform2 * inShapeCast.mCenterOfMassStart;
@@ -196,7 +196,7 @@ public unsafe struct CollisionDispatch
 		Vec3 world_direction = -inCenterOfMassTransform2.Multiply3x3(inShapeCast.mDirection);
 
 		// Forward the cast
-		ReversedShapeFilter shape_filter = new ReversedShapeFilter(inShapeFilter);
+		ReversedShapeFilter shape_filter = new(inShapeFilter);
 		CastShapeCollector collector = new sReversedCastShape_ReversedCollector(ioCollector, world_direction);
 		sCastShapeVsShapeLocalSpace(local_shape_cast, inShapeCastSettings, inShapeCast.mShape, inShapeCast.mScale, shape_filter, shape1_com, inSubShapeIDCreator2, inSubShapeIDCreator1, collector);
 	}

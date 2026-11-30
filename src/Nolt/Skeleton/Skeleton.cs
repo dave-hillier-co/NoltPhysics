@@ -116,7 +116,7 @@ public class Skeleton
 	/// </summary>
 	public static Result<Skeleton> sRestoreFromBinaryState(StreamIn inStream)
 	{
-		Skeleton skeleton = new Skeleton();
+		Skeleton skeleton = new();
 
 		uint32 len = 0;
 		inStream.Read(ref len);
@@ -128,7 +128,7 @@ public class Skeleton
 			inStream.Read(ref j.mParentName);
 		}
 
-		Result<Skeleton> result = new Result<Skeleton>();
+		Result<Skeleton> result = new();
 		if (inStream.IsEOF() || inStream.IsFailed())
 			result.SetError("Failed to read skeleton from stream");
 		else
@@ -140,5 +140,5 @@ public class Skeleton
 	/// Joints
 	/// </summary>
 	[Serialize(0)]
-	private List<Joint> mJoints = new List<Joint>();
+	private readonly List<Joint> mJoints = new();
 }

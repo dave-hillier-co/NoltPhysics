@@ -215,21 +215,21 @@ public class EPAConvexHullBuilder
 		}
 
 		/// <summary>Check if triangle is facing inPosition</summary>
-		public bool IsFacing(Vec3Arg inPosition)
+		public readonly bool IsFacing(Vec3Arg inPosition)
 		{
 			JPH.Assert(!mRemoved);
 			return mNormal.Dot(inPosition - mCentroid) > 0.0f;
 		}
 
 		/// <summary>Check if triangle is facing the origin</summary>
-		public bool IsFacingOrigin()
+		public readonly bool IsFacingOrigin()
 		{
 			JPH.Assert(!mRemoved);
 			return mNormal.Dot(mCentroid) < 0.0f;
 		}
 
 		/// <summary>Get the next edge of edge inIndex</summary>
-		public Edge GetNextEdge(int inIndex)
+		public readonly Edge GetNextEdge(int inIndex)
 		{
 			// Port: returned by value, a ref to an element of the inline array is not returnable from a struct member
 			return mEdge[(inIndex + 1) % 3];
@@ -270,7 +270,7 @@ public class EPAConvexHullBuilder
 		}
 
 		/// <summary>Storage for triangle data</summary>
-		private Block[] mTriangles = new Block[cMaxTriangles];
+		private readonly Block[] mTriangles = new Block[cMaxTriangles];
 		// Block *mNextFree, held as an index into mTriangles; -1 for none
 		/// <summary>List of free triangles</summary>
 		private int mNextFree = -1;
@@ -515,7 +515,7 @@ public class EPAConvexHullBuilder
 	}
 
 	/// <summary>Perf: returns the thread instances of the builder and its points when the C++ stack objects go out of scope</summary>
-	public ref struct ScopedRelease
+	public readonly ref struct ScopedRelease
 	{
 		private readonly EPAConvexHullBuilder? mBuilder;
 		private readonly Points? mPoints;
@@ -526,7 +526,7 @@ public class EPAConvexHullBuilder
 			mPoints = inPoints;
 		}
 
-		public void Dispose()
+		public readonly void Dispose()
 		{
 			mBuilder?.Release();
 			mPoints?.Release();
@@ -867,9 +867,9 @@ public class EPAConvexHullBuilder
 	}
 
 	/// <summary>Factory to create new triangles and remove old ones</summary>
-	private TriangleFactory mFactory = new();
+	private readonly TriangleFactory mFactory = new();
 	/// <summary>List of positions (some of them are part of the hull)</summary>
 	private Points mPositions;
 	/// <summary>List of triangles that are part of the hull that still need to be checked (if !mRemoved)</summary>
-	private TriangleQueue mTriangleQueue = new();
+	private readonly TriangleQueue mTriangleQueue = new();
 }

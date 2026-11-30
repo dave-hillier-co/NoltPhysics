@@ -75,7 +75,7 @@ public static class PortExtensions
 	/// std::vector::assign(first, last) over any sequence
 	public static void Assign<T>(this List<T> ioList, IEnumerable<T> inRange)
 	{
-		List<T> copy = new List<T>(inRange);
+		List<T> copy = new(inRange);
 		ioList.Clear();
 		ioList.AddRange(copy);
 	}

@@ -199,7 +199,7 @@ public sealed class GearConstraint : TwoBodyConstraint
 
 	public override ConstraintSettings GetConstraintSettings()
 	{
-		GearConstraintSettings settings = new GearConstraintSettings();
+		GearConstraintSettings settings = new();
 		ToConstraintSettings(settings);
 		settings.mSpace = EConstraintSpace.LocalToBodyCOM;
 		settings.mHingeAxis1 = mLocalSpaceHingeAxis1;
@@ -251,13 +251,13 @@ public sealed class GearConstraint : TwoBodyConstraint
 	// CONFIGURATION PROPERTIES FOLLOW
 
 	// Local space hinge axis for body 1
-	private Vec3 mLocalSpaceHingeAxis1 = new Vec3();
+	private Vec3 mLocalSpaceHingeAxis1 = new();
 
 	// Local space hinge axis for body 2
-	private Vec3 mLocalSpaceHingeAxis2 = new Vec3();
+	private Vec3 mLocalSpaceHingeAxis2 = new();
 
 	// Ratio between gear 1 and 2
-	private float mRatio;
+	private readonly float mRatio;
 
 	// The constraints that constrain both gears (2 hinges), optional and used to calculate the rotation error and fix numerical drift.
 	private Constraint mGear1Constraint;
@@ -266,11 +266,11 @@ public sealed class GearConstraint : TwoBodyConstraint
 	// RUN TIME PROPERTIES FOLLOW
 
 	// World space hinge axis for body 1
-	private Vec3 mWorldSpaceHingeAxis1 = new Vec3();
+	private Vec3 mWorldSpaceHingeAxis1 = new();
 
 	// World space hinge axis for body 2
-	private Vec3 mWorldSpaceHingeAxis2 = new Vec3();
+	private Vec3 mWorldSpaceHingeAxis2 = new();
 
 	// The constraint parts
-	private GearConstraintPart mGearConstraintPart = new GearConstraintPart();
+	private GearConstraintPart mGearConstraintPart = new();
 }

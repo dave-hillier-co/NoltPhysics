@@ -46,7 +46,7 @@ public class StreamOutWrapper : StreamOut
 		return mFailed;
 	}
 
-	private Stream? mWrapped;
+	private readonly Stream? mWrapped;
 	private bool mFailed;
 }
 
@@ -106,7 +106,7 @@ public class StreamInWrapper : StreamIn
 		return mFailed;
 	}
 
-	private Stream? mWrapped;
+	private readonly Stream? mWrapped;
 	private bool mEOF;
 	private bool mFailed;
 }

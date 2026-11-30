@@ -100,7 +100,7 @@ public struct DMat44
 	public static DMat44 sInverseRotationTranslation(QuatArg inR, in DVec3Arg inT)
 	{
 		Mat44 m = Mat44.sRotation(inR.Conjugated());
-		DMat44 dm = new DMat44(m, DVec3.sZero());
+		DMat44 dm = new(m, DVec3.sZero());
 		dm.SetTranslation(-dm.Multiply3x3(inT));
 		return dm;
 	}
@@ -160,7 +160,7 @@ public struct DMat44
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static DMat44 operator *(in DMat44 inLHS, in Mat44Arg inM)
 	{
-		DMat44 result = new DMat44();
+		DMat44 result = new();
 
 		// Rotation part
 #if JPH_USE_SSE
@@ -207,7 +207,7 @@ public struct DMat44
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static DMat44 operator *(in DMat44 inLHS, in DMat44Arg inM)
 	{
-		DMat44 result = new DMat44();
+		DMat44 result = new();
 
 		// Rotation part
 #if JPH_USE_SSE
@@ -426,7 +426,7 @@ public struct DMat44
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly DMat44 PostScaled(Vec3Arg inScale)
 	{
-		Vec4 scale = new Vec4(inScale, 1);
+		Vec4 scale = new(inScale, 1);
 		return new DMat44(scale * mCol[0], scale * mCol[1], scale * mCol[2], new DVec3(inScale) * mCol3);
 	}
 
@@ -506,7 +506,7 @@ public struct DMat44
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly DMat44 Inversed()
 	{
-		DMat44 m = new DMat44(GetRotation().Inversed3x3());
+		DMat44 m = new(GetRotation().Inversed3x3());
 		m.mCol3 = -m.Multiply3x3(mCol3);
 		return m;
 	}
@@ -517,7 +517,7 @@ public struct DMat44
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly DMat44 InversedRotationTranslation()
 	{
-		DMat44 m = new DMat44(GetRotation().Transposed3x3());
+		DMat44 m = new(GetRotation().Transposed3x3());
 		m.mCol3 = -m.Multiply3x3(mCol3);
 		return m;
 	}
@@ -574,7 +574,7 @@ public struct DMat44
 
 	public override readonly string ToString()
 	{
-		StringWriter writer = new StringWriter();
+		StringWriter writer = new();
 		WriteToStream(writer, this);
 		return writer.ToString();
 	}

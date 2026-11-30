@@ -69,11 +69,11 @@ internal class TestSerializableBase
 	[Serialize(7)]
 	public bool mBool = false;
 	[Serialize(8)]
-	public Float3 mFloat3 = new Float3();
+	public Float3 mFloat3 = new();
 	[Serialize(9)]
-	public Float4 mFloat4 = new Float4();
+	public Float4 mFloat4 = new();
 	[Serialize(10)]
-	public Double3 mDouble3 = new Double3();
+	public Double3 mDouble3 = new();
 	[Serialize(11)]
 	public Quat mQuat = Quat.sIdentity();
 	[Serialize(12)]
@@ -138,15 +138,15 @@ internal class TestSerializable : TestSerializableBase
 	[Serialize(1)]
 	public TestEnum mEnum = A;
 	[Serialize(2)]
-	public List<int> mIntVector = new List<int>();
+	public List<int> mIntVector = new();
 	[Serialize(3)]
-	public StaticArray<bool, Storage_10<bool>> mBoolVector = new StaticArray<bool, Storage_10<bool>>();
+	public StaticArray<bool, Storage_10<bool>> mBoolVector = new();
 	[Serialize(4)]
 	public float[] mFloatVector = [0, 0, 0];
 	[Serialize(5)]
 	public List<float>[] mArrayOfVector = [new List<float>(), new List<float>(), new List<float>()];
 	[Serialize(6)]
-	public List<List<int>> mVectorOfVector = new List<List<int>>();
+	public List<List<int>> mVectorOfVector = new();
 	[SerializePointer]
 	[Serialize(7)]
 	public TestSerializable? mPointer = null;
@@ -168,7 +168,7 @@ public class ObjectStreamTest
 
 	private static TestSerializable CreateTestObject()
 	{
-		TestSerializable test = new TestSerializable();
+		TestSerializable test = new();
 		test.mUInt8 = 0xff;
 		test.mUInt16 = 0xffff;
 		test.mInt = -1;
@@ -202,7 +202,7 @@ public class ObjectStreamTest
 		test.mVectorOfVector = [[10, 11], [12, 13, 14], [15, 16, 17, 18]];
 		test.mBase2 = 0x9876;
 
-		TestSerializable test2 = new TestSerializable();
+		TestSerializable test2 = new();
 		test2.mFloat = 4.5f;
 		test.mPointer = test2;
 		test.mReference = test2;

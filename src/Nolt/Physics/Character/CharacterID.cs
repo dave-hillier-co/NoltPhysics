@@ -127,5 +127,5 @@ public struct CharacterID : IHashable
 	/// <summary>
 	/// ID value
 	/// </summary>
-	private uint32 mID;
+	private readonly uint32 mID;
 }

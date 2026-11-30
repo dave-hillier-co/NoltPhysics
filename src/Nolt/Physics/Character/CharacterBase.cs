@@ -35,7 +35,7 @@ public class CharacterBaseSettings
 	/// character, every contact in front of this plane is treated as only colliding with the player.
 	/// Default: Accept any contact.
 	/// </summary>
-	public Plane mSupportingVolume = new Plane(Vec3.sAxisY(), -1.0e10f);
+	public Plane mSupportingVolume = new(Vec3.sAxisY(), -1.0e10f);
 
 	/// <summary>
 	/// Maximum angle of slope that character can still walk on (radians).
@@ -294,7 +294,7 @@ public class CharacterBase
 
 	// Ground properties
 	protected EGroundState mGroundState = EGroundState.InAir;
-	protected BodyID mGroundBodyID = new BodyID();
+	protected BodyID mGroundBodyID = new();
 	protected SubShapeID mGroundBodySubShapeID;
 	protected RVec3 mGroundPosition = RVec3.sZero();
 	protected Vec3 mGroundNormal = Vec3.sZero();

@@ -9,7 +9,7 @@ public class InsertionSortTest
 	[Fact]
 	public void TestOrderedArray()
 	{
-		List<int> array = new List<int>();
+		List<int> array = new();
 		for (int i = 0; i < 10; i++)
 			array.Add(i);
 
@@ -22,7 +22,7 @@ public class InsertionSortTest
 	[Fact]
 	public void TestOrderedArrayComparator()
 	{
-		List<int> array = new List<int>();
+		List<int> array = new();
 		for (int i = 0; i < 100; i++)
 			array.Add(i);
 
@@ -35,7 +35,7 @@ public class InsertionSortTest
 	[Fact]
 	public void TestReversedArray()
 	{
-		List<int> array = new List<int>();
+		List<int> array = new();
 		for (int i = 0; i < 10; i++)
 			array.Add(9 - i);
 
@@ -48,9 +48,9 @@ public class InsertionSortTest
 	[Fact]
 	public void TestRandomArray()
 	{
-		UnitTestRandom random = new UnitTestRandom();
+		UnitTestRandom random = new();
 
-		List<uint32> array = new List<uint32>();
+		List<uint32> array = new();
 		for (int i = 0; i < 100; i++)
 		{
 			uint32 value = random.Invoke();
@@ -77,7 +77,7 @@ public class InsertionSortTest
 	[Fact]
 	public void TestEmptyArray()
 	{
-		List<int> array = new List<int>();
+		List<int> array = new();
 		InsertionSort(CollectionsMarshal.AsSpan(array), 0, array.Count);
 		CHECK(array.Count == 0);
 	}

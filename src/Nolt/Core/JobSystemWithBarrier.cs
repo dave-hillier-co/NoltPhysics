@@ -323,7 +323,7 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 		/// <summary>
 		/// Semaphore used by finishing jobs to signal the barrier that they're done
 		/// </summary>
-		protected Semaphore mSemaphore = new Semaphore();
+		protected Semaphore mSemaphore = new();
 	}
 
 	/// <summary>

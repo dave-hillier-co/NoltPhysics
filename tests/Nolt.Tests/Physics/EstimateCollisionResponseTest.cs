@@ -29,11 +29,11 @@ public class EstimateCollisionResponseTests
 	[Fact]
 	public void TestEstimateCollisionResponse()
 	{
-		PhysicsTestContext c = new PhysicsTestContext();
+		PhysicsTestContext c = new();
 		c.ZeroGravity();
 
-		Vec3 cBox1HalfExtents = new Vec3(0.1f, 1, 2);
-		Vec3 cBox2HalfExtents = new Vec3(0.2f, 3, 4);
+		Vec3 cBox1HalfExtents = new(0.1f, 1, 2);
+		Vec3 cBox2HalfExtents = new(0.2f, 3, 4);
 
 		// Test different motion types, restitution, positions and angular velocities
 		foreach (EMotionType mt in new EMotionType[] { EMotionType.Static, EMotionType.Kinematic, EMotionType.Dynamic })
@@ -43,17 +43,17 @@ public class EstimateCollisionResponseTests
 						foreach (float z in new float[] { 0.0f, 0.5f, cBox2HalfExtents.GetZ() })
 							foreach (float w in new float[] { 0.0f, -1.0f, 1.0f })
 								foreach (float inv_m1 in new float[] { 1.0f, 2.0f })
-									foreach (Vec3 linear_surface_velocity in new Vec3[] { Vec3.sZero(), new Vec3(2, 2.5f, 3) })
-										foreach (Vec3 angular_surface_velocity in new Vec3[] { Vec3.sZero(), new Vec3(2.5f, 3, 3.5f) })
+									foreach (Vec3 linear_surface_velocity in new Vec3[] { Vec3.sZero(), new(2, 2.5f, 3) })
+										foreach (Vec3 angular_surface_velocity in new Vec3[] { Vec3.sZero(), new(2.5f, 3, 3.5f) })
 										{
 											// Install a listener that predicts the collision response
-											TestEstimateCollisionResponse_MyListener listener = new TestEstimateCollisionResponse_MyListener();
+											TestEstimateCollisionResponse_MyListener listener = new();
 											listener.mInvMassScale1 = inv_m1;
 											listener.mLinearSurfaceVelocity = linear_surface_velocity;
 											listener.mAngularSurfaceVelocity = angular_surface_velocity;
 											c.GetSystem().SetContactListener(listener);
 
-											RVec3 cBaseOffset = new RVec3(1, 2, 3);
+											RVec3 cBaseOffset = new(1, 2, 3);
 											const Real cEpsilon = (Real)0.0001;
 
 											Body box1 = c.CreateBox(cBaseOffset, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, cBox1HalfExtents);

@@ -83,7 +83,7 @@ public struct CollideConvexVsTriangles
 			return;
 
 		// Create triangle support function
-		TriangleConvexSupport triangle = new TriangleConvexSupport(v0, v1, v2);
+		TriangleConvexSupport triangle = new(v0, v1, v2);
 
 		// Perform collision detection
 		// Note: As we don't remember the penetration axis from the last iteration, and it is likely that the shape (A) we're colliding the triangle (B) against is in front of the triangle,
@@ -121,7 +121,7 @@ public struct CollideConvexVsTriangles
 				mShape1IncCvxRadius = mShape1.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref mBufferIncCvxRadius, mScale1);
 
 			// Add convex radius
-			AddConvexRadius<ConvexShape.Support> shape1_add_max_separation_distance = new AddConvexRadius<ConvexShape.Support>(mShape1IncCvxRadius, max_separation_distance);
+			AddConvexRadius<ConvexShape.Support> shape1_add_max_separation_distance = new(mShape1IncCvxRadius, max_separation_distance);
 
 			// Perform EPA step
 			if (!pen_depth.GetPenetrationDepthStepEPA(ref shape1_add_max_separation_distance, ref triangle, mCollideShapeSettings.mPenetrationTolerance, out penetration_axis, out point1, out point2))
@@ -157,7 +157,7 @@ public struct CollideConvexVsTriangles
 		Vec3 penetration_axis_world = mTransform1.Multiply3x3(penetration_axis);
 
 		// Create collision result
-		CollideShapeResult result = new CollideShapeResult(point1, point2, penetration_axis_world, penetration_depth, mSubShapeID1, inSubShapeID2, TransformedShape.sGetBodyID(mCollector.GetContext()));
+		CollideShapeResult result = new(point1, point2, penetration_axis_world, penetration_depth, mSubShapeID1, inSubShapeID2, TransformedShape.sGetBodyID(mCollector.GetContext()));
 
 		// Gather faces
 		if (mCollideShapeSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)
@@ -212,12 +212,12 @@ public struct CollideConvexVsTriangles
 	/// <summary>
 	/// Bounds of the colliding shape in local space
 	/// </summary>
-	internal AABox mBoundsOf1 = new AABox();
+	internal AABox mBoundsOf1 = new();
 
 	/// <summary>
 	/// Bounds of the colliding shape in space of shape we're colliding with
 	/// </summary>
-	internal AABox mBoundsOf1InSpaceOf2 = new AABox();
+	internal AABox mBoundsOf1InSpaceOf2 = new();
 
 	/// <summary>
 	/// Sub shape ID of colliding shape

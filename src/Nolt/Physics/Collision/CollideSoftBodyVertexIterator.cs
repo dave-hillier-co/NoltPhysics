@@ -55,7 +55,7 @@ public struct CollideSoftBodyVertexIterator
 	}
 
 	// Required by C#: not in the source
-	public override bool Equals(object inObject)
+	public override readonly bool Equals(object inObject)
 	{
 		return inObject is CollideSoftBodyVertexIterator other && this == other;
 	}

@@ -262,7 +262,7 @@ public sealed class PlaneShape : Shape
 			&& ioCollector.GetEarlyOutFraction() > 0.0f) // Willing to accept hits at fraction 0
 		{
 			// Hit at fraction 0
-			RayCastResult hit = new RayCastResult();
+			RayCastResult hit = new();
 			hit.mBodyID = TransformedShape.sGetBodyID(ioCollector.GetContext());
 			hit.mFraction = 0.0f;
 			hit.mSubShapeID2 = inSubShapeIDCreator.GetID();
@@ -277,7 +277,7 @@ public sealed class PlaneShape : Shape
 			float fraction = -distance / dot;
 			if (fraction >= 0.0f && fraction < ioCollector.GetEarlyOutFraction())
 			{
-				RayCastResult hit = new RayCastResult();
+				RayCastResult hit = new();
 				hit.mBodyID = TransformedShape.sGetBodyID(ioCollector.GetContext());
 				hit.mFraction = fraction;
 				hit.mSubShapeID2 = inSubShapeIDCreator.GetID();
@@ -530,7 +530,7 @@ public sealed class PlaneShape : Shape
 		Vec3 normal = plane.GetNormal();
 
 		// Get support function
-		ConvexShape.SupportBuffer shape1_support_buffer = new ConvexShape.SupportBuffer();
+		ConvexShape.SupportBuffer shape1_support_buffer = new();
 		ConvexShape.Support shape1_support = shape1.GetSupportFunction(ConvexShape.ESupportMode.Default, ref shape1_support_buffer, inScale1);
 
 		// Get the support point of the convex shape in the opposite direction of the plane normal
@@ -546,7 +546,7 @@ public sealed class PlaneShape : Shape
 			Vec3 penetration_axis_world = inCenterOfMassTransform1.Multiply3x3(-normal);
 
 			// Create collision result
-			CollideShapeResult result = new CollideShapeResult(point1, point2, penetration_axis_world, penetration_depth, inSubShapeIDCreator1.GetID(), inSubShapeIDCreator2.GetID(), TransformedShape.sGetBodyID(ioCollector.GetContext()));
+			CollideShapeResult result = new(point1, point2, penetration_axis_world, penetration_depth, inSubShapeIDCreator1.GetID(), inSubShapeIDCreator2.GetID(), TransformedShape.sGetBodyID(ioCollector.GetContext()));
 
 			// Gather faces
 			if (inCollideShapeSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)
@@ -578,7 +578,7 @@ public sealed class PlaneShape : Shape
 		Vec3 normal = plane.GetNormal();
 
 		// Get support function
-		ConvexShape.SupportBuffer shape1_support_buffer = new ConvexShape.SupportBuffer();
+		ConvexShape.SupportBuffer shape1_support_buffer = new();
 		ConvexShape.Support shape1_support = convex_shape.GetSupportFunction(ConvexShape.ESupportMode.Default, ref shape1_support_buffer, inShapeCast.mScale);
 
 		// Get the support point of the convex shape in the opposite direction of the plane normal in our local space
@@ -636,7 +636,7 @@ public sealed class PlaneShape : Shape
 		// Create cast result
 		Vec3 penetration_axis_world = com_hit.Multiply3x3(-normal);
 		bool back_facing = dot > 0.0f;
-		ShapeCastResult result = new ShapeCastResult(fraction, point1, point2, penetration_axis_world, back_facing, inSubShapeIDCreator1.GetID(), inSubShapeIDCreator2.GetID(), TransformedShape.sGetBodyID(ioCollector.GetContext()));
+		ShapeCastResult result = new(fraction, point1, point2, penetration_axis_world, back_facing, inSubShapeIDCreator1.GetID(), inSubShapeIDCreator2.GetID(), TransformedShape.sGetBodyID(ioCollector.GetContext()));
 
 		// Gather faces
 		if (inShapeCastSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)
@@ -657,7 +657,7 @@ public sealed class PlaneShape : Shape
 	private Plane mPlane;
 	private PhysicsMaterial? mMaterial;
 	private float mHalfExtent;
-	private AABox mLocalBounds = new AABox();
+	private AABox mLocalBounds = new();
 
 	// Static helper functions private to this file
 	private static void sPlaneGetOrthogonalBasis(Vec3Arg inNormal, out Vec3 outPerp1, out Vec3 outPerp2)

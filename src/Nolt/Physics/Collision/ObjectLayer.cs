@@ -79,8 +79,8 @@ public class DefaultObjectLayerFilter : ObjectLayerFilter
 		return mObjectLayerPairFilter.ShouldCollide(mLayer, inLayer);
 	}
 
-	private ObjectLayerPairFilter mObjectLayerPairFilter;
-	private ObjectLayer mLayer;
+	private readonly ObjectLayerPairFilter mObjectLayerPairFilter;
+	private readonly ObjectLayer mLayer;
 }
 
 /// <summary>
@@ -102,5 +102,5 @@ public class SpecifiedObjectLayerFilter : ObjectLayerFilter
 		return mLayer == inLayer;
 	}
 
-	private ObjectLayer mLayer;
+	private readonly ObjectLayer mLayer;
 }

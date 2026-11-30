@@ -85,7 +85,7 @@ public sealed class EmptyShape : Shape
 
 	public override MassProperties GetMassProperties()
 	{
-		MassProperties mass_properties = new MassProperties();
+		MassProperties mass_properties = new();
 		mass_properties.mMass = 1.0f;
 		mass_properties.mInertia = Mat44.sIdentity();
 		return mass_properties;

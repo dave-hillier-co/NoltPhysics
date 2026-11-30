@@ -301,7 +301,7 @@ public struct Quat
 	/// </summary>
 	public static Quat sEulerAngles(Vec3Arg inAngles)
 	{
-		Vec4 half = new Vec4(0.5f * inAngles);
+		Vec4 half = new(0.5f * inAngles);
 		Vec4 s, c;
 		half.SinCos(out s, out c);
 
@@ -693,7 +693,7 @@ public struct Quat
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Quat GetTwist(Vec3Arg inAxis)
 	{
-		Quat twist = new Quat(new Vec4(GetXYZ().Dot(inAxis) * inAxis, GetW()));
+		Quat twist = new(new Vec4(GetXYZ().Dot(inAxis) * inAxis, GetW()));
 		float twist_len = twist.LengthSq();
 		if (twist_len != 0.0f)
 			return twist / Sqrt(twist_len);

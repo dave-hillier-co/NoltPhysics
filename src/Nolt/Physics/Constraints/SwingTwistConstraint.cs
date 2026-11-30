@@ -116,9 +116,9 @@ public sealed class SwingTwistConstraintSettings : TwoBodyConstraintSettings
 	/// @name In case the constraint is powered, this determines the motor settings around the swing and twist axis
 	/// </summary>
 	[Serialize(13)]
-	public MotorSettings mSwingMotorSettings = new MotorSettings();
+	public MotorSettings mSwingMotorSettings = new();
 	[Serialize(14)]
-	public MotorSettings mTwistMotorSettings = new MotorSettings();
+	public MotorSettings mTwistMotorSettings = new();
 
 	// See: ConstraintSettings::RestoreBinaryState
 	protected override void RestoreBinaryState(StreamIn inStream)
@@ -168,12 +168,12 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 
 		// Calculate rotation needed to go from constraint space to body1 local space
 		Vec3 normal_axis1 = inSettings.mPlaneAxis1.Cross(inSettings.mTwistAxis1);
-		Mat44 c_to_b1 = new Mat44(new Vec4(inSettings.mTwistAxis1, 0), new Vec4(normal_axis1, 0), new Vec4(inSettings.mPlaneAxis1, 0), new Vec4(0, 0, 0, 1));
+		Mat44 c_to_b1 = new(new Vec4(inSettings.mTwistAxis1, 0), new Vec4(normal_axis1, 0), new Vec4(inSettings.mPlaneAxis1, 0), new Vec4(0, 0, 0, 1));
 		mConstraintToBody1 = c_to_b1.GetQuaternion();
 
 		// Calculate rotation needed to go from constraint space to body2 local space
 		Vec3 normal_axis2 = inSettings.mPlaneAxis2.Cross(inSettings.mTwistAxis2);
-		Mat44 c_to_b2 = new Mat44(new Vec4(inSettings.mTwistAxis2, 0), new Vec4(normal_axis2, 0), new Vec4(inSettings.mPlaneAxis2, 0), new Vec4(0, 0, 0, 1));
+		Mat44 c_to_b2 = new(new Vec4(inSettings.mTwistAxis2, 0), new Vec4(normal_axis2, 0), new Vec4(inSettings.mPlaneAxis2, 0), new Vec4(0, 0, 0, 1));
 		mConstraintToBody2 = c_to_b2.GetQuaternion();
 
 		if (inSettings.mSpace == EConstraintSpace.WorldSpace)
@@ -234,7 +234,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 			MotorAxis(1) = ws_axis.GetColumn3(1);
 			MotorAxis(2) = ws_axis.GetColumn3(2);
 
-			Vec3 rotation_error = new Vec3();
+			Vec3 rotation_error = new();
 			if (IsPositionMotor(mSwingMotorState) || IsPositionMotor(mTwistMotorState))
 			{
 				// Get target orientation along the shortest path from q
@@ -538,7 +538,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 
 	public override ConstraintSettings GetConstraintSettings()
 	{
-		SwingTwistConstraintSettings settings = new SwingTwistConstraintSettings();
+		SwingTwistConstraintSettings settings = new();
 		ToConstraintSettings(settings);
 		settings.mSpace = EConstraintSpace.LocalToBodyCOM;
 		settings.mPosition1 = (RVec3)mLocalSpacePosition1;
@@ -872,7 +872,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 	private Storage_3<Vec3> mWorldSpaceMotorAxis;
 
 	// The constraint parts
-	private PointConstraintPart mPointConstraintPart = new PointConstraintPart();
-	private SwingTwistConstraintPart mSwingTwistConstraintPart = new SwingTwistConstraintPart();
+	private PointConstraintPart mPointConstraintPart = new();
+	private SwingTwistConstraintPart mSwingTwistConstraintPart = new();
 	private Storage_3<AngleConstraintPart> mMotorConstraintPart;
 }

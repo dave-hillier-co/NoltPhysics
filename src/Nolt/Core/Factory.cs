@@ -110,7 +110,7 @@ public class Factory
 	/// </summary>
 	public List<Type> GetAllClasses()
 	{
-		List<Type> all_classes = new List<Type>();
+		List<Type> all_classes = new();
 		all_classes.EnsureCapacity((int)mClassNameMap.size());
 		foreach ((string, Type) c in mClassNameMap)
 			all_classes.Add(c.Item2);
@@ -129,8 +129,8 @@ public class Factory
 	/// <summary>
 	/// Map of class names to type info
 	/// </summary>
-	private UnorderedMap<string, Type> mClassNameMap = new UnorderedMap<string, Type>();
+	private readonly UnorderedMap<string, Type> mClassNameMap = new();
 
 	// Map of class hash to type info
-	private UnorderedMap<uint32, Type> mClassHashMap = new UnorderedMap<uint32, Type>();
+	private readonly UnorderedMap<uint32, Type> mClassHashMap = new();
 }

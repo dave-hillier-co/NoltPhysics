@@ -22,7 +22,7 @@ public struct MassProperties
 		return !(inLHS == inRHS);
 	}
 
-	public override bool Equals(object inObject)
+	public override readonly bool Equals(object inObject)
 	{
 		return inObject is MassProperties other && this == other;
 	}
@@ -45,10 +45,10 @@ public struct MassProperties
 
 		// Using eigendecomposition to get the principal components of the inertia tensor
 		// See: https://en.wikipedia.org/wiki/Eigendecomposition_of_a_matrix
-		Matrix_3_3 inertia = new Matrix_3_3();
+		Matrix_3_3 inertia = new();
 		inertia.CopyPart(mInertia, 0, 0, 3, 3, 0, 0);
 		Matrix_3_3 eigen_vec = Matrix_3_3.sIdentity();
-		Vector_3 eigen_val = new Vector_3();
+		Vector_3 eigen_val = new();
 		if (!EigenValueSymmetric(inertia, ref eigen_vec, ref eigen_val))
 			return false;
 

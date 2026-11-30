@@ -100,7 +100,7 @@ public struct SubShapeID
 		return inLHS.mValue != inRHS.mValue;
 	}
 
-	public override bool Equals(object obj)
+	public override readonly bool Equals(object obj)
 	{
 		return obj is SubShapeID other && this == other;
 	}
@@ -180,6 +180,6 @@ public struct SubShapeIDCreator
 		return mCurrentBit;
 	}
 
-	private SubShapeID mID = new SubShapeID();
+	private SubShapeID mID = new();
 	private uint mCurrentBit = 0;
 }

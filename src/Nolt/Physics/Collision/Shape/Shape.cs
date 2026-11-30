@@ -163,7 +163,7 @@ public class ShapeFunctions
 		return ref sRegistry[(int)inSubType];
 	}
 
-	private static ShapeFunctions[] sRegistry = sCreateRegistry();
+	private static readonly ShapeFunctions[] sRegistry = sCreateRegistry();
 
 	private static ShapeFunctions[] sCreateRegistry()
 	{
@@ -326,7 +326,7 @@ public abstract class Shape
 		outRemainder = new SubShapeID();
 
 		// Just return the transformed shape for this shape
-		TransformedShape ts = new TransformedShape((RVec3)inPositionCOM, inRotation, this, new BodyID());
+		TransformedShape ts = new((RVec3)inPositionCOM, inRotation, this, new BodyID());
 		ts.SetShapeScale(inScale);
 		return ts;
 	}
@@ -410,7 +410,7 @@ public abstract class Shape
 		if (!inShapeFilter.ShouldCollide(this, inSubShapeIDCreator.GetID()))
 			return;
 
-		TransformedShape ts = new TransformedShape((RVec3)inPositionCOM, inRotation, this, TransformedShape.sGetBodyID(ioCollector.GetContext()), inSubShapeIDCreator);
+		TransformedShape ts = new((RVec3)inPositionCOM, inRotation, this, TransformedShape.sGetBodyID(ioCollector.GetContext()), inSubShapeIDCreator);
 		ts.SetShapeScale(inScale);
 		ioCollector.AddHit(ts);
 	}
@@ -425,7 +425,7 @@ public abstract class Shape
 	{
 		Vec3 scale;
 		Mat44 transform = inCenterOfMassTransform.Decompose(out scale);
-		TransformedShape ts = new TransformedShape((RVec3)transform.GetTranslation(), transform.GetQuaternion(), this, new BodyID(), new SubShapeIDCreator());
+		TransformedShape ts = new((RVec3)transform.GetTranslation(), transform.GetQuaternion(), this, new BodyID(), new SubShapeIDCreator());
 		ts.SetShapeScale(MakeScaleValid(scale));
 		ioCollector.AddHit(ts);
 	}
@@ -437,7 +437,7 @@ public abstract class Shape
 			mShapes.Add(inResult);
 		}
 
-		public List<TransformedShape> mShapes = new List<TransformedShape>();
+		public List<TransformedShape> mShapes = new();
 	}
 
 	/// <summary>
@@ -450,7 +450,7 @@ public abstract class Shape
 
 		if (inScale.IsNearZero())
 		{
-			Result<Shape> result = new Result<Shape>();
+			Result<Shape> result = new();
 			result.SetError("Can't use zero scale!");
 			return result;
 		}
@@ -459,7 +459,7 @@ public abstract class Shape
 		if (IsValidScale(inScale))
 		{
 			// Test if the scale is near unit
-			Result<Shape> result = new Result<Shape>();
+			Result<Shape> result = new();
 			if (inScale.IsClose(unit_scale))
 				result.Set(this);
 			else
@@ -468,11 +468,11 @@ public abstract class Shape
 		}
 
 		// Collect the leaf shapes and their transforms
-		ScaleShape_Collector collector = new ScaleShape_Collector();
+		ScaleShape_Collector collector = new();
 		TransformShape(Mat44.sScale(inScale) * Mat44.sTranslation(GetCenterOfMass()), collector);
 
 		// Construct a compound shape
-		StaticCompoundShapeSettings compound = new StaticCompoundShapeSettings();
+		StaticCompoundShapeSettings compound = new();
 		compound.mSubShapes.EnsureCapacity(collector.mShapes.Count);
 		foreach (TransformedShape ts in collector.mShapes)
 		{
@@ -538,7 +538,7 @@ public abstract class Shape
 	/// <summary>Creates a Shape of the correct type and restores its contents from the binary stream inStream.</summary>
 	public static Result<Shape> sRestoreFromBinaryState(StreamIn inStream)
 	{
-		Result<Shape> result = new Result<Shape>();
+		Result<Shape> result = new();
 
 		// Read the type of the shape
 		EShapeSubType shape_sub_type = default; // C#: zeroed for definite assignment, uninitialised in the source; Read now takes ref
@@ -607,7 +607,7 @@ public abstract class Shape
 			SaveBinaryState(inStream);
 
 			// Write the ID's of all sub shapes
-			ShapeList sub_shapes = new ShapeList();
+			ShapeList sub_shapes = new();
 			SaveSubShapeState(sub_shapes);
 			inStream.Write((uint32)sub_shapes.Count);
 			foreach (Shape shape in sub_shapes)
@@ -619,7 +619,7 @@ public abstract class Shape
 			}
 
 			// Write the materials
-			PhysicsMaterialList materials = new PhysicsMaterialList();
+			PhysicsMaterialList materials = new();
 			SaveMaterialState(materials);
 			StreamUtils.SaveObjectArray(inStream, materials, ioMaterialMap);
 		}
@@ -635,7 +635,7 @@ public abstract class Shape
 	/// </summary>
 	public static Result<Shape> sRestoreWithChildren(StreamIn inStream, ref List<Shape> ioShapeMap, ref List<PhysicsMaterial> ioMaterialMap)
 	{
-		Result<Shape> result = new Result<Shape>();
+		Result<Shape> result = new();
 
 		// Read ID of this shape
 		uint32 shape_id = default; // C#: zeroed for definite assignment, uninitialised in the source; Read now takes ref
@@ -675,7 +675,7 @@ public abstract class Shape
 			result.SetError("Failed to read stream");
 			return result;
 		}
-		ShapeList sub_shapes = new ShapeList();
+		ShapeList sub_shapes = new();
 		sub_shapes.EnsureCapacity((int)len);
 		for (size_t i = 0; i < len; ++i)
 		{
@@ -794,7 +794,7 @@ public abstract class Shape
 		}
 
 		public int mHitCount = 0;
-		public SubShapeID mSubShapeID = new SubShapeID();
+		public SubShapeID mSubShapeID = new();
 	}
 
 	/// <summary>A fallback version of CollidePoint that uses a ray cast and counts the number of hits to determine if the point is inside the shape. Odd number of hits means inside, even number of hits means outside.</summary>
@@ -804,10 +804,10 @@ public abstract class Shape
 		AABox bounds = inShape.GetLocalBounds();
 		if (bounds.Contains(inPoint))
 		{
-			sCollidePointUsingRayCast_HitCountCollector collector = new sCollidePointUsingRayCast_HitCountCollector();
+			sCollidePointUsingRayCast_HitCountCollector collector = new();
 
 			// Configure the raycast
-			RayCastSettings settings = new RayCastSettings();
+			RayCastSettings settings = new();
 			settings.SetBackFaceMode(EBackFaceMode.CollideWithBackFaces);
 
 			// Cast a ray that's 10% longer than the height of our bounding box
@@ -820,6 +820,6 @@ public abstract class Shape
 	}
 
 	private uint64 mUserData = 0;
-	private EShapeType mShapeType;
-	private EShapeSubType mShapeSubType;
+	private readonly EShapeType mShapeType;
+	private readonly EShapeSubType mShapeSubType;
 }

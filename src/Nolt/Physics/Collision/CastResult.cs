@@ -24,7 +24,7 @@ public struct BroadPhaseCastResult : ICollisionCollectorResult
 	/// <summary>
 	/// Body that was hit
 	/// </summary>
-	public BodyID mBodyID = new BodyID();
+	public BodyID mBodyID = new();
 
 	/// <summary>
 	/// Hit fraction of the ray/object [0, 1], HitPoint = Start + mFraction * (End - Start)
@@ -51,7 +51,7 @@ public struct RayCastResult : ICollisionCollectorResult
 	/// <summary>
 	/// Body that was hit
 	/// </summary>
-	public BodyID mBodyID = new BodyID();
+	public BodyID mBodyID = new();
 
 	/// <summary>
 	/// Hit fraction of the ray/object [0, 1], HitPoint = Start + mFraction * (End - Start)
@@ -69,5 +69,5 @@ public struct RayCastResult : ICollisionCollectorResult
 	/// <summary>
 	/// Copies the members of BroadPhaseCastResult, as slicing does in the source
 	/// </summary>
-	public static implicit operator BroadPhaseCastResult(in RayCastResult inValue) => new BroadPhaseCastResult { mBodyID = inValue.mBodyID, mFraction = inValue.mFraction };
+	public static implicit operator BroadPhaseCastResult(in RayCastResult inValue) => new() { mBodyID = inValue.mBodyID, mFraction = inValue.mFraction };
 }

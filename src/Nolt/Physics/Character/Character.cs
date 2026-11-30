@@ -75,7 +75,7 @@ public class Character : CharacterBase, IDisposable
 		mLayer = inSettings.mLayer;
 
 		// Construct rigid body
-		BodyCreationSettings settings = new BodyCreationSettings(mShape, inPosition, inRotation, EMotionType.Dynamic, mLayer);
+		BodyCreationSettings settings = new(mShape, inPosition, inRotation, EMotionType.Dynamic, mLayer);
 		settings.mAllowedDOFs = inSettings.mAllowedDOFs;
 		settings.mEnhancedInternalEdgeRemoval = inSettings.mEnhancedInternalEdgeRemoval;
 		settings.mOverrideMassProperties = EOverrideMassProperties.MassAndInertiaProvided;
@@ -142,7 +142,7 @@ public class Character : CharacterBase, IDisposable
 			}
 		}
 
-		public BodyID mGroundBodyID = new BodyID();
+		public BodyID mGroundBodyID = new();
 		public SubShapeID mGroundBodySubShapeID;
 		public RVec3 mGroundPosition = RVec3.sZero();
 		public Vec3 mGroundNormal = Vec3.sZero();
@@ -160,9 +160,9 @@ public class Character : CharacterBase, IDisposable
 	public void PostSimulation(float inMaxSeparationDistance, bool inLockBodies = true)
 	{
 		// Get character position, rotation and velocity
-		RVec3 char_pos = new RVec3();
-		Quat char_rot = new Quat();
-		Vec3 char_vel = new Vec3();
+		RVec3 char_pos = new();
+		Quat char_rot = new();
+		Vec3 char_vel = new();
 		{
 			using var @lock = new BodyLockRead(sCharacterGetBodyLockInterface(mSystem, inLockBodies), mBodyID);
 			if (!@lock.Succeeded())
@@ -174,7 +174,7 @@ public class Character : CharacterBase, IDisposable
 		}
 
 		// Collide shape
-		PostSimulation_MyCollector collector = new PostSimulation_MyCollector(mUp, char_pos);
+		PostSimulation_MyCollector collector = new(mUp, char_pos);
 		CheckCollision(char_pos, char_rot, char_vel, inMaxSeparationDistance, mShape, char_pos, collector, inLockBodies);
 
 		// Copy results
@@ -368,7 +368,7 @@ public class Character : CharacterBase, IDisposable
 		{
 			// Test if anything is in the way of switching
 			RVec3 char_pos = GetPosition(inLockBodies);
-			SetShape_MyCollector collector = new SetShape_MyCollector(inMaxPenetrationDepth);
+			SetShape_MyCollector collector = new(inMaxPenetrationDepth);
 			CheckCollision(inShape, 0.0f, char_pos, collector, inLockBodies);
 			if (collector.mHadCollision)
 				return false;
@@ -416,7 +416,7 @@ public class Character : CharacterBase, IDisposable
 		JPH.Assert(@lock.Succeeded());
 		Body body = @lock.GetBody();
 
-		CharacterSettings settings = new CharacterSettings();
+		CharacterSettings settings = new();
 		settings.mUp = mUp;
 		settings.mSupportingVolume = mSupportingVolume;
 		settings.mMaxSlopeAngle = ACos(mCosMaxSlopeAngle);
@@ -453,10 +453,10 @@ public class Character : CharacterBase, IDisposable
 		// Create query object layer filter
 		DefaultObjectLayerFilter object_layer_filter = mSystem.GetDefaultLayerFilter(mLayer);
 
-		CheckCollision_CharacterBodyFilter body_filter = new CheckCollision_CharacterBodyFilter(mBodyID);
+		CheckCollision_CharacterBodyFilter body_filter = new(mBodyID);
 
 		// Settings for collide shape
-		CollideShapeSettings settings = new CollideShapeSettings();
+		CollideShapeSettings settings = new();
 		settings.mMaxSeparationDistance = inMaxSeparationDistance;
 		settings.mActiveEdgeMode = EActiveEdgeMode.CollideOnlyWithActive;
 		settings.mActiveEdgeMovementDirection = inMovementDirection;
@@ -471,8 +471,8 @@ public class Character : CharacterBase, IDisposable
 	private void CheckCollision(Shape inShape, float inMaxSeparationDistance, RVec3Arg inBaseOffset, CollideShapeCollector ioCollector, bool inLockBodies)
 	{
 		// Determine position and velocity of body
-		RMat44 query_transform = new RMat44();
-		Vec3 velocity = new Vec3();
+		RMat44 query_transform = new();
+		Vec3 velocity = new();
 		{
 			using var @lock = new BodyLockRead(sCharacterGetBodyLockInterface(mSystem, inLockBodies), mBodyID);
 			if (!@lock.Succeeded())
@@ -491,7 +491,7 @@ public class Character : CharacterBase, IDisposable
 	/// <summary>
 	/// The body of this character
 	/// </summary>
-	private BodyID mBodyID = new BodyID();
+	private BodyID mBodyID = new();
 
 	/// <summary>
 	/// The layer the body is in

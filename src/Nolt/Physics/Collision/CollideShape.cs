@@ -43,7 +43,7 @@ public struct CollideShapeResult : ICollisionCollectorResult
 	/// </summary>
 	public readonly CollideShapeResult Reversed()
 	{
-		CollideShapeResult result = new CollideShapeResult();
+		CollideShapeResult result = new();
 		result.mContactPointOn2 = mContactPointOn1;
 		result.mContactPointOn1 = mContactPointOn2;
 		result.mPenetrationAxis = -mPenetrationAxis;
@@ -91,7 +91,7 @@ public struct CollideShapeResult : ICollisionCollectorResult
 	/// <summary>
 	/// BodyID to which shape 2 belongs to
 	/// </summary>
-	public BodyID mBodyID2 = new BodyID();
+	public BodyID mBodyID2 = new();
 
 	/// <summary>
 	/// Colliding face on shape 1 (optional result, in world space or relative to base offset)
@@ -175,7 +175,7 @@ public struct CollideShapeSettings
 
 	public static implicit operator CollideSettingsBase(in CollideShapeSettings inValue)
 	{
-		CollideSettingsBase result = new CollideSettingsBase();
+		CollideSettingsBase result = new();
 		result.mActiveEdgeMode = inValue.mActiveEdgeMode;
 		result.mCollectFacesMode = inValue.mCollectFacesMode;
 		result.mCollisionTolerance = inValue.mCollisionTolerance;

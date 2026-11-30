@@ -160,7 +160,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 	// See Shape::GetMassProperties
 	public override MassProperties GetMassProperties()
 	{
-		MassProperties p = new MassProperties();
+		MassProperties p = new();
 
 		// Calculate mass
 		float density = GetDensity();
@@ -265,7 +265,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 			// When the inDirection is more than 5 degrees from vertical, align the vertices so that 1 of the vertices
 			// points towards inDirection in the XZ plane. This ensures that we always have a vertex towards max penetration depth.
 			Mat44 transform = inCenterOfMassTransform;
-			Vec4 base_x = new Vec4(inDirection.GetX(), 0, inDirection.GetZ(), 0);
+			Vec4 base_x = new(inDirection.GetX(), 0, inDirection.GetZ(), 0);
 			float xz_sq = base_x.LengthSq();
 			float y_sq = Square(inDirection.GetY());
 			if (xz_sq > 0.00765427f * y_sq)
@@ -280,7 +280,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 				// Top of the cylinder
 				if (top_radius > cMinRadius)
 				{
-					Vec3 top_3d = new Vec3(0, top, 0);
+					Vec3 top_3d = new(0, top, 0);
 					foreach (Vec3 v in cTaperedCylinderFace)
 						outVertices.Add(transform * (top_radius * v + top_3d));
 				}
@@ -290,7 +290,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 				// Bottom of the cylinder
 				if (bottom_radius > cMinRadius)
 				{
-					Vec3 bottom_3d = new Vec3(0, bottom, 0);
+					Vec3 bottom_3d = new(0, bottom, 0);
 					for (int v = cTaperedCylinderFace.Length - 1; v >= 0; --v)
 						outVertices.Add(transform * (bottom_radius * cTaperedCylinderFace[v] + bottom_3d));
 				}
@@ -344,8 +344,8 @@ public sealed class TaperedCylinderShape : ConvexShape
 		// Get scaled tapered cylinder
 		float top, bottom, top_radius, bottom_radius, convex_radius;
 		GetScaled(inScale, out top, out bottom, out top_radius, out bottom_radius, out convex_radius);
-		Vec3 top_3d = new Vec3(0, top, 0);
-		Vec3 bottom_3d = new Vec3(0, bottom, 0);
+		Vec3 top_3d = new(0, top, 0);
+		Vec3 bottom_3d = new(0, bottom, 0);
 
 		for (CollideSoftBodyVertexIterator v = inVertices, sbv_end = inVertices + (int)inNumVertices; v != sbv_end; ++v)
 			if (v.GetInvMass() > 0.0f)
@@ -490,7 +490,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 		int outIndex = 0;
 
 		// Top cap
-		Vec3 top_3d = new Vec3(0, mTop, 0);
+		Vec3 top_3d = new(0, mTop, 0);
 		if ((context.mProcessed & 0b001) == 0)
 		{
 			Vec3 v0 = context.mTransform * (top_3d + mTopRadius * cTaperedCylinderFace[0]);
@@ -512,7 +512,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 		}
 
 		// Bottom cap
-		Vec3 bottom_3d = new Vec3(0, mBottom, 0);
+		Vec3 bottom_3d = new(0, mBottom, 0);
 		if ((context.mProcessed & 0b010) == 0
 			&& total_num_triangles + cNumVertices - 2 < inMaxTrianglesRequested)
 		{
@@ -663,8 +663,8 @@ public sealed class TaperedCylinderShape : ConvexShape
 			float o = Sqrt(Square(x) + Square(z));
 			if (o > 0.0f)
 			{
-				Vec3 top_support = new Vec3((mTopRadius * x) / o, mTop, (mTopRadius * z) / o);
-				Vec3 bottom_support = new Vec3((mBottomRadius * x) / o, mBottom, (mBottomRadius * z) / o);
+				Vec3 top_support = new((mTopRadius * x) / o, mTop, (mTopRadius * z) / o);
+				Vec3 bottom_support = new((mBottomRadius * x) / o, mBottom, (mBottomRadius * z) / o);
 				return inDirection.Dot(top_support) > inDirection.Dot(bottom_support) ? top_support : bottom_support;
 			}
 			else
@@ -728,14 +728,14 @@ public sealed class TaperedCylinderShape : ConvexShape
 	// Approximation of a face of the tapered cylinder
 	private static readonly Vec3[] cTaperedCylinderFace =
 	{
-		new Vec3(0.0f, 0.0f, 1.0f),
-		new Vec3(0.707106769f, 0.0f, 0.707106769f),
-		new Vec3(1.0f, 0.0f, 0.0f),
-		new Vec3(0.707106769f, 0.0f, -0.707106769f),
-		new Vec3(0.0f, 0.0f, -1.0f),
-		new Vec3(-0.707106769f, 0.0f, -0.707106769f),
-		new Vec3(-1.0f, 0.0f, 0.0f),
-		new Vec3(-0.707106769f, 0.0f, 0.707106769f)
+		new(0.0f, 0.0f, 1.0f),
+		new(0.707106769f, 0.0f, 0.707106769f),
+		new(1.0f, 0.0f, 0.0f),
+		new(0.707106769f, 0.0f, -0.707106769f),
+		new(0.0f, 0.0f, -1.0f),
+		new(-0.707106769f, 0.0f, -0.707106769f),
+		new(-1.0f, 0.0f, 0.0f),
+		new(-0.707106769f, 0.0f, 0.707106769f)
 	};
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]

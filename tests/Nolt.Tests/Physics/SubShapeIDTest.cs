@@ -18,7 +18,7 @@ public class SubShapeIDTest
 	private static void TestPushPop(List<SSPair> inPairs)
 	{
 		// Push all id's on the creator
-		SubShapeIDCreator creator = new SubShapeIDCreator();
+		SubShapeIDCreator creator = new();
 		int total_bits = 0;
 		foreach (SSPair p in inPairs)
 		{

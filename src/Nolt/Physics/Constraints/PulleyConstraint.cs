@@ -261,7 +261,7 @@ public sealed class PulleyConstraint : TwoBodyConstraint
 
 	public override ConstraintSettings GetConstraintSettings()
 	{
-		PulleyConstraintSettings settings = new PulleyConstraintSettings();
+		PulleyConstraintSettings settings = new();
 		ToConstraintSettings(settings);
 		settings.mSpace = EConstraintSpace.LocalToBodyCOM;
 		settings.mBodyPoint1 = (RVec3)mLocalSpacePosition1;
@@ -340,7 +340,7 @@ public sealed class PulleyConstraint : TwoBodyConstraint
 	/// <summary>
 	/// Ratio between the two line segments
 	/// </summary>
-	private float mRatio;
+	private readonly float mRatio;
 
 	// The minimum/maximum length of the line segments
 	private float mMinLength;

@@ -20,7 +20,7 @@ public unsafe struct StridedPtr<T> : IEquatable<StridedPtr<T>> where T : unmanag
 	// using value_type = T;
 
 	private byte* mPtr;											/// Pointer to element
-	private int mStride;										/// Stride (number of bytes) between elements
+	private readonly int mStride;										/// Stride (number of bytes) between elements
 
 	/// Constructors
 	public StridedPtr()

@@ -84,5 +84,5 @@ public class SimShapeFilterWrapper : ShapeFilter
 	private SimShapeFilter? mFilter;
 	private Body mBody1;
 	private Body? mBody2 = null;
-	private ShapeFilter mDefault = new ShapeFilter();
+	private readonly ShapeFilter mDefault = new();
 }

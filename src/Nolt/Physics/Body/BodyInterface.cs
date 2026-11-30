@@ -324,7 +324,7 @@ public class BodyInterface
 
 	public void ActivateBodiesInAABox(in AABox inBox, BroadPhaseLayerFilter inBroadPhaseLayerFilter, ObjectLayerFilter inObjectLayerFilter)
 	{
-		AllHitCollisionCollector<BodyID, CollisionCollectorTraitsCollideShape> collector = new AllHitCollisionCollector<BodyID, CollisionCollectorTraitsCollideShape>();
+		AllHitCollisionCollector<BodyID, CollisionCollectorTraitsCollideShape> collector = new();
 		mBroadPhase.CollideAABox(inBox, collector, inBroadPhaseLayerFilter, inObjectLayerFilter);
 		ActivateBodies(CollectionsMarshal.AsSpan(collector.mHits));
 	}

@@ -121,7 +121,7 @@ public class FixedSizeFreeList<Object>
 	/// This variable is aligned to the cache line to prevent false sharing with
 	/// the constants used to index into the list via `Get()`.
 	/// </summary>
-	private readonly Lock mPageMutex = new Lock();
+	private readonly Lock mPageMutex = new();
 
 	/// <summary>
 	/// Number of objects that we currently have in the free list / new pages

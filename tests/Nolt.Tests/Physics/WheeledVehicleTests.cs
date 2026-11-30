@@ -14,7 +14,7 @@ public class WheeledVehicleTests
 	// Simplified vehicle settings
 	private struct VehicleSettings
 	{
-		public RVec3 mPosition = new RVec3(0, 2, 0);
+		public RVec3 mPosition = new(0, 2, 0);
 		public bool mUseCastSphere = true;
 		public float mWheelRadius = 0.3f;
 		public float mWheelWidth = 0.1f;
@@ -52,33 +52,33 @@ public class WheeledVehicleTests
 	{
 		// Create vehicle body
 		Shape car_shape = new OffsetCenterOfMassShapeSettings(new Vec3(0, -inSettings.mHalfVehicleHeight, 0), new BoxShape(new Vec3(inSettings.mHalfVehicleWidth, inSettings.mHalfVehicleHeight, inSettings.mHalfVehicleLength))).Create().Get();
-		BodyCreationSettings car_body_settings = new BodyCreationSettings(car_shape, inSettings.mPosition, Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
+		BodyCreationSettings car_body_settings = new(car_shape, inSettings.mPosition, Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
 		car_body_settings.mOverrideMassProperties = EOverrideMassProperties.CalculateInertia;
 		car_body_settings.mMassPropertiesOverride.mMass = 1500.0f;
 		Body car_body = inContext.GetBodyInterface().CreateBody(car_body_settings);
 		inContext.GetBodyInterface().AddBody(car_body.GetID(), EActivation.Activate);
 
 		// Create vehicle constraint
-		VehicleConstraintSettings vehicle = new VehicleConstraintSettings();
+		VehicleConstraintSettings vehicle = new();
 		vehicle.mDrawConstraintSize = 0.1f;
 		vehicle.mMaxPitchRollAngle = DegreesToRadians(60.0f);
 
 		// Wheels
-		WheelSettingsWV fl = new WheelSettingsWV();
+		WheelSettingsWV fl = new();
 		fl.mPosition = new Vec3(inSettings.mHalfVehicleWidth, -inSettings.mWheelOffsetVertical, inSettings.mWheelOffsetHorizontal);
 		fl.mMaxSteerAngle = inSettings.mMaxSteeringAngle;
 		fl.mMaxHandBrakeTorque = 0.0f; // Front wheel doesn't have hand brake
 
-		WheelSettingsWV fr = new WheelSettingsWV();
+		WheelSettingsWV fr = new();
 		fr.mPosition = new Vec3(-inSettings.mHalfVehicleWidth, -inSettings.mWheelOffsetVertical, inSettings.mWheelOffsetHorizontal);
 		fr.mMaxSteerAngle = inSettings.mMaxSteeringAngle;
 		fr.mMaxHandBrakeTorque = 0.0f; // Front wheel doesn't have hand brake
 
-		WheelSettingsWV bl = new WheelSettingsWV();
+		WheelSettingsWV bl = new();
 		bl.mPosition = new Vec3(inSettings.mHalfVehicleWidth, -inSettings.mWheelOffsetVertical, -inSettings.mWheelOffsetHorizontal);
 		bl.mMaxSteerAngle = 0.0f;
 
-		WheelSettingsWV br = new WheelSettingsWV();
+		WheelSettingsWV br = new();
 		br.mPosition = new Vec3(-inSettings.mHalfVehicleWidth, -inSettings.mWheelOffsetVertical, -inSettings.mWheelOffsetHorizontal);
 		br.mMaxSteerAngle = 0.0f;
 
@@ -96,7 +96,7 @@ public class WheeledVehicleTests
 			w.mSuspensionMaxLength = inSettings.mSuspensionMaxLength;
 		}
 
-		WheeledVehicleControllerSettings controller = new WheeledVehicleControllerSettings();
+		WheeledVehicleControllerSettings controller = new();
 		vehicle.mController = controller;
 
 		// Differential
@@ -135,7 +135,7 @@ public class WheeledVehicleTests
 		}
 
 		// Create the constraint
-		VehicleConstraint constraint = new VehicleConstraint(car_body, vehicle);
+		VehicleConstraint constraint = new(car_body, vehicle);
 
 		// Create collision tester
 		VehicleCollisionTester tester;
@@ -166,10 +166,10 @@ public class WheeledVehicleTests
 	[Fact]
 	public void TestBasicWheeledVehicle()
 	{
-		PhysicsTestContext c = new PhysicsTestContext();
+		PhysicsTestContext c = new();
 		BodyID floor_id = c.CreateFloor().GetID();
 
-		VehicleSettings settings = new VehicleSettings();
+		VehicleSettings settings = new();
 		VehicleConstraint constraint = AddVehicle(ref c, ref settings);
 		Body body = constraint.GetVehicleBody();
 		WheeledVehicleController controller = (WheeledVehicleController)constraint.GetController();
@@ -275,25 +275,25 @@ public class WheeledVehicleTests
 	{
 		TestLSDifferential_Test[] tests = {
 			// Block Position,			4WD,	FBSlip,		LRSlip		FLPre,	FRPre,	BLPre,	BRPre,	ShouldMove
-			new TestLSDifferential_Test { mBlockPosition = new RVec3(1, 0.5f, 0), mFourWheelDrive = true, mFBLSRatio = FLT_MAX, mLRLSRatio = FLT_MAX, mFLHasContactPre = false, mFRHasContactPre = true, mBLHasContactPre = false, mBRHasContactPre = true, mShouldMove = false },		// Block left, no limited slip -> vehicle can't move
-			new TestLSDifferential_Test { mBlockPosition = new RVec3(1, 0.5f, 0), mFourWheelDrive = true, mFBLSRatio = 1.4f, mLRLSRatio = FLT_MAX, mFLHasContactPre = false, mFRHasContactPre = true, mBLHasContactPre = false, mBRHasContactPre = true, mShouldMove = false },		// Block left, only FB limited slip -> vehicle can't move
-			new TestLSDifferential_Test { mBlockPosition = new RVec3(1, 0.5f, 0), mFourWheelDrive = true, mFBLSRatio = 1.4f, mLRLSRatio = 1.4f, mFLHasContactPre = false, mFRHasContactPre = true, mBLHasContactPre = false, mBRHasContactPre = true, mShouldMove = true },		// Block left, limited slip -> vehicle drives off
-			new TestLSDifferential_Test { mBlockPosition = new RVec3(-1, 0.5f, 0), mFourWheelDrive = true, mFBLSRatio = FLT_MAX, mLRLSRatio = FLT_MAX, mFLHasContactPre = true, mFRHasContactPre = false, mBLHasContactPre = true, mBRHasContactPre = false, mShouldMove = false },		// Block right, no limited slip -> vehicle can't move
-			new TestLSDifferential_Test { mBlockPosition = new RVec3(-1, 0.5f, 0), mFourWheelDrive = true, mFBLSRatio = 1.4f, mLRLSRatio = FLT_MAX, mFLHasContactPre = true, mFRHasContactPre = false, mBLHasContactPre = true, mBRHasContactPre = false, mShouldMove = false },		// Block right, only FB limited slip -> vehicle can't move
-			new TestLSDifferential_Test { mBlockPosition = new RVec3(-1, 0.5f, 0), mFourWheelDrive = true, mFBLSRatio = 1.4f, mLRLSRatio = 1.4f, mFLHasContactPre = true, mFRHasContactPre = false, mBLHasContactPre = true, mBRHasContactPre = false, mShouldMove = true },		// Block right, limited slip -> vehicle drives off
-			new TestLSDifferential_Test { mBlockPosition = new RVec3(0, 0.5f, 1.5f), mFourWheelDrive = true, mFBLSRatio = FLT_MAX, mLRLSRatio = FLT_MAX, mFLHasContactPre = false, mFRHasContactPre = false, mBLHasContactPre = true, mBRHasContactPre = true, mShouldMove = false },		// Block front, no limited slip -> vehicle can't move
-			new TestLSDifferential_Test { mBlockPosition = new RVec3(0, 0.5f, 1.5f), mFourWheelDrive = true, mFBLSRatio = 1.4f, mLRLSRatio = FLT_MAX, mFLHasContactPre = false, mFRHasContactPre = false, mBLHasContactPre = true, mBRHasContactPre = true, mShouldMove = true },		// Block front, only FB limited slip -> vehicle drives off
-			new TestLSDifferential_Test { mBlockPosition = new RVec3(0, 0.5f, 1.5f), mFourWheelDrive = true, mFBLSRatio = 1.4f, mLRLSRatio = 1.4f, mFLHasContactPre = false, mFRHasContactPre = false, mBLHasContactPre = true, mBRHasContactPre = true, mShouldMove = true },		// Block front, limited slip -> vehicle drives off
-			new TestLSDifferential_Test { mBlockPosition = new RVec3(0, 0.5f, 1.5f), mFourWheelDrive = false, mFBLSRatio = 1.4f, mLRLSRatio = 1.4f, mFLHasContactPre = false, mFRHasContactPre = false, mBLHasContactPre = true, mBRHasContactPre = true, mShouldMove = false },		// Block front, limited slip, 2WD -> vehicle can't move
-			new TestLSDifferential_Test { mBlockPosition = new RVec3(0, 0.5f, -1.5f), mFourWheelDrive = true, mFBLSRatio = FLT_MAX, mLRLSRatio = FLT_MAX, mFLHasContactPre = true, mFRHasContactPre = true, mBLHasContactPre = false, mBRHasContactPre = false, mShouldMove = false },		// Block back, no limited slip -> vehicle can't move
-			new TestLSDifferential_Test { mBlockPosition = new RVec3(0, 0.5f, -1.5f), mFourWheelDrive = true, mFBLSRatio = 1.4f, mLRLSRatio = FLT_MAX, mFLHasContactPre = true, mFRHasContactPre = true, mBLHasContactPre = false, mBRHasContactPre = false, mShouldMove = true },		// Block back, only FB limited slip -> vehicle drives off
-			new TestLSDifferential_Test { mBlockPosition = new RVec3(0, 0.5f, -1.5f), mFourWheelDrive = true, mFBLSRatio = 1.4f, mLRLSRatio = 1.4f, mFLHasContactPre = true, mFRHasContactPre = true, mBLHasContactPre = false, mBRHasContactPre = false, mShouldMove = true },		// Block back, limited slip -> vehicle drives off
-			new TestLSDifferential_Test { mBlockPosition = new RVec3(0, 0.5f, -1.5f), mFourWheelDrive = false, mFBLSRatio = 1.4f, mLRLSRatio = 1.4f, mFLHasContactPre = true, mFRHasContactPre = true, mBLHasContactPre = false, mBRHasContactPre = false, mShouldMove = true },		// Block back, limited slip, 2WD -> vehicle drives off
+			new() { mBlockPosition = new RVec3(1, 0.5f, 0), mFourWheelDrive = true, mFBLSRatio = FLT_MAX, mLRLSRatio = FLT_MAX, mFLHasContactPre = false, mFRHasContactPre = true, mBLHasContactPre = false, mBRHasContactPre = true, mShouldMove = false },		// Block left, no limited slip -> vehicle can't move
+			new() { mBlockPosition = new RVec3(1, 0.5f, 0), mFourWheelDrive = true, mFBLSRatio = 1.4f, mLRLSRatio = FLT_MAX, mFLHasContactPre = false, mFRHasContactPre = true, mBLHasContactPre = false, mBRHasContactPre = true, mShouldMove = false },		// Block left, only FB limited slip -> vehicle can't move
+			new() { mBlockPosition = new RVec3(1, 0.5f, 0), mFourWheelDrive = true, mFBLSRatio = 1.4f, mLRLSRatio = 1.4f, mFLHasContactPre = false, mFRHasContactPre = true, mBLHasContactPre = false, mBRHasContactPre = true, mShouldMove = true },		// Block left, limited slip -> vehicle drives off
+			new() { mBlockPosition = new RVec3(-1, 0.5f, 0), mFourWheelDrive = true, mFBLSRatio = FLT_MAX, mLRLSRatio = FLT_MAX, mFLHasContactPre = true, mFRHasContactPre = false, mBLHasContactPre = true, mBRHasContactPre = false, mShouldMove = false },		// Block right, no limited slip -> vehicle can't move
+			new() { mBlockPosition = new RVec3(-1, 0.5f, 0), mFourWheelDrive = true, mFBLSRatio = 1.4f, mLRLSRatio = FLT_MAX, mFLHasContactPre = true, mFRHasContactPre = false, mBLHasContactPre = true, mBRHasContactPre = false, mShouldMove = false },		// Block right, only FB limited slip -> vehicle can't move
+			new() { mBlockPosition = new RVec3(-1, 0.5f, 0), mFourWheelDrive = true, mFBLSRatio = 1.4f, mLRLSRatio = 1.4f, mFLHasContactPre = true, mFRHasContactPre = false, mBLHasContactPre = true, mBRHasContactPre = false, mShouldMove = true },		// Block right, limited slip -> vehicle drives off
+			new() { mBlockPosition = new RVec3(0, 0.5f, 1.5f), mFourWheelDrive = true, mFBLSRatio = FLT_MAX, mLRLSRatio = FLT_MAX, mFLHasContactPre = false, mFRHasContactPre = false, mBLHasContactPre = true, mBRHasContactPre = true, mShouldMove = false },		// Block front, no limited slip -> vehicle can't move
+			new() { mBlockPosition = new RVec3(0, 0.5f, 1.5f), mFourWheelDrive = true, mFBLSRatio = 1.4f, mLRLSRatio = FLT_MAX, mFLHasContactPre = false, mFRHasContactPre = false, mBLHasContactPre = true, mBRHasContactPre = true, mShouldMove = true },		// Block front, only FB limited slip -> vehicle drives off
+			new() { mBlockPosition = new RVec3(0, 0.5f, 1.5f), mFourWheelDrive = true, mFBLSRatio = 1.4f, mLRLSRatio = 1.4f, mFLHasContactPre = false, mFRHasContactPre = false, mBLHasContactPre = true, mBRHasContactPre = true, mShouldMove = true },		// Block front, limited slip -> vehicle drives off
+			new() { mBlockPosition = new RVec3(0, 0.5f, 1.5f), mFourWheelDrive = false, mFBLSRatio = 1.4f, mLRLSRatio = 1.4f, mFLHasContactPre = false, mFRHasContactPre = false, mBLHasContactPre = true, mBRHasContactPre = true, mShouldMove = false },		// Block front, limited slip, 2WD -> vehicle can't move
+			new() { mBlockPosition = new RVec3(0, 0.5f, -1.5f), mFourWheelDrive = true, mFBLSRatio = FLT_MAX, mLRLSRatio = FLT_MAX, mFLHasContactPre = true, mFRHasContactPre = true, mBLHasContactPre = false, mBRHasContactPre = false, mShouldMove = false },		// Block back, no limited slip -> vehicle can't move
+			new() { mBlockPosition = new RVec3(0, 0.5f, -1.5f), mFourWheelDrive = true, mFBLSRatio = 1.4f, mLRLSRatio = FLT_MAX, mFLHasContactPre = true, mFRHasContactPre = true, mBLHasContactPre = false, mBRHasContactPre = false, mShouldMove = true },		// Block back, only FB limited slip -> vehicle drives off
+			new() { mBlockPosition = new RVec3(0, 0.5f, -1.5f), mFourWheelDrive = true, mFBLSRatio = 1.4f, mLRLSRatio = 1.4f, mFLHasContactPre = true, mFRHasContactPre = true, mBLHasContactPre = false, mBRHasContactPre = false, mShouldMove = true },		// Block back, limited slip -> vehicle drives off
+			new() { mBlockPosition = new RVec3(0, 0.5f, -1.5f), mFourWheelDrive = false, mFBLSRatio = 1.4f, mLRLSRatio = 1.4f, mFLHasContactPre = true, mFRHasContactPre = true, mBLHasContactPre = false, mBRHasContactPre = false, mShouldMove = true },		// Block back, limited slip, 2WD -> vehicle drives off
 		};
 
 		foreach (TestLSDifferential_Test t in tests)
 		{
-			PhysicsTestContext c = new PhysicsTestContext();
+			PhysicsTestContext c = new();
 			BodyID floor_id = c.CreateFloor().GetID();
 
 			// Box under left side of the vehicle, left wheels won't be touching the ground
@@ -301,7 +301,7 @@ public class WheeledVehicleTests
 			box.SetFriction(1.0f);
 
 			// Create vehicle
-			VehicleSettings settings = new VehicleSettings();
+			VehicleSettings settings = new();
 			settings.mFourWheelDrive = t.mFourWheelDrive;
 			settings.mFrontBackLimitedSlipRatio = t.mFBLSRatio;
 			settings.mLeftRightLimitedSlipRatio = t.mLRLSRatio;

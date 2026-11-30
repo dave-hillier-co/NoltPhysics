@@ -9,29 +9,29 @@ public class TransformedShapeTests
 	[Fact]
 	public void TestTransformedShape()
 	{
-		Vec3 half_extents = new Vec3(0.5f, 1.0f, 1.5f);
-		Vec3 scale = new Vec3(-2, 3, 4);
-		Vec3 rtshape_translation = new Vec3(1, 3, 5);
+		Vec3 half_extents = new(0.5f, 1.0f, 1.5f);
+		Vec3 scale = new(-2, 3, 4);
+		Vec3 rtshape_translation = new(1, 3, 5);
 		Quat rtshape_rotation = Quat.sRotation(new Vec3(1, 2, 3).Normalized(), 0.25f * JPH_PI);
-		RVec3 translation = new RVec3(13, 9, 7);
+		RVec3 translation = new(13, 9, 7);
 		Quat rotation = Quat.sRotation(Vec3.sAxisY(), 0.5f * JPH_PI); // A rotation of 90 degrees in order to not shear the shape
 
-		PhysicsMaterialSimple material = new PhysicsMaterialSimple("Test Material", Color.sRed);
+		PhysicsMaterialSimple material = new("Test Material", Color.sRed);
 
 		// Create a scaled, rotated and translated box
-		BoxShapeSettings box_settings = new BoxShapeSettings(half_extents, 0.0f, material);
+		BoxShapeSettings box_settings = new(half_extents, 0.0f, material);
 		// box_settings.SetEmbedded(); (Ref<T> convention: SetEmbedded is deleted)
-		ScaledShapeSettings scale_settings = new ScaledShapeSettings(box_settings, scale);
+		ScaledShapeSettings scale_settings = new(box_settings, scale);
 		// scale_settings.SetEmbedded(); (Ref<T> convention: SetEmbedded is deleted)
-		RotatedTranslatedShapeSettings rtshape_settings = new RotatedTranslatedShapeSettings(rtshape_translation, rtshape_rotation, scale_settings);
+		RotatedTranslatedShapeSettings rtshape_settings = new(rtshape_translation, rtshape_rotation, scale_settings);
 		// rtshape_settings.SetEmbedded(); (Ref<T> convention: SetEmbedded is deleted)
 
 		// Create a body with this shape
-		PhysicsTestContext c = new PhysicsTestContext();
+		PhysicsTestContext c = new();
 		Body body = c.CreateBody(rtshape_settings, translation, rotation, EMotionType.Static, EMotionQuality.Discrete, 0, EActivation.DontActivate);
 
 		// Collect the leaf shape transform
-		AllHitCollisionCollector<TransformedShape, CollisionCollectorTraitsCollideShape> collector = new AllHitCollisionCollector<TransformedShape, CollisionCollectorTraitsCollideShape>();
+		AllHitCollisionCollector<TransformedShape, CollisionCollectorTraitsCollideShape> collector = new();
 		c.GetSystem().GetNarrowPhaseQuery().CollectTransformedShapes(AABox.sBiggest(), collector);
 
 		// Check that there is exactly 1 shape
@@ -64,9 +64,9 @@ public class TransformedShapeTests
 		}
 
 		// Now pick a point on the box near the edge in local space, determine a raycast that hits it
-		Vec3 point_on_box = new Vec3(half_extents.GetX() - 0.01f, half_extents.GetY() - 0.01f, half_extents.GetZ());
-		Vec3 normal_on_box = new Vec3(0, 0, 1);
-		Vec3 ray_direction_local = new Vec3(1, 1, -1);
+		Vec3 point_on_box = new(half_extents.GetX() - 0.01f, half_extents.GetY() - 0.01f, half_extents.GetZ());
+		Vec3 normal_on_box = new(0, 0, 1);
+		Vec3 ray_direction_local = new(1, 1, -1);
 
 		// Transform to world space and do the raycast
 		Vec3 ray_start_local = point_on_box - ray_direction_local;
@@ -74,8 +74,8 @@ public class TransformedShapeTests
 		RVec3 ray_start_world = calc_transform * ray_start_local;
 		RVec3 ray_end_world = calc_transform * ray_end_local;
 		Vec3 ray_direction_world = ray_end_world - ray_start_world;
-		RRayCast ray_in_world = new RRayCast(ray_start_world, ray_direction_world);
-		RayCastResult hit = new RayCastResult();
+		RRayCast ray_in_world = new(ray_start_world, ray_direction_world);
+		RayCastResult hit = new();
 		ts.CastRay(ray_in_world, ref hit);
 
 		// Check the hit result

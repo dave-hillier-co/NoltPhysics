@@ -149,7 +149,7 @@ public struct BodyID : IHashable, IEquatable<BodyID>
 		return inLHS.mID > inRHS.mID;
 	}
 
-	private uint32 mID;
+	private readonly uint32 mID;
 
 	public readonly uint64 GetHash() { return HashCombineArgs(GetIndexAndSequenceNumber()); }
 }

@@ -141,7 +141,7 @@ public sealed class StateRecorderImpl : StateRecorder
 	/// </summary>
 	public size_t GetDataSize() { return (size_t)mStream.Length; }
 
-	private MemoryStream mStream = new MemoryStream();
+	private readonly MemoryStream mStream = new();
 	private long mReadPosition = 0;
 	private bool mFailed = false;
 }

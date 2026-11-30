@@ -47,7 +47,7 @@ public class StringToolsTest
 	[Fact]
 	public void StringToVector()
 	{
-		List<string> value = new List<string>();
+		List<string> value = new();
 		JPH.StringToVector("", ref value);
 		CHECK(value.Count == 0);
 
@@ -65,7 +65,7 @@ public class StringToolsTest
 	[Fact]
 	public void VectorToString()
 	{
-		List<string> input = new List<string>();
+		List<string> input = new();
 		string value = "";
 		JPH.VectorToString(input, out value);
 		CHECK(value.Length == 0);

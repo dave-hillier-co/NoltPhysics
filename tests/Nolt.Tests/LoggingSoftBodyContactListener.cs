@@ -23,11 +23,11 @@ public class LoggingSoftBodyContactListener : SoftBodyContactListener
 		/// <summary>
 		/// The soft body involved in the contact
 		/// </summary>
-		public BodyID mSoftBodyID = new BodyID();
+		public BodyID mSoftBodyID = new();
 		/// <summary>
 		/// The rigid body involved in the contact
 		/// </summary>
-		public BodyID mOtherBodyID = new BodyID();
+		public BodyID mOtherBodyID = new();
 	}
 
 	// Value to return from the OnSoftBodyContactValidate callback
@@ -93,7 +93,7 @@ public class LoggingSoftBodyContactListener : SoftBodyContactListener
 		return Find(inType, inSoftBodyID, inOtherBodyID) >= 0;
 	}
 
-	private Lock mLogMutex = new(); // Callbacks may be made from multiple threads, protect the log
-	private List<LogEntry> mLog = new();
+	private readonly Lock mLogMutex = new(); // Callbacks may be made from multiple threads, protect the log
+	private readonly List<LogEntry> mLog = new();
 	private SoftBodyValidateResult mValidateValueToReturn = SoftBodyValidateResult.AcceptContact;
 }

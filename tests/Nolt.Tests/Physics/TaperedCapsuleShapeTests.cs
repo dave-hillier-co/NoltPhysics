@@ -11,7 +11,7 @@ public class TaperedCapsuleShapeTests
 	{
 		{
 			// Regular tapered capsule
-			TaperedCapsuleShapeSettings tapered_settings = new TaperedCapsuleShapeSettings(2.0f, 1.0f, 3.0f);
+			TaperedCapsuleShapeSettings tapered_settings = new(2.0f, 1.0f, 3.0f);
 			Result<Shape> result = tapered_settings.Create();
 			CHECK(result.IsValid());
 			Shape shape = result.Get();
@@ -24,7 +24,7 @@ public class TaperedCapsuleShapeTests
 
 		{
 			// Equal radii turns into a capsule
-			TaperedCapsuleShapeSettings capsule_settings = new TaperedCapsuleShapeSettings(2.0f, 1.0f, 1.0f);
+			TaperedCapsuleShapeSettings capsule_settings = new(2.0f, 1.0f, 1.0f);
 			Result<Shape> result = capsule_settings.Create();
 			CHECK(result.IsValid());
 			CHECK(result.Get().GetSubType() == EShapeSubType.Capsule);
@@ -35,7 +35,7 @@ public class TaperedCapsuleShapeTests
 
 		{
 			// One sphere containing the other turns into a sphere
-			TaperedCapsuleShapeSettings sphere_settings = new TaperedCapsuleShapeSettings(1.0f, 2.0f, 4.0f);
+			TaperedCapsuleShapeSettings sphere_settings = new(1.0f, 2.0f, 4.0f);
 			Result<Shape> result = sphere_settings.Create();
 			CHECK(result.IsValid());
 			CHECK(result.Get().GetSubType() == EShapeSubType.RotatedTranslated);
@@ -48,7 +48,7 @@ public class TaperedCapsuleShapeTests
 
 		{
 			// Sphere without offset
-			TaperedCapsuleShapeSettings sphere_settings = new TaperedCapsuleShapeSettings(0.0f, 4.0f, 2.0f);
+			TaperedCapsuleShapeSettings sphere_settings = new(0.0f, 4.0f, 2.0f);
 			Result<Shape> result = sphere_settings.Create();
 			CHECK(result.IsValid());
 			CHECK(result.Get().GetSubType() == EShapeSubType.Sphere);

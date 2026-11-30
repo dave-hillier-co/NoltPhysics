@@ -18,7 +18,7 @@ public static partial class JPH
 	public static float RayCylinder(Vec3Arg inRayOrigin, Vec3Arg inRayDirection, float inCylinderRadius)
 	{
 		// Remove Y component of ray to see of ray intersects with infinite cylinder
-		UVec4 mask_y = new UVec4(0, 0xffffffff, 0, 0);
+		UVec4 mask_y = new(0, 0xffffffff, 0, 0);
 		Vec3 origin_xz = Vec3.sSelect(inRayOrigin, Vec3.sZero(), mask_y);
 		float origin_xz_len_sq = origin_xz.LengthSq();
 		float r_sq = Square(inCylinderRadius);

@@ -835,7 +835,7 @@ public class Body : IDisposable
 	{
 		JPH.Assert(IsRigidBody());
 
-		BodyCreationSettings result = new BodyCreationSettings();
+		BodyCreationSettings result = new();
 
 		result.mPosition = GetPosition();
 		result.mRotation = GetRotation();
@@ -875,7 +875,7 @@ public class Body : IDisposable
 			result.mMassPropertiesOverride.mMass = inv_mass != 0.0f ? 1.0f / inv_mass : FLT_MAX;
 
 			// Get inertia
-			Mat44 inertia = new Mat44();
+			Mat44 inertia = new();
 			if (inertia.SetInversed3x3(inv_inertia))
 			{
 				// Inertia was invertible, we can use it
@@ -948,7 +948,7 @@ public class Body : IDisposable
 	{
 		JPH.Assert(IsSoftBody());
 
-		SoftBodyCreationSettings result = new SoftBodyCreationSettings();
+		SoftBodyCreationSettings result = new();
 
 		result.mPosition = GetPosition();
 		result.mRotation = GetRotation();
@@ -1004,10 +1004,10 @@ public class Body : IDisposable
 	}
 
 	// static const EmptyShape sFixedToWorldShape; (from the .cpp; declared before sFixedToWorld so it is initialised first)
-	private static readonly EmptyShape sFixedToWorldShape = new EmptyShape();
+	private static readonly EmptyShape sFixedToWorldShape = new();
 
 	/// <summary>A dummy body that can be used by constraints to attach a constraint to the world instead of another body</summary>
-	public static Body sFixedToWorld = new Body(false);
+	public static Body sFixedToWorld = new(false);
 
 	// @name THESE FUNCTIONS ARE FOR INTERNAL USE ONLY AND SHOULD NOT BE CALLED BY THE APPLICATION
 	// @{
@@ -1148,7 +1148,7 @@ public class Body : IDisposable
 			JPH.Assert(axis.IsNormalized());
 			Vec4 s, c;
 			Vec4.sReplicate(0.5f * len).SinCosInlined(out s, out c);
-			Quat rotation = new Quat(Vec4.sSelect(new Vec4(axis) * s, c, new UVec4(0, 0, 0, 0xffffffffU)));
+			Quat rotation = new(Vec4.sSelect(new Vec4(axis) * s, c, new UVec4(0, 0, 0, 0xffffffffU)));
 			mRotation = (rotation * mRotation).Normalized();
 			JPH.Assert(!mRotation.IsNaN());
 		}
@@ -1173,7 +1173,7 @@ public class Body : IDisposable
 			JPH.Assert(axis.IsNormalized());
 			Vec4 s, c;
 			Vec4.sReplicate(0.5f * -len).SinCosInlined(out s, out c);
-			Quat rotation = new Quat(Vec4.sSelect(new Vec4(axis) * s, c, new UVec4(0, 0, 0, 0xffffffffU)));
+			Quat rotation = new(Vec4.sSelect(new Vec4(axis) * s, c, new UVec4(0, 0, 0, 0xffffffffU)));
 			mRotation = (rotation * mRotation).Normalized();
 			JPH.Assert(!mRotation.IsNaN());
 		}
@@ -1465,7 +1465,7 @@ public class Body : IDisposable
 	// 16 byte aligned
 	internal RVec3 mPosition; // World space position of center of mass
 	internal Quat mRotation; // World space rotation of center of mass
-	internal AABox mBounds = new AABox(); // World space bounding box of the body
+	internal AABox mBounds = new(); // World space bounding box of the body
 
 	// 8 byte aligned
 	internal Shape mShape; // Shape representing the volume of this body
@@ -1476,7 +1476,7 @@ public class Body : IDisposable
 	// 4 byte aligned
 	internal float mFriction; // Friction of the body (dimensionless number, usually between 0 and 1, 0 = no friction, 1 = friction force equals force that presses the two bodies together). Note that bodies can have negative friction but the combined friction (see PhysicsSystem::SetCombineFriction) should never go below zero.
 	internal float mRestitution; // Restitution of body (dimensionless number, usually between 0 and 1, 0 = completely inelastic collision response, 1 = completely elastic collision response). Note that bodies can have negative restitution but the combined restitution (see PhysicsSystem::SetCombineRestitution) should never go below zero.
-	internal BodyID mID = new BodyID(); // ID of the body (index in the bodies array)
+	internal BodyID mID = new(); // ID of the body (index in the bodies array)
 
 	// 2 or 4 bytes aligned
 	internal ObjectLayer mObjectLayer; // The collision layer this body belongs to (determines if two objects can collide)

@@ -76,7 +76,7 @@ public struct AABox : ISupport
 		return inLHS.mMin != inRHS.mMin || inLHS.mMax != inRHS.mMax;
 	}
 
-	public override bool Equals(object obj)
+	public override readonly bool Equals(object obj)
 	{
 		return obj is AABox other && this == other;
 	}

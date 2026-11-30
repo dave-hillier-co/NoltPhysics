@@ -39,8 +39,8 @@ public class ObjectLayerPairFilterImpl : ObjectLayerPairFilter
 /// </summary>
 public static partial class BroadPhaseLayers
 {
-	public static readonly BroadPhaseLayer NON_MOVING = new BroadPhaseLayer(0);
-	public static readonly BroadPhaseLayer MOVING = new BroadPhaseLayer(1);
+	public static readonly BroadPhaseLayer NON_MOVING = new(0);
+	public static readonly BroadPhaseLayer MOVING = new(1);
 	public const uint NUM_LAYERS = 2;
 }
 
@@ -67,7 +67,7 @@ public sealed class BPLayerInterfaceImpl : BroadPhaseLayerInterface
 		return mObjectToBroadPhase[inLayer];
 	}
 
-	private BroadPhaseLayer[] mObjectToBroadPhase = new BroadPhaseLayer[Layers.NUM_LAYERS];
+	private readonly BroadPhaseLayer[] mObjectToBroadPhase = new BroadPhaseLayer[Layers.NUM_LAYERS];
 }
 
 /// <summary>

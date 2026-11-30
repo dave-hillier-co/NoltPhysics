@@ -171,11 +171,11 @@ public class PhysicsUpdateContext : IDisposable
 			/// <summary>World space contact point on body 2 of closest hit (only valid if mFractionPlusSlop &lt; 1)</summary>
 			public RVec3 mContactPointOn2;
 			/// <summary>Body 1 (the body that is performing collision detection)</summary>
-			public BodyID mBodyID1 = new BodyID();
+			public BodyID mBodyID1 = new();
 			/// <summary>Body 2 (the body of the closest hit, only valid if mFractionPlusSlop &lt; 1)</summary>
-			public BodyID mBodyID2 = new BodyID();
+			public BodyID mBodyID2 = new();
 			/// <summary>Sub shape of body 2 that was hit (only valid if mFractionPlusSlop &lt; 1)</summary>
-			public SubShapeID mSubShapeID2 = new SubShapeID();
+			public SubShapeID mSubShapeID2 = new();
 			/// <summary>Fraction at which the hit occurred</summary>
 			public float mFraction = 1.0f;
 			/// <summary>Fraction at which the hit occurred + extra delta to allow body to penetrate by mMaxPenetration</summary>
@@ -185,7 +185,7 @@ public class PhysicsUpdateContext : IDisposable
 			/// <summary>Maximum allowed penetration (determined by inner radius of shape)</summary>
 			public float mMaxPenetration;
 			/// <summary>The contact settings for this contact</summary>
-			public ContactSettings mContactSettings = new ContactSettings();
+			public ContactSettings mContactSettings = new();
 		}
 
 		/// <summary>Next active body index to take when integrating velocities</summary>

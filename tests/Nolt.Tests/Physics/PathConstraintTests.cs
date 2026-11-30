@@ -12,15 +12,15 @@ public class PathConstraintTests
 	{
 		// A straight spline
 		// This has e.g. for t = 0.1 a local minimum at 0.7 which breaks the Newton Raphson root finding if not doing the bisection algorithm first.
-		Vec3 p1 = new Vec3(1424.96313f, 468.565399f, 483.655975f);
-		Vec3 t1 = new Vec3(61.4222832f, 42.8926392f, -1.70530257e-13f);
-		Vec3 n1 = new Vec3(0, 0, 1);
-		Vec3 p2 = new Vec3(1445.20105f, 482.364319f, 483.655975f);
-		Vec3 t2 = new Vec3(20.2380009f, 13.7989082f, -5.68434189e-14f);
-		Vec3 n2 = new Vec3(0, 0, 1);
+		Vec3 p1 = new(1424.96313f, 468.565399f, 483.655975f);
+		Vec3 t1 = new(61.4222832f, 42.8926392f, -1.70530257e-13f);
+		Vec3 n1 = new(0, 0, 1);
+		Vec3 p2 = new(1445.20105f, 482.364319f, 483.655975f);
+		Vec3 t2 = new(20.2380009f, 13.7989082f, -5.68434189e-14f);
+		Vec3 n2 = new(0, 0, 1);
 
 		// Construct path
-		PathConstraintPathHermite path = new PathConstraintPathHermite();
+		PathConstraintPathHermite path = new();
 		path.AddPoint(p1, t1, n1);
 		path.AddPoint(p2, t2, n2);
 

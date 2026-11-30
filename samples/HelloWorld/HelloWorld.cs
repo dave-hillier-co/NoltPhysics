@@ -58,8 +58,8 @@ public class ObjectLayerPairFilterImpl : ObjectLayerPairFilter
 // your broadphase layers define JPH_TRACK_BROADPHASE_STATS and look at the stats reported on the TTY.
 public static class BroadPhaseLayers
 {
-	public static readonly BroadPhaseLayer NON_MOVING = new BroadPhaseLayer(0);
-	public static readonly BroadPhaseLayer MOVING = new BroadPhaseLayer(1);
+	public static readonly BroadPhaseLayer NON_MOVING = new(0);
+	public static readonly BroadPhaseLayer MOVING = new(1);
 	public const uint NUM_LAYERS = 2;
 }
 
@@ -85,7 +85,7 @@ public sealed class BPLayerInterfaceImpl : BroadPhaseLayerInterface
 		return mObjectToBroadPhase[inLayer];
 	}
 
-	private BroadPhaseLayer[] mObjectToBroadPhase = new BroadPhaseLayer[Layers.NUM_LAYERS];
+	private readonly BroadPhaseLayer[] mObjectToBroadPhase = new BroadPhaseLayer[Layers.NUM_LAYERS];
 }
 
 /// <summary>
@@ -200,12 +200,12 @@ public static class Program
 		// B.t.w. 10 MB is way too much for this example but it is a typical value you can use.
 		// If you don't want to pre-allocate you can also use TempAllocatorMalloc to fall back to
 		// malloc / free.
-		TempAllocatorImpl temp_allocator = new TempAllocatorImpl(10 * 1024 * 1024);
+		TempAllocatorImpl temp_allocator = new(10 * 1024 * 1024);
 
 		// We need a job system that will execute physics jobs on multiple threads. Typically
 		// you would implement the JobSystem interface yourself and let Jolt Physics run on top
 		// of your own job scheduler. JobSystemThreadPool is an example implementation.
-		JobSystemThreadPool job_system = new JobSystemThreadPool(cMaxPhysicsJobs, cMaxPhysicsBarriers, (int)((uint)Environment.ProcessorCount - 1));
+		JobSystemThreadPool job_system = new(cMaxPhysicsJobs, cMaxPhysicsBarriers, (int)((uint)Environment.ProcessorCount - 1));
 
 		// This is the max amount of rigid bodies that you can add to the physics system. If you try to add more you'll get an error.
 		// Note: This value is low because this is a simple test. For a real project use something in the order of 65536.
@@ -228,32 +228,32 @@ public static class Program
 		// Create mapping table from object layer to broadphase layer
 		// Note: As this is an interface, PhysicsSystem will take a reference to this so this instance needs to stay alive!
 		// Also have a look at BroadPhaseLayerInterfaceTable or BroadPhaseLayerInterfaceMask for a simpler interface.
-		BPLayerInterfaceImpl broad_phase_layer_interface = new BPLayerInterfaceImpl();
+		BPLayerInterfaceImpl broad_phase_layer_interface = new();
 
 		// Create class that filters object vs broadphase layers
 		// Note: As this is an interface, PhysicsSystem will take a reference to this so this instance needs to stay alive!
 		// Also have a look at ObjectVsBroadPhaseLayerFilterTable or ObjectVsBroadPhaseLayerFilterMask for a simpler interface.
-		ObjectVsBroadPhaseLayerFilterImpl object_vs_broadphase_layer_filter = new ObjectVsBroadPhaseLayerFilterImpl();
+		ObjectVsBroadPhaseLayerFilterImpl object_vs_broadphase_layer_filter = new();
 
 		// Create class that filters object vs object layers
 		// Note: As this is an interface, PhysicsSystem will take a reference to this so this instance needs to stay alive!
 		// Also have a look at ObjectLayerPairFilterTable or ObjectLayerPairFilterMask for a simpler interface.
-		ObjectLayerPairFilterImpl object_vs_object_layer_filter = new ObjectLayerPairFilterImpl();
+		ObjectLayerPairFilterImpl object_vs_object_layer_filter = new();
 
 		// Now we can create the actual physics system.
-		PhysicsSystem physics_system = new PhysicsSystem();
+		PhysicsSystem physics_system = new();
 		physics_system.Init(cMaxBodies, cNumBodyMutexes, cMaxBodyPairs, cMaxContactConstraints, broad_phase_layer_interface, object_vs_broadphase_layer_filter, object_vs_object_layer_filter);
 
 		// A body activation listener gets notified when bodies activate and go to sleep
 		// Note that this is called from a job so whatever you do here needs to be thread safe.
 		// Registering one is entirely optional.
-		MyBodyActivationListener body_activation_listener = new MyBodyActivationListener();
+		MyBodyActivationListener body_activation_listener = new();
 		physics_system.SetBodyActivationListener(body_activation_listener);
 
 		// A contact listener gets notified when bodies (are about to) collide, and when they separate again.
 		// Note that this is called from a job so whatever you do here needs to be thread safe.
 		// Registering one is entirely optional.
-		MyContactListener contact_listener = new MyContactListener();
+		MyContactListener contact_listener = new();
 		physics_system.SetContactListener(contact_listener);
 
 		// The main way to interact with the bodies in the physics system is through the body interface. There is a locking and a non-locking
@@ -263,7 +263,7 @@ public static class Program
 		// Next we can create a rigid body to serve as the floor, we make a large box
 		// Create the settings for the collision volume (the shape).
 		// Note that for simple shapes (like boxes) you can also directly construct a BoxShape.
-		BoxShapeSettings floor_shape_settings = new BoxShapeSettings(new Vec3(100.0f, 1.0f, 100.0f));
+		BoxShapeSettings floor_shape_settings = new(new Vec3(100.0f, 1.0f, 100.0f));
 		// floor_shape_settings.SetEmbedded(); (Ref<T> convention: SetEmbedded is deleted) // A ref counted object on the stack (base class RefTarget) should be marked as such to prevent it from being freed when its reference count goes to 0.
 
 		// Create the shape
@@ -271,7 +271,7 @@ public static class Program
 		ShapeRefC floor_shape = floor_shape_result.Get(); // We don't expect an error here, but you can check floor_shape_result for HasError() / GetError()
 
 		// Create the settings for the body itself. Note that here you can also set other properties like the restitution / friction.
-		BodyCreationSettings floor_settings = new BodyCreationSettings(floor_shape, new RVec3((Real)0.0, -(Real)1.0, (Real)0.0), Quat.sIdentity(), EMotionType.Static, Layers.NON_MOVING);
+		BodyCreationSettings floor_settings = new(floor_shape, new RVec3((Real)0.0, -(Real)1.0, (Real)0.0), Quat.sIdentity(), EMotionType.Static, Layers.NON_MOVING);
 
 		// Create the actual rigid body
 		Body floor = body_interface.CreateBody(floor_settings); // Note that if we run out of bodies this can return nullptr
@@ -281,7 +281,7 @@ public static class Program
 
 		// Now create a dynamic body to bounce on the floor
 		// Note that this uses the shorthand version of creating and adding a body to the world
-		BodyCreationSettings sphere_settings = new BodyCreationSettings(new SphereShape(0.5f), new RVec3((Real)0.0, (Real)2.0, (Real)0.0), Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
+		BodyCreationSettings sphere_settings = new(new SphereShape(0.5f), new RVec3((Real)0.0, (Real)2.0, (Real)0.0), Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
 		BodyID sphere_id = body_interface.CreateAndAddBody(sphere_settings, EActivation.Activate);
 
 		// Now you can interact with the dynamic body, in this case we're going to give it a velocity.

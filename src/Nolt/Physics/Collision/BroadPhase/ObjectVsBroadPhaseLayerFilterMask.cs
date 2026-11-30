@@ -27,5 +27,5 @@ public class ObjectVsBroadPhaseLayerFilterMask : ObjectVsBroadPhaseLayerFilter
 		return mBroadPhaseLayerInterface.ShouldCollide(inLayer1, inLayer2);
 	}
 
-	private BroadPhaseLayerInterfaceMask mBroadPhaseLayerInterface;
+	private readonly BroadPhaseLayerInterfaceMask mBroadPhaseLayerInterface;
 }

@@ -78,21 +78,21 @@ public sealed class CapsuleShape : ConvexShape
 
 	private static readonly StaticArray<Vec3, Storage_192<Vec3>> sCapsuleTopTriangles = new Func<StaticArray<Vec3, Storage_192<Vec3>>>(() =>
 	{
-		StaticArray<Vec3, Storage_192<Vec3>> verts = new StaticArray<Vec3, Storage_192<Vec3>>();
+		StaticArray<Vec3, Storage_192<Vec3>> verts = new();
 		GetTrianglesContextVertexList.sCreateHalfUnitSphereTop(ref verts, cCapsuleDetailLevel);
 		return verts;
 	})();
 
 	private static readonly StaticArray<Vec3, Storage_96<Vec3>> sCapsuleMiddleTriangles = new Func<StaticArray<Vec3, Storage_96<Vec3>>>(() =>
 	{
-		StaticArray<Vec3, Storage_96<Vec3>> verts = new StaticArray<Vec3, Storage_96<Vec3>>();
+		StaticArray<Vec3, Storage_96<Vec3>> verts = new();
 		GetTrianglesContextVertexList.sCreateUnitOpenCylinder(ref verts, cCapsuleDetailLevel);
 		return verts;
 	})();
 
 	private static readonly StaticArray<Vec3, Storage_192<Vec3>> sCapsuleBottomTriangles = new Func<StaticArray<Vec3, Storage_192<Vec3>>>(() =>
 	{
-		StaticArray<Vec3, Storage_192<Vec3>> verts = new StaticArray<Vec3, Storage_192<Vec3>>();
+		StaticArray<Vec3, Storage_192<Vec3>> verts = new();
 		GetTrianglesContextVertexList.sCreateHalfUnitSphereBottom(ref verts, cCapsuleDetailLevel);
 		return verts;
 	})();
@@ -166,7 +166,7 @@ public sealed class CapsuleShape : ConvexShape
 		Vec3 abs_scale = inScale.Abs();
 		float scale = abs_scale.GetX();
 		Vec3 extent = Vec3.sReplicate(scale * mRadius);
-		Vec3 height = new Vec3(0, scale * mHalfHeightOfCylinder, 0);
+		Vec3 height = new(0, scale * mHalfHeightOfCylinder, 0);
 		Vec3 p1 = inCenterOfMassTransform * -height;
 		Vec3 p2 = inCenterOfMassTransform * height;
 		return new AABox(Vec3.sMin(p1, p2) - extent, Vec3.sMax(p1, p2) + extent);
@@ -182,7 +182,7 @@ public sealed class CapsuleShape : ConvexShape
 	// See Shape::GetMassProperties
 	public override MassProperties GetMassProperties()
 	{
-		MassProperties p = new MassProperties();
+		MassProperties p = new();
 
 		float density = GetDensity();
 
@@ -244,7 +244,7 @@ public sealed class CapsuleShape : ConvexShape
 		// Get scaled capsule
 		Vec3 abs_scale = inScale.Abs();
 		float scale = abs_scale.GetX();
-		Vec3 scaled_half_height_of_cylinder = new Vec3(0, scale * mHalfHeightOfCylinder, 0);
+		Vec3 scaled_half_height_of_cylinder = new(0, scale * mHalfHeightOfCylinder, 0);
 		float scaled_radius = scale * mRadius;
 
 		// Get support point for top and bottom sphere in the opposite of 'direction' (including convex radius)
@@ -274,7 +274,7 @@ public sealed class CapsuleShape : ConvexShape
 		// Get scaled capsule
 		Vec3 abs_scale = inScale.Abs();
 		float scale = abs_scale.GetX();
-		Vec3 scaled_half_height_of_cylinder = new Vec3(0, scale * mHalfHeightOfCylinder, 0);
+		Vec3 scaled_half_height_of_cylinder = new(0, scale * mHalfHeightOfCylinder, 0);
 		float scaled_radius = scale * mRadius;
 
 		switch (inMode)
@@ -379,7 +379,7 @@ public sealed class CapsuleShape : ConvexShape
 				else
 				{
 					// Near cap
-					Vec3 center = new Vec3(0, Sign(local_pos.GetY()) * half_height_of_cylinder, 0);
+					Vec3 center = new(0, Sign(local_pos.GetY()) * half_height_of_cylinder, 0);
 					Vec3 delta = local_pos - center;
 					float distance = delta.Length();
 					float penetration = radius - distance;

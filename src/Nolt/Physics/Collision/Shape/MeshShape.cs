@@ -44,9 +44,9 @@ public sealed class MeshShapeSettings : ShapeSettings
 	public void Sanitize()
 	{
 		// Remove degenerate and duplicate triangles
-		UnorderedSet<IndexedTriangle> triangles = new UnorderedSet<IndexedTriangle>();
+		UnorderedSet<IndexedTriangle> triangles = new();
 		triangles.reserve((uint32)mIndexedTriangles.Count);
-		TriangleCodec.ValidationContext validation_ctx = new TriangleCodec.ValidationContext(mIndexedTriangles, mTriangleVertices);
+		TriangleCodec.ValidationContext validation_ctx = new(mIndexedTriangles, mTriangleVertices);
 		for (int t = (int)mIndexedTriangles.Count - 1; t >= 0; --t)
 		{
 			IndexedTriangle tri = mIndexedTriangles[t];
@@ -76,7 +76,7 @@ public sealed class MeshShapeSettings : ShapeSettings
 	/// Vertices belonging to mIndexedTriangles
 	/// </summary>
 	[Serialize(0)]
-	public VertexList mTriangleVertices = new VertexList();
+	public VertexList mTriangleVertices = new();
 
 	/// <summary>
 	/// Original list of indexed triangles (triangles will be reordered internally in the mesh shape).
@@ -87,13 +87,13 @@ public sealed class MeshShapeSettings : ShapeSettings
 	/// For collide shape tests you can use CollideShapeSettings::mBackFaceMode and for shape casts you can use ShapeCastSettings::mBackFaceModeTriangles.
 	/// </summary>
 	[Serialize(1)]
-	public IndexedTriangleList mIndexedTriangles = new IndexedTriangleList();
+	public IndexedTriangleList mIndexedTriangles = new();
 
 	/// <summary>
 	/// Materials assigned to the triangles. Each triangle specifies which material it uses through its mMaterialIndex
 	/// </summary>
 	[Serialize(2)]
-	public PhysicsMaterialList mMaterials = new PhysicsMaterialList();
+	public PhysicsMaterialList mMaterials = new();
 
 	/// <summary>
 	/// Maximum number of triangles in each leaf of the axis aligned box tree. This is a balance between memory and performance. Can be in the range [1, MeshShape::MaxTrianglesPerLeaf].
@@ -184,7 +184,7 @@ public sealed class MeshShape : Shape
 		}
 
 		// Check triangles
-		TriangleCodec.ValidationContext validation_ctx = new TriangleCodec.ValidationContext(inSettings.mIndexedTriangles, inSettings.mTriangleVertices);
+		TriangleCodec.ValidationContext validation_ctx = new(inSettings.mIndexedTriangles, inSettings.mTriangleVertices);
 		for (int t = (int)inSettings.mIndexedTriangles.Count - 1; t >= 0; --t)
 		{
 			IndexedTriangle triangle = inSettings.mIndexedTriangles[t];
@@ -242,11 +242,11 @@ public sealed class MeshShape : Shape
 		}
 
 		// Fill in active edge bits
-		IndexedTriangleList indexed_triangles = new IndexedTriangleList(inSettings.mIndexedTriangles); // Copy indices since we're adding the 'active edge' flag
+		IndexedTriangleList indexed_triangles = new(inSettings.mIndexedTriangles); // Copy indices since we're adding the 'active edge' flag
 		sFindActiveEdges(inSettings, indexed_triangles);
 
 		// Create triangle splitter
-		MeshShape_Storage storage = new MeshShape_Storage();
+		MeshShape_Storage storage = new();
 		TriangleSplitter splitter = null;
 		switch (inSettings.mBuildQuality)
 		{
@@ -266,13 +266,13 @@ public sealed class MeshShape : Shape
 		}
 
 		// Build tree
-		AABBTreeBuilder builder = new AABBTreeBuilder(splitter, inSettings.mMaxTrianglesPerLeaf);
-		AABBTreeBuilderStats builder_stats = new AABBTreeBuilderStats();
+		AABBTreeBuilder builder = new(splitter, inSettings.mMaxTrianglesPerLeaf);
+		AABBTreeBuilderStats builder_stats = new();
 		uint root_index = builder.Build(ref builder_stats);
 		// splitter->~TriangleSplitter();
 
 		// Convert to buffer
-		AABBTreeToBuffer buffer = new AABBTreeToBuffer();
+		AABBTreeToBuffer buffer = new();
 		string error = null;
 		if (!buffer.Convert(builder.GetTriangles(), builder.GetNodes(), inSettings.mTriangleVertices, root_index, inSettings.mPerTriangleUserData, out error))
 		{
@@ -368,7 +368,7 @@ public sealed class MeshShape : Shape
 
 		// Decode triangle
 		Vec3 v1, v2, v3;
-		TriangleCodec.DecodingContext triangle_ctx = new TriangleCodec.DecodingContext(sGetTriangleHeader(mTree));
+		TriangleCodec.DecodingContext triangle_ctx = new(sGetTriangleHeader(mTree));
 		triangle_ctx.GetTriangle(block_start, triangle_idx, out v1, out v2, out v3);
 
 		// Calculate normal
@@ -384,7 +384,7 @@ public sealed class MeshShape : Shape
 		DecodeSubShapeID(inSubShapeID, out block_start, out triangle_idx);
 
 		// Decode triangle
-		TriangleCodec.DecodingContext triangle_ctx = new TriangleCodec.DecodingContext(sGetTriangleHeader(mTree));
+		TriangleCodec.DecodingContext triangle_ctx = new(sGetTriangleHeader(mTree));
 		outVertices.resize(3);
 		triangle_ctx.GetTriangle(block_start, triangle_idx, out outVertices[0], out outVertices[1], out outVertices[2]);
 
@@ -618,7 +618,7 @@ public sealed class MeshShape : Shape
 	// See Shape::CastRay
 	public override bool CastRay(in RayCast inRay, in SubShapeIDCreator inSubShapeIDCreator, ref RayCastResult ioHit)
 	{
-		CastRay_Visitor visitor = new CastRay_Visitor(ref ioHit);
+		CastRay_Visitor visitor = new(ref ioHit);
 		visitor.mRayOrigin = inRay.mOrigin;
 		visitor.mRayDirection = inRay.mDirection;
 		visitor.mRayInvDirection.Set(inRay.mDirection);
@@ -660,7 +660,7 @@ public sealed class MeshShape : Shape
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void VisitTriangle(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 inActiveEdges, SubShapeID inSubShapeID2)
+		public readonly void VisitTriangle(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 inActiveEdges, SubShapeID inSubShapeID2)
 		{
 			// Back facing check
 			if (mBackFaceMode == EBackFaceMode.IgnoreBackFaces && (inV2 - inV0).Cross(inV1 - inV0).Dot(mRayDirection) < 0)
@@ -670,7 +670,7 @@ public sealed class MeshShape : Shape
 			float fraction = RayTriangle(mRayOrigin, mRayDirection, inV0, inV1, inV2);
 			if (fraction < mCollector.GetEarlyOutFraction())
 			{
-				RayCastResult hit = new RayCastResult();
+				RayCastResult hit = new();
 				hit.mBodyID = TransformedShape.sGetBodyID(mCollector.GetContext());
 				hit.mFraction = fraction;
 				hit.mSubShapeID2 = inSubShapeID2;
@@ -697,7 +697,7 @@ public sealed class MeshShape : Shape
 		if (!inShapeFilter.ShouldCollide(this, inSubShapeIDCreator.GetID()))
 			return;
 
-		CastRay_Visitor_2 visitor = new CastRay_Visitor_2(ioCollector);
+		CastRay_Visitor_2 visitor = new(ioCollector);
 		visitor.mBackFaceMode = inRayCastSettings.mBackFaceModeTriangles;
 		visitor.mRayOrigin = inRay.mOrigin;
 		visitor.mRayDirection = inRay.mDirection;
@@ -811,7 +811,7 @@ public sealed class MeshShape : Shape
 
 		public static implicit operator CollideSoftBodyVerticesVsTriangles(in CollideSoftBodyVertices_Visitor inValue)
 		{
-			CollideSoftBodyVerticesVsTriangles result = new CollideSoftBodyVerticesVsTriangles();
+			CollideSoftBodyVerticesVsTriangles result = new();
 			result.mTransform = inValue.mTransform;
 			result.mInvTransform = inValue.mInvTransform;
 			result.mScale = inValue.mScale;
@@ -867,7 +867,7 @@ public sealed class MeshShape : Shape
 	// See: Shape::CollideSoftBodyVertices
 	public override void CollideSoftBodyVertices(Mat44Arg inCenterOfMassTransform, Vec3Arg inScale, in CollideSoftBodyVertexIterator inVertices, uint inNumVertices, int inCollidingShapeIndex)
 	{
-		CollideSoftBodyVertices_Visitor visitor = new CollideSoftBodyVertices_Visitor(inCenterOfMassTransform, inScale);
+		CollideSoftBodyVertices_Visitor visitor = new(inCenterOfMassTransform, inScale);
 
 		for (CollideSoftBodyVertexIterator v = inVertices, sbv_end = inVertices + (int)inNumVertices; v != sbv_end; ++v)
 			if (v.GetInvMass() > 0.0f)
@@ -916,7 +916,7 @@ public sealed class MeshShape : Shape
 		context.mNumTrianglesFound = 0;
 
 		// Continue (or start) walking the tree
-		TriangleCodec.DecodingContext triangle_ctx = new TriangleCodec.DecodingContext(sGetTriangleHeader(mTree));
+		TriangleCodec.DecodingContext triangle_ctx = new(sGetTriangleHeader(mTree));
 		ReadOnlySpan<byte> buffer_start = mTree.Get(0);
 		context.mDecodeCtx.WalkTree(buffer_start, triangle_ctx, ref context);
 
@@ -998,7 +998,7 @@ public sealed class MeshShape : Shape
 	public override Stats GetStats()
 	{
 		// Walk the tree to count the triangles
-		GetStats_Visitor visitor = new GetStats_Visitor();
+		GetStats_Visitor visitor = new();
 		WalkTree(ref visitor);
 
 		return new Stats((size_t)(Unsafe.SizeOf<MeshShape>() + mMaterials.Count * Unsafe.SizeOf<PhysicsMaterial>() + mTree.Count * 1), visitor.mNumTriangles);
@@ -1016,7 +1016,7 @@ public sealed class MeshShape : Shape
 		DecodeSubShapeID(inSubShapeID, out block_start, out triangle_idx);
 
 		// Decode triangle
-		TriangleCodec.DecodingContext triangle_ctx = new TriangleCodec.DecodingContext(sGetTriangleHeader(mTree));
+		TriangleCodec.DecodingContext triangle_ctx = new(sGetTriangleHeader(mTree));
 		return triangle_ctx.GetUserData(block_start, triangle_idx);
 	}
 
@@ -1195,7 +1195,7 @@ public sealed class MeshShape : Shape
 		{
 			for (uint edge_idx = 0; edge_idx < 3; ++edge_idx)
 			{
-				sFindActiveEdges_Edge edge = new sFindActiveEdges_Edge((int)inTriangle.mIdx[(int)edge_idx], (int)inTriangle.mIdx[(int)((edge_idx + 1) % 3)]);
+				sFindActiveEdges_Edge edge = new((int)inTriangle.mIdx[(int)edge_idx], (int)inTriangle.mIdx[(int)((edge_idx + 1) % 3)]);
 				if (this == edge)
 					return edge_idx;
 			}
@@ -1266,14 +1266,14 @@ public sealed class MeshShape : Shape
 
 		// Build a list of edge to triangles
 		// using EdgeToTriangle = UnorderedMap<Edge, TriangleIndices>;
-		UnorderedMap<sFindActiveEdges_Edge, sFindActiveEdges_TriangleIndices> edge_to_triangle = new UnorderedMap<sFindActiveEdges_Edge, sFindActiveEdges_TriangleIndices>();
+		UnorderedMap<sFindActiveEdges_Edge, sFindActiveEdges_TriangleIndices> edge_to_triangle = new();
 		edge_to_triangle.reserve((uint32)(ioIndices.Count * 3));
 		for (uint triangle_idx = 0; triangle_idx < ioIndices.Count; ++triangle_idx)
 		{
 			ref IndexedTriangle triangle = ref CollectionsMarshal.AsSpan(ioIndices)[(int)triangle_idx];
 			for (uint edge_idx = 0; edge_idx < 3; ++edge_idx)
 			{
-				sFindActiveEdges_Edge edge = new sFindActiveEdges_Edge((int)triangle.mIdx[(int)edge_idx], (int)triangle.mIdx[(int)((edge_idx + 1) % 3)]);
+				sFindActiveEdges_Edge edge = new((int)triangle.mIdx[(int)edge_idx], (int)triangle.mIdx[(int)((edge_idx + 1) % 3)]);
 				UnorderedMap<sFindActiveEdges_Edge, sFindActiveEdges_TriangleIndices>.iterator edge_to_triangle_it = edge_to_triangle.try_emplace(edge, new sFindActiveEdges_TriangleIndices()).Item1;
 				ref sFindActiveEdges_TriangleIndices indices = ref edge_to_triangle_it.GetValue().Item2;
 				if (indices.mNumTriangles < 2)
@@ -1313,15 +1313,15 @@ public sealed class MeshShape : Shape
 				uint edge_idx2 = edge.Key.GetIndexInTriangle(triangle2);
 
 				// Construct a plane for triangle 1 (e1 = edge vertex 1, e2 = edge vertex 2, op = opposing vertex)
-				Vec3 triangle1_e1 = new Vec3(inSettings.mTriangleVertices[(int)triangle1.mIdx[(int)edge_idx1]]);
-				Vec3 triangle1_e2 = new Vec3(inSettings.mTriangleVertices[(int)triangle1.mIdx[(int)((edge_idx1 + 1) % 3)]]);
-				Vec3 triangle1_op = new Vec3(inSettings.mTriangleVertices[(int)triangle1.mIdx[(int)((edge_idx1 + 2) % 3)]]);
+				Vec3 triangle1_e1 = new(inSettings.mTriangleVertices[(int)triangle1.mIdx[(int)edge_idx1]]);
+				Vec3 triangle1_e2 = new(inSettings.mTriangleVertices[(int)triangle1.mIdx[(int)((edge_idx1 + 1) % 3)]]);
+				Vec3 triangle1_op = new(inSettings.mTriangleVertices[(int)triangle1.mIdx[(int)((edge_idx1 + 2) % 3)]]);
 				Plane triangle1_plane = Plane.sFromPointsCCW(triangle1_e1, triangle1_e2, triangle1_op);
 
 				// Construct a plane for triangle 2
-				Vec3 triangle2_e1 = new Vec3(inSettings.mTriangleVertices[(int)triangle2.mIdx[(int)edge_idx2]]);
-				Vec3 triangle2_e2 = new Vec3(inSettings.mTriangleVertices[(int)triangle2.mIdx[(int)((edge_idx2 + 1) % 3)]]);
-				Vec3 triangle2_op = new Vec3(inSettings.mTriangleVertices[(int)triangle2.mIdx[(int)((edge_idx2 + 2) % 3)]]);
+				Vec3 triangle2_e1 = new(inSettings.mTriangleVertices[(int)triangle2.mIdx[(int)edge_idx2]]);
+				Vec3 triangle2_e2 = new(inSettings.mTriangleVertices[(int)triangle2.mIdx[(int)((edge_idx2 + 1) % 3)]]);
+				Vec3 triangle2_op = new(inSettings.mTriangleVertices[(int)triangle2.mIdx[(int)((edge_idx2 + 2) % 3)]]);
 				Plane triangle2_plane = Plane.sFromPointsCCW(triangle2_e1, triangle2_e2, triangle2_op);
 
 				// Determine if the edge is active
@@ -1354,9 +1354,9 @@ public sealed class MeshShape : Shape
 	private void WalkTree<Visitor>(ref Visitor ioVisitor) where Visitor : INodeCodecVisitor<TriangleCodec.DecodingContext>, allows ref struct
 	{
 		ref readonly NodeCodec.Header header = ref sGetNodeHeader(mTree);
-		NodeCodec.DecodingContext node_ctx = new NodeCodec.DecodingContext(header);
+		NodeCodec.DecodingContext node_ctx = new(header);
 
-		TriangleCodec.DecodingContext triangle_ctx = new TriangleCodec.DecodingContext(sGetTriangleHeader(mTree));
+		TriangleCodec.DecodingContext triangle_ctx = new(sGetTriangleHeader(mTree));
 		ReadOnlySpan<byte> buffer_start = mTree.Get(0);
 		node_ctx.WalkTree(buffer_start, triangle_ctx, ref ioVisitor);
 	}
@@ -1430,7 +1430,7 @@ public sealed class MeshShape : Shape
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private void WalkTreePerTriangle<Visitor>(in SubShapeIDCreator inSubShapeIDCreator2, ref Visitor ioVisitor) where Visitor : IMeshTriangleVisitor
 	{
-		WalkTreePerTriangle_ChainedVisitor<Visitor> visitor = new WalkTreePerTriangle_ChainedVisitor<Visitor>(ref ioVisitor, inSubShapeIDCreator2, NodeCodec.DecodingContext.sTriangleBlockIDBits(sGetNodeHeader(mTree)));
+		WalkTreePerTriangle_ChainedVisitor<Visitor> visitor = new(ref ioVisitor, inSubShapeIDCreator2, NodeCodec.DecodingContext.sTriangleBlockIDBits(sGetNodeHeader(mTree)));
 		WalkTree(ref visitor);
 	}
 
@@ -1440,12 +1440,12 @@ public sealed class MeshShape : Shape
 	private void DecodeSubShapeID(scoped in SubShapeID inSubShapeID, out ReadOnlySpan<byte> outTriangleBlock, out uint32 outTriangleIndex)
 	{
 		// Get block
-		SubShapeID triangle_idx_subshape_id = new SubShapeID();
+		SubShapeID triangle_idx_subshape_id = new();
 		uint32 block_id = inSubShapeID.PopID(NodeCodec.DecodingContext.sTriangleBlockIDBits(sGetNodeHeader(mTree)), out triangle_idx_subshape_id);
 		outTriangleBlock = NodeCodec.DecodingContext.sGetTriangleBlockStart(mTree.Get(0), block_id);
 
 		// Fetch the triangle index
-		SubShapeID remainder = new SubShapeID();
+		SubShapeID remainder = new();
 		outTriangleIndex = triangle_idx_subshape_id.PopID(NumTriangleBits, out remainder);
 		JPH.Assert(remainder.IsEmpty(), "Invalid subshape ID");
 	}
@@ -1535,7 +1535,7 @@ public sealed class MeshShape : Shape
 		private void CollideTriangle(Vec3Arg v0, Vec3Arg v1, Vec3Arg v2, Vec3Arg triangle_normal, bool back_facing, uint8 inActiveEdges, in SubShapeID inSubShapeID2)
 		{
 			// Create triangle support function
-			TriangleConvexSupport triangle = new TriangleConvexSupport(v0, v1, v2);
+			TriangleConvexSupport triangle = new(v0, v1, v2);
 
 			// Perform collision detection
 			// Note: As we don't remember the penetration axis from the last iteration, and it is likely that the shape (A) we're colliding the triangle (B) against is in front of the triangle,
@@ -1573,7 +1573,7 @@ public sealed class MeshShape : Shape
 					mShape1IncCvxRadius = mShape1.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref mBufferIncCvxRadius, mScale1);
 
 				// Add convex radius
-				AddConvexRadius<ConvexShape.Support> shape1_add_max_separation_distance = new AddConvexRadius<ConvexShape.Support>(mShape1IncCvxRadius, max_separation_distance);
+				AddConvexRadius<ConvexShape.Support> shape1_add_max_separation_distance = new(mShape1IncCvxRadius, max_separation_distance);
 
 				// Perform EPA step
 				if (!pen_depth.GetPenetrationDepthStepEPA(ref shape1_add_max_separation_distance, ref triangle, mCollideShapeSettings.mPenetrationTolerance, out penetration_axis, out point1, out point2))
@@ -1609,7 +1609,7 @@ public sealed class MeshShape : Shape
 			Vec3 penetration_axis_world = mTransform1.Multiply3x3(penetration_axis);
 
 			// Create collision result
-			CollideShapeResult result = new CollideShapeResult(point1, point2, penetration_axis_world, penetration_depth, mSubShapeID1, inSubShapeID2, TransformedShape.sGetBodyID(mCollector.GetContext()));
+			CollideShapeResult result = new(point1, point2, penetration_axis_world, penetration_depth, mSubShapeID1, inSubShapeID2, TransformedShape.sGetBodyID(mCollector.GetContext()));
 
 			// Gather faces
 			if (mCollideShapeSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)
@@ -1710,7 +1710,7 @@ public sealed class MeshShape : Shape
 
 		public static implicit operator CollideConvexVsTriangles(in sCollideConvexVsMesh_Visitor inValue)
 		{
-			CollideConvexVsTriangles result = new CollideConvexVsTriangles();
+			CollideConvexVsTriangles result = new();
 			result.mCollideShapeSettings = inValue.mCollideShapeSettings;
 			result.mCollector = inValue.mCollector;
 			result.mShape1 = inValue.mShape1;
@@ -1840,7 +1840,7 @@ public sealed class MeshShape : Shape
 		/// </summary>
 		// Perf: locals are not zeroed on entry (the source leaves them uninitialised); every local is written before it is read, and the method has no stackalloc
 		[System.Runtime.CompilerServices.SkipLocalsInit]
-		public void Collide(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 inActiveEdges, in SubShapeID inSubShapeID2)
+		public readonly void Collide(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 inActiveEdges, in SubShapeID inSubShapeID2)
 		{
 			// Scale triangle and make it relative to the center of the sphere
 			Vec3 v0 = mScale2 * inV0 - mSphereCenterIn2;
@@ -1895,7 +1895,7 @@ public sealed class MeshShape : Shape
 			Vec3 penetration_axis_world = mTransform2.Multiply3x3(penetration_axis);
 
 			// Create collision result
-			CollideShapeResult result = new CollideShapeResult(point1, point2, penetration_axis_world, penetration_depth, mSubShapeID1, inSubShapeID2, TransformedShape.sGetBodyID(mCollector.GetContext()));
+			CollideShapeResult result = new(point1, point2, penetration_axis_world, penetration_depth, mSubShapeID1, inSubShapeID2, TransformedShape.sGetBodyID(mCollector.GetContext()));
 
 			// Gather faces
 			if (mCollideShapeSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)
@@ -1940,7 +1940,7 @@ public sealed class MeshShape : Shape
 
 		public static implicit operator CollideSphereVsTriangles(in sCollideSphereVsMesh_Visitor inValue)
 		{
-			CollideSphereVsTriangles result = new CollideSphereVsTriangles();
+			CollideSphereVsTriangles result = new();
 			result.mCollideShapeSettings = inValue.mCollideShapeSettings;
 			result.mCollector = inValue.mCollector;
 			result.mShape1 = inValue.mShape1;
@@ -1995,7 +1995,7 @@ public sealed class MeshShape : Shape
 		SphereShape shape1 = JPH.sStaticCast<SphereShape>(inShape1);
 		MeshShape shape2 = JPH.sStaticCast<MeshShape>(inShape2);
 
-		sCollideSphereVsMesh_Visitor visitor = new sCollideSphereVsMesh_Visitor(shape1, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1.GetID(), inCollideShapeSettings, ioCollector);
+		sCollideSphereVsMesh_Visitor visitor = new(shape1, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1.GetID(), inCollideShapeSettings, ioCollector);
 		shape2.WalkTreePerTriangle(inSubShapeIDCreator2, ref visitor);
 	}
 
@@ -2054,7 +2054,7 @@ public sealed class MeshShape : Shape
 				return;
 
 			// Create triangle support function
-			TriangleConvexSupport triangle = new TriangleConvexSupport(v0, v1, v2);
+			TriangleConvexSupport triangle = new(v0, v1, v2);
 
 			// Check if we already created the cast shape support function
 			if (mSupport == null)
@@ -2068,7 +2068,7 @@ public sealed class MeshShape : Shape
 
 			System.Runtime.CompilerServices.Unsafe.SkipInit(out EPAPenetrationDepth epa); epa.Init(); // Port: the source leaves the GJK simplex arrays uninitialised, a constructed struct zeroes them (228 bytes) per call
 			float fraction = mCollector.GetEarlyOutFraction();
-			Vec3 contact_point_a = new Vec3(), contact_point_b = new Vec3(), contact_normal = new Vec3();
+			Vec3 contact_point_a = new(), contact_point_b = new(), contact_normal = new();
 			// Port: the support is passed by value so this resolves to EPAPenetrationDepth's overload specialised for a convex shape against a triangle, as CastConvexVsTriangles.Cast does (the source's visitor derives from CastConvexVsTriangles)
 			if (epa.CastShape(mShapeCast.mCenterOfMassStart, mShapeCast.mDirection, mShapeCastSettings.mCollisionTolerance, mShapeCastSettings.mPenetrationTolerance, mSupport, ref triangle, mSupport.GetConvexRadius() + mShapeCastSettings.mExtraConvexRadius, 0.0f, mShapeCastSettings.mReturnDeepestPoint, ref fraction, ref contact_point_a, ref contact_point_b, ref contact_normal))
 			{
@@ -2091,7 +2091,7 @@ public sealed class MeshShape : Shape
 				Vec3 contact_normal_world = mCenterOfMassTransform2.Multiply3x3(contact_normal);
 
 				// Its a hit, store the sub shape id's
-				ShapeCastResult result = new ShapeCastResult(fraction, contact_point_a, contact_point_b, contact_normal_world, back_facing, mSubShapeIDCreator1.GetID(), inSubShapeID2, TransformedShape.sGetBodyID(mCollector.GetContext()));
+				ShapeCastResult result = new(fraction, contact_point_a, contact_point_b, contact_normal_world, back_facing, mSubShapeIDCreator1.GetID(), inSubShapeID2, TransformedShape.sGetBodyID(mCollector.GetContext()));
 
 				// Early out if this hit is deeper than the collector's early out value
 				if (fraction == 0.0f && -result.mPenetrationDepth >= mCollector.GetEarlyOutFraction())
@@ -2392,7 +2392,7 @@ public sealed class MeshShape : Shape
 
 		internal CastShapeCollector mCollector;
 
-		private void AddHit(bool inBackFacing, in SubShapeID inSubShapeID2, float inFraction, Vec3Arg inContactPointA, Vec3Arg inContactPointB, Vec3Arg inContactNormal)
+		private readonly void AddHit(bool inBackFacing, in SubShapeID inSubShapeID2, float inFraction, Vec3Arg inContactPointA, Vec3Arg inContactPointB, Vec3Arg inContactNormal)
 		{
 			// Convert to world space
 			Vec3 contact_point_a = mCenterOfMassTransform2 * (mStart + inContactPointA);
@@ -2400,7 +2400,7 @@ public sealed class MeshShape : Shape
 			Vec3 contact_normal_world = mCenterOfMassTransform2.Multiply3x3(inContactNormal);
 
 			// Its a hit, store the sub shape id's
-			ShapeCastResult result = new ShapeCastResult(inFraction, contact_point_a, contact_point_b, contact_normal_world, inBackFacing, mSubShapeIDCreator1.GetID(), inSubShapeID2, TransformedShape.sGetBodyID(mCollector.GetContext()));
+			ShapeCastResult result = new(inFraction, contact_point_a, contact_point_b, contact_normal_world, inBackFacing, mSubShapeIDCreator1.GetID(), inSubShapeID2, TransformedShape.sGetBodyID(mCollector.GetContext()));
 
 			// Note: We don't gather faces here because that's only useful if both shapes have a face. Since the sphere always has only 1 contact point, the manifold is always a point.
 
@@ -2476,7 +2476,7 @@ public sealed class MeshShape : Shape
 		/// <summary>
 		/// Sign of the scale, -1 if object is inside out, 1 if not
 		/// </summary>
-		private float mScaleSign;
+		private readonly float mScaleSign;
 
 		// Members of sCastSphereVsMesh_Visitor
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -2526,7 +2526,7 @@ public sealed class MeshShape : Shape
 		JPH.Assert(inShape.GetSubType() == EShapeSubType.Mesh);
 		MeshShape shape = JPH.sStaticCast<MeshShape>(inShape);
 
-		sCastSphereVsMesh_Visitor visitor = new sCastSphereVsMesh_Visitor(inShapeCast, inShapeCastSettings, inScale, inCenterOfMassTransform2, inSubShapeIDCreator1, ioCollector);
+		sCastSphereVsMesh_Visitor visitor = new(inShapeCast, inShapeCastSettings, inScale, inCenterOfMassTransform2, inSubShapeIDCreator1, ioCollector);
 		visitor.mInvDirection.Set(inShapeCast.mDirection);
 		shape.WalkTreePerTriangle(inSubShapeIDCreator2, ref visitor);
 	}
@@ -2534,9 +2534,9 @@ public sealed class MeshShape : Shape
 	/// <summary>
 	/// Materials assigned to the triangles. Each triangle specifies which material it uses through its mMaterialIndex
 	/// </summary>
-	private PhysicsMaterialList mMaterials = new PhysicsMaterialList();
+	private readonly PhysicsMaterialList mMaterials = new();
 
-	private ByteBuffer mTree = new ByteBuffer();														// Resulting packed data structure
+	private readonly ByteBuffer mTree = new();														// Resulting packed data structure
 
 	/// <summary>
 	/// 8 bit flags stored per triangle

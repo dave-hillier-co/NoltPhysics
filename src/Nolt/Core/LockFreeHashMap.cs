@@ -216,8 +216,8 @@ public class LFHMAllocatorContext
 		return mEnd - mBegin >= inSize + ioAlignment;
 	}
 
-	private LFHMAllocator mAllocator;
-	private uint32 mBlockSize;
+	private readonly LFHMAllocator mAllocator;
+	private readonly uint32 mBlockSize;
 	private uint32 mBegin = 0;
 	private uint32 mEnd = 0;
 }
@@ -361,7 +361,7 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 	private struct AlignOfKeyValue
 	{
 #pragma warning disable CS0169, CS0649
-		private byte mPad;
+		private readonly byte mPad;
 		private KeyValue mKeyValue;
 #pragma warning restore CS0169, CS0649
 	}
@@ -509,14 +509,14 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 		public static bool operator ==(in Iterator inLHS, in Iterator inRHS)	{ return inLHS.mMap == inRHS.mMap && inLHS.mBucket == inRHS.mBucket && inLHS.mOffset == inRHS.mOffset; }
 		public static bool operator !=(in Iterator inLHS, in Iterator inRHS)	{ return !(inLHS == inRHS); }
 
-		public override bool Equals(object obj)					{ return obj is Iterator other && this == other; }
+		public override readonly bool Equals(object obj)					{ return obj is Iterator other && this == other; }
 		public override int GetHashCode()						{ throw new NotSupportedException(); }
 
 		/// <summary>
 		/// Convert to key value pair
 		/// </summary>
 		/// <remarks>Port: operator *</remarks>
-		public ref KeyValue Dereference()
+		public readonly ref KeyValue Dereference()
 		{
 			Assert(mOffset != cInvalidHandle);
 
@@ -566,7 +566,7 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 	public Iterator begin()
 	{
 		// Start with the first bucket
-		Iterator it = new Iterator { mMap = this, mBucket = 0, mOffset = Volatile.Read(ref mBuckets[0]) };
+		Iterator it = new() { mMap = this, mBucket = 0, mOffset = Volatile.Read(ref mBuckets[0]) };
 
 		// If it doesn't contain a valid entry, use the ++ operator to find the first valid entry
 		if (it.mOffset == cInvalidHandle)
@@ -647,7 +647,7 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 	}
 #endif
 
-	private LFHMAllocator mAllocator;							///< Allocator used to allocate key value pairs
+	private readonly LFHMAllocator mAllocator;							///< Allocator used to allocate key value pairs
 
 #if JPH_ENABLE_ASSERTS
 	private uint32 mNumKeyValues = 0;							///< Number of key value pairs in the store

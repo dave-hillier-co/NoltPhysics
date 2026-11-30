@@ -15,7 +15,7 @@ public struct FPExceptionsEnable : IDisposable
 	{
 	}
 
-	public void Dispose()
+	public readonly void Dispose()
 	{
 	}
 }
@@ -26,7 +26,7 @@ public struct FPExceptionDisableInvalid : IDisposable
 	{
 	}
 
-	public void Dispose()
+	public readonly void Dispose()
 	{
 	}
 }
@@ -37,7 +37,7 @@ public struct FPExceptionDisableDivByZero : IDisposable
 	{
 	}
 
-	public void Dispose()
+	public readonly void Dispose()
 	{
 	}
 }
@@ -48,7 +48,7 @@ public struct FPExceptionDisableOverflow : IDisposable
 	{
 	}
 
-	public void Dispose()
+	public readonly void Dispose()
 	{
 	}
 }

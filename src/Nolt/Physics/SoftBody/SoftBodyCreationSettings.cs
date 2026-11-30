@@ -107,10 +107,10 @@ public struct SoftBodyCreationSettings
 	/// </summary>
 	public static Result<SoftBodyCreationSettings> sRestoreWithChildren(StreamIn inStream, ref List<SoftBodySharedSettings> ioSharedSettingsMap, ref List<PhysicsMaterial> ioMaterialMap, ref List<GroupFilter> ioGroupFilterMap)
 	{
-		Result<SoftBodyCreationSettings> result = new Result<SoftBodyCreationSettings>();
+		Result<SoftBodyCreationSettings> result = new();
 
 		// Read creation settings
-		SoftBodyCreationSettings settings = new SoftBodyCreationSettings();
+		SoftBodyCreationSettings settings = new();
 		settings.RestoreBinaryState(inStream);
 		if (inStream.IsEOF() || inStream.IsFailed())
 		{

@@ -21,13 +21,13 @@ public class RagdollTests
 	// 0 is the root, 1 and 3 are connected to 0 with a swing twist constraint, 2 is connected to 1 with a hinge constraint
 	private static RagdollSettings sCreateRagdollSettings(EMotionType inMotionType, ReadOnlySpan<float> inDensities = default)
 	{
-		Skeleton skeleton = new Skeleton();
+		Skeleton skeleton = new();
 		skeleton.AddJoint("Root");
 		skeleton.AddJoint("Child1", 0);
 		skeleton.AddJoint("Child2", 1);
 		skeleton.AddJoint("Child3", 0);
 
-		RagdollSettings settings = new RagdollSettings();
+		RagdollSettings settings = new();
 		settings.mSkeleton = skeleton;
 		settings.mParts.Resize(cNumParts);
 		for (int p = 0; p < cNumParts; ++p)
@@ -47,7 +47,7 @@ public class RagdollTests
 		// Swing twist constraints between 0 - 1 and 0 - 3
 		foreach (int p in new int[] { 1, 3 })
 		{
-			SwingTwistConstraintSettings constraint = new SwingTwistConstraintSettings();
+			SwingTwistConstraintSettings constraint = new();
 			constraint.mPosition1 = constraint.mPosition2 = (RVec3)(0.5f * (cPositions[0] + cPositions[p]));
 			constraint.mTwistAxis1 = constraint.mTwistAxis2 = (cPositions[p] - cPositions[0]).Normalized();
 			constraint.mPlaneAxis1 = constraint.mPlaneAxis2 = Vec3.sAxisY();
@@ -59,7 +59,7 @@ public class RagdollTests
 		}
 
 		// Hinge constraint between 1 - 2
-		HingeConstraintSettings hinge = new HingeConstraintSettings();
+		HingeConstraintSettings hinge = new();
 		hinge.mPoint1 = hinge.mPoint2 = (RVec3)(0.5f * (cPositions[1] + cPositions[2]));
 		hinge.mHingeAxis1 = hinge.mHingeAxis2 = Vec3.sAxisZ();
 		hinge.mNormalAxis1 = hinge.mNormalAxis2 = Vec3.sAxisX();
@@ -74,7 +74,7 @@ public class RagdollTests
 	[Fact]
 	public void TestRagdollStabilizeNoJoints()
 	{
-		RagdollSettings settings = new RagdollSettings();
+		RagdollSettings settings = new();
 		settings.mSkeleton = new Skeleton();
 		CHECK(settings.Stabilize());
 	}
@@ -258,15 +258,15 @@ public class RagdollTests
 		settings.DisableParentChildCollisions();
 
 		// stringstream in C++ is a string stream; binary state needs a byte stream here
-		MemoryStream data = new MemoryStream();
+		MemoryStream data = new();
 
 		// Write the ragdoll
-		StreamOutWrapper stream_out = new StreamOutWrapper(data);
+		StreamOutWrapper stream_out = new(data);
 		settings.SaveBinaryState(stream_out, true, true);
 
 		// Read it back
 		data.Seek(0, SeekOrigin.Begin);
-		StreamInWrapper stream_in = new StreamInWrapper(data);
+		StreamInWrapper stream_in = new(data);
 		Result<RagdollSettings> result = RagdollSettings.sRestoreFromBinaryState(stream_in);
 		CHECK(result.IsValid());
 		RagdollSettings restored = result.Get();
@@ -321,7 +321,7 @@ public class RagdollTests
 	public void TestRagdollOutOfBodies()
 	{
 		// Create a system that can only hold 2 bodies
-		PhysicsTestContext c = new PhysicsTestContext(1.0f / 60.0f, 1, 0, 2);
+		PhysicsTestContext c = new(1.0f / 60.0f, 1, 0, 2);
 
 		// Creating a ragdoll with 4 bodies should fail
 		RagdollSettings settings = sCreateRagdollSettings(EMotionType.Dynamic);
@@ -333,7 +333,7 @@ public class RagdollTests
 	[Fact]
 	public void TestRagdollLifeCycle()
 	{
-		PhysicsTestContext c = new PhysicsTestContext();
+		PhysicsTestContext c = new();
 		c.ZeroGravity();
 		PhysicsSystem system = c.GetSystem();
 		BodyInterface bi = c.GetBodyInterface();
@@ -412,8 +412,8 @@ public class RagdollTests
 		CHECK_APPROX_EQUAL(bounds.mMax, new Vec3(2.0f + cHalfExtent, cHalfExtent, cHalfExtent));
 
 		// Set velocities
-		Vec3 cLinearVelocity = new Vec3(1, 2, 3);
-		Vec3 cAngularVelocity = new Vec3(0.1f, 0.2f, 0.3f);
+		Vec3 cLinearVelocity = new(1, 2, 3);
+		Vec3 cAngularVelocity = new(0.1f, 0.2f, 0.3f);
 		ragdoll.SetLinearAndAngularVelocity(cLinearVelocity, cAngularVelocity);
 		foreach (BodyID id in ragdoll.GetBodyIDs())
 		{
@@ -427,7 +427,7 @@ public class RagdollTests
 		foreach (BodyID id in ragdoll.GetBodyIDs())
 			CHECK_APPROX_EQUAL(bi.GetLinearVelocity(id), 3.0f * cLinearVelocity);
 		ragdoll.SetLinearVelocity(Vec3.sZero());
-		Vec3 cImpulse = new Vec3(10, 0, 0);
+		Vec3 cImpulse = new(10, 0, 0);
 		ragdoll.AddImpulse(cImpulse);
 		foreach (BodyID id in ragdoll.GetBodyIDs())
 		{
@@ -460,13 +460,13 @@ public class RagdollTests
 	[Fact]
 	public void TestRagdollSetGetPose()
 	{
-		PhysicsTestContext c = new PhysicsTestContext();
+		PhysicsTestContext c = new();
 		RagdollSettings settings = sCreateRagdollSettings(EMotionType.Dynamic);
 		Ragdoll ragdoll = settings.CreateRagdoll(0, 0, c.GetSystem());
 		ragdoll.AddToPhysicsSystem(EActivation.DontActivate);
 
 		// Create a pose
-		SkeletonPose pose = new SkeletonPose();
+		SkeletonPose pose = new();
 		pose.SetSkeleton(settings.GetSkeleton());
 		pose.SetRootOffset(new RVec3(5, 6, 7));
 		pose.GetJoint(0).mRotation = Quat.sRotation(Vec3.sAxisY(), 0.1f * JPH_PI);
@@ -492,7 +492,7 @@ public class RagdollTests
 			}
 
 			// Get the pose back
-			SkeletonPose result = new SkeletonPose();
+			SkeletonPose result = new();
 			result.SetSkeleton(settings.GetSkeleton());
 			ragdoll.GetPose(ref result, lock_bodies);
 			CHECK_APPROX_EQUAL(result.GetRootOffset(), pose.GetRootOffset(), 1.0e-5f);
@@ -500,7 +500,7 @@ public class RagdollTests
 				CHECK_APPROX_EQUAL(result.GetJointMatrix(p), pose.GetJointMatrix(p), 1.0e-5f);
 
 			// Reset the pose
-			List<Mat44> identity = new List<Mat44>();
+			List<Mat44> identity = new();
 			identity.Resize(cNumParts, Mat44.sIdentity());
 			ragdoll.SetPose(RVec3.sZero(), CollectionsMarshal.AsSpan(identity), lock_bodies);
 			RVec3 root_pos = default;
@@ -516,13 +516,13 @@ public class RagdollTests
 	[Fact]
 	public void TestRagdollDriveToPoseUsingKinematics()
 	{
-		PhysicsTestContext c = new PhysicsTestContext();
+		PhysicsTestContext c = new();
 		RagdollSettings settings = sCreateRagdollSettings(EMotionType.Kinematic);
 		Ragdoll ragdoll = settings.CreateRagdoll(0, 0, c.GetSystem());
 		ragdoll.AddToPhysicsSystem(EActivation.Activate);
 
 		// Create a pose that moves and rotates the ragdoll
-		SkeletonPose pose = new SkeletonPose();
+		SkeletonPose pose = new();
 		pose.SetSkeleton(settings.GetSkeleton());
 		pose.SetRootOffset(new RVec3(1, 2, 3));
 		pose.GetJoint(0).mRotation = Quat.sRotation(Vec3.sAxisY(), 0.1f * JPH_PI);
@@ -562,7 +562,7 @@ public class RagdollTests
 	{
 		foreach (bool use_velocity in new bool[] { false, true })
 		{
-			PhysicsTestContext c = new PhysicsTestContext();
+			PhysicsTestContext c = new();
 			c.ZeroGravity();
 
 			// Create ragdoll with a static root
@@ -571,7 +571,7 @@ public class RagdollTests
 			settings.DisableParentChildCollisions();
 
 			// Default motor settings are too weak to drive the ragdoll to the target pose, so we increase them
-			MotorSettings cMotorSettings = new MotorSettings(10.0f, 1.0f);
+			MotorSettings cMotorSettings = new(10.0f, 1.0f);
 			foreach (RagdollSettings.Part part in settings.mParts)
 			{
 				part.mAllowSleeping = false;
@@ -590,7 +590,7 @@ public class RagdollTests
 			ragdoll.AddToPhysicsSystem(EActivation.Activate);
 
 			// Create the target pose
-			SkeletonPose target = new SkeletonPose();
+			SkeletonPose target = new();
 			target.SetSkeleton(settings.GetSkeleton());
 			target.GetJoint(1).mRotation = Quat.sRotation(Vec3.sAxisY(), DegreesToRadians(30.0f));
 			target.GetJoint(2).mRotation = Quat.sRotation(Vec3.sAxisZ(), DegreesToRadians(45.0f));
@@ -599,12 +599,12 @@ public class RagdollTests
 			if (use_velocity)
 			{
 				// Interpolate from the rest pose to the target pose over 1 second, then simulate another second to allow the system to settle
-				SkeletonPose prev_pose = new SkeletonPose();
+				SkeletonPose prev_pose = new();
 				prev_pose.SetSkeleton(settings.GetSkeleton());
 				int cNumSteps = (int)Math.Round(1.0f / c.GetDeltaTime(), MidpointRounding.AwayFromZero);
 				for (int step = 1; step <= 2 * cNumSteps; ++step)
 				{
-					SkeletonPose pose = new SkeletonPose();
+					SkeletonPose pose = new();
 					pose.SetSkeleton(settings.GetSkeleton());
 					float fraction = ((float)step / cNumSteps < 1.0f ? (float)step / cNumSteps : 1.0f);
 					for (int p = 0; p < cNumParts; ++p)
@@ -630,7 +630,7 @@ public class RagdollTests
 			CHECK(hinge.GetMotorState() == expected_state);
 
 			// Check that we reached the target pose
-			SkeletonPose result = new SkeletonPose();
+			SkeletonPose result = new();
 			result.SetSkeleton(settings.GetSkeleton());
 			ragdoll.GetPose(ref result);
 			result.CalculateJointStates();

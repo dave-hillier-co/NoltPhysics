@@ -49,9 +49,9 @@ public class ClosestPointTests
 	[Fact]
 	public void TestLongTriangle()
 	{
-		Vec3 a = new Vec3(100, 1, 0);
-		Vec3 b = new Vec3(100, 1, 1);
-		Vec3 c = new Vec3(-100, 1, 0);
+		Vec3 a = new(100, 1, 0);
+		Vec3 b = new(100, 1, 1);
+		Vec3 c = new(-100, 1, 0);
 
 		// Test interior
 		TestClosestPointToTriangle(a, b, c, new Vec3(0, 0, 0.1f), new Vec3(0, 1, 0.1f), 0b0111);
@@ -63,7 +63,7 @@ public class ClosestPointTests
 		TestClosestPointToTriangle(a, b, c, new Vec3(0, 0, -0.1f), new Vec3(0, 1, 0), 0b0101);
 
 		// Edge BC
-		Vec3 point_bc = new Vec3(0, 0, 1);
+		Vec3 point_bc = new(0, 0, 1);
 		Vec3 bc = c - b;
 		Vec3 closest_bc = b + ((point_bc - b).Dot(bc) / bc.LengthSq()) * bc;
 		TestClosestPointToTriangle(a, b, c, point_bc, closest_bc, 0b0110);
@@ -82,9 +82,9 @@ public class ClosestPointTests
 	public void TestNearColinearTriangle()
 	{
 		// A very long triangle that is nearly colinear
-		Vec3 a = new Vec3(99.9999847f, 0.946687222f, 99.9999847f);
-		Vec3 b = new Vec3(-100.010002f, 0.977360725f, -100.010002f);
-		Vec3 c = new Vec3(-100.000137f, 0.977310658f, -100.000137f);
+		Vec3 a = new(99.9999847f, 0.946687222f, 99.9999847f);
+		Vec3 b = new(-100.010002f, 0.977360725f, -100.010002f);
+		Vec3 c = new(-100.000137f, 0.977310658f, -100.000137f);
 
 		// Closest point is on edge AC
 		Vec3 ac = c - a;
@@ -97,9 +97,9 @@ public class ClosestPointTests
 	public void TestSmallTriangleWithPlaneGoingThroughOrigin()
 	{
 		// A small but non-degenerate triangle whose plane almost goes through the origin
-		Vec3 a = new Vec3(-0.132395342f, -0.294095188f, -0.164812326f);
-		Vec3 b = new Vec3(-0.126054004f, -0.283950001f, -0.159065604f);
-		Vec3 c = new Vec3(-0.154956535f, -0.284792334f, -0.160523415f);
+		Vec3 a = new(-0.132395342f, -0.294095188f, -0.164812326f);
+		Vec3 b = new(-0.126054004f, -0.283950001f, -0.159065604f);
+		Vec3 c = new(-0.154956535f, -0.284792334f, -0.160523415f);
 
 		float u, v, w;
 		ClosestPoint.GetBaryCentricCoordinates(a, b, c, out u, out v, out w);

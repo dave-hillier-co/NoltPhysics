@@ -32,10 +32,10 @@ public sealed class JobSystemSingleThreaded : JobSystem
 	// See JobSystem
 	public override JobHandle CreateJob(string inJobName, ColorArg inColor, Action inJobFunction, uint32 inNumDependencies = 0)
 	{
-		Job job = new Job(inJobName, inColor, this, inJobFunction, inNumDependencies);
+		Job job = new(inJobName, inColor, this, inJobFunction, inNumDependencies);
 
 		// Construct the handle, the job is queued below and will immediately complete
-		JobHandle handle = new JobHandle(job);
+		JobHandle handle = new(job);
 
 		// If there are no dependencies, queue the job now
 		if (inNumDependencies == 0)
@@ -112,5 +112,5 @@ public sealed class JobSystemSingleThreaded : JobSystem
 	/// <summary>
 	/// Shared barrier since the barrier implementation does nothing
 	/// </summary>
-	private BarrierImpl mDummyBarrier = new BarrierImpl();
+	private readonly BarrierImpl mDummyBarrier = new();
 }

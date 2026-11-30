@@ -32,7 +32,7 @@ public struct UVec4
 		mValue = inRHS;
 	}
 
-	public static implicit operator UVec4(Vector128<uint> v) => new UVec4(v);
+	public static implicit operator UVec4(Vector128<uint> v) => new(v);
 
 	/// <summary>
 	/// Create a vector from 4 integer components
@@ -75,7 +75,7 @@ public struct UVec4
 		return !(inLHS == inV2);
 	}
 
-	public override bool Equals(object obj)
+	public override readonly bool Equals(object obj)
 	{
 		return obj is UVec4 other && this == other;
 	}
@@ -1256,9 +1256,9 @@ public struct UVec4
 		return inStream;
 	}
 
-	public override string ToString()
+	public override readonly string ToString()
 	{
-		StringWriter writer = new StringWriter(CultureInfo.InvariantCulture);
+		StringWriter writer = new(CultureInfo.InvariantCulture);
 		WriteToStream(writer, this);
 		return writer.ToString();
 	}

@@ -284,7 +284,7 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 
 	/// <summary>The elements 0 to size(): the source's data(), begin() and end()</summary>
 	[UnscopedRef]
-	public Span<T> AsSpan()
+	public readonly Span<T> AsSpan()
 	{
 		return All.Slice(0, (int)mSize);
 	}
@@ -324,14 +324,14 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 
 	/// <summary>Access element</summary>
 	[UnscopedRef]
-	public ref T at(uint inIdx)
+	public readonly ref T at(uint inIdx)
 	{
 		Assert(inIdx < mSize);
 		return ref All[(int)inIdx];
 	}
 
 	[UnscopedRef]
-	public ref T at(int inIdx)
+	public readonly ref T at(int inIdx)
 	{
 		Assert((uint)inIdx < mSize);
 		return ref All[inIdx];
@@ -339,7 +339,7 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 
 	/// <summary>First element in the array</summary>
 	[UnscopedRef]
-	public ref T front()
+	public readonly ref T front()
 	{
 		Assert(mSize > 0);
 		return ref All[0];
@@ -347,7 +347,7 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 
 	/// <summary>Last element in the array</summary>
 	[UnscopedRef]
-	public ref T back()
+	public readonly ref T back()
 	{
 		Assert(mSize > 0);
 		return ref All[(int)mSize - 1];
@@ -418,7 +418,7 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 		get { return false; }
 	}
 
-	T IList<T>.this[int index]
+	readonly T IList<T>.this[int index]
 	{
 		get
 		{
@@ -484,7 +484,7 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 	// The enumerators iterate a snapshot copy of the elements 0 to size(): an iterator cannot hold a ref or Span
 	// into this struct's inline storage, and the struct itself may be a temporary. Use foreach on the concrete type
 	// (pattern-based GetEnumerator above) to iterate in place without allocating.
-	IEnumerator<T> IEnumerable<T>.GetEnumerator()
+	readonly IEnumerator<T> IEnumerable<T>.GetEnumerator()
 	{
 		T[] snapshot = new T[(int)mSize];
 		for (int i = 0; i < snapshot.Length; ++i)
@@ -492,7 +492,7 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 		return EnumerateSnapshot(snapshot);
 	}
 
-	IEnumerator IEnumerable.GetEnumerator()
+	readonly IEnumerator IEnumerable.GetEnumerator()
 	{
 		return ((IEnumerable<T>)this).GetEnumerator();
 	}
@@ -583,7 +583,7 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 		return All[inIndex];
 	}
 
-	void IStaticArray.SetElement(int inIndex, object? inValue)
+	readonly void IStaticArray.SetElement(int inIndex, object? inValue)
 	{
 		Assert((uint)inIndex < mSize);
 		All[inIndex] = (T)inValue!;
