@@ -38,7 +38,7 @@ public unsafe class IslandBuilder : IDisposable
 		JPH.Assert(_bodyLinks == null);
 		_bodyLinks = new BodyLink[_maxActiveBodies];
 		for (uint i = 0; i < _maxActiveBodies; ++i)
-			Volatile.Write(ref _bodyLinks[i].LinkedTo, i);
+			_bodyLinks[i].LinkedTo = i; // Port: the source stores with memory_order_relaxed, a plain aligned store in .NET (Volatile.Write is a release store)
 	}
 
 	/// <summary>
@@ -291,7 +291,7 @@ public unsafe class IslandBuilder : IDisposable
 		uint index = activeBodyIndex;
 		for (;;)
 		{
-			uint linkTo = Volatile.Read(ref _bodyLinks[index].LinkedTo);
+			uint linkTo = _bodyLinks[index].LinkedTo; // Port: memory_order_relaxed in the source, a plain aligned load (Volatile.Read is an acquire load)
 			if (linkTo == index)
 				break;
 			index = linkTo;
@@ -322,7 +322,7 @@ public unsafe class IslandBuilder : IDisposable
 		for (uint i = 0; i < (uint)activeBodies.Length; ++i)
 		{
 			ref BodyLink link = ref _bodyLinks[i];
-			uint s = Volatile.Read(ref link.LinkedTo);
+			uint s = link.LinkedTo; // Port: memory_order_relaxed, see GetLowestBodyIndex
 			if (s != i)
 			{
 				// Links to another body, take island index from other body (this must have been filled in already since we're looping from low to high)
@@ -360,7 +360,7 @@ public unsafe class IslandBuilder : IDisposable
 			start++;
 
 			// Reset linked to field for the next update
-			Volatile.Write(ref link.LinkedTo, i);
+			link.LinkedTo = i; // Port: memory_order_relaxed, see LinkBodies
 		}
 
 		// We should now have a full array
