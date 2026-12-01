@@ -561,7 +561,7 @@ public class ContactConstraintManager : IDisposable
 			Body body2 = Unsafe.Add(ref bodies, (int)constraint.BodyID2.Index);
 			MotionProperties motionProperties1 = body1.MotionPropertiesUnchecked;
 			MotionProperties motionProperties2 = body2.MotionPropertiesUnchecked;
-			dispatchTable[(int)body1.GetMotionType() * 3 + (int)body2.GetMotionType()](ref constraint, motionProperties1, motionProperties2, warmStartImpulseRatio);
+			dispatchTable[constraint.MotionTypes](ref constraint, motionProperties1, motionProperties2, warmStartImpulseRatio);
 
 			// Call callbacks
 			if (body1.IsDynamic)
@@ -645,7 +645,7 @@ public class ContactConstraintManager : IDisposable
 			prefetched += PrefetchL1(ConstraintAt(_constraints, Unsafe.Add(ref offsets, 1)));
 		Body body1 = Unsafe.Add(ref bodies, (int)constraint.BodyID1.Index);
 		Body body2 = Unsafe.Add(ref bodies, (int)constraint.BodyID2.Index);
-		int dispatch = (int)body1.GetMotionType() * 3 + (int)body2.GetMotionType();
+		int dispatch = constraint.MotionTypes;
 		MotionProperties mp1 = body1.MotionPropertiesUnchecked, mp2 = body2.MotionPropertiesUnchecked;
 		for (int c = 0; c < count; ++c)
 		{
@@ -659,7 +659,7 @@ public class ContactConstraintManager : IDisposable
 				constraint = ref ConstraintAt(_constraints, Unsafe.Add(ref offsets, c + 1));
 				body1 = Unsafe.Add(ref bodies, (int)constraint.BodyID1.Index);
 				body2 = Unsafe.Add(ref bodies, (int)constraint.BodyID2.Index);
-				dispatch = (int)body1.GetMotionType() * 3 + (int)body2.GetMotionType();
+				dispatch = constraint.MotionTypes;
 				mp1 = body1.MotionPropertiesUnchecked;
 				mp2 = body2.MotionPropertiesUnchecked;
 			}
@@ -717,7 +717,7 @@ public class ContactConstraintManager : IDisposable
 				nextConstraint = ref Unsafe.NullRef<ContactConstraint>();
 
 			// Dispatch to the correct templated form
-			dispatchTable[(int)Unsafe.Add(ref bodies, (int)constraint.BodyID1.Index).GetMotionType() * 3 + (int)Unsafe.Add(ref bodies, (int)constraint.BodyID2.Index).GetMotionType()](ref constraint, ref cache);
+			dispatchTable[constraint.MotionTypes](ref constraint, ref cache);
 		}
 		KeepPrefetches = prefetched; // Port: keeps the prefetch loads, see PrefetchL1
 	}
@@ -787,7 +787,7 @@ public class ContactConstraintManager : IDisposable
 			Body body2 = Unsafe.Add(ref bodies, (int)constraint.BodyID2.Index);
 
 			// Dispatch to the correct templated form
-			anyImpulseApplied |= dispatchTable[(int)body1.GetMotionType() * 3 + (int)body2.GetMotionType()](ref constraint, body1, body2, _physicsSettings, cache);
+			anyImpulseApplied |= dispatchTable[constraint.MotionTypes](ref constraint, body1, body2, _physicsSettings, cache);
 		}
 		KeepPrefetches = prefetched; // Port: keeps the prefetch loads, see PrefetchL1
 
@@ -1863,7 +1863,12 @@ public class ContactConstraintManager : IDisposable
 		public float InvMass2;
 		public float InvInertiaScale2;
 		public uint CachedManifoldHandle;
-		public uint NumContactPoints;
+		// Port: the source's uint count, as 16 bits; the freed bytes hold the index of the motion type pair (Type1 * 3 + Type2), set by
+		// CreateConstraint, so the solver loops dispatch without loading both bodies' motion types. The constraint lives for one step,
+		// in which motion types do not change. The layout and size are the source's.
+		public ushort NumContactPoints;
+		public byte MotionTypes;
+		private byte _padding;
 
 		// Members of ContactConstraint
 
@@ -2002,7 +2007,7 @@ public class ContactConstraintManager : IDisposable
 				InvMass2 = value.InvMass2,
 				InvInertiaScale2 = value.InvInertiaScale2,
 				CachedManifoldHandle = value.CachedManifoldHandle,
-				NumContactPoints = value.NumContactPoints
+				NumContactPoints = (uint)value.NumContactPoints
 			};
 		}
 	}
@@ -2110,7 +2115,8 @@ public class ContactConstraintManager : IDisposable
 		constraint.InvInertiaScale1 = settings.InvInertiaScale1;
 		constraint.InvInertiaScale2 = settings.InvInertiaScale2;
 		constraint.CachedManifoldHandle = cachedManifoldHandle;
-		constraint.NumContactPoints = numContactPoints;
+		constraint.NumContactPoints = (ushort)numContactPoints;
+		constraint.MotionTypes = (byte)((int)Type1 * 3 + (int)Type2);
 
 		return ref constraint;
 	}
