@@ -456,7 +456,53 @@ public class ContactConstraintManager : IDisposable
 	/// <summary>
 	/// Sort contact constraints deterministically
 	/// </summary>
-	public unsafe void SortContacts(Span<uint> constraintOffsetBegin) => QuickSort(constraintOffsetBegin, 0, constraintOffsetBegin.Length, new SortContacts_Less(_constraints));
+	// Port: sorts a compact copy of each constraint's sort fields instead of the offsets: the source's comparisons follow two offsets
+	// into constraints hundreds of bytes apart, a cache miss each. The same QuickSort and the same order of fields compare the same
+	// values, and the keys are unique (the source asserts it), so the order is the source's.
+	[SkipLocalsInit]
+	public unsafe void SortContacts(Span<uint> constraintOffsetBegin)
+	{
+		int count = constraintOffsetBegin.Length;
+		SortContactsEntry[]? rented = null;
+		Span<SortContactsEntry> entries = count <= 128 ? stackalloc SortContactsEntry[128] : (rented = System.Buffers.ArrayPool<SortContactsEntry>.Shared.Rent(count));
+		entries = entries[..count];
+		for (int i = 0; i < count; ++i)
+		{
+			uint offset = constraintOffsetBegin[i];
+			ref ContactConstraint constraint = ref ConstraintAt(_constraints, offset);
+			entries[i] = new SortContactsEntry(constraint.SortKey, constraint.BodyID1, constraint.BodyID2, offset);
+		}
+		QuickSort(entries, 0, count, new SortContactsEntry_Less());
+		for (int i = 0; i < count; ++i)
+			constraintOffsetBegin[i] = entries[i].Offset;
+		if (rented != null)
+			System.Buffers.ArrayPool<SortContactsEntry>.Shared.Return(rented);
+	}
+
+	private readonly struct SortContactsEntry(ulong sortKey, BodyID bodyID1, BodyID bodyID2, uint offset)
+	{
+		public readonly ulong SortKey = sortKey;
+		public readonly BodyID BodyID1 = bodyID1;
+		public readonly BodyID BodyID2 = bodyID2;
+		public readonly uint Offset = offset;
+	}
+
+	// The source's SortContacts comparison (sort key, then body 1, then body 2) on the copied fields
+	private readonly struct SortContactsEntry_Less : ILess<SortContactsEntry>
+	{
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public bool Invoke(SortContactsEntry lhs, SortContactsEntry rhs)
+		{
+			if (lhs.SortKey != rhs.SortKey)
+				return lhs.SortKey < rhs.SortKey;
+			if (lhs.BodyID1 != rhs.BodyID1)
+				return lhs.BodyID1 < rhs.BodyID1;
+			if (lhs.BodyID2 != rhs.BodyID2)
+				return lhs.BodyID2 < rhs.BodyID2;
+			JPH.Assert(lhs.Offset == rhs.Offset, "Hash collision, ordering will be inconsistent");
+			return false;
+		}
+	}
 
 	/// <summary>
 	/// Get the affected bodies for a given constraint
@@ -2785,32 +2831,4 @@ public class ContactConstraintManager : IDisposable
 	private PhysicsUpdateContext _updateContext;
 
 	// The lambda of SortContacts, as a struct so that QuickSort is compiled for it (see ILess)
-	private readonly struct SortContacts_Less : ILess<uint>
-	{
-		private readonly unsafe byte* _constraints;
-		public unsafe SortContacts_Less(byte* constraints) { _constraints = constraints; }
-
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public unsafe bool Invoke(uint inLHS, uint inRHS)
-		{
-			ref ContactConstraint lhs = ref ConstraintAt(_constraints, inLHS);
-			ref ContactConstraint rhs = ref ConstraintAt(_constraints, inRHS);
-
-			// Most of the time the sort key will be different so we sort on that
-			if (lhs.SortKey != rhs.SortKey)
-				return lhs.SortKey < rhs.SortKey;
-
-			// If they're equal we use the IDs of body 1 to order
-			// Port: bodies are equal if their IDs are, so the IDs are compared directly
-			if (lhs.BodyID1 != rhs.BodyID1)
-				return lhs.BodyID1 < rhs.BodyID1;
-
-			// If they're still equal we use the IDs of body 2 to order
-			if (lhs.BodyID2 != rhs.BodyID2)
-				return lhs.BodyID2 < rhs.BodyID2;
-
-			JPH.Assert(inLHS == inRHS, "Hash collision, ordering will be inconsistent");
-			return false;
-		}
-	}
 }
