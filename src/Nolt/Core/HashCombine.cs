@@ -57,7 +57,31 @@ public static partial class JPH
 
 	/// Hash the memory image of a value (the source's HashBytes(&value, sizeof(value)) and HashBytes(this, sizeof(Type))).
 	/// The result depends on the field layout of T, so it is only bit-identical to the source for types with the source's layout.
-	public static ulong HashBytes<T>(in T value, ulong seed = 0xcbf29ce484222325UL) where T : unmanaged => HashBytes(MemoryMarshal.AsBytes(new ReadOnlySpan<T>(in value)), seed);
+	// Port: values of 4 and 8 bytes are hashed with the byte loop unrolled, as clang compiles the source's loop over a constant size;
+	// same bytes in the same order (little endian), so the same hash
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static unsafe ulong HashBytes<T>(in T value, ulong seed = 0xcbf29ce484222325UL) where T : unmanaged
+	{
+		if (BitConverter.IsLittleEndian && sizeof(T) == 4)
+		{
+			uint v = Unsafe.As<T, uint>(ref Unsafe.AsRef(in value));
+			ulong hash = seed;
+			hash = (hash ^ (v & 0xff)) * HashCombine_FNVPrime;
+			hash = (hash ^ ((v >> 8) & 0xff)) * HashCombine_FNVPrime;
+			hash = (hash ^ ((v >> 16) & 0xff)) * HashCombine_FNVPrime;
+			hash = (hash ^ (v >> 24)) * HashCombine_FNVPrime;
+			return hash;
+		}
+		if (BitConverter.IsLittleEndian && sizeof(T) == 8)
+		{
+			ulong v = Unsafe.As<T, ulong>(ref Unsafe.AsRef(in value));
+			ulong hash = seed;
+			for (int i = 0; i < 64; i += 8)
+				hash = (hash ^ ((v >> i) & 0xff)) * HashCombine_FNVPrime;
+			return hash;
+		}
+		return HashBytes(MemoryMarshal.AsBytes(new ReadOnlySpan<T>(in value)), seed);
+	}
 
 	/// Calculate the FNV-1a hash of inString (hashed as UTF-8 bytes, zero extended: identical to the source for ASCII).
 	/// @see https://en.wikipedia.org/wiki/Fowler%E2%80%93Noll%E2%80%93Vo_hash_function
@@ -106,6 +130,7 @@ public static partial class JPH
 	}
 
 	/// The fallback Hash<T> (calls GetHash() on the value) and all its specialisations, see the comment at the top of this file
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static ulong Hash<T>(T inValue)
 	{
 		if (typeof(T) == typeof(float))
@@ -147,6 +172,7 @@ public static partial class JPH
 
 	/// Helper function that hashes a single value into seed
 	/// Based on https://github.com/jonmaiga/mx3 by Jon Maiga
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static void HashCombine<T>(ref ulong seed, in T value)
 	{
 		const ulong c = 0xbea225f9eb34556dUL;
