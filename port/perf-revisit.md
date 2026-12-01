@@ -239,6 +239,15 @@ as perf-r5 with a padding build in the rotation as a layout control.
 Fixing the layout of the hot code would remove this noise and may gain on its own: ILC takes
 `--order <file>` (symbol order) and, with a .mibc profile, `--method-layout` HotCold, HotWarmCold or
 PettisHansen.
+ILC 10.0.2 on osx-arm64 ignored an `--order` file passed as an `IlcArg` (the map showed the default
+order), so that route needs more work before it can fix the layout.
+
+A small change elsewhere moves the hot code. Renaming members to .NET conventions left 8282 of 8294
+methods byte-identical, but resized a few early ones, which moved the contact solver (more than half
+of Pyramid's cycles) 160 bytes. Over 10 rounds that read as 0.3% slower on Pyramid; over 20 rounds
+on a quiet machine it was within 0.1%, and a padding build that restored the old alignment was no
+faster. A difference of this size in a function a change did not touch needs a quiet 20-round run,
+and a padding control, before it counts.
 
 ## Known gaps against the source's machine code
 
