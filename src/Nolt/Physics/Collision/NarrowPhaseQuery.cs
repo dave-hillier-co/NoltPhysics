@@ -19,6 +19,15 @@ public class NarrowPhaseQuery
 		_broadPhaseQuery = broadPhaseQuery;
 	}
 
+	// Perf: the source passes default filters as temporaries on the stack; a new object per query was garbage on every call. The broad phase,
+	// object layer and body defaults have no state and are shared; the shape filter's BodyID2 is written during a query, so it is per thread
+	private static readonly BroadPhaseLayerFilter s_defaultBroadPhaseLayerFilter = new();
+	private static readonly ObjectLayerFilter s_defaultObjectLayerFilter = new();
+	private static readonly BodyFilter s_defaultBodyFilter = new();
+	[ThreadStatic] private static ShapeFilter? t_defaultShapeFilter;
+	[ThreadStatic] private static CollideShape_MyCollector? t_collideShapeCollector;
+	[ThreadStatic] private static CastShape_MyCollector? t_castShapeCollector;
+
 	private class CastRay_MyCollector : RayCastBodyCollector
 	{
 		public CastRay_MyCollector(in RRayCast ray, ref RayCastResult hit, BodyLockInterface bodyLockInterface, BodyFilter bodyFilter)
@@ -79,9 +88,9 @@ public class NarrowPhaseQuery
 	/// </summary>
 	public bool CastRay(in RRayCast ray, ref RayCastResult hit, BroadPhaseLayerFilter broadPhaseLayerFilter = null, ObjectLayerFilter objectLayerFilter = null, BodyFilter bodyFilter = null)
 	{
-		broadPhaseLayerFilter ??= new BroadPhaseLayerFilter();
-		objectLayerFilter ??= new ObjectLayerFilter();
-		bodyFilter ??= new BodyFilter();
+		broadPhaseLayerFilter ??= s_defaultBroadPhaseLayerFilter;
+		objectLayerFilter ??= s_defaultObjectLayerFilter;
+		bodyFilter ??= s_defaultBodyFilter;
 
 		// Do broadphase test, note that the broadphase uses floats so we drop precision here
 		CastRay_MyCollector collector = new(ray, ref hit, _bodyLockInterface, bodyFilter);
@@ -155,10 +164,10 @@ public class NarrowPhaseQuery
 	/// </summary>
 	public void CastRay(in RRayCast ray, in RayCastSettings rayCastSettings, CastRayCollector ioCollector, BroadPhaseLayerFilter broadPhaseLayerFilter = null, ObjectLayerFilter objectLayerFilter = null, BodyFilter bodyFilter = null, ShapeFilter shapeFilter = null)
 	{
-		broadPhaseLayerFilter ??= new BroadPhaseLayerFilter();
-		objectLayerFilter ??= new ObjectLayerFilter();
-		bodyFilter ??= new BodyFilter();
-		shapeFilter ??= new ShapeFilter();
+		broadPhaseLayerFilter ??= s_defaultBroadPhaseLayerFilter;
+		objectLayerFilter ??= s_defaultObjectLayerFilter;
+		bodyFilter ??= s_defaultBodyFilter;
+		shapeFilter ??= t_defaultShapeFilter ??= new ShapeFilter();
 
 		// Do broadphase test, note that the broadphase uses floats so we drop precision here
 		CastRay_MyCollector_2 collector = new(ray, rayCastSettings, ioCollector, _bodyLockInterface, bodyFilter, shapeFilter);
@@ -227,10 +236,10 @@ public class NarrowPhaseQuery
 	/// </summary>
 	public void CollidePoint(RVec3Arg point, CollidePointCollector ioCollector, BroadPhaseLayerFilter broadPhaseLayerFilter = null, ObjectLayerFilter objectLayerFilter = null, BodyFilter bodyFilter = null, ShapeFilter shapeFilter = null)
 	{
-		broadPhaseLayerFilter ??= new BroadPhaseLayerFilter();
-		objectLayerFilter ??= new ObjectLayerFilter();
-		bodyFilter ??= new BodyFilter();
-		shapeFilter ??= new ShapeFilter();
+		broadPhaseLayerFilter ??= s_defaultBroadPhaseLayerFilter;
+		objectLayerFilter ??= s_defaultObjectLayerFilter;
+		bodyFilter ??= s_defaultBodyFilter;
+		shapeFilter ??= t_defaultShapeFilter ??= new ShapeFilter();
 
 		// Do broadphase test (note: truncates double to single precision since the broadphase uses single precision)
 		CollidePoint_MyCollector collector = new(point, ioCollector, _bodyLockInterface, bodyFilter, shapeFilter);
@@ -289,15 +298,42 @@ public class NarrowPhaseQuery
 			}
 		}
 
-		readonly Shape _shape;
+		// Perf: the source's collector is a stack object; this one is kept per thread (see CollideShape) and set up again for each query
+		public void Reinitialize(Shape shape, Vec3 shapeScale, RMat44Arg centerOfMassTransform, in CollideShapeSettings collideShapeSettings, RVec3Arg baseOffset, CollideShapeCollector collector, BodyLockInterface bodyLockInterface, BodyFilter bodyFilter, ShapeFilter shapeFilter)
+		{
+			ResetEarlyOutFraction(collector.GetEarlyOutFraction());
+			SetContext(collector.GetContext());
+			_shape = shape;
+			_shapeScale = shapeScale;
+			_centerOfMassTransform = centerOfMassTransform;
+			_collideShapeSettings = collideShapeSettings;
+			_baseOffset = baseOffset;
+			_collector = collector;
+			_bodyLockInterface = bodyLockInterface;
+			_bodyFilter = bodyFilter;
+			_shapeFilter = shapeFilter;
+		}
+
+		// Drops the references so the collector kept by the thread keeps nothing alive
+		public void ClearReferences()
+		{
+			SetContext(default);
+			_shape = null!;
+			_collector = null!;
+			_bodyLockInterface = null!;
+			_bodyFilter = null!;
+			_shapeFilter = null!;
+		}
+
+		Shape _shape;
 		Vec3 _shapeScale;
 		RMat44 _centerOfMassTransform;
 		CollideShapeSettings _collideShapeSettings;
 		RVec3 _baseOffset;
-		readonly CollideShapeCollector _collector;
-		readonly BodyLockInterface _bodyLockInterface;
-		readonly BodyFilter _bodyFilter;
-		readonly ShapeFilter _shapeFilter;
+		CollideShapeCollector _collector;
+		BodyLockInterface _bodyLockInterface;
+		BodyFilter _bodyFilter;
+		ShapeFilter _shapeFilter;
 	}
 
 	/// <summary>
@@ -315,18 +351,26 @@ public class NarrowPhaseQuery
 	/// <param name="shapeFilter">Filter that filters at shape level</param>
 	public void CollideShape(Shape shape, Vec3 shapeScale, RMat44Arg centerOfMassTransform, in CollideShapeSettings collideShapeSettings, RVec3Arg baseOffset, CollideShapeCollector ioCollector, BroadPhaseLayerFilter broadPhaseLayerFilter = null, ObjectLayerFilter objectLayerFilter = null, BodyFilter bodyFilter = null, ShapeFilter shapeFilter = null)
 	{
-		broadPhaseLayerFilter ??= new BroadPhaseLayerFilter();
-		objectLayerFilter ??= new ObjectLayerFilter();
-		bodyFilter ??= new BodyFilter();
-		shapeFilter ??= new ShapeFilter();
+		broadPhaseLayerFilter ??= s_defaultBroadPhaseLayerFilter;
+		objectLayerFilter ??= s_defaultObjectLayerFilter;
+		bodyFilter ??= s_defaultBodyFilter;
+		shapeFilter ??= t_defaultShapeFilter ??= new ShapeFilter();
 
 		// Calculate bounds for shape and expand by max separation distance
 		AABox bounds = shape.GetWorldSpaceBounds(centerOfMassTransform, shapeScale);
 		bounds.ExpandBy(Vec3.Replicate(collideShapeSettings.MaxSeparationDistance));
 
 		// Do broadphase test
-		CollideShape_MyCollector collector = new(shape, shapeScale, centerOfMassTransform, collideShapeSettings, baseOffset, ioCollector, _bodyLockInterface, bodyFilter, shapeFilter);
+		// Perf: the collector is kept per thread; a nested query (from a callback) finds it in use and makes its own
+		CollideShape_MyCollector? collector = t_collideShapeCollector;
+		t_collideShapeCollector = null;
+		if (collector == null)
+			collector = new(shape, shapeScale, centerOfMassTransform, collideShapeSettings, baseOffset, ioCollector, _bodyLockInterface, bodyFilter, shapeFilter);
+		else
+			collector.Reinitialize(shape, shapeScale, centerOfMassTransform, collideShapeSettings, baseOffset, ioCollector, _bodyLockInterface, bodyFilter, shapeFilter);
 		_broadPhaseQuery.CollideAABox(bounds, collector, broadPhaseLayerFilter, objectLayerFilter);
+		collector.ClearReferences();
+		t_collideShapeCollector = collector;
 	}
 
 	/// <summary>
@@ -395,13 +439,38 @@ public class NarrowPhaseQuery
 			}
 		}
 
-		readonly RShapeCast _shapeCast;
+		// Perf: the source's collector is a stack object; this one is kept per thread (see CastShape) and set up again for each query
+		public void Reinitialize(in RShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, RVec3Arg baseOffset, CastShapeCollector collector, BodyLockInterface bodyLockInterface, BodyFilter bodyFilter, ShapeFilter shapeFilter)
+		{
+			ResetEarlyOutFraction(collector.GetEarlyOutFraction());
+			SetContext(collector.GetContext());
+			_shapeCast = shapeCast;
+			_shapeCastSettings = shapeCastSettings;
+			_baseOffset = baseOffset;
+			_collector = collector;
+			_bodyLockInterface = bodyLockInterface;
+			_bodyFilter = bodyFilter;
+			_shapeFilter = shapeFilter;
+		}
+
+		// Drops the references so the collector kept by the thread keeps nothing alive
+		public void ClearReferences()
+		{
+			SetContext(default);
+			_shapeCast = default;
+			_collector = null!;
+			_bodyLockInterface = null!;
+			_bodyFilter = null!;
+			_shapeFilter = null!;
+		}
+
+		RShapeCast _shapeCast;
 		ShapeCastSettings _shapeCastSettings;
 		RVec3 _baseOffset;
-		readonly CastShapeCollector _collector;
-		readonly BodyLockInterface _bodyLockInterface;
-		readonly BodyFilter _bodyFilter;
-		readonly ShapeFilter _shapeFilter;
+		CastShapeCollector _collector;
+		BodyLockInterface _bodyLockInterface;
+		BodyFilter _bodyFilter;
+		ShapeFilter _shapeFilter;
 	}
 
 	/// <summary>
@@ -417,18 +486,26 @@ public class NarrowPhaseQuery
 	/// <param name="shapeFilter">Filter that filters at shape level</param>
 	public void CastShape(in RShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, RVec3Arg baseOffset, CastShapeCollector ioCollector, BroadPhaseLayerFilter broadPhaseLayerFilter = null, ObjectLayerFilter objectLayerFilter = null, BodyFilter bodyFilter = null, ShapeFilter shapeFilter = null)
 	{
-		broadPhaseLayerFilter ??= new BroadPhaseLayerFilter();
-		objectLayerFilter ??= new ObjectLayerFilter();
-		bodyFilter ??= new BodyFilter();
-		shapeFilter ??= new ShapeFilter();
+		broadPhaseLayerFilter ??= s_defaultBroadPhaseLayerFilter;
+		objectLayerFilter ??= s_defaultObjectLayerFilter;
+		bodyFilter ??= s_defaultBodyFilter;
+		shapeFilter ??= t_defaultShapeFilter ??= new ShapeFilter();
 
 		// Calculate bounds for shape and expand by extra convex radius
 		AABox bounds = shapeCast.ShapeWorldBounds;
 		bounds.ExpandBy(Vec3.Replicate(shapeCastSettings.ExtraConvexRadius));
 
 		// Do broadphase test
-		CastShape_MyCollector collector = new(shapeCast, shapeCastSettings, baseOffset, ioCollector, _bodyLockInterface, bodyFilter, shapeFilter);
+		// Perf: the collector is kept per thread; a nested query (from a callback) finds it in use and makes its own
+		CastShape_MyCollector? collector = t_castShapeCollector;
+		t_castShapeCollector = null;
+		if (collector == null)
+			collector = new(shapeCast, shapeCastSettings, baseOffset, ioCollector, _bodyLockInterface, bodyFilter, shapeFilter);
+		else
+			collector.Reinitialize(shapeCast, shapeCastSettings, baseOffset, ioCollector, _bodyLockInterface, bodyFilter, shapeFilter);
 		_broadPhaseQuery.CastAABox(new AABoxCast { Box = bounds, Direction = shapeCast.Direction }, collector, broadPhaseLayerFilter, objectLayerFilter);
+		collector.ClearReferences();
+		t_castShapeCollector = collector;
 	}
 
 	private class CollectTransformedShapes_MyCollector : CollideShapeBodyCollector
@@ -491,10 +568,10 @@ public class NarrowPhaseQuery
 	/// </summary>
 	public void CollectTransformedShapes(in AABox box, TransformedShapeCollector ioCollector, BroadPhaseLayerFilter broadPhaseLayerFilter = null, ObjectLayerFilter objectLayerFilter = null, BodyFilter bodyFilter = null, ShapeFilter shapeFilter = null)
 	{
-		broadPhaseLayerFilter ??= new BroadPhaseLayerFilter();
-		objectLayerFilter ??= new ObjectLayerFilter();
-		bodyFilter ??= new BodyFilter();
-		shapeFilter ??= new ShapeFilter();
+		broadPhaseLayerFilter ??= s_defaultBroadPhaseLayerFilter;
+		objectLayerFilter ??= s_defaultObjectLayerFilter;
+		bodyFilter ??= s_defaultBodyFilter;
+		shapeFilter ??= t_defaultShapeFilter ??= new ShapeFilter();
 
 		// Do broadphase test
 		CollectTransformedShapes_MyCollector collector = new(box, ioCollector, _bodyLockInterface, bodyFilter, shapeFilter);

@@ -466,6 +466,9 @@ public class CharacterVsCharacterCollisionSimple : CharacterVsCharacterCollision
 	/// </summary>
 	public void Add(CharacterVirtual character) => Characters.Add(character);
 
+	// Perf: the source passes a ShapeFilter temporary per character pair; one default filter serves every cast (this class is not thread safe)
+	private readonly ShapeFilter _defaultShapeFilter = new();
+
 	/// <summary>
 	/// Remove a character from the list of characters to check collision against.
 	/// </summary>
@@ -566,7 +569,7 @@ public class CharacterVsCharacterCollisionSimple : CharacterVsCharacterCollision
 					collector.SetUserData((ulong)(nint)GCHandle.ToIntPtr(otherCharacterHandle));
 
 					// Note that this collides against the character's shape without padding, this will be corrected for in CharacterVirtual.ValidateMovement
-					CollisionDispatch.CastShapeVsShapeWorldSpace(shapeCast, castSettings, shape2, Vec3.One(), new ShapeFilter(), transform2, new SubShapeIDCreator(), new SubShapeIDCreator(), collector);
+					CollisionDispatch.CastShapeVsShapeWorldSpace(shapeCast, castSettings, shape2, Vec3.One(), _defaultShapeFilter, transform2, new SubShapeIDCreator(), new SubShapeIDCreator(), collector);
 				}
 				finally
 				{
@@ -2064,6 +2067,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 
 	private readonly List<Constraint> _constraintPool = new();
 	private List<CharacterContact>? _scratchContacts;
+	private List<CharacterContact>? _scratchSupportContacts;
 	private List<CharacterContactKey>? _scratchIgnoredContacts;
 	private List<Constraint>? _scratchConstraints;
 	private readonly List<CharacterContactKey> _dummyIgnoredContacts = new();
@@ -3000,17 +3004,30 @@ public class CharacterVirtual : CharacterBase, IDisposable
 				// If we're sliding down, we may actually be standing on multiple sliding contacts in such a way that we can't slide off, in this case we're also supported
 
 				// Convert the contacts into constraints
-				List<CharacterContact> contacts = new(_activeContacts);
-				List<Constraint> constraints = new();
+				// Port: the source copies into lists from its temp allocator; the character's scratch lists (see MoveShape) take their place
+				// (its own list: the callers of StoreActiveContacts hold the shared one)
+				List<CharacterContact> contacts = _scratchSupportContacts ?? new List<CharacterContact>();
+				_scratchSupportContacts = null;
+				contacts.AddRange(_activeContacts);
+				List<Constraint> constraints = _scratchConstraints ?? new List<Constraint>();
+				_scratchConstraints = null;
 				constraints.EnsureCapacity(contacts.Count * 2);
 				DetermineConstraints(contacts, _lastDeltaTime, constraints);
 
 				// Solve the displacement using these constraints, this is used to check if we didn't move at all because we are supported
 				Vec3 displacement;
 				float timeSimulated;
-				List<CharacterContactKey> ignoredContacts = new();
+				List<CharacterContactKey> ignoredContacts = _scratchIgnoredContacts ?? new List<CharacterContactKey>();
+				_scratchIgnoredContacts = null;
 				ignoredContacts.EnsureCapacity(contacts.Count);
 				SolveConstraints(-Up, 1.0f, 1.0f, constraints, ignoredContacts, out timeSimulated, out displacement, allocator);
+
+				contacts.Clear();
+				ignoredContacts.Clear();
+				ReleaseConstraints(constraints);
+				_scratchSupportContacts = contacts;
+				_scratchIgnoredContacts = ignoredContacts;
+				_scratchConstraints = constraints;
 
 				// If we're blocked then we're supported, otherwise we're sliding
 				float minRequiredDisplacementSq = Square(0.6f * _lastDeltaTime);

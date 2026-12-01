@@ -103,6 +103,8 @@ public class PhysicsSystem : IDisposable
 
 		_objectVsBroadPhaseLayerFilter = objectVsBroadPhaseLayerFilter;
 		_objectLayerPairFilter = objectLayerPairFilter;
+		_defaultBroadPhaseLayerFilters = null;
+		_defaultObjectLayerFilters = null;
 
 		// Initialize body manager
 		_bodyManager.Init(max_bodies, numBodyMutexes, broadPhaseLayerInterface);
@@ -988,12 +990,32 @@ public class PhysicsSystem : IDisposable
 	/// <summary>
 	/// Get an broadphase layer filter that uses the default pair filter and a specified object layer to determine if broadphase layers collide
 	/// </summary>
-	public DefaultBroadPhaseLayerFilter GetDefaultBroadPhaseLayerFilter(ObjectLayer layer) => new DefaultBroadPhaseLayerFilter(_objectVsBroadPhaseLayerFilter, layer);
+	/// Port: the source returns the filter by value; the filters are immutable, so one per layer is kept and returned again
+	public DefaultBroadPhaseLayerFilter GetDefaultBroadPhaseLayerFilter(ObjectLayer layer) => DefaultFilterFor(ref _defaultBroadPhaseLayerFilters, layer, static (system, l) => new DefaultBroadPhaseLayerFilter(system._objectVsBroadPhaseLayerFilter, l));
 
 	/// <summary>
 	/// Get an object layer filter that uses the default pair filter and a specified layer to determine if layers collide
 	/// </summary>
-	public DefaultObjectLayerFilter GetDefaultLayerFilter(ObjectLayer layer) => new DefaultObjectLayerFilter(_objectLayerPairFilter, layer);
+	/// Port: kept per layer, as GetDefaultBroadPhaseLayerFilter
+	public DefaultObjectLayerFilter GetDefaultLayerFilter(ObjectLayer layer) => DefaultFilterFor(ref _defaultObjectLayerFilters, layer, static (system, l) => new DefaultObjectLayerFilter(system._objectLayerPairFilter, l));
+
+	// Port: the cache of the default filters, indexed by layer. It grows to the highest layer asked for; threads that race to grow it build
+	// equal filters, so whichever array is published last is as good as any. Init clears it, as it replaces the pair filters.
+	private T DefaultFilterFor<T>(ref T?[]? cache, ObjectLayer layer, Func<PhysicsSystem, ObjectLayer, T> create) where T : class
+	{
+		T?[]? filters = Volatile.Read(ref cache);
+		if (filters != null && layer < filters.Length && filters[layer] is T filter)
+			return filter;
+		T?[] grown = new T?[Math.Max(layer + 1, filters?.Length ?? 0)];
+		filters?.CopyTo(grown, 0);
+		T created = create(this, layer);
+		grown[layer] = created;
+		Volatile.Write(ref cache, grown);
+		return created;
+	}
+
+	private DefaultBroadPhaseLayerFilter?[]? _defaultBroadPhaseLayerFilters;
+	private DefaultObjectLayerFilter?[]? _defaultObjectLayerFilters;
 
 	/// <summary>
 	/// Gets the current amount of bodies that are in the body manager
@@ -1234,8 +1256,9 @@ public class PhysicsSystem : IDisposable
 	{
 		// Constructor
 		// The source holds the Step by pointer. A struct kind cannot be referenced from a class field, so the context and the index of the step in its Steps are held and the step is bound again where it is used
-		public JobFindCollisions_MyBodyPairCallback(PhysicsUpdateContext context, int stepIndex, ContactConstraintManager.ContactAllocator contactAllocator, int jobIndex)
+		public JobFindCollisions_MyBodyPairCallback(PhysicsUpdateContext context, int stepIndex, ContactConstraintManager.ContactAllocator contactAllocator, int jobIndex, ProcessBodyPair_State pairState)
 		{
+			_pairState = pairState;
 			_context = context;
 			_stepIndex = stepIndex;
 			_contactAllocator = contactAllocator;
@@ -1278,8 +1301,8 @@ public class PhysicsSystem : IDisposable
 		private readonly int _stepIndex;
 		private readonly ContactConstraintManager.ContactAllocator _contactAllocator;
 		private readonly int _jobIndex;
-		// Perf: reusable per body pair objects of this job, see ProcessBodyPair_State
-		private readonly ProcessBodyPair_State _pairState = new();
+		// Perf: reusable per body pair objects of this job's thread, see ProcessBodyPair_State
+		private readonly ProcessBodyPair_State _pairState;
 	}
 
 	// Disable TSAN for this function. It detects a benign race condition on _bodyPairs.
@@ -1300,8 +1323,9 @@ public class PhysicsSystem : IDisposable
 		// Allocation context for allocating new contact points
 		ContactConstraintManager.ContactAllocator contactAllocator = _contactManager.GetContactAllocator();
 		BodyPairCollector? addPair = null;
-		// Perf: reusable per body pair objects of this job, see ProcessBodyPair_State
-		ProcessBodyPair_State pairState = new();
+		// Perf: reusable per body pair objects, kept per thread across steps, see ProcessBodyPair_State. A new state per job allocated a 67 KB
+		// collector every step (twice when the job also processed pairs in its callback); the source's are stack objects
+		ProcessBodyPair_State pairState = t_pairState ??= new();
 
 		// Determine initial queue to read pairs from if no broadphase work can be done
 		// (always start looking at results from the next job)
@@ -1322,7 +1346,7 @@ public class PhysicsSystem : IDisposable
 				if (PortAtomic.CompareExchange(ref step.ActiveBodyReadIdx, ref activeBodiesReadIdx, activeBodiesReadIdxEnd))
 				{
 					// Port: the source constructs this callback on the stack for every batch; its arguments do not change within the job, so one object serves all batches of this job
-					addPair ??= new JobFindCollisions_MyBodyPairCallback(step.Context, GetStepIndex(step.Context, ref step), contactAllocator, jobIndex);
+					addPair ??= new JobFindCollisions_MyBodyPairCallback(step.Context, GetStepIndex(step.Context, ref step), contactAllocator, jobIndex, pairState);
 
 					// Copy active bodies to temporary array, broadphase will reorder them
 					uint batchSize = activeBodiesReadIdxEnd - activeBodiesReadIdx;
@@ -3113,6 +3137,8 @@ public class PhysicsSystem : IDisposable
 	/// Acquire takes the object out of its slot while it is in use (a nested call allocates a fresh one) and puts it into the state
 	/// the constructor gives; Release returns it, dropping its references.
 	/// </summary>
+	[ThreadStatic] private static ProcessBodyPair_State? t_pairState;
+
 	private sealed class ProcessBodyPair_State
 	{
 		// Perf: the slots keep their object for good and a flag says whether it is in use. Taking the object out of the slot and putting it back is

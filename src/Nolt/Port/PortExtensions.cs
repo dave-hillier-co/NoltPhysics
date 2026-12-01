@@ -65,11 +65,27 @@ public static class PortExtensions
 			return;
 		}
 
-		// Copy first, so a range that is a slice of the list itself survives the resize
-		T[] copy = range.ToArray();
+		// A range that is a slice of the list itself is copied first, so that it survives the resize
+		if (range.Overlaps(CollectionsMarshal.AsSpan(list)))
+		{
+			T[] copy = range.ToArray();
+			list.Clear();
+			CollectionsMarshal.SetCount(list, copy.Length);
+			copy.CopyTo(CollectionsMarshal.AsSpan(list));
+			return;
+		}
 		list.Clear();
-		CollectionsMarshal.SetCount(list, copy.Length);
-		copy.CopyTo(CollectionsMarshal.AsSpan(list));
+		CollectionsMarshal.SetCount(list, range.Length);
+		range.CopyTo(CollectionsMarshal.AsSpan(list));
+	}
+
+	/// std::vector::assign from another vector: copies into the list's existing storage (no intermediate copy unless it is the same list)
+	public static void Assign<T>(this List<T> list, List<T> other)
+	{
+		if (ReferenceEquals(list, other))
+			return;
+		list.Clear();
+		list.AddRange(other);
 	}
 
 	/// std::vector::assign(first, last) over any sequence
