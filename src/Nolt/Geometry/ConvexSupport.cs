@@ -205,15 +205,15 @@ public struct TriangleConvexSupport : ISupport, ISupportingFace
 /// <summary>
 /// Class that wraps a polygon so that it can used with convex collision detection
 /// </summary>
-public struct PolygonConvexSupport<VERTEX_ARRAY> : ISupport, ISupportingFace
+public ref struct PolygonConvexSupport<VERTEX_ARRAY> : ISupport, ISupportingFace
 	where VERTEX_ARRAY : IList<Vec3>
 {
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public PolygonConvexSupport(in VERTEX_ARRAY vertices)
+	public PolygonConvexSupport(ref readonly VERTEX_ARRAY vertices)
 	{
-		Vertices = vertices;
+		Vertices = ref vertices;
 	}
 
 	/// <summary>
@@ -250,7 +250,7 @@ public struct PolygonConvexSupport<VERTEX_ARRAY> : ISupport, ISupportingFace
 	/// <summary>
 	/// The vertices of the polygon
 	/// </summary>
-	// Deviation: C++ holds a const reference to the vertex array; the field holds a copy (a reference copy for
-	// List<Vec3>, a value copy for StaticArray), which is equivalent because the array is const for the wrapper's lifetime.
-	public VERTEX_ARRAY Vertices;
+	// Port: a reference to the vertex array, as the source's const reference. A copy of a StaticArray of 32 points was 512 bytes,
+	// copied again into each wrapper (AddConvexRadius, MinkowskiDifference) that holds this struct by value.
+	public readonly ref readonly VERTEX_ARRAY Vertices;
 }

@@ -2767,7 +2767,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			if (face.Count >= 2)
 			{
 				// Inflate the colliding face by the character padding
-				PolygonConvexSupport<StaticArray<Vec3, Storage_32<Vec3>>> polygon = new(face);
+				PolygonConvexSupport<StaticArray<Vec3, Storage_32<Vec3>>> polygon = new(in face);
 				AddConvexRadius<PolygonConvexSupport<StaticArray<Vec3, Storage_32<Vec3>>>> addCvx = new(polygon, characterPadding);
 
 				// Correct fraction to hit this inflated face instead of the inner shape
