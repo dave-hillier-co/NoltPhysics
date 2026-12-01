@@ -77,6 +77,7 @@ public class BodyManager : IDisposable
 
 		// Allocate space for bodies
 		_bodies.EnsureCapacity((int)maxBodies);
+		_bodyMotionProperties.EnsureCapacity((int)maxBodies);
 		_bodiesCapacity = (int)maxBodies;
 
 		// Allocate space for active bodies
@@ -271,6 +272,7 @@ public class BodyManager : IDisposable
 				JPH.Assert(!IsValidBodyPointer(_bodies[(int)idx]));
 				_bodyIDFreeListStart = _bodyFreeListNext[(int)idx];
 				_bodies[(int)idx] = body;
+				_bodyMotionProperties[(int)idx] = body.MotionPropertiesUnchecked;
 			}
 			else
 			{
@@ -279,6 +281,7 @@ public class BodyManager : IDisposable
 					// Allocate a new entry, note that the array should not actually resize since we've reserved it at init time
 					idx = (uint)_bodies.Count;
 					_bodies.Add(body);
+					_bodyMotionProperties.Add(body.MotionPropertiesUnchecked);
 					_bodyFreeListNext.Add(0);
 				}
 				else
@@ -351,6 +354,7 @@ public class BodyManager : IDisposable
 
 				// Put the body in the slot
 				_bodies[(int)idx] = body;
+				_bodyMotionProperties[(int)idx] = body.MotionPropertiesUnchecked;
 			}
 			else
 			{
@@ -359,12 +363,14 @@ public class BodyManager : IDisposable
 				{
 					// Push the id onto the freelist
 					_bodies.Add(null!);
+					_bodyMotionProperties.Add(null);
 					_bodyFreeListNext.Add(_bodyIDFreeListStart);
 					_bodyIDFreeListStart = ((nuint)(_bodies.Count - 1) << (int)FreedBodyIndexShift) | IsFreedBody;
 				}
 
 				// Add the element to the list
 				_bodies.Add(body);
+				_bodyMotionProperties.Add(body.MotionPropertiesUnchecked);
 				_bodyFreeListNext.Add(0);
 			}
 
@@ -636,6 +642,14 @@ public class BodyManager : IDisposable
 	/// Get all bodies. Note that this can contain invalid body pointers, call IsValidBodyPointer to check.
 	/// </summary>
 	public BodyVector Bodies => _bodies;
+
+	/// <summary>
+	/// Port: the motion properties of each body, indexed as Bodies (null for static bodies and free slots). The source embeds them after
+	/// the Body and reaches them by pointer arithmetic; here they are a separate object, so the contact solver reads them from this
+	/// dense list instead of loading each Body and then its reference. Kept in step with Bodies where bodies are added and removed;
+	/// a body's motion properties do not change while it is in the list.
+	/// </summary>
+	public List<MotionProperties?> BodyMotionProperties => _bodyMotionProperties;
 
 	/// <summary>
 	/// Get all body IDs under the protection of a lock
@@ -1459,6 +1473,7 @@ public class BodyManager : IDisposable
 
 		// Push the id onto the freelist
 		_bodies[(int)idx] = null!;
+		_bodyMotionProperties[(int)idx] = null;
 		_bodyFreeListNext[(int)idx] = _bodyIDFreeListStart;
 		_bodyIDFreeListStart = ((nuint)idx << (int)FreedBodyIndexShift) | IsFreedBody;
 
@@ -1512,6 +1527,7 @@ public class BodyManager : IDisposable
 	/// List of pointers to all bodies. Contains invalid pointers for deleted bodies, check with IsValidBodyPointer. Note that this array is reserved to the max bodies that is passed in the Init function so that adding bodies will not reallocate the array.
 	/// </summary>
 	private readonly BodyVector _bodies = new();
+	private readonly List<MotionProperties?> _bodyMotionProperties = new();
 
 	/// <summary>
 	/// Deviation from the source: List.EnsureCapacity may round up, so the exact capacity C++ gets from mBodies.reserve(inMaxBodies) is kept here and used wherever C++ reads mBodies.capacity().
