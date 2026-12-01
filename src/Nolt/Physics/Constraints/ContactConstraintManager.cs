@@ -659,6 +659,11 @@ public class ContactConstraintManager : IDisposable
 				dispatch = constraint.MotionTypes;
 				mp1 = Unsafe.Add(ref motionProperties, (int)constraint.BodyID1.Index)!;
 				mp2 = Unsafe.Add(ref motionProperties, (int)constraint.BodyID2.Index)!;
+				// Touch the velocities of c + 1 (a static body has no motion properties)
+				if (mp1 != null)
+					prefetched += PrefetchL1(mp1._linearVelocity);
+				if (mp2 != null)
+					prefetched += PrefetchL1(mp2._linearVelocity);
 			}
 
 			// Dispatch to the correct templated form
