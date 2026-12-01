@@ -623,7 +623,8 @@ public class ContactConstraintManager : IDisposable
 
 	public unsafe bool SolveVelocityConstraints(ReadOnlySpan<uint> constraintOffsetBegin)
 	{
-		if (constraintOffsetBegin.Length <= 0)
+		int count = constraintOffsetBegin.Length;
+		if (count <= 0)
 			return false;
 
 		bool anyImpulseApplied = false;
@@ -631,25 +632,40 @@ public class ContactConstraintManager : IDisposable
 		ref Body bodies = ref GetBodiesBase();
 		// Port: the offsets are read through a reference: the loop is guarded by the length, as the source's pointer loop is unchecked.
 		ref uint offsets = ref MemoryMarshal.GetReference(constraintOffsetBegin);
-		ref ContactConstraint nextConstraint = ref ConstraintAt(_constraints, offsets);
 		// Port: the dispatch table is read once, so the loop has no static base lookup or reload per constraint.
 		var dispatchTable = SolveVelocityConstraints_table;
+
+		// Port: pipelined beyond the source. The source reaches a body's motion properties by pointer arithmetic; the port follows the body
+		// array, the body and its MotionProperties reference, a chain of dependent loads that the source's loop starts only when it
+		// reaches the constraint. Here constraint c + 2 is touched while c is solved, and the bodies and motion properties of c + 1 are
+		// loaded then (its line arrived during the previous constraint). Same loads, issued earlier; nothing is computed differently.
 		uint prefetched = 0;
-		for (int nextConstraintOffset = 1; !Unsafe.IsNullRef(ref nextConstraint); ++nextConstraintOffset)
+		ref ContactConstraint constraint = ref ConstraintAt(_constraints, offsets);
+		if (count > 1)
+			prefetched += PrefetchL1(ConstraintAt(_constraints, Unsafe.Add(ref offsets, 1)));
+		Body body1 = Unsafe.Add(ref bodies, (int)constraint.BodyID1.Index);
+		Body body2 = Unsafe.Add(ref bodies, (int)constraint.BodyID2.Index);
+		int dispatch = (int)body1.GetMotionType() * 3 + (int)body2.GetMotionType();
+		MotionProperties mp1 = body1.MotionPropertiesUnchecked, mp2 = body2.MotionPropertiesUnchecked;
+		for (int c = 0; c < count; ++c)
 		{
-			ref ContactConstraint constraint = ref nextConstraint;
-			if (nextConstraintOffset < constraintOffsetBegin.Length)
+			ref ContactConstraint current = ref constraint;
+			MotionProperties currentMp1 = mp1, currentMp2 = mp2;
+			int currentDispatch = dispatch;
+			if (c + 1 < count)
 			{
-				nextConstraint = ref ConstraintAt(_constraints, Unsafe.Add(ref offsets, nextConstraintOffset));
-				prefetched += PrefetchL1(nextConstraint);
+				if (c + 2 < count)
+					prefetched += PrefetchL1(ConstraintAt(_constraints, Unsafe.Add(ref offsets, c + 2)));
+				constraint = ref ConstraintAt(_constraints, Unsafe.Add(ref offsets, c + 1));
+				body1 = Unsafe.Add(ref bodies, (int)constraint.BodyID1.Index);
+				body2 = Unsafe.Add(ref bodies, (int)constraint.BodyID2.Index);
+				dispatch = (int)body1.GetMotionType() * 3 + (int)body2.GetMotionType();
+				mp1 = body1.MotionPropertiesUnchecked;
+				mp2 = body2.MotionPropertiesUnchecked;
 			}
-			else
-				nextConstraint = ref Unsafe.NullRef<ContactConstraint>();
 
 			// Dispatch to the correct templated form
-			Body body1 = Unsafe.Add(ref bodies, (int)constraint.BodyID1.Index);
-			Body body2 = Unsafe.Add(ref bodies, (int)constraint.BodyID2.Index);
-			anyImpulseApplied |= dispatchTable[(int)body1.GetMotionType() * 3 + (int)body2.GetMotionType()](ref constraint, body1.MotionPropertiesUnchecked, body2.MotionPropertiesUnchecked);
+			anyImpulseApplied |= dispatchTable[currentDispatch](ref current, currentMp1, currentMp2);
 		}
 		KeepPrefetches = prefetched; // Port: keeps the prefetch loads, see PrefetchL1
 
