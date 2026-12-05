@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
 	<ItemGroup>
-		<ProjectReference Include="..\..\src\Nolt\Nolt.csproj" AdditionalProperties="JoltDebugRenderer=true" />
+		<ProjectReference Include="..\..\src\Nolt\Nolt.csproj" AdditionalProperties="JoltDebugRenderer=true;JoltAsserts=$(JoltAsserts)" />
 	</ItemGroup>
 
 	<ItemGroup>

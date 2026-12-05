@@ -2,6 +2,9 @@
 	<!-- The samples draw through the debug renderer: build this project, and the library it references, with it on. -->
 	<PropertyGroup>
 		<JoltDebugRenderer>true</JoltDebugRenderer>
+		<!-- Asserts off, as Jolt's CMake build (USE_ASSERTS defaults to OFF), so the viewer compares like for like with the C++ one.
+		     Build with -p:JoltAsserts=true to check them. -->
+		<JoltAsserts Condition="'$(JoltAsserts)' == ''">false</JoltAsserts>
 	</PropertyGroup>
 	<Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 </Project>

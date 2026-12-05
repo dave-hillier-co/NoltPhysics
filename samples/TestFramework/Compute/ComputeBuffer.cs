@@ -95,8 +95,8 @@ public abstract class ComputeBuffer
 	// PORT-TODO(memory): void * with no byte count; the mapped pointer has no C# form in the signature. Typed as object until the call sites are known.
 	public object? Map(EMode inMode)
 	{
-		JPH.Assert(!mIsMapped);
 #if JPH_ENABLE_ASSERTS
+		JPH.Assert(!mIsMapped);
 		mIsMapped = true;
 #endif
 		return MapInternal(inMode);
@@ -105,8 +105,8 @@ public abstract class ComputeBuffer
 	// PORT-TODO(cast): reinterpret_cast of the mapped pointer to T* has no C# form; returns the mapped memory as T.
 	public T Map<T>(EMode inMode)
 	{
-		JPH.Assert(!mIsMapped);
 #if JPH_ENABLE_ASSERTS
+		JPH.Assert(!mIsMapped);
 		mIsMapped = true;
 #endif
 		JPH.Assert((uint)Unsafe.SizeOf<T>() == mStride);
@@ -115,8 +115,8 @@ public abstract class ComputeBuffer
 
 	public void Unmap()
 	{
-		JPH.Assert(mIsMapped);
 #if JPH_ENABLE_ASSERTS
+		JPH.Assert(mIsMapped);
 		mIsMapped = false;
 #endif
 		UnmapInternal();
@@ -132,7 +132,6 @@ public abstract class ComputeBuffer
 	protected uint64 mSize;
 	protected uint mStride;
 #if JPH_ENABLE_ASSERTS
-	// PORT-TODO(other): JPH_ASSERT arguments name mIsMapped, which is declared only when JPH_ENABLE_ASSERTS is defined; the Assert calls may not compile without the symbol.
 	protected bool mIsMapped = false;
 #endif // JPH_ENABLE_ASSERTS
 
