@@ -263,7 +263,8 @@ public class SamplesApp : Application
 
 	// Constructor / destructor
 	public SamplesApp(string inCommandLine) :
-		base("Jolt Physics Samples", inCommandLine)
+		// Port: the source says "Jolt Physics Samples"; this names the C# port so the two viewers can be told apart side by side
+		base("Nolt Physics Samples", inCommandLine)
 	{
 		// Limit the render frequency to our simulation frequency so we don't play back the simulation too fast
 		// Note that if the simulation frequency > vsync frequency the simulation will slow down as we want
