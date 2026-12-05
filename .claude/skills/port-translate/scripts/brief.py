@@ -498,6 +498,10 @@ def render_brief(cfg, graph, uid, warn=True):
     out += section("Source files", ["Read every file completely, in this order:", ""] +
                    [f"- `{os.path.join(stripped, p)}`" for p in files])
     out += section("Target file", [f"`{os.path.join(target_root, u['target'])}`"])
+    if u.get("note"):
+        out += section("Notes for this unit", ["The port's decisions for this unit, from the dispositions. They take "
+                                               "precedence over the general rules below where the two differ.", "",
+                                               u["note"]])
     if u.get("cluster"):
         mates = [m for m in graph["clusters"][u["cluster"]] if m != uid]
         out += section("Cycle", ["This unit depends cyclically on the units below. They are being "

@@ -27,7 +27,7 @@
   "Less": {
    "kind": "interface",
    "declaration": "ILess<T> (src/Nolt/Port/Less.cs): bool Invoke(T inLHS, T inRHS), true when the first argument orders before the second. The algorithm is generic: <T, TLess> where TLess : ILess<T>, allows ref struct",
-   "where": null,
+   "where": "where {P} : ILess<T>, allows ref struct",
    "note": "A lambda the source passes as a template argument is a private readonly struct implementing ILess<T>, named <Function>_Less, nested in the calling type, holding what the lambda captured as fields (a ref struct when it captures a span) and with Invoke marked AggressiveInlining. On a path that runs every simulation step this is required: a delegate is an indirect call per comparison and a capturing lambda allocates. Elsewhere the call site may keep the lambda; the Func<T, T, bool> overloads wrap it in FuncLess<T>. The source's own sort and heap algorithms are kept, so ordering of equal elements is unchanged."
   },
   "HashTableFunctors": {
@@ -167,6 +167,12 @@
    "declaration": "private interface ICollider<TSelf> where TSelf : ICollider<TSelf> { static abstract TSelf Create(SphereShape inShape1, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inTransform1, Mat44Arg inTransform2, in SubShapeID inSubShapeID1, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector); void Collide(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 inActiveEdges, in SubShapeID inSubShapeID2); }",
    "where": "where {P} : struct, ICollider<{P}>",
    "note": "Test only, and declared in the test class, not in the library. The source constructs the template parameter with eight arguments and calls Collide on it; the two library colliders share no base. Declare the interface above, and two private adapter structs named after the library types they wrap (CollideConvexVsTriangles_Adapter and CollideSphereVsTriangles_Adapter), each holding one library collider, whose Create constructs it with the same arguments and whose Collide forwards to it. `Collider collider(args...)` is `Collider collider = Collider.Create(args...);`. sTestConvexVsTriangles<CollideConvexVsTriangles>() is sTestConvexVsTriangles<CollideConvexVsTriangles_Adapter>(), and likewise for the sphere collider. The bodies of the three functions are otherwise unchanged."
+  },
+  "ResultOfT": {
+   "kind": "platform",
+   "declaration": "static bool VKFailed<T>(VkResult inResult, ref Result<T> outResult)",
+   "where": null,
+   "note": "Every Result argument in the source is a Result<T> (ComputeSystemResult, ComputeQueueResult and the like). Result<T> is a struct in the port, so it is passed by ref and generic over T rather than over the result type."
   }
  },
  "parameters": {
@@ -232,7 +238,8 @@
   "Jolt/AABBTree/AABBTreeToBuffer::AABBTreeToBuffer<NodeCodec>": "CodecConcrete",
   "UnitTests/Physics/ConvexVsTrianglesTest::sCheckCollisionNoHit<Collider>": "TestColliderAdapter",
   "UnitTests/Physics/ConvexVsTrianglesTest::sCheckCollision<Collider>": "TestColliderAdapter",
-  "UnitTests/Physics/ConvexVsTrianglesTest::sTestConvexVsTriangles<Collider>": "TestColliderAdapter"
+  "UnitTests/Physics/ConvexVsTrianglesTest::sTestConvexVsTriangles<Collider>": "TestColliderAdapter",
+  "Jolt/Compute/VK/IncludeVK::VKFailed<Result>": "ResultOfT"
  },
  "manual": [
   "Jolt/Physics/Collision/Shape/MeshShape::WalkTreePerTriangle<Visitor>",

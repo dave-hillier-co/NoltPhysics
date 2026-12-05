@@ -70,6 +70,26 @@ The parameter rule must run once per piece of code: a name such as `inInBroadPha
 `inBroadPhase`, and a second run would take the remaining `in` for a prefix. Run it on newly
 translated code only.
 
+### Newly translated code
+
+Translators keep the source's names (conventions), so new code refers to library members by
+names the library no longer has. Each promoted batch is rebound before it is built:
+
+    dotnet run --project port/tools/Idiomize -- rebind . --projects <a.csproj,b.csproj> [--property Name=Value]... [--dry-run]
+
+For every reference from those projects to a symbol outside them that does not bind, it applies
+the rules above forward to the old name (`mX` to `X` or `_x`, `sX` to `X`, `cX` to `X`, `EX` to
+`X`, `a.GetX()` to `a.X`, `a.IsX()` to `a.IsX`, `a.SetX(v);` to `a.X = v;`) and keeps the
+candidate that exists and is accessible, repeating until nothing changes. Symbols declared in the
+projects themselves are left alone. It lists what still does not bind; that is the gate's. The workspace loads each referenced
+project once and ignores a reference's `AdditionalProperties`, so give such switches as
+`--property` (the samples projects need `--property JoltDebugRenderer=true`).
+A project whose translation is new carries `TranslationAliases.cs` (the integer and `XArg`
+aliases the conventions keep) until its own rename pass, which deletes it.
+
+Checked on the PerformanceTest source as translated before the rename: 214 edits, no error left,
+and the Pyramid and ConvexVsMesh 100-step hashes equal those of the renamed program.
+
 Comments: a haiku agent per file, under a rule card, in two passes (doc-comment structure, then
 names mentioned in comments). Each agent's edit must pass `Idiomize tokens . <file>`, which compares
 the file's tokens and preprocessor directives with the committed version under several symbol sets,

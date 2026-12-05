@@ -1,7 +1,8 @@
 {
  "BVec16Arg": {
   "type": "Nolt.BVec16",
-  "unit": "Jolt/Math/MathTypes"
+  "unit": "Jolt/Math/MathTypes",
+  "translation_only": true
  },
  "BodyIDVector": {
   "type": "System.Collections.Generic.List<Nolt.BodyID>",
@@ -49,7 +50,40 @@
  },
  "ColorArg": {
   "type": "Nolt.Color",
-  "unit": "Jolt/Core/Color"
+  "unit": "Jolt/Core/Color",
+  "translation_only": true
+ },
+ "ComputeBufferResult": {
+  "type": "Nolt.Result<Nolt.ComputeBuffer>",
+  "unit": "Jolt/Compute/ComputeBuffer",
+  "outputs": [
+   "samples/TestFramework/Aliases.g.cs",
+   "samples/Samples/Aliases.g.cs"
+  ]
+ },
+ "ComputeQueueResult": {
+  "type": "Nolt.Result<Nolt.ComputeQueue>",
+  "unit": "Jolt/Compute/ComputeQueue",
+  "outputs": [
+   "samples/TestFramework/Aliases.g.cs",
+   "samples/Samples/Aliases.g.cs"
+  ]
+ },
+ "ComputeShaderResult": {
+  "type": "Nolt.Result<Nolt.ComputeShader>",
+  "unit": "Jolt/Compute/ComputeShader",
+  "outputs": [
+   "samples/TestFramework/Aliases.g.cs",
+   "samples/Samples/Aliases.g.cs"
+  ]
+ },
+ "ComputeSystemResult": {
+  "type": "Nolt.Result<Nolt.ComputeSystem>",
+  "unit": "Jolt/Compute/ComputeSystem",
+  "outputs": [
+   "samples/TestFramework/Aliases.g.cs",
+   "samples/Samples/Aliases.g.cs"
+  ]
  },
  "Constraints": {
   "type": "System.Collections.Generic.List<Nolt.Constraint>",
@@ -61,11 +95,20 @@
  },
  "DMat44Arg": {
   "type": "Nolt.DMat44",
-  "unit": "Jolt/Math/MathTypes"
+  "unit": "Jolt/Math/MathTypes",
+  "translation_only": true
  },
  "DVec3Arg": {
   "type": "Nolt.DVec3",
-  "unit": "Jolt/Math/MathTypes"
+  "unit": "Jolt/Math/MathTypes",
+  "translation_only": true
+ },
+ "Edge": {
+  "type": "Nolt.ConvexHullBuilder.Edge",
+  "unit": "Samples/Tests/ConvexCollision/ConvexHullTest",
+  "outputs": [
+   "samples/Samples/Aliases.g.cs"
+  ]
  },
  "HalfFloat": {
   "type": "ushort",
@@ -85,7 +128,8 @@
  },
  "Mat44Arg": {
   "type": "Nolt.Mat44",
-  "unit": "Jolt/Math/MathTypes"
+  "unit": "Jolt/Math/MathTypes",
+  "translation_only": true
  },
  "NodeCodec": {
   "type": "Nolt.NodeCodecQuadTreeHalfFloat",
@@ -109,7 +153,8 @@
  },
  "QuatArg": {
   "type": "Nolt.Quat",
-  "unit": "Jolt/Math/MathTypes"
+  "unit": "Jolt/Math/MathTypes",
+  "translation_only": true
  },
  "RMat44": {
   "type": "Nolt.Mat44",
@@ -165,17 +210,36 @@
   "type": "System.Collections.Generic.List<Nolt.Triangle>",
   "unit": "Jolt/Geometry/Triangle"
  },
+ "UIAnimationVector": {
+  "type": "System.Collections.Generic.List<Nolt.UIAnimation>",
+  "unit": "TestFramework/UI/UIElement",
+  "outputs": [
+   "samples/TestFramework/Aliases.g.cs",
+   "samples/Samples/Aliases.g.cs"
+  ]
+ },
+ "UIElementVector": {
+  "type": "System.Collections.Generic.List<Nolt.UIElement>",
+  "unit": "TestFramework/UI/UIElement",
+  "outputs": [
+   "samples/TestFramework/Aliases.g.cs",
+   "samples/Samples/Aliases.g.cs"
+  ]
+ },
  "UVec4Arg": {
   "type": "Nolt.UVec4",
-  "unit": "Jolt/Math/MathTypes"
+  "unit": "Jolt/Math/MathTypes",
+  "translation_only": true
  },
  "Vec3Arg": {
   "type": "Nolt.Vec3",
-  "unit": "Jolt/Math/MathTypes"
+  "unit": "Jolt/Math/MathTypes",
+  "translation_only": true
  },
  "Vec4Arg": {
   "type": "Nolt.Vec4",
-  "unit": "Jolt/Math/MathTypes"
+  "unit": "Jolt/Math/MathTypes",
+  "translation_only": true
  },
  "VehicleAntiRollBars": {
   "type": "System.Collections.Generic.List<Nolt.VehicleAntiRollBar>",

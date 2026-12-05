@@ -40,7 +40,11 @@ reference counting, and do not modernize other translated units on the strength 
 
 - A free function becomes a `public static` method of `public static partial class JPH`, declared
   in the unit's own file. The project has `global using static Nolt.JPH;`, so call sites stay
-  unqualified: `Square(x)`, `Sign(x)`, `Clamp(a, b, c)`.
+  unqualified: `Square(x)`, `Sign(x)`, `Clamp(a, b, c)`. A unit whose target is in another
+  assembly than the library uses that assembly's class instead, because a second `JPH` would hide
+  the library's: `TestFrameworkGlobals` for targets under `samples/TestFramework/`,
+  `SamplesGlobals` for targets under `samples/Samples/`. Everything else in this section applies
+  to them as to `JPH`.
 - Functions and constants inside a named sub-namespace (`namespace ClosestPoint { ... }`) become
   members of `public static partial class ClosestPoint`, not of `JPH`. Callers write
   `ClosestPoint.GetClosestPointOnLine(...)` where the source writes `ClosestPoint::...`.
@@ -68,6 +72,9 @@ locally.
     - a parameter defaulted with `= T()` in the source is never `= default`: write an overload
       without the parameter that passes `new T()`;
     - an array of such a type has every element assigned `new T()` after the array is created.
+    - a local declared without an initialiser in the source (`SkeletonPose pose;`) is
+      `T pose = new T();`, never `= default` and never `Unsafe.SkipInit`, unless it is only passed
+      as an `out` argument or every field is assigned before any read. A `ref` argument is read.
   - Construct with `new T(...)` always, never `default`, so field initialisers run. If the source
     has default member initialisers or a user default constructor, emit an explicit parameterless
     constructor.
@@ -125,7 +132,8 @@ locally.
 - A `class` kind is a C# `class`. Pointers and references to it are plain references.
   - Where the source copies a class-kind object by value (`T a = b;`, pass or return by value),
     write `new T(b)`. Every class-kind type without virtual methods gets a memberwise copy
-    constructor `public T(T inRHS)` for this purpose.
+    constructor `public T(T inRHS)` for this purpose, except a type that derives from
+    `NonCopyable` or deletes its copy constructor: the source never copies it, so it gets none.
   - `const` is dropped.
 - An unnamed `enum { A, B = 4 }` is a list of `public const int` members of the enclosing type
   (of `JPH` at namespace scope), with the values the source gives or implies.
@@ -180,9 +188,37 @@ Jolt names parameters by direction, which fixes the C# passing mode:
   pure virtual functions and no fields becomes a C# `interface` with the same name and members,
   and every type deriving from it lists it as an interface and implements its members without
   `override`. If neither base qualifies, mark the type `PORT-TODO(type)`.
+  A second base that is a class with default bodies (a listener whose members do nothing) is
+  served by a nested adapter class deriving from it, passed where the source passes `this`; every
+  member of the adapter is `override` and forwards to the outer type. A member without `override`
+  hides the base member and is never called through it (CS0114, an error in the sample projects).
 - `virtual` stays `virtual`; `override` stays `override`; `= 0` is `abstract` and makes the type
-  `abstract`. A trivial or defaulted destructor is deleted. A destructor with a body becomes
-  `public void Dispose()` on `IDisposable`, with `PORT-TODO(destructor)`.
+  `abstract`. A trivial or defaulted destructor is deleted. A destructor whose body only asserts
+  (`JPH_ASSERT` lines and comments) is deleted too: keep its lines as comments where it stood, with
+  no marker. Any other destructor with a body becomes `public void Dispose()` on `IDisposable`,
+  with `PORT-TODO(destructor)`, unless the type map gives the type a different rule.
+  Where the source deletes through a base pointer whose destructor is `virtual` (a test deleted
+  as `Test *`), the base implements `IDisposable` with `public virtual void Dispose() { }`, each
+  derived destructor is `public override void Dispose()` ending with `base.Dispose()` when the
+  base's does work, and the owner calls `Dispose()` where the source has `delete`: a
+  `public void Dispose()` on each derived type is never reached through the base.
+- An override has the access of the member it overrides, as C# requires, whatever access label
+  the source puts it under. This needs no marker.
+- A pure virtual function with a body (`= 0` declared, defined in the `.cpp`) is `virtual` with
+  that body, not `abstract`; the type is still `abstract` if the source's is. This needs no marker.
+- A qualified call that skips the direct base (`Grandparent::F()` from a class whose parent
+  overrides `F`) has no C# form. The class that defines the skipped body moves it into a
+  `protected` non-virtual method named `<Class><Method>` (`UIElementDraw`), which its own `F` calls;
+  the caller calls that method. A unit that only calls it writes the call and assumes the method.
+- A const and a non-const overload that differ only in constness or return type are one member:
+  the non-const form. Keep the other as a comment, with no marker. Where their bodies differ in a
+  check (`IsLockedForRead()` against `IsLockedForWrite()`), the member checks what either caller
+  satisfies (`IsLocked()`), since const callers now reach it too.
+- A function declared in this unit and defined in another (a factory, a platform hook such as
+  `Renderer::sCreate`) is not declared here: the defining unit declares it. Keep the declaration
+  as a comment, with no marker.
+- A default argument that is not a C# constant (`Color::sWhite`, `Vec3::sZero()`) becomes an
+  overload without that parameter which forwards the value. This needs no marker.
 - `= default` constructors are omitted for classes and follow section 4 for structs. `= delete`
   members are omitted.
 - A move constructor or an overload taking `T &&` becomes one taking `T` by value, with
@@ -287,6 +323,13 @@ IL warnings. So nothing in it finds members or creates types at run time:
   are kept as written; they are constants of `JPH` with the C values. Never substitute
   `float.Epsilon` or `float.MinValue`, which mean something different.
 
+- `#pragma pack(N)` around a struct is `[StructLayout(LayoutKind.Sequential, Pack = N)]` on it.
+  This needs no marker.
+- A pointer to a member function (`&UIElement::GetWidth`) is a delegate taking the object first:
+  the typedef becomes a delegate type of the same name (`delegate int fGetSize(UIElement inElement)`),
+  `&C::F` becomes `static (C inObject) => inObject.F()`, and `(p->*f)(args)` becomes `f(p, args)`.
+  This needs no marker.
+
 ## 8. Templates
 
 - A class or function template becomes a generic with the same parameter names.
@@ -316,6 +359,11 @@ IL warnings. So nothing in it finds members or creates types at run time:
 
 - Range-for becomes `foreach`. By-reference iteration over struct elements follows the element
   reference rules of the type map.
+- A braced list that initialises an aggregate (`Vertex v = { pos, uv, col };`,
+  `return { a, b };`) is an object initialiser naming the members in declaration order:
+  `new Vertex { mPosition = pos, mTex = uv, mColor = col }`. This needs no marker.
+- A call to a function that never returns (`FatalError`, `JPH_ASSERT(false)` followed by nothing)
+  at the end of a non-void function is followed by `return default;`, with no marker.
 - Lambdas stay lambdas. A lambda that captures a span or a `ref` local becomes a local function.
 - `if (T *p = f())` splits into a declaration and an `if (p != null)`.
 - Integer truthiness is made explicit: `if (n)` is `if (n != 0)`, `if (p)` is `if (p != null)`,

@@ -387,7 +387,7 @@ def build(cfg):
         for target in lib_names.get(stem, []):
             if target in live:
                 tested_by[target].add(uid)
-            elif units[target]["disposition"] in ("map", "exclude"):
+            elif units[target]["disposition"] in ("map", "exclude") and units[uid]["disposition"] == "translate":
                 problems.append(f"{uid} tests {target}, which is {units[target]['disposition']}: "
                                 "give the test a disposition")
 

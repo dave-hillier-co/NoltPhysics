@@ -10,6 +10,10 @@
 //            enums    enum EX: X
 //            aliases  uint8, uint16, uint32, uint64, int32, int64, size_t and the configuration independent XArg aliases: the type
 //
+//   Idiomize rebind <repo> --projects <a.csproj,b.csproj> [--dry-run]
+//     In newly translated projects, which keep the source's names, rebinds references to renamed library members by applying the
+//     rename rules forward (mX -> X, a.GetX() -> a.X, EX -> X, ...). Lists what still does not bind.
+//
 //   Idiomize tokens <repo> <file>
 //     Checks that the file differs from its committed version only in comments (tokens and directives equal in every #if branch).
 //
@@ -28,6 +32,9 @@ if (args.Length == 0)
 
 if (args[0] == "ilcompare")
 	return IlCompare.Run(args[1], args[2]);
+
+if (args[0] == "rebind")
+	return await Rebind.RunAsync(args);
 
 if (args[0] == "tokens")
 	return TokenCheck.Run(args[1], args[2]);

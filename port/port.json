@@ -6,7 +6,9 @@
    "Jolt",
    "UnitTests",
    "HelloWorld",
-   "PerformanceTest"
+   "PerformanceTest",
+   "Samples",
+   "TestFramework"
   ],
   "extensions": [
    ".h",
@@ -15,11 +17,24 @@
   ],
   "exclude": [
    "UnitTests/doctest.h",
-   "Jolt/Compute/*",
    "Jolt/Shaders/*",
    "Jolt/Physics/Hair/*",
    "UnitTests/Compute/*",
-   "UnitTests/Physics/HairTests.cpp"
+   "UnitTests/Physics/HairTests.cpp",
+   "Samples/Tests/Hair/*",
+   "TestFramework/Renderer/DX12/*",
+   "TestFramework/Renderer/MTL/*",
+   "TestFramework/Input/Android/*",
+   "TestFramework/Input/Linux/*",
+   "TestFramework/Input/Win/*",
+   "TestFramework/Window/ApplicationWindowAndroid.*",
+   "TestFramework/Window/ApplicationWindowLinux.*",
+   "TestFramework/Window/ApplicationWindowWin.*",
+   "TestFramework/Window/ApplicationWindowIOS.*",
+   "Jolt/Compute/CPU/*",
+   "Jolt/Compute/DX12/*",
+   "Jolt/Compute/MTL/*",
+   "TestFramework/External/stb_truetype.h"
   ]
  },
  "macros": "macros.json",
@@ -39,12 +54,18 @@
    "",
    "UnitTests",
    "HelloWorld",
-   "PerformanceTest"
+   "PerformanceTest",
+   "Samples",
+   "TestFramework"
   ],
   "forward_declarations": true,
   "large_unit_lines": 1200,
   "target_extension": ".cs",
   "targets": [
+   {
+    "from": "Jolt/Compute/",
+    "to": "samples/TestFramework/Compute/"
+   },
    {
     "from": "Jolt/",
     "to": "src/Nolt/"
@@ -60,6 +81,14 @@
    {
     "from": "PerformanceTest/",
     "to": "samples/PerformanceTest/"
+   },
+   {
+    "from": "Samples/",
+    "to": "samples/Samples/"
+   },
+   {
+    "from": "TestFramework/",
+    "to": "samples/TestFramework/"
    }
   ],
   "capable_flags": [
@@ -69,7 +98,9 @@
   "usage_dependencies": true,
   "app_dirs": [
    "HelloWorld",
-   "PerformanceTest"
+   "PerformanceTest",
+   "Samples",
+   "TestFramework"
   ]
  },
  "target_root": "..",
@@ -138,7 +169,9 @@
    "src/Nolt/Aliases.g.cs",
    "tests/Nolt.Tests/Aliases.g.cs",
    "samples/HelloWorld/Aliases.g.cs",
-   "samples/PerformanceTest/Aliases.g.cs"
+   "samples/PerformanceTest/Aliases.g.cs",
+   "samples/Samples/Aliases.g.cs",
+   "samples/TestFramework/Aliases.g.cs"
   ]
  },
  "symbols": {

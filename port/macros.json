@@ -335,6 +335,70 @@
   "CAPTURE": {
    "strategy": "rewrite",
    "rule": "kept as written: CAPTURE(x); is a method of the test harness"
+  },
+  "JPH_USE_VK": {
+   "strategy": "pin",
+   "define": true,
+   "note": "the samples viewer uses the Vulkan renderer (Silk.NET.Vulkan, MoltenVK on macOS); in the library only ConfigurationString (hand) and the pinned-off sanitizer headers test it"
+  },
+  "JPH_LOAD_VK": {
+   "strategy": "rewrite",
+   "rule": "JPH_LOAD_VK(Name) loads a device-level function: delete the line; the call site uses the Silk.NET Vk API object or extension object (KhrSwapchain for *KHR functions) bound to the device, as the type map entry for Vulkan says"
+  },
+  "JPH_LOAD_VK_INST": {
+   "strategy": "rewrite",
+   "rule": "JPH_LOAD_VK_INST(Name) loads an instance-level function: delete the line; call sites use the Silk.NET Vk API object or extension object (KhrSurface for *KHR functions) bound to the instance"
+  },
+  "Font": {
+   "strategy": "pin",
+   "define": false,
+   "note": "only defined around the X11 headers (Linux, out of scope)"
+  },
+  "Ellipse": {
+   "strategy": "pin",
+   "define": false,
+   "note": "only defined around Windows.h (out of scope)"
+  },
+  "CHARACTER_TRACE_CONTACTS": {
+   "strategy": "pin",
+   "define": false
+  },
+  "JPH_DEBUG_RENDERER_EXPORT": {
+   "strategy": "rewrite",
+   "rule": "delete"
+  },
+  "JPH_CUSTOM_MEMORY_HOOK_ENABLED": {
+   "strategy": "pin",
+   "define": false,
+   "note": "memory leak hook of the C++ test framework; no .NET equivalent wanted"
+  },
+  "CMP": {
+   "strategy": "rewrite",
+   "rule": "expand inline (file-local helper of COL)"
+  },
+  "COL": {
+   "strategy": "rewrite",
+   "rule": "local function in the method that uses it, expanding CMP inline"
+  },
+  "NUM_BODIES": {
+   "strategy": "rewrite",
+   "rule": "private const int in the test class"
+  },
+  "ENTRY_POINT": {
+   "strategy": "design",
+   "note": "ENTRY_POINT(AppClass, RegisterAllocator) becomes the program's Main, written by hand: register types, create the app, run it"
+  },
+  "STB_TRUETYPE_IMPLEMENTATION": {
+   "strategy": "rewrite",
+   "rule": "delete: the font rasteriser is StbTrueTypeSharp (type map)"
+  },
+  "JPH_LOAD_VK_PRE_INST": {
+   "strategy": "rewrite",
+   "rule": "JPH_LOAD_VK_PRE_INST(Name) loads a global-level function: delete the line; call sites use the Silk.NET Vk API object (Vk.GetApi()), which loads the Vulkan loader itself"
+  },
+  "stb_perlin_ease": {
+   "strategy": "rewrite",
+   "rule": "private static float stb_perlin_ease(float a) local helper with the same expression"
   }
  },
  "patterns": [

@@ -178,20 +178,28 @@ def write_aliases(port, n):
         levels = [port.level_of(u) for u in units if u in port.units]
         return any(lv is not None and lv <= n for lv in levels)
 
+    per_output = {out: list(lines) for out in acfg["outputs"]}
     for name, a in sorted(table.items()):
+        # Kept by translators, replaced by the type afterwards (port/idioms.md): projects with new translation declare
+        # these themselves in TranslationAliases.cs, and the renamed projects no longer use them.
+        if a.get("translation_only"):
+            continue
         used = re.findall(r'\bNolt\.([\w.]+)', a["type"] + " " + a.get("type_double", ""))
         if all(exists(t) for t in used):
             if a.get("type_double"):
-                lines += ["#if JPH_DOUBLE_PRECISION", f"global using {name} = {a['type_double']};",
-                          "#else", f"global using {name} = {a['type']};", "#endif"]
+                entry = ["#if JPH_DOUBLE_PRECISION", f"global using {name} = {a['type_double']};",
+                         "#else", f"global using {name} = {a['type']};", "#endif"]
             else:
-                lines.append(f"global using {name} = {a['type']};")
+                entry = [f"global using {name} = {a['type']};"]
+            # An alias of a type outside the library is emitted only into the projects that can see the type
+            for out in a.get("outputs", acfg["outputs"]):
+                per_output[out] += entry
             count += 1
     for out in acfg["outputs"]:
         path = os.path.join(port.target_root, out)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w") as f:
-            f.write("\n".join(lines) + "\n")
+            f.write("\n".join(per_output[out]) + "\n")
     print(f"{count} of {len(table)} global aliases emitted for levels up to {n}")
 
 
@@ -222,7 +230,10 @@ def cmd_promote(port, args):
     # A change to the graph can move a unit above the level being gated after it was promoted.
     # Its file, with any fixes already made, is held aside and comes back when its level does.
     held = 0
+    only = re.compile(args.units) if getattr(args, "units", None) else None
     for uid, u in sorted(port.units.items()):
+        if only:
+            break
         lv = port.level_of(uid)
         if u["disposition"] == "translate" and lv is not None and lv > args.n \
                 and port.staging != port.target_root and os.path.exists(port.target(uid)):
@@ -232,8 +243,10 @@ def cmd_promote(port, args):
             held += 1
     if held:
         print(f"{held} files of higher levels moved out of the build tree and held")
-    for uid in sorted(port.live(args.n, exact=True)):
+    for uid in sorted(port.live(args.n, exact=only is None)):
         if port.units[uid]["disposition"] != "translate":
+            continue
+        if only and not only.search(uid):
             continue
         src, dst = port.staged_target(uid), port.target(uid)
         if src == dst:
@@ -842,6 +855,8 @@ def main():
         sp.add_argument("n", type=int)
         if name == "promote":
             sp.add_argument("--force", action="store_true")
+            sp.add_argument("--units", help="regex: promote only matching units, every level up to n, and hold nothing. "
+                            "For adding new code on top of a port whose other units are already promoted and changed.")
         if name in ("parity", "defaults", "review"):
             sp.add_argument("--staged", action="store_true")
         if name == "review":

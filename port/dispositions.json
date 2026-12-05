@@ -154,6 +154,76 @@
   "UnitTests/Core/FPFlushDenormalsTest": {
    "disposition": "exclude",
    "note": "checks that denormals are flushed to zero; .NET cannot change the floating point control state, so FPFlushDenormals is a no-op here. A known difference from the source, pending the owner's agreement."
+  },
+  "Samples/SamplesApp": {
+   "disposition": "translate",
+   "drop_deps": [
+    "Jolt/Compute/CPU/ComputeSystemCPU.h",
+    "Jolt/Shaders/HairWrapper.h"
+   ],
+   "note": "the CPU compute system and hair shader registration exist only for the Hair samples, which are out of scope: the translator drops mComputeSystemCPU, mComputeQueueCPU and HairRegisterShaders (known difference)"
+  },
+  "TestFramework/Renderer/Font": {
+   "disposition": "translate",
+   "drop_deps": [
+    "TestFramework/External/stb_truetype.h"
+   ],
+   "note": "stb_truetype calls go to StbTrueTypeSharp (NuGet), which keeps the C function names: stbtt_X(&font, ...) is StbTrueType.stbtt_X(font, ...) with font a StbTrueType.stbtt_fontinfo class instance"
+  },
+  "TestFramework/Window/ApplicationWindowMacOS": {
+   "disposition": "hand",
+   "note": "replaced by ApplicationWindowSilk (samples/TestFramework/Window/ApplicationWindowSilk.cs), one window for every desktop platform over Silk.NET.Windowing with GLFW: registers GlfwWindowing and GlfwInput explicitly (needed under Native AOT), opens a Vulkan window of mWindowWidth x mWindowHeight, forwards resizes to OnWindowResized, and runs MainLoop with the render callback until it returns false or the window closes. Exposes IWindow GetSilkWindow(), the instance extensions the surface needs (GetRequiredInstanceExtensions) and VkSurfaceKHR CreateSurface(VkInstance).",
+   "drop_deps": [
+    "TestFramework/Window/ApplicationWindowApple"
+   ]
+  },
+  "TestFramework/Window/ApplicationWindowApple": {
+   "disposition": "exclude",
+   "note": "Cocoa base of the macOS and iOS windows; ApplicationWindowSilk replaces both"
+  },
+  "TestFramework/Input/MacOS/KeyboardMacOS": {
+   "disposition": "hand",
+   "note": "replaced by KeyboardSilk (samples/TestFramework/Input/KeyboardSilk.cs): Keyboard over Silk.NET.Input from the window's input context, mapping Silk.NET Key to EKey, with the source's pressed-key buffer for GetFirstKey and GetNextKey"
+  },
+  "TestFramework/Input/MacOS/MouseMacOS": {
+   "disposition": "hand",
+   "note": "replaced by MouseSilk (samples/TestFramework/Input/MouseSilk.cs): Mouse over Silk.NET.Input, position, deltas and buttons as the source reports them"
+  },
+  "TestFramework/Utils/AssetStream": {
+   "disposition": "hand",
+   "note": "opens a file under the assets folder: JOLT_ASSETS if set, else the Assets folder found by walking up from AppContext.BaseDirectory (as the C++ PerformanceTest does), else ./Assets. Returns a Stream (binary) or a StreamReader (text); constructed from the name only"
+  },
+  "TestFramework/Utils/Log": {
+   "disposition": "hand",
+   "note": "Trace to Console.Out, FatalError writes the message and calls Environment.FailFast, as the source aborts"
+  },
+  "TestFramework/Application/EntryPoint": {
+   "disposition": "hand",
+   "note": "ENTRY_POINT(AppClass, ...) becomes Program.Main in each program: RegisterDefaultAllocator is dropped, RegisterTypes is called, the app is created with the command line and Run"
+  },
+  "TestFramework/Application/Application": {
+   "disposition": "translate",
+   "note": "Platform choices pinned off in the stripped source show as #error lines: the window is new ApplicationWindowSilk(), the keyboard new KeyboardSilk(), the mouse new MouseSilk(). Renderer::sCreate() is CreateRendererVK() (the only backend), so the -vulkan switch selects the same renderer."
+  },
+  "TestFramework/Renderer/VK/RendererVK": {
+   "disposition": "translate",
+   "note": "The surface and instance extension branches are per platform and pinned off: GetInstanceExtensions adds the extensions of ((ApplicationWindowSilk)mWindow).GetRequiredInstanceExtensions(), and the surface is ((ApplicationWindowSilk)mWindow).CreateSurface(mInstance). The rest follows the type map entry for Vulkan. RendererVK is declared partial: EnqueueRelease(IGPUResource) and the release queue are hand-written in samples/TestFramework/Renderer/VK/RendererVK.Release.cs, and the frame start calls ReleaseQueuedGPUResources() after it waits for the frame's fence and frees that frame's delayed buffers (mPerFrameFreedBuffers), so the frees it makes wait a full round of frames. The second base class ComputeSystemVKImpl is held, not inherited: samples/TestFramework/Renderer/VK/RendererVK.Compute.cs (hand-written) declares mCompute, the forwarding members (mVk, mDevice, mInstance, the queues, CreateBuffer, MapBuffer, AllocateMemory, ...) and the hook forwarding. So in RendererVK.cs: the hook methods (OnInstanceCreated, GetInstanceExtensions, GetDeviceExtensions, GetEnabledFeatures, HasPresentSupport, SelectFormat) are private and not override; ComputeSystemVKImpl::Initialize(result) is mCompute.Initialize(result); ComputeSystem::SetEmbedded() is mCompute.SetEmbedded(); GetComputeSystem() returns mCompute; ComputeSystemVKImpl::SelectFormat is mCompute.BaseSelectFormat; other compute-system calls go through mCompute; the source's implicit destruction of the ComputeSystemVKImpl base after RendererVK's destructor body is mCompute.Dispose() at the end of Dispose()."
+  },
+  "Jolt/Compute/VK/ComputeSystemVKImpl": {
+   "disposition": "translate",
+   "note": "Loading the Vulkan library is per platform and pinned off (the #error line): mVk = Vk.GetApi(), which finds the loader itself. What the source does under JPH_PLATFORM_MACOS is done when OperatingSystem.IsMacOS(): add the instance extensions \"VK_KHR_portability_enumeration\" and \"VK_KHR_get_physical_device_properties2\" and set the instance flag Silk.NET.Vulkan.InstanceCreateFlags.EnumeratePortabilityBitKhr. The translated unit goes into the TestFramework project, not the library."
+  },
+  "TestFramework/UI/UIElement": {
+   "disposition": "translate",
+   "note": "UIButton and UICheckBox call UIElement::Draw() past their direct base, which C# cannot express: the body of UIElement's virtual Draw goes into `protected void DrawUIElement()`, and Draw() calls it. Subclasses call base.Draw() as usual."
+  },
+  "TestFramework/UI/UIButton": {
+   "disposition": "translate",
+   "note": "The source calls UIElement::Draw() to skip UITextButton's Draw: call DrawUIElement() (declared by UIElement for this), not base.Draw()."
+  },
+  "TestFramework/UI/UICheckBox": {
+   "disposition": "translate",
+   "note": "The source calls UIElement::Draw() to skip UIStaticText's Draw: call DrawUIElement() (declared by UIElement for this), not base.Draw()."
   }
  },
  "patterns": [
