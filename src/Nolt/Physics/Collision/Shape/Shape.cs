@@ -329,7 +329,10 @@ public abstract class Shape
 	/// Cast a ray against this shape. Allows returning multiple hits through collector. Note that this version is more flexible but also slightly slower than the CastRay function that returns only a single hit.
 	/// If you want the surface normal of the hit use GetSurfaceNormal(collected sub shape ID, ray.GetPointOnRay(collected faction)).
 	/// </summary>
-	public abstract void CastRay(in RayCast ray, in RayCastSettings rayCastSettings, in SubShapeIDCreator subShapeIDCreator, CastRayCollector collector, ShapeFilter shapeFilter = null);
+	public abstract void CastRay(in RayCast ray, in RayCastSettings rayCastSettings, in SubShapeIDCreator subShapeIDCreator, CastRayCollector collector, ShapeFilter shapeFilter);
+
+	// Port: the source's shapeFilter defaults to a filter that accepts everything ({ }), a C# default can only be null
+	public void CastRay(in RayCast ray, in RayCastSettings rayCastSettings, in SubShapeIDCreator subShapeIDCreator, CastRayCollector collector) => CastRay(ray, rayCastSettings, subShapeIDCreator, collector, sDefaultShapeFilter);
 
 	/// <summary>
 	/// Check if point is inside this shape. For this tests all shapes are treated as if they were solid.
@@ -337,7 +340,12 @@ public abstract class Shape
 	/// For a mesh shape, this test will only provide sensible information if the mesh is a closed manifold.
 	/// For each shape that collides, collector will receive a hit.
 	/// </summary>
-	public abstract void CollidePoint(Vec3 point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null);
+	public abstract void CollidePoint(Vec3 point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter);
+
+	// Port: see CastRay
+	public void CollidePoint(Vec3 point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector) => CollidePoint(point, subShapeIDCreator, collector, sDefaultShapeFilter);
+
+	private static readonly ShapeFilter sDefaultShapeFilter = new();
 
 	/// <summary>
 	/// Collides all vertices of a soft body with this shape and updates SoftBodyVertex::mCollisionPlane, SoftBodyVertex::mCollidingShapeIndex and SoftBodyVertex::mLargestPenetration if a collision with more penetration was found.

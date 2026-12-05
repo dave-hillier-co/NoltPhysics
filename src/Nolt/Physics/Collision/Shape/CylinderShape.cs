@@ -316,7 +316,7 @@ public sealed class CylinderShape : ConvexShape
 	}
 
 	// See: Shape::CollidePoint
-	public override void CollidePoint(Vec3 point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null)
+	public override void CollidePoint(Vec3 point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter)
 	{
 		// Default argument ShapeFilter { } has no C# constant form
 		shapeFilter ??= new ShapeFilter();

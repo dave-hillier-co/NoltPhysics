@@ -665,7 +665,7 @@ public sealed class MeshShape : Shape
 
 	// See Shape::CastRay
 	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: locals are not zeroed on entry (the source leaves them uninitialised); C# definite assignment guarantees each is written before it is read, and the method has no stackalloc
-	public override void CastRay(in RayCast ray, in RayCastSettings rayCastSettings, in SubShapeIDCreator subShapeIDCreator, CastRayCollector collector, ShapeFilter shapeFilter = null)
+	public override void CastRay(in RayCast ray, in RayCastSettings rayCastSettings, in SubShapeIDCreator subShapeIDCreator, CastRayCollector collector, ShapeFilter shapeFilter)
 	{
 		// Test shape filter
 		shapeFilter ??= new ShapeFilter();
@@ -685,7 +685,7 @@ public sealed class MeshShape : Shape
 	/// Note that for CollidePoint to work for a mesh shape, the mesh needs to be closed (a manifold) or multiple non-intersecting manifolds. Triangles may be facing the interior of the manifold.
 	/// Insideness is tested by counting the amount of triangles encountered when casting an infinite ray from point. If the number of hits is odd we're inside, if it's even we're outside.
 	/// </summary>
-	public override void CollidePoint(Vec3 point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null)
+	public override void CollidePoint(Vec3 point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter)
 	{
 		shapeFilter ??= new ShapeFilter();
 		CollidePointUsingRayCast(this, point, subShapeIDCreator, collector, shapeFilter);

@@ -207,7 +207,7 @@ public sealed class BoxShape : ConvexShape
 		return false;
 	}
 
-	public override void CastRay(in RayCast ray, in RayCastSettings rayCastSettings, in SubShapeIDCreator subShapeIDCreator, CastRayCollector collector, ShapeFilter shapeFilter = null)
+	public override void CastRay(in RayCast ray, in RayCastSettings rayCastSettings, in SubShapeIDCreator subShapeIDCreator, CastRayCollector collector, ShapeFilter shapeFilter)
 	{
 		shapeFilter ??= new ShapeFilter();
 
@@ -244,7 +244,7 @@ public sealed class BoxShape : ConvexShape
 	}
 
 	// See: Shape.CollidePoint
-	public override void CollidePoint(Vec3 point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null)
+	public override void CollidePoint(Vec3 point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter)
 	{
 		shapeFilter ??= new ShapeFilter();
 

@@ -322,7 +322,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 	}
 
 	// See: Shape.CollidePoint
-	public override void CollidePoint(Vec3 point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null)
+	public override void CollidePoint(Vec3 point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter)
 	{
 		// Test shape filter (a null filter stands for the default ShapeFilter, whose ShouldCollide always returns true)
 		if (shapeFilter != null && !shapeFilter.ShouldCollide(this, subShapeIDCreator.ID))

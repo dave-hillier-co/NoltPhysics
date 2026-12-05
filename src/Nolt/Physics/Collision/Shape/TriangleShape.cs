@@ -223,7 +223,7 @@ public sealed class TriangleShape : ConvexShape
 		return false;
 	}
 
-	public override void CastRay(in RayCast ray, in RayCastSettings rayCastSettings, in SubShapeIDCreator subShapeIDCreator, CastRayCollector collector, ShapeFilter shapeFilter = null)
+	public override void CastRay(in RayCast ray, in RayCastSettings rayCastSettings, in SubShapeIDCreator subShapeIDCreator, CastRayCollector collector, ShapeFilter shapeFilter)
 	{
 		shapeFilter ??= new ShapeFilter();
 		// Test shape filter
@@ -248,7 +248,7 @@ public sealed class TriangleShape : ConvexShape
 	}
 
 	// See: Shape::CollidePoint
-	public override void CollidePoint(Vec3 point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null)
+	public override void CollidePoint(Vec3 point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter)
 	{
 		// Can't be inside a triangle
 	}

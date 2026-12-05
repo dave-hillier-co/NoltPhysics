@@ -167,7 +167,7 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 		return InnerShape.CastRay(ray, subShapeIDCreator, ref hit);
 	}
 
-	public override void CastRay(in RayCast inRay, in RayCastSettings rayCastSettings, in SubShapeIDCreator subShapeIDCreator, CastRayCollector collector, ShapeFilter shapeFilter = null)
+	public override void CastRay(in RayCast inRay, in RayCastSettings rayCastSettings, in SubShapeIDCreator subShapeIDCreator, CastRayCollector collector, ShapeFilter shapeFilter)
 	{
 		shapeFilter ??= new ShapeFilter();
 
@@ -183,7 +183,7 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 	}
 
 	// See: Shape.CollidePoint
-	public override void CollidePoint(Vec3 point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null)
+	public override void CollidePoint(Vec3 point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter)
 	{
 		shapeFilter ??= new ShapeFilter();
 

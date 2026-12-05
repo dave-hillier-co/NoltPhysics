@@ -7,6 +7,35 @@ namespace Nolt;
 public class BroadPhaseTests
 {
 	[Fact]
+	public void QueriesWithoutFiltersAcceptEverything()
+	{
+		// The source's filter arguments default to a filter object that accepts everything ({ }), so they may be omitted
+		BPLayerInterfaceImpl broadPhaseLayerInterface = new();
+		BodyManager bodyManager = new();
+		bodyManager.Init(1, 0, broadPhaseLayerInterface);
+		BroadPhaseQuadTree broadphase = new();
+		broadphase.Init(bodyManager, broadPhaseLayerInterface);
+		Body body = bodyManager.AllocateBody(new BodyCreationSettings(new BoxShape(Vec3.One()), RVec3.Zero(), Quat.Identity(), MotionType.Static, Layers.NON_MOVING));
+		bodyManager.AddBody(body);
+		BodyID id = body.ID;
+		object? addState = broadphase.AddBodiesPrepare(new Span<BodyID>(ref id));
+		broadphase.AddBodiesFinalize(new Span<BodyID>(ref id), addState);
+
+		AllHitCollisionCollector<BroadPhaseCastResult, CollisionCollectorTraitsCastRay> rayCollector = new();
+		broadphase.CastRay(new RayCast(new Vec3(0, 2, 0), new Vec3(0, -2, 0)), rayCollector);
+		CHECK(rayCollector.Hits.Count == 1);
+
+		AllHitCollisionCollector<BodyID, CollisionCollectorTraitsCollideShape> pointCollector = new();
+		broadphase.CollidePoint(Vec3.Zero(), pointCollector);
+		CHECK(pointCollector.Hits.Count == 1);
+
+		// Shape queries likewise
+		AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay> shapeRayCollector = new();
+		new BoxShape(Vec3.One()).CastRay(new RayCast(new Vec3(0, 2, 0), new Vec3(0, -2, 0)), new RayCastSettings(), new SubShapeIDCreator(), shapeRayCollector);
+		CHECK(shapeRayCollector.Hits.Count == 1);
+	}
+
+	[Fact]
 	public void TestBroadPhaseOptimize()
 	{
 		BPLayerInterfaceImpl broadPhaseLayerInterface = new();

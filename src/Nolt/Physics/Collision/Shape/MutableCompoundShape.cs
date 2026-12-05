@@ -317,7 +317,7 @@ public sealed class MutableCompoundShape : CompoundShape
 	}
 
 	/// <summary>Test if a point is inside the shape and collect the sub shapes that contain it.</summary>
-	public override void CollidePoint(Vec3 point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null)
+	public override void CollidePoint(Vec3 point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter)
 	{
 		shapeFilter ??= new ShapeFilter();
 

@@ -409,6 +409,11 @@ public class SkeletonMapper
 	// const UnmappedVector &GetUnmapped() const { return mUnmapped; } // Same as above in C#
 	public List<Locked> LockedTranslations => _lockedTranslations;
 	// const LockedVector &GetLockedTranslations() const { return mLockedTranslations; } // Same as above in C#
+	/// <summary>Default constructor: the source's implicit one, which declaring the copy constructor below removes in C#.</summary>
+	public SkeletonMapper()
+	{
+	}
+
 	/// <summary>
 	/// </summary>
 

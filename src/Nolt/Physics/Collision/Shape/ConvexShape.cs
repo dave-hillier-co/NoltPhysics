@@ -102,7 +102,7 @@ public abstract class ConvexShape : Shape
 		}
 	}
 
-	public override void CastRay(in RayCast ray, in RayCastSettings rayCastSettings, in SubShapeIDCreator subShapeIDCreator, CastRayCollector collector, ShapeFilter shapeFilter = null)
+	public override void CastRay(in RayCast ray, in RayCastSettings rayCastSettings, in SubShapeIDCreator subShapeIDCreator, CastRayCollector collector, ShapeFilter shapeFilter)
 	{
 		// Note: This is a fallback routine, most convex shapes should implement a more performant version!
 
@@ -149,7 +149,7 @@ public abstract class ConvexShape : Shape
 		}
 	}
 
-	public override void CollidePoint(Vec3 inPoint, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null)
+	public override void CollidePoint(Vec3 inPoint, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter)
 	{
 		// Test shape filter
 		shapeFilter ??= new ShapeFilter();

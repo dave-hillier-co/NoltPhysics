@@ -133,7 +133,7 @@ public sealed class SoftBodyShape : Shape
 		hit.SubShapeID2 = subShapeIDCreator.PushID(triangleIdx, numTriangleBits).ID;
 		return true;
 	}
-	public override void CastRay(in RayCast ray, in RayCastSettings rayCastSettings, in SubShapeIDCreator subShapeIDCreator, CastRayCollector collector, ShapeFilter shapeFilter = null)
+	public override void CastRay(in RayCast ray, in RayCastSettings rayCastSettings, in SubShapeIDCreator subShapeIDCreator, CastRayCollector collector, ShapeFilter shapeFilter)
 	{
 		// Test shape filter
 		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.ID))
@@ -168,7 +168,7 @@ public sealed class SoftBodyShape : Shape
 			}
 		}
 	}
-	public override void CollidePoint(Vec3 point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null) => CollidePointUsingRayCast(this, point, subShapeIDCreator, collector, shapeFilter);
+	public override void CollidePoint(Vec3 point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter) => CollidePointUsingRayCast(this, point, subShapeIDCreator, collector, shapeFilter);
 	public override void CollideSoftBodyVertices(Mat44 centerOfMassTransform, Vec3 scale, in CollideSoftBodyVertexIterator vertices, uint numVertices, int collidingShapeIndex)
 	{
 		/* Not implemented */

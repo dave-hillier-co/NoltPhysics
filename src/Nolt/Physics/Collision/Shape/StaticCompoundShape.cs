@@ -471,7 +471,7 @@ public class StaticCompoundShape : CompoundShape
 	/// See Shape.CastRay
 	/// </summary>
 	[System.Runtime.CompilerServices.SkipLocalsInit]
-	public override void CastRay(in RayCast ray, in RayCastSettings rayCastSettings, in SubShapeIDCreator subShapeIDCreator, CastRayCollector collector, ShapeFilter shapeFilter = null)
+	public override void CastRay(in RayCast ray, in RayCastSettings rayCastSettings, in SubShapeIDCreator subShapeIDCreator, CastRayCollector collector, ShapeFilter shapeFilter)
 	{
 		shapeFilter ??= new ShapeFilter();
 
@@ -562,7 +562,7 @@ public class StaticCompoundShape : CompoundShape
 	/// See Shape.CollidePoint
 	/// </summary>
 	[System.Runtime.CompilerServices.SkipLocalsInit]
-	public override void CollidePoint(Vec3 point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null)
+	public override void CollidePoint(Vec3 point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter)
 	{
 		shapeFilter ??= new ShapeFilter();
 

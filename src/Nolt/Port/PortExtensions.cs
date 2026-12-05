@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -15,8 +16,9 @@ namespace Nolt;
 //   std::lower_bound, std::upper_bound, std::shuffle                   PortAlgorithms
 public static class PortExtensions
 {
-	/// std::vector::resize(n): new elements are default(T). Shrinking removes the tail.
-	public static void Resize<T>(this List<T> list, int newSize)
+	/// std::vector::resize(n): new elements are value-initialised, as the source's are: a struct gets its parameterless
+	/// constructor (so its field initialisers run), a reference is null. Shrinking removes the tail.
+	public static void Resize<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] T>(this List<T> list, int newSize)
 	{
 		int oldSize = list.Count;
 		if (newSize < oldSize)
@@ -28,7 +30,26 @@ public static class PortExtensions
 			CollectionsMarshal.SetCount(list, newSize);
 
 			// SetCount exposes stale elements when growing
-			CollectionsMarshal.AsSpan(list).Slice(oldSize).Clear();
+			Span<T> added = CollectionsMarshal.AsSpan(list).Slice(oldSize);
+			if (ValueInitialised<T>.IsDefault)
+				added.Clear();
+			else
+				added.Fill(ValueInitialised<T>.Value);
+		}
+	}
+
+	/// The value std::vector::resize gives a new element of type T, computed once per type
+	private static class ValueInitialised<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] T>
+	{
+		public static readonly T Value = typeof(T).IsValueType ? Activator.CreateInstance<T>() : default;
+		public static readonly bool IsDefault = !typeof(T).IsValueType || IsAllZero();
+
+		// Byte comparison, not Equals: built-in Equals throws on InlineArray structs. Null references are zero bytes too.
+		private static bool IsAllZero()
+		{
+			T value = Value;
+			ReadOnlySpan<byte> bytes = MemoryMarshal.CreateReadOnlySpan(ref Unsafe.As<T, byte>(ref value), Unsafe.SizeOf<T>());
+			return !bytes.ContainsAnyExcept((byte)0);
 		}
 	}
 

@@ -92,7 +92,7 @@ public abstract class StreamIn
 	/// <summary>
 	/// Read a vector of primitives from the binary stream using a custom function to read the elements
 	/// </summary>
-	public void Read<T>(List<T> t, StreamReadElement<T> readElement)
+	public void Read<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] T>(List<T> t, StreamReadElement<T> readElement)
 	{
 		uint len = (uint)t.Count; // Initialize to previous array size, this is used for validation in the StateRecorder class
 		Read(ref len);

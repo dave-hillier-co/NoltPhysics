@@ -18,6 +18,30 @@ public class PortExtensionsTests
 		Xunit.Assert.Equal(new[] { 1, 2, 0, 0 }, list);
 	}
 
+	private struct WithInitialisers
+	{
+		public WithInitialisers() { }
+		public float Ratio = 3.42f;
+		public int Index = -1;
+	}
+
+	[Fact]
+	public void ResizeRunsTheStructConstructorOnNewElements()
+	{
+		// std::vector::resize value-initialises new elements, which runs the default constructor
+		var list = new List<WithInitialisers>();
+		list.Resize(2);
+		Xunit.Assert.All(list, e => { Xunit.Assert.Equal(3.42f, e.Ratio); Xunit.Assert.Equal(-1, e.Index); });
+	}
+
+	[Fact]
+	public void ResizeLeavesNewReferenceElementsNull()
+	{
+		var list = new List<string> { "a" };
+		list.Resize(3);
+		Xunit.Assert.Equal(new[] { "a", null, null }, list);
+	}
+
 	[Fact]
 	public void ResizeWithValueFillsNewElements()
 	{

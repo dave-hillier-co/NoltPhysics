@@ -6,6 +6,13 @@
 		<IsRidAgnostic>false</IsRidAgnostic>
 	</PropertyGroup>
 
+	<!-- The samples reference the library with the debug renderer on (samples/*/Directory.Build.props): that build gets its own
+	     output folders so that it and the default build do not overwrite each other. -->
+	<PropertyGroup Condition="'$(JoltDebugRenderer)' == 'true'">
+		<IntermediateOutputPath>$(BaseIntermediateOutputPath)$(Configuration)-debugrenderer/</IntermediateOutputPath>
+		<OutputPath>bin/$(Configuration)-debugrenderer/</OutputPath>
+	</PropertyGroup>
+
 	<ItemGroup>
 		<InternalsVisibleTo Include="Nolt.Tests" />
 	</ItemGroup>
