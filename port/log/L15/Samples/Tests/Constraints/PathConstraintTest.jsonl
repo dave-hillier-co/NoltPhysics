@@ -1,0 +1,1 @@
+{"category":"marker","line":101,"change":"Changed CreateSettingsMenu to take DebugUI by value (matching the Test base override) and removed the marker.","why":"CS0115: no suitable method to override; base declares CreateSettingsMenu(DebugUI, UIElement)."}

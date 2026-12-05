@@ -1,0 +1,5 @@
+{"category":"deviation","line":[114,120,126],"change":"Moved the ContactListener callbacks into a private nested ContactListenerAdapter subclass that forwards to the test's non-override OnContactAdded/OnContactPersisted, and GetContactListener returns the adapter instead of this.","why":"CS0115: ContactListener is a class with fields and default implementations, and Test is already the single base class, so the test cannot override its methods or return itself as a listener."}
+{"category":"marker","line":7,"change":"Removed the PORT-TODO(type) marker; resolved with the adapter pattern already used by CharacterTest.","why":"Second base ContactListener is not a pure interface, so it cannot be listed as a base."}
+{"category":"cast","line":[34,35],"change":"Cast z to uint in the Triangle constructor calls.","why":"CS1503 int to uint"}
+{"category":"cast","line":43,"change":"Cast i to int for Color.GetDistinctColor.","why":"CS1503 uint to int"}
+{"category":"type-map","line":[34,35,43],"change":"Replaced push_back with Add on List<T>.","why":"CS1061 List has no push_back"}

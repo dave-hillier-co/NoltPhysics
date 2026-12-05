@@ -1,0 +1,5 @@
+{"category":"needs","line":19,"change":"Left the PORT-TODO(destructor) marker; Dispose body kept as translated.","why":"Test's destructor contract is not defined in the brief, so the marker cannot be resolved here.","other":"Samples/Tests/Test"}
+{"category":"convention-violation","line":115,"change":"Removed the ref modifier from CreateSettingsMenu's inUI parameter and removed the PORT-TODO(type) marker.","why":"CS0115: the base Test.CreateSettingsMenu takes DebugUI by value, and a by-value parameter can be captured by the lambdas."}
+{"category":"call-site","line":[44,52,66,72,80,139],"change":"Added out or ref at calls to sReadObject, SkeletalAnimation.Sample, GetRootTransform and StreamIn.Read.","why":"CS1620 on each call."}
+{"category":"convention-violation","line":120,"change":"Replaced size(sAnimations) with (uint)sAnimations.Length.","why":"CS0103: C++ size() has no C# counterpart."}
+{"category":"needs","line":18,"change":"Left the PORT-TODO(destructor) marker; Dispose body kept as translated.","why":"Test's destructor contract is not defined in the brief.","other":"Samples/Tests/Test"}

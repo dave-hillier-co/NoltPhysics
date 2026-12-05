@@ -1,0 +1,1 @@
+{"category":"call-site","line":36,"change":"Added ref to the four shape arguments and v1, and out to pa1 and pb1, declaring them inline at the call.","why":"CS1620 on arguments 1, 2, 4, 5, 9, 10, 11 and CS0165 on pa1 and pb1; GetPenetrationDepth takes ref shapes, ref v and out points."}

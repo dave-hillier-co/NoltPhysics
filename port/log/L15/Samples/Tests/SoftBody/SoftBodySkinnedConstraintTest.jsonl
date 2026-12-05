@@ -1,0 +1,4 @@
+{"category":"convention-violation","line":135,"change":"Dropped ref from the DebugUI parameter of CreateSettingsMenu.","why":"CS0115: base Test.CreateSettingsMenu(DebugUI, UIElement) takes a pointer-mapped class by plain reference, not ref."}
+{"category":"convention-violation","line":25,"change":"Passed the C++ default arguments (zero perturbation, BendType.None, VertexAttributes 1e-5) explicitly to CreateCloth.","why":"CS7036: the C# CreateCloth has no default values for inVertexPerturbation and later parameters."}
+{"category":"convention-violation","line":[33,104,105],"change":"Dropped the new Vec3/new RVec3/new RMat44 wrappers since RVec3 and RMat44 alias Vec3 and Mat44 in single precision.","why":"CS1503/CS1729: no Vec3 constructor from Vec3 and no RMat44 constructor from Mat44."}
+{"category":"cast","line":[37,69,74,75],"change":"Added (uint) casts to the int joint index arguments of InvBind and SkinWeight.","why":"CS1503: int to uint."}

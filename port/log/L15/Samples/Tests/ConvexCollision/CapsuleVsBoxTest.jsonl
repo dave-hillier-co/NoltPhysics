@@ -1,0 +1,1 @@
+{"category":"call-site","line":45,"change":"Bound the reference local through CollectionsMarshal.AsSpan(collector.Hits)[0] instead of ref on the List indexer.","why":"CS8156: a List<T> indexer result cannot be returned by reference; the span element is a true ref, matching the C++ const reference."}

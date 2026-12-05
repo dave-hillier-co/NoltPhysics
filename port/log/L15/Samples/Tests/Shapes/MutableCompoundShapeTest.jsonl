@@ -1,0 +1,13 @@
+{"category":"marker","line":79,"change":"Passed ModifyShapes byte spans over pos_rot starting at the mPosition and mRotation offsets, with uint strides.","why":"CS1503 on ModifyShapes arguments; PORT-TODO for strided pointers"}
+{"category":"convention-gap","line":[124,146,156],"change":"Replaced StringBuilder with MemoryStream (Latin1 string conversion) for stringstream.","why":"CS1503: StreamOutWrapper/StreamInWrapper take Stream","rule":"std::stringstream maps to MemoryStream; convert to/from string with Encoding.Latin1 on ToArray()/GetBytes."}
+{"category":"call-site","line":[133,151],"change":"Added ref to StateRecorder.Read arguments.","why":"CS1620"}
+{"category":"marker","line":154,"change":"Renamed the later data local to data_in and used a MemoryStream reader.","why":"CS0136 name clash; string stream needs a reader"}
+{"category":"type-map","line":157,"change":"Used Result<Shape> in place of Shape::ShapeResult.","why":"CS0426: ShapeResult does not exist in ShapeSettings"}
+{"category":"marker","line":161,"change":"Built ShapeList from Enumerable.Repeat of mSubCompound with an int cast count.","why":"List has no count-and-value constructor; CS1503 uint to int"}
+{"category":"marker","line":79,"change":"Passed ModifyShapes byte spans over pos_rot starting at the mPosition and mRotation offsets, with uint strides.","why":"CS1503 on ModifyShapes arguments; PORT-TODO for strided pointers"}
+{"category":"convention-gap","line":[124,146,156],"change":"Replaced StringBuilder with MemoryStream (Latin1 string conversion) for stringstream.","why":"CS1503: StreamOutWrapper/StreamInWrapper take Stream","rule":"std::stringstream maps to MemoryStream; convert to/from string with Encoding.Latin1 on ToArray()/GetBytes."}
+{"category":"call-site","line":[133,151],"change":"Added ref to StateRecorder.Read arguments.","why":"CS1620"}
+{"category":"marker","line":154,"change":"Renamed the later data local to data_in and used a MemoryStream reader.","why":"CS0136 name clash; string stream needs a reader"}
+{"category":"type-map","line":157,"change":"Used Result<Shape> in place of Shape::ShapeResult.","why":"CS0426: ShapeResult does not exist in ShapeSettings"}
+{"category":"marker","line":161,"change":"Built ShapeList from Enumerable.Repeat of mSubCompound with an int cast count.","why":"List has no count-and-value constructor; CS1503 uint to int"}
+{"category":"convention-gap","line":5,"change":"Added using System.Linq for Enumerable.Repeat.","why":"CS0103: The name Enumerable does not exist in the current context","rule":"Files that use Enumerable.* (std::vector(n, value) fill constructor translation) must include using System.Linq."}

@@ -1,0 +1,1 @@
+{"category":"type-map","line":20,"change":"Replaced push_back with Add on the List<Triangle>.","why":"CS1061: List<Triangle> has no push_back; std::vector push_back maps to List<T>.Add."}

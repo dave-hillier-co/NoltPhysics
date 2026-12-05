@@ -1,0 +1,2 @@
+{"category":"call-site","line":22,"change":"Passed the C++ default arguments of CreateSphere explicitly (1.0f, 10, 20, BendType.None, VertexAttributes(1.0e-4f, 1.0e-4f, 1.0e-3f)).","why":"CS7036: C# CreateSphere has no default parameter values."}
+{"category":"marker","line":43,"change":"Loop is now `foreach (ref readonly SoftBodyVertex v in CollectionsMarshal.AsSpan(mp.Vertices))` and the marker is removed.","why":"C++ iterates const SoftBodyVertex & over GetVertices(); C# exposes the list as the Vertices property."}

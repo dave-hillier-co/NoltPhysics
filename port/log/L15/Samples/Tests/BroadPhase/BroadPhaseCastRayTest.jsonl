@@ -1,0 +1,2 @@
+{"category":"marker","line":26,"change":"Removed the marker; Span<Body> over CollectionsMarshal.AsSpan(Bodies) is the faithful form of Body** from data().","why":"PORT-TODO(type) on Array<Body*>::data()"}
+{"category":"type-map","line":51,"change":"Replaced collector.Hits.size() with collector.Hits.Count and removed the marker.","why":"CS1061: List<BroadPhaseCastResult> has no size"}

@@ -1,0 +1,4 @@
+{"category":"call-site","line":31,"change":"Passed ragdoll with out to ObjectStreamIn.sReadObject.","why":"CS1620: argument 2 must be passed with out"}
+{"category":"cast","line":[137,138,139,140,141,142,143,144,145,146,147],"change":"Cast the uint parent joint index to int in the Skeleton.AddJoint calls.","why":"CS1503: AddJoint(string, int) overload expected; uint converted to string"}
+{"category":"type-map","line":278,"change":"Renamed resize to Resize on RagdollSettings.PartVector.","why":"CS1061: PartVector declares Resize, not resize"}
+{"category":"marker","line":[75,90],"change":"Removed both PORT-TODO markers; the assignment stays as is.","why":"MotorSettings is a struct in the port, so assignment copies it as the C++ class copy does"}

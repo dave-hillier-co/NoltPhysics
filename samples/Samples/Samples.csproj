@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\src\Nolt\Nolt.csproj" AdditionalProperties="JoltDebugRenderer=true" />
+		<ProjectReference Include="..\TestFramework\TestFramework.csproj" />
+	</ItemGroup>
+
+	<PropertyGroup>
+		<!-- A method that hides a virtual instead of overriding it is never called through the base: always a translation slip -->
+		<WarningsAsErrors>$(WarningsAsErrors);CS0114</WarningsAsErrors>
+		<OutputType>Exe</OutputType>
+		<PublishAot>true</PublishAot>
+		<!-- Jolt's Assets folder: models, animations and the GLSL source of the renderer's shaders -->
+		<JoltAssets Condition="'$(JoltAssets)' == ''">$(JOLT_ASSETS)</JoltAssets>
+		<JoltAssets Condition="'$(JoltAssets)' == ''">$(MSBuildThisFileDirectory)../../../JoltPhysics/Assets</JoltAssets>
+		<RootNamespace>Nolt.Samples</RootNamespace>
+	</PropertyGroup>
+
+	<!-- The Vulkan renderer loads Shaders/VK/<name>.spv from the assets: compile the GLSL shaders, as the C++ build does with glslc (which enables #include itself; glslangValidator is told to by a preamble),
+	     into an Assets folder next to the program (AssetStream searches it after JOLT_ASSETS). Needs glslangValidator on the path. -->
+	<ItemGroup>
+		<VulkanShader Include="$(JoltAssets)/Shaders/VK/*.vert;$(JoltAssets)/Shaders/VK/*.frag" />
+	</ItemGroup>
+	<Target Name="CompileVulkanShaders" AfterTargets="Build" Inputs="@(VulkanShader)" Outputs="@(VulkanShader->'$(OutDir)Assets/Shaders/VK/%(Filename).spv')">
+		<MakeDir Directories="$(OutDir)Assets/Shaders/VK" />
+		<Exec Command="glslangValidator -V --quiet -P&quot;#extension GL_GOOGLE_include_directive : require&quot; &quot;%(VulkanShader.FullPath)&quot; -o &quot;$(OutDir)Assets/Shaders/VK/%(VulkanShader.Filename).spv&quot;" />
+	</Target>
+
+</Project>

@@ -1,0 +1,5 @@
+{"category":"convention-violation","line":5,"change":"Added using System.Text for StringBuilder.","why":"CS0246 StringBuilder not found; type map maps string streams to StringBuilder."}
+{"category":"marker","line":37,"change":"Renamed the inner block's local settings to settings_out and removed the marker.","why":"CS0136: same local name in nested and enclosing scope."}
+{"category":"blocked","line":16,"change":"Left PORT-TODO(destructor) in place.","why":"Dispose exists but Test does not implement IDisposable, so an owner must call it; needs a general ownership rule."}
+{"category":"call-site","line":57,"change":"Passed settings with out to ObjectStreamIn.sReadObject.","why":"CS1620/CS1503: sReadObject(StringBuilder, out T) takes the result as out."}
+{"category":"marker","line":18,"change":"Removed the PORT-TODO(destructor) marker; the existing Dispose method is the faithful destructor body.","why":"Destructor maps to IDisposable.Dispose per conventions; the owner calls Dispose."}

@@ -1,0 +1,1 @@
+{"category":"convention-violation","line":56,"change":"Removed the StringFormat wrapper around the string.Create interpolation.","why":"CS0103: StringFormat does not exist; the convention is a string.Create(InvariantCulture, interpolated) expression, as used elsewhere in the samples."}

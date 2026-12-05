@@ -1,0 +1,1 @@
+{"category":"convention-violation","line":[40,44,47,63,66],"change":"Deleted the SetEmbedded() calls on the settings objects.","why":"CS1061 no SetEmbedded; the type map says SetEmbedded maps to delete."}

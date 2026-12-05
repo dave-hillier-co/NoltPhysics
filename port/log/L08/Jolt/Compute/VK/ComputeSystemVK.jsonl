@@ -1,0 +1,6 @@
+{"category":"convention-violation","line":89,"change":"Changed the CreateComputeBuffer override to take ReadOnlySpan<byte> inData and pin it with fixed before calling buffer.Initialize(void*).","why":"CS0115: base ComputeSystem declares inData as ReadOnlySpan<byte>, per the void* data convention."}
+{"category":"marker","line":14,"change":"Removed the marker; ComputeSystemResult is passed as a class reference as written.","why":"PORT-TODO(type) one-off, no code change needed."}
+{"category":"marker","line":22,"change":"Replaced the marker with a comment; mVkExtDebugUtils is loaded by ComputeSystemVKImpl via TryGetInstanceExtension where the VkInstance is available.","why":"Initialize does not receive the VkInstance."}
+{"category":"call-site","line":[60,67],"change":"Added out to the third argument of mShaderLoader and shader.Initialize.","why":"CS1620: Argument 3 must be passed with the out keyword (delegate outError and Initialize outResult are out parameters)."}
+{"category":"call-site","line":112,"change":"Passed result with ref to ComputeQueueVK.Initialize.","why":"CS1620: callee declares ref ComputeQueueResult outResult (C++ reference parameter)."}
+{"category":"call-site","line":112,"change":"Passed result with ref to ComputeQueueVK.Initialize.","why":"CS1620: callee declares ref ComputeQueueResult outResult (C++ reference parameter)."}

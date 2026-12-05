@@ -1,0 +1,2 @@
+{"category":"deviation","line":13,"change":"Added the partial modifier to class Renderer.","why":"CS0260: RendererVK.cs line 1125 declares another partial part of Renderer."}
+{"category":"marker","line":15,"change":"Removed the PORT-TODO(destructor) marker; Dispose already clears the window resize listener as the C++ destructor does.","why":"The destructor is expressed as IDisposable.Dispose; callers must Dispose where the source destroys the renderer."}

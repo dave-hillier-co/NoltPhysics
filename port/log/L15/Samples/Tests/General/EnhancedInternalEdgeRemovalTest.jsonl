@@ -1,0 +1,2 @@
+{"category":"type-map","line":[50,51,69,70,71,72,168,169],"change":"Replaced triangles.push_back(x) with triangles.Add(x).","why":"CS1061: TriangleList is List<Triangle>, which has Add and no push_back."}
+{"category":"marker","line":91,"change":"Removed the marker; the braced triangle list is a C# collection initializer on new TriangleList, passed to MeshShapeSettings.","why":"PORT-TODO(other): initializer_list argument; List<Triangle> supports collection initializers directly."}

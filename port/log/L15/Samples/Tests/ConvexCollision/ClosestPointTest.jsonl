@@ -1,0 +1,1 @@
+{"category":"call-site","line":[152,167,181,203,219],"change":"Added out to the set, u, v and w arguments of the ClosestPoint calls.","why":"CS1620: argument must be passed with the out keyword"}

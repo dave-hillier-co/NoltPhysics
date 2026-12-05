@@ -1,0 +1,7 @@
+<Project>
+	<!-- The samples draw through the debug renderer: build this project, and the library it references, with it on. -->
+	<PropertyGroup>
+		<JoltDebugRenderer>true</JoltDebugRenderer>
+	</PropertyGroup>
+	<Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+</Project>

@@ -1,0 +1,3 @@
+{"category":"marker","line":127,"change":"Replaced the two empty braced arguments with new BodyFilter() and new ShapeFilter() and removed the marker.","why":"CS1525 invalid expression term '{'; C++ passes default-constructed BodyFilter and ShapeFilter."}
+{"category":"deviation","line":7,"change":"Dropped the CharacterContactListener base and added a nested ContactListener that forwards OnAdjustBodyVelocity to the test; SetListener receives it; marker removed.","why":"C# has one base class and CharacterContactListener is a class."}
+{"category":"call-site","line":[82,180,181,196,197],"change":"Added ref to the mWasJump argument and to the Read arguments.","why":"CS1620: callee parameters are declared ref."}

@@ -1,0 +1,2 @@
+{"category":"convention-violation","line":37,"change":"Removed ref from the DebugUI parameter of the CreateSettingsMenu override.","why":"CS0115: base Test.CreateSettingsMenu takes DebugUI by value (pointer to class maps to reference)."}
+{"category":"call-site","line":25,"change":"Passed the C++ default arguments (inv mass 1, zero perturbation, BendType.None, VertexAttributes 1e-5) explicitly to CreateCloth.","why":"CS7036: the C# CreateCloth declares no default parameter values."}

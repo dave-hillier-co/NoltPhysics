@@ -1,0 +1,1 @@
+{"category":"call-site","line":82,"change":"Dropped ref from the inUI parameter of the CreateSettingsMenu override to match the base declaration.","why":"CS0115: Test.CreateSettingsMenu takes DebugUI by value, so the ref override matched nothing."}

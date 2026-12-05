@@ -1,0 +1,121 @@
+namespace Nolt;
+
+public class ShapeFilterTest : Test
+{
+	// Description of the test
+	public override string GetDescription()
+	{
+		return "Demonstrates how to use a shape filter to filter out shapes during a collision query.";
+	}
+
+	// See: Test
+	public override void Initialize()
+	{
+		// Create geometry to cast against
+		mBodyInterface.CreateAndAddBody(new BodyCreationSettings(new BoxShape(new Vec3(20, 1, 3)), new RVec3(0, -1, 0), Quat.Identity(), MotionType.Static, Layers.NON_MOVING), Activation.Activate);
+		mBodyInterface.CreateAndAddBody(new BodyCreationSettings(new BoxShape(Vec3.Replicate(3)), new RVec3(0, 3, 0), Quat.Identity(), MotionType.Static, Layers.NON_MOVING), Activation.Activate);
+
+		// Create shape to cast
+		BoxShapeSettings box_shape = new BoxShapeSettings(Vec3.Replicate(1));
+		box_shape.UserData = (uint64)ShapeIdentifier.Box;
+
+		SphereShapeSettings sphere_shape = new SphereShapeSettings(1);
+		sphere_shape.UserData = (uint64)ShapeIdentifier.Sphere;
+
+		StaticCompoundShapeSettings cast_shape = new StaticCompoundShapeSettings();
+		cast_shape.AddShape(new Vec3(3, 2, 0), Quat.Identity(), box_shape);
+		cast_shape.AddShape(new Vec3(0, 0, 0), Quat.Identity(), sphere_shape);
+		cast_shape.UserData = (uint64)ShapeIdentifier.Compound;
+
+		mCastShape = cast_shape.Create().Get();
+	}
+
+	private class PostPhysicsUpdate_MyShapeFilter : ShapeFilter
+	{
+		public override bool ShouldCollide(Shape inShape1, in SubShapeID inSubShapeID1, Shape inShape2, in SubShapeID inSubShapeID2)
+		{
+			return inShape1.UserData != mUserDataOfShapeToIgnore;
+		}
+
+		// We're not interested in the other overload as it is not used by ray casts
+		// using ShapeFilter::ShouldCollide;
+
+		public uint64 mUserDataOfShapeToIgnore = (uint64)ShapeIdentifier.Sphere;
+	}
+
+	public override void PostPhysicsUpdate(float inDeltaTime)
+	{
+		mElapsedTime += inDeltaTime;
+		float phase = mElapsedTime;
+
+		RVec3 cast_origin = new RVec3(Cos(phase) * 10, 10, 0);
+		Vec3 cast_motion = new Vec3(0, -15, 0);
+
+		ClosestHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> cast_shape_collector = new ClosestHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape>();
+
+		PostPhysicsUpdate_MyShapeFilter shape_filter = new PostPhysicsUpdate_MyShapeFilter();
+
+		// Select which shape to ignore
+		float shape_select = phase % (6.0f * JPH_PI);
+		string text;
+		if (shape_select < 2.0f * JPH_PI)
+		{
+			shape_filter.mUserDataOfShapeToIgnore = (uint64)ShapeIdentifier.Box;
+			text = "Box";
+		}
+		else if (shape_select < 4.0f * JPH_PI)
+		{
+			shape_filter.mUserDataOfShapeToIgnore = (uint64)ShapeIdentifier.Sphere;
+			text = "Sphere";
+		}
+		else
+		{
+			shape_filter.mUserDataOfShapeToIgnore = (uint64)ShapeIdentifier.Compound;
+			text = "Compound";
+		}
+		mDebugRenderer.DrawText3D(cast_origin, $"Ignoring shape: {text}", Color.White);
+
+		// Do the cast
+		mPhysicsSystem.GetNarrowPhaseQuery().CastShape(
+			new RShapeCast(mCastShape, Vec3.Replicate(1), RMat44.Translation(cast_origin), cast_motion),
+			new ShapeCastSettings(),
+			RVec3.Zero(),
+			cast_shape_collector,
+			new BroadPhaseLayerFilter(),
+			new ObjectLayerFilter(),
+			new BodyFilter(),
+			shape_filter
+		);
+
+		// Show the result
+		RVec3 cast_point;
+		Color color;
+		if (cast_shape_collector.HadHit())
+		{
+			cast_point = cast_origin + cast_motion * cast_shape_collector.Hit.Fraction;
+			color = Color.Green;
+		}
+		else
+		{
+			cast_point = cast_origin + cast_motion;
+			color = Color.Red;
+		}
+		mDebugRenderer.DrawArrow(cast_origin, cast_point, Color.Orange, 0.1f);
+#if JPH_DEBUG_RENDERER
+		mCastShape.Draw(mDebugRenderer, RMat44.Translation((RVec3)cast_point), Vec3.One(), color, false, true);
+#endif
+	}
+
+	/// <summary>
+	/// A value used as user data for a shape
+	/// </summary>
+	private enum ShapeIdentifier : uint64
+	{
+		Box = 42,
+		Sphere = 43,
+		Compound = 44
+	}
+
+	private float mElapsedTime = 0.0f;
+	private ShapeRefC mCastShape;
+}

@@ -1,0 +1,3 @@
+{"category":"marker","line":84,"change":"Removed ref from the inUI parameter of CreateSettingsMenu to match the base signature, and removed the marker.","why":"CS0115 no suitable method to override; DebugUI is a class so the lambdas can capture it."}
+{"category":"marker","line":89,"change":"Copied the loop variable i into a per-iteration local scene_index captured by the button lambda, and removed the marker.","why":"C++ lambda captures i by value; the C# lambda would close over the shared loop variable."}
+{"category":"convention-violation","line":88,"change":"Replaced size(sScenes) with (uint)sScenes.Length.","why":"CS0103: C++ size() helper has no C# equivalent; arrays use Length."}

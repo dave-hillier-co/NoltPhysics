@@ -1,0 +1,1 @@
+{"category":"cast","line":24,"change":"Cast cChainLength to uint32 in the GroupFilterTable constructor call.","why":"CS1503: cannot convert from int to uint; C++ constexpr int converts implicitly."}

@@ -1,0 +1,2 @@
+{"category":"call-site","line":[536,547,553],"change":"Added out to the arguments of Initialize, GetCenterOfMassAndVolume and DetermineMaxError.","why":"CS1620: callees declare these parameters as out."}
+{"category":"convention-violation","line":563,"change":"Removed the StringFormat wrapper around the already formatted string.Create interpolation.","why":"CS0103: StringFormat does not exist; the translator had already applied the string formatting convention inside the call."}

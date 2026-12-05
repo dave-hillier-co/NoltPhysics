@@ -1,0 +1,3 @@
+{"category":"cast","line":95,"change":"Cast the GetPosition arguments to uint.","why":"CS1503 int to uint"}
+{"category":"marker","line":32,"change":"Removed the marker; the count argument is the sample count passed by value, a const int that converts implicitly.","why":"PORT-TODO(other) on the settings constructor"}
+{"category":"marker","line":97,"change":"Passed the whole span with heightsStart = start_y * cSampleCount + start_x, stride cSampleCount, uint casts on the first four arguments and mTempAllocator!, matching the callee's declared pointer-as-start-index convention.","why":"CS1503 and CS7036 on SetHeights; PORT-TODO(other) stride marker"}

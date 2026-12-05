@@ -1,0 +1,2 @@
+{"category":"marker","line":[83,84,85,86,87],"change":"Replaced the three empty braced arguments with new BroadPhaseLayerFilter(), new ObjectLayerFilter() and new BodyFilter() and removed the marker.","why":"CS1525 and related errors: C# has no braced argument; the parameters are default-constructible filter classes."}
+{"category":"convention-violation","line":76,"change":"Replaced StringFormat(...) with a plain interpolated string.","why":"CS0103: StringFormat does not exist; the port uses C# interpolated strings for printf-style formatting."}

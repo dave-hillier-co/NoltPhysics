@@ -1,0 +1,33 @@
+// Jolt Physics Library (https://github.com/jrouwe/JoltPhysics)
+// SPDX-FileCopyrightText: 2021 Jorrit Rouwe
+// SPDX-License-Identifier: MIT
+
+namespace Nolt;
+
+public class ScaledCapsuleShapeTest : Test
+{
+	// See: Test
+	public override void Initialize()
+	{
+		// Floor
+		CreateFloor();
+
+		// Create capsule
+		CapsuleShape capsule_shape = new CapsuleShape(2.0f, 0.5f);
+
+		// Original shape
+		mBodyInterface.CreateAndAddBody(new BodyCreationSettings(capsule_shape, new RVec3(-20, 10, 0), Quat.Identity(), MotionType.Dynamic, Layers.MOVING), Activation.Activate);
+
+		// Uniformly scaled shape < 1
+		mBodyInterface.CreateAndAddBody(new BodyCreationSettings(new ScaledShape(capsule_shape, Vec3.Replicate(0.25f)), new RVec3(-10, 10, 0), Quat.Identity(), MotionType.Dynamic, Layers.MOVING), Activation.Activate);
+
+		// Uniformly scaled shape > 1
+		mBodyInterface.CreateAndAddBody(new BodyCreationSettings(new ScaledShape(capsule_shape, Vec3.Replicate(2.0f)), new RVec3(0, 10, 0), Quat.Identity(), MotionType.Dynamic, Layers.MOVING), Activation.Activate);
+
+		// Flipped in 2 axis
+		mBodyInterface.CreateAndAddBody(new BodyCreationSettings(new ScaledShape(capsule_shape, new Vec3(-1.5f, -1.5f, 1.5f)), new RVec3(10, 10, 0), Quat.Identity(), MotionType.Dynamic, Layers.MOVING), Activation.Activate);
+
+		// Inside out
+		mBodyInterface.CreateAndAddBody(new BodyCreationSettings(new ScaledShape(capsule_shape, new Vec3(-0.75f, 0.75f, 0.75f)), new RVec3(20, 10, 0), Quat.Identity(), MotionType.Dynamic, Layers.MOVING), Activation.Activate);
+	}
+}

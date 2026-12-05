@@ -1,0 +1,8 @@
+{"category":"call-site","line":[52,64,95],"change":"Added out to the BufferVK and VkImage out arguments of CreateBuffer and CreateImage.","why":"CS1620 argument must be passed with out"}
+{"category":"call-site","line":[56,60,84],"change":"Added ref to the BufferVK argument of MapBuffer, UnmapBuffer and FreeBuffer.","why":"CS1620 argument must be passed with ref"}
+{"category":"cast","line":[64,95],"change":"Cast mWidth and mHeight to uint32 in CreateImage calls.","why":"CS1503 int to uint"}
+{"category":"marker","line":59,"change":"Replaced memcpy with a span CopyTo from the surface byte array row into the mapped pointer, and removed the PORT-TODO(memory) marker.","why":"Surface.GetData returns uint8[] so the row is sliced with AsSpan and copied into a Span over the mapped pointer"}
+{"category":"needs","line":75,"change":"Left VkExtent3D unresolved.","why":"CS0246 VkExtent3D has no global using alias","other":"samples/TestFramework/VulkanAliases.cs needs global using VkExtent3D = Silk.NET.Vulkan.Extent3D;"}
+{"category":"needs","line":59,"change":"None here.","why":"Surface.GetData asserts IsLockedForWrite but the source locks for Read and the C++ asserts IsLockedForRead","other":"samples/TestFramework/Image/Surface.cs GetData should assert IsLockedForRead"}
+{"category":"needs","line":74,"change":"Qualified the type as Silk.NET.Vulkan.Extent3D locally.","why":"CS0246: VkExtent3D alias is not declared","other":"TestFramework/VulkanAliases.cs needs global using VkExtent3D = Silk.NET.Vulkan.Extent3D;"}
+{"category":"call-site","line":114,"change":"Removed out from the mImage argument of DestroyImage.","why":"CS1615: RendererVK.DestroyImage takes VkImage by value"}

@@ -1,0 +1,7 @@
+{"category":"deviation","line":[8,17,190,202],"change":"Removed the ContactListener base; added a nested ContactListenerAdapter that forwards OnContactAdded and OnContactRemoved to the test, and GetContactListener returns it.","why":"CS1721 (two base classes) and CS0115; same pattern as SensorTest; resolves PORT-TODO(type)."}
+{"category":"marker","line":206,"change":"Removed the marker; erase(find) is mBodiesInWater.RemoveAt(IndexOf(...)) and push_back is Add on the List alias.","why":"BodyIDVector is List<BodyID>, which has RemoveAt and Add, not erase and push_back."}
+{"category":"type-map","line":23,"change":"Wrote new List<Vec3> for the Array<Vec3> initialiser.","why":"CS0308: Array is not generic; Array<T> maps to List<T>."}
+{"category":"convention-violation","line":[35,37],"change":"Turned SetEmbedded calls into comments.","why":"CS1061: Ref<T> convention deletes SetEmbedded."}
+{"category":"call-site","line":[162,163,174,175],"change":"Added ref to the StateRecorder Read arguments.","why":"CS1620: Read fills its argument by ref."}
+{"category":"cast","line":[114,183],"change":"Dropped the Vec3(...) wrappers around RVec3 differences, which are already Vec3.","why":"CS1503: no Vec3(Vec3) constructor, Vec3(Vec4) was chosen."}
+{"category":"deviation","line":197,"change":"Added nested OnContactAdded_Less struct (ILess<BodyID>) and passed it to QuickSort.","why":"CS0315: BodyID does not implement IComparable; the source sorts with operator <."}

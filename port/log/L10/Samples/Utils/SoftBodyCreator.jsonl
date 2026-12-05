@@ -1,0 +1,3 @@
+{"category":"call-site","line":[31,102,104,109],"change":"Added out to the StoreFloat3 argument.","why":"CS1620: Float3 StoreFloat3 takes out."}
+{"category":"type-map","line":[33,103,105,110],"change":"Replaced push_back with Add on the Vertices List.","why":"CS1061: List has no push_back."}
+{"category":"marker","line":[9,67,83],"change":"Removed markers; added forwarding overloads for CreateCloth and CreateSphere with the header defaults and VertexAttributes constructed from the header values; CreateClothWithFixatedCorners passes (1e-5,1e-5,1e-5) instead of default.","why":"VertexAttributes(compliance, shearCompliance, bendCompliance) constructor exists."}

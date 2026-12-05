@@ -1,0 +1,3 @@
+{"category":"convention-violation","line":69,"change":"Dropped ref from the DebugUI parameter of the CreateSettingsMenu override.","why":"CS0115: base Test.CreateSettingsMenu takes DebugUI by value (C++ pointer to class), so no method to override."}
+{"category":"convention-violation","line":69,"change":"Removed ref from the DebugUI parameter of CreateSettingsMenu.","why":"CS0115: base Test.CreateSettingsMenu takes DebugUI by value (class), as every other override does."}
+{"category":"call-site","line":69,"change":"Removed ref from the DebugUI parameter of the CreateSettingsMenu override.","why":"CS0115: base Test.CreateSettingsMenu takes DebugUI inUI by value (pointer to class in C++)."}

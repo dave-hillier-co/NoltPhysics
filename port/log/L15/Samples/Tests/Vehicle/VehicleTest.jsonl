@@ -1,0 +1,6 @@
+{"category":"convention-violation","line":154,"change":"Dropped ref from the inUI parameter of CreateSettingsMenu to match the base signature.","why":"CS0115: base Test.CreateSettingsMenu takes DebugUI by value (class)."}
+{"category":"marker","line":156,"change":"Removed marker; with inUI by value the lambda captures it.","why":"PORT-TODO ref parameter capture"}
+{"category":"marker","line":161,"change":"Copied i into a per-iteration local captured by the lambda.","why":"C++ lambda captures i by value"}
+{"category":"convention-gap","line":282,"change":"Replaced stream >> chain with a text parser helper (TryReadTrackRecord) over the remaining reader text.","why":"No type map entry for formatted extraction >>","rule":"Formatted extraction chains (stream >> a >> b) in loop conditions translate to a whitespace-skipping Try-read helper over the text, one call per extraction."}
+{"category":"call-site","line":142,"change":"Passed scene with out to ObjectStreamIn.sReadObject.","why":"CS1620: argument 2 must be passed with the out keyword"}
+{"category":"deviation","line":339,"change":"Dropped the Vec3(...) conversion wrapper around the RVec3 difference, since RVec3 is Vec3 in this build.","why":"CS1503: new Vec3(Vec3) bound to the Vec4 constructor; C++ Vec3(RVec3) is an identity conversion in single precision"}

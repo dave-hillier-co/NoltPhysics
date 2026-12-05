@@ -1,0 +1,9 @@
+{"category": "convention-violation", "line": 242, "change": "Dropped ref from the DebugUI parameter of CreateSettingsMenu to match the base virtual, and removed the marker.", "why": "CS0115: base Test.CreateSettingsMenu takes DebugUI by plain reference (DebugUI is a class), so the ref override matched nothing."}
+{"category": "marker", "line": [133, 184, 248], "change": "Removed marker lines; the C# already written is faithful (unique max_height, RRayCast constructor, per-iteration iCapture).", "why": "PORT-TODO markers resolved as one-offs."}
+{"category": "marker", "line": 241, "change": "Removed marker; DebugUI is a class so a plain reference is captured by the lambdas.", "why": "PORT-TODO on inUI capture."}
+{"category":"deviation","line":[30,37],"change":"Renamed the first-branch const local max_height to max_height_terrain.","why":"C# rejects the name because a later local max_height is declared in the enclosing scope (CS0136); C++ allows it."}
+{"category":"deviation","line":[28,93,109],"change":"Changed const int n to int n.","why":"CS0133: initialiser depends on the static sTerrainType, which is not a constant, so C# cannot treat it as const."}
+{"category":"cast","line":[125,126],"change":"Cast sBlockSize and sBitsPerSample to uint.","why":"CS0266: settings fields are uint, statics are int."}
+{"category":"call-site","line":[184,198],"change":"Added ref to CastRay result (initialised with new) and out to ProjectOntoSurface outputs.","why":"CS1620/CS0165: callee declares ref/out parameters."}
+{"category":"call-site","line":195,"change":"Replaced new Vec3(mPos) with (Vec3)mPos.","why":"CS1503: no Vec3(Vec3) constructor; RVec3 to Vec3 uses an explicit cast as elsewhere in the port."}
+{"category":"cast","line":[33,102,117],"change":"Cast int n to uint when assigning mTerrainSize.","why":"CS0266 implicit int to uint conversion (C++ int to uint32 member)."}

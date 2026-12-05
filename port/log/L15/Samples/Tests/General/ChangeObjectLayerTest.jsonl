@@ -1,0 +1,2 @@
+{"category":"type-map","line":32,"change":"Replaced push_back with Add on the BodyIDVector (List<BodyID>).","why":"CS1061: List<BodyID> has no push_back."}
+{"category":"type-map","line":32,"change":"Replaced push_back with Add on the List<BodyID>.","why":"CS1061: List<BodyID> has no push_back; the std::vector map is List<T> with Add."}

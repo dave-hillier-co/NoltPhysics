@@ -1,0 +1,2 @@
+{"category":"deviation","line":[152,176],"change":"Made the COL local function static and passed the mask, shift and map spans to it as parameters.","why":"CS8175: a local function cannot capture the stackalloc span locals; the C++ macro COL read them directly."}
+{"category":"deviation","line":[152,176],"change":"Made the COL local function static and passed the mask, shift and map spans to it as parameters.","why":"CS8175: a local function cannot capture the stackalloc span locals; the C++ macro COL read them directly."}

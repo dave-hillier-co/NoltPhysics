@@ -1,0 +1,6 @@
+{"category":"convention-violation","line":[33,40],"change":"Changed CreateVertexBuffer to take ReadOnlySpan<byte> inData and pinned it with fixed for CreateDeviceLocalBuffer.","why":"CS0115: base RenderPrimitive.CreateVertexBuffer takes ReadOnlySpan<byte>."}
+{"category":"convention-violation","line":[55,59],"change":"LockVertexBuffer returns Span<byte> of mNumVtx * mVtxSize over the mapped pointer.","why":"CS0508: base returns Span<byte>."}
+{"category":"convention-violation","line":[70,77],"change":"Changed CreateIndexBuffer to take ReadOnlySpan<uint32> inData and pinned it with fixed.","why":"CS0115: base RenderPrimitive.CreateIndexBuffer takes ReadOnlySpan<uint32>."}
+{"category":"convention-violation","line":[92,96],"change":"LockIndexBuffer returns Span<uint32> of length mNumIdx over the mapped pointer.","why":"CS0508: base returns Span<uint32>."}
+{"category":"call-site","line":[41,45,79,83],"change":"Added out to the BufferVK argument of CreateDeviceLocalBuffer and CreateBuffer.","why":"CS1620: Argument 4 must be passed with the 'out' keyword"}
+{"category":"call-site","line":[60,65,98,103],"change":"Added ref to the BufferVK argument of MapBuffer and UnmapBuffer.","why":"CS1620: Argument 1 must be passed with the 'ref' keyword"}

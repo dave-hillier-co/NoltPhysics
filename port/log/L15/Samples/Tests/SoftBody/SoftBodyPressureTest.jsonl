@@ -1,0 +1,2 @@
+{"category":"call-site","line":24,"change":"Passed the C++ default arguments (10, 20, BendType.None, VertexAttributes(1e-4,1e-4,1e-3)) explicitly to CreateSphere.","why":"CS7036: C# CreateSphere has no default parameter values."}
+{"category":"call-site","line":24,"change":"Passed the C++ default arguments (10, 20, BendType.None, VertexAttributes(1e-4,1e-4,1e-3)) explicitly to CreateSphere.","why":"CS7036: C# CreateSphere has no default parameter values."}

@@ -1,0 +1,2 @@
+{"category":"call-site","line":53,"change":"Passed mTime to StateRecorder.Read with ref.","why":"CS1620: Argument 1 must be passed with the 'ref' keyword"}
+{"category":"convention-violation","line":64,"change":"Replaced size(cycle) with the array's Length.","why":"CS0103: The name 'size' does not exist in the current context"}

@@ -1,0 +1,3 @@
+{"category":"convention-violation","line":16,"change":"Wrote new RVec3(0, 10, 0) instead of calling RVec3 as a method.","why":"CS1955/CS1503: RVec3 is a type, so the constructor call needs new."}
+{"category":"convention-violation","line":16,"change":"Wrote new RVec3(0, 10, 0) instead of RVec3(0, 10, 0).","why":"CS1955/CS1503: C++ constructor-call syntax without new does not compile; the same file pattern in other samples uses new RVec3."}
+{"category":"convention-violation","line":16,"change":"Wrote new RVec3(0, 10, 0) in place of the bare RVec3(0, 10, 0) call.","why":"CS1955 Non-invocable member; C++ constructor-call syntax requires new for struct construction, and the CS1503 overload error followed from it."}

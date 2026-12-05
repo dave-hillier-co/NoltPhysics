@@ -1,0 +1,4 @@
+{"category":"call-site","line":56,"change":"Passed mAnimation with out to sReadObject.","why":"CS1620 argument 2 must be passed with out"}
+{"category":"call-site","line":[62,70,81,95],"change":"Passed mPose with ref to SkeletalAnimation.Sample and mTime with ref to StreamIn.Read.","why":"CS1620 must be passed with ref"}
+{"category":"marker","line":16,"change":"Removed the destructor marker; Dispose is the destructor mapping and the owner calls it.","why":"PORT-TODO(destructor)"}
+{"category":"marker","line":72,"change":"Removed the PoseDrawSettings marker; DrawSettings is a class so passing the object matches the dereference.","why":"PORT-TODO(type)"}

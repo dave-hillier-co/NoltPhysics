@@ -1,0 +1,3 @@
+{"category":"call-site","line":64,"change":"Passed mAnimation with out to ObjectStreamIn.sReadObject.","why":"CS1620 argument 2 must be passed with out"}
+{"category":"call-site","line":[71,79,89,107],"change":"Passed mPose to SkeletalAnimation.Sample and mTime to StreamIn.Read with ref.","why":"CS1620 argument must be passed with ref"}
+{"category":"marker","line":18,"change":"Removed the PORT-TODO(destructor) marker; Dispose already holds the destructor body (RemoveFromPhysicsSystem).","why":"Marker resolved; owner must call Dispose."}

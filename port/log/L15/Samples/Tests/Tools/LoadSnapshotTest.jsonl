@@ -1,0 +1,3 @@
+{"category":"convention-violation","line":88,"change":"Removed ref from the inUI parameter of CreateSettingsMenu to match the base Test declaration.","why":"CS0115: no suitable method found to override; Test.CreateSettingsMenu takes DebugUI by value."}
+{"category":"marker","line":17,"change":"Guarded File.Open with File.Exists so a missing file yields a null stream and reaches FatalError as in the source.","why":"File.Open throws on a missing file; the source's failed open leaves the stream unopened."}
+{"category":"marker","line":72,"change":"Iterated the soft bodies with a ref foreach over CollectionsMarshal.AsSpan so writes reach the list elements.","why":"SoftBodyCreationSettings is a struct and a plain foreach copies it, losing the writes."}

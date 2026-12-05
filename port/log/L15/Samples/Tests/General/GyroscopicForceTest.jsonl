@@ -1,0 +1,1 @@
+{"category":"convention-violation","line":25,"change":"Replaced compound.SetEmbedded() with the commented form used elsewhere under the Ref<T> convention.","why":"CS1061: StaticCompoundShapeSettings has no SetEmbedded; convention says SetEmbedded is deleted (see Body.cs, ConstraintVsCOMChangeTest.cs)."}

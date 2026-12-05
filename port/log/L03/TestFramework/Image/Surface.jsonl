@@ -1,0 +1,3 @@
+{"category":"cast","line":[224,244,248],"change":"Cast the component index c to uint at the Invoke calls.","why":"CS1503: Color/ColorArg Invoke takes uint idx, argument was int"}
+{"category":"marker","line":201,"change":"Removed the marker; the existing Unsafe.Add over the mask fields is the faithful form of *(&mRedMask + inComponent).","why":"PORT-TODO(memory) for pointer offset from mRedMask"}
+{"category":"marker","line":[243,247],"change":"Removed the markers; Color.Invoke returns ref byte so col.Invoke((uint)c) = value is assignable.","why":"PORT-TODO(other) for col(c) assignment through operator()"}

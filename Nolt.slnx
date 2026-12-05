@@ -2,6 +2,8 @@
   <Folder Name="/samples/">
     <Project Path="samples/HelloWorld/HelloWorld.csproj" />
     <Project Path="samples/PerformanceTest/PerformanceTest.csproj" />
+    <Project Path="samples/Samples/Samples.csproj" />
+    <Project Path="samples/TestFramework/TestFramework.csproj" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Nolt/Nolt.csproj" />

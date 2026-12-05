@@ -1,0 +1,6 @@
+{"category":"call-site","line":154,"change":"Passed animation with out to ObjectStreamIn.sReadObject.","why":"CS1620 argument 2 must be passed with out"}
+{"category":"call-site","line":239,"change":"Passed hit with ref to NarrowPhaseQuery.CastRay.","why":"CS1620 argument 2 must be passed with ref"}
+{"category":"cast","line":[237,251],"change":"Replaced new Vec3(RVec3) with a (Vec3) cast.","why":"CS1503: Vec3 has no Vec3 copy constructor when RVec3 aliases Vec3; the cast works in both precisions"}
+{"category":"marker","line":236,"change":"Left the (origin, direction) constructor call; the marker line is kept as the C++ braced initialiser maps to it.","why":"RRayCast has public (origin, direction) constructor matching the braced initialiser"}
+{"category":"marker","line":[16,39,42,45],"change":"Removed the marker lines; Dispose joins the threads and Initialize already starts each thread explicitly.","why":"PORT-TODO markers for destructor and std::thread start were already satisfied by the translation"}
+{"category":"call-site","line":152,"change":"Passed ragdoll_pose with ref to SkeletalAnimation.Sample.","why":"CS1620: Argument 2 must be passed with the 'ref' keyword"}

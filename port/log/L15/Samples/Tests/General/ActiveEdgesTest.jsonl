@@ -1,0 +1,3 @@
+{"category":"convention-violation","line":40,"change":"abs(total_angle) became Math.Abs(total_angle).","why":"CS0103 abs does not exist; the brief maps abs to Math.Abs for int."}
+{"category":"convention-violation","line":[60,61,67,68],"change":"push_back became Add on the TriangleList (List<Triangle>).","why":"CS1061 List has no push_back."}
+{"category":"type-map","line":55,"change":"Dropped the RVec3 constructor wrapper around the Vec3 expression.","why":"CS1503 RVec3 is an alias of Vec3 and has no Vec3 copy constructor (only Vec4); the C++ RVec3(Vec3) is the identity."}

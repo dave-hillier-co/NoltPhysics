@@ -1,0 +1,2 @@
+{"category":"type-map","line":[55,56],"change":"Replaced push_back with Add on the List<Triangle>.","why":"CS1061: List<Triangle> has no push_back"}
+{"category":"convention-violation","line":[55,56],"change":"Replaced List.push_back with List.Add.","why":"CS1061: List<Triangle> has no push_back; vector push_back maps to Add."}

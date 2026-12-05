@@ -1,0 +1,2 @@
+{"category":"call-site","line":79,"change":"Passed mTime with ref to StateRecorder.Read.","why":"CS1620: Argument 1 must be passed with the 'ref' keyword"}
+{"category":"call-site","line":79,"change":"Added ref to the mTime argument of StateRecorder.Read.","why":"CS1620: Argument 1 must be passed with the ref keyword"}

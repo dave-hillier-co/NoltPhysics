@@ -1,0 +1,2 @@
+{"category":"convention-violation","line":88,"change":"Dropped ref from the DebugUI inUI parameter of the CreateSettingsMenu override.","why":"CS0115: base Test.CreateSettingsMenu(DebugUI, UIElement) takes DebugUI by value (pointer in C++), so the override signature must match."}
+{"category":"convention-violation","line":80,"change":"Removed the StringFormat( wrapper around the already-formatted string.Create interpolation.","why":"CS0103: StringFormat does not exist; the printf formatting was already translated to an interpolated string."}

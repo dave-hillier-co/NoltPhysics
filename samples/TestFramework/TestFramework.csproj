@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\src\Nolt\Nolt.csproj" AdditionalProperties="JoltDebugRenderer=true" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <PackageReference Include="Silk.NET.Input" Version="2.23.0" />
+	  <PackageReference Include="Silk.NET.Vulkan" Version="2.23.0" />
+	  <PackageReference Include="Silk.NET.Vulkan.Extensions.EXT" Version="2.23.0" />
+	  <PackageReference Include="Silk.NET.Vulkan.Extensions.KHR" Version="2.23.0" />
+	  <PackageReference Include="Silk.NET.Windowing" Version="2.23.0" />
+	  <PackageReference Include="StbTrueTypeSharp" Version="1.26.13" />
+	</ItemGroup>
+
+	<PropertyGroup>
+		<!-- A method that hides a virtual instead of overriding it is never called through the base: always a translation slip -->
+		<WarningsAsErrors>$(WarningsAsErrors);CS0114</WarningsAsErrors>
+		<RootNamespace>Nolt.TestFramework</RootNamespace>
+		<IsAotCompatible>true</IsAotCompatible>
+	</PropertyGroup>
+
+</Project>

@@ -1,0 +1,1 @@
+{"category":"call-site","line":28,"change":"Passed the C++ header defaults explicitly (zero perturbation, BendType.None, VertexAttributes 1.0e-5f x3) to CreateCloth.","why":"CS7036: C# CreateCloth has no default values for inVertexPerturbation, inBendType, inVertexAttributes."}

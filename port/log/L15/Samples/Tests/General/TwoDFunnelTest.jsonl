@@ -1,0 +1,2 @@
+{"category":"convention-violation","line":38,"change":"Replaced size(shapes) with shapes.Length.","why":"CS0103: the name 'size' does not exist; C++ std::size on an array maps to Length."}
+{"category":"marker","line":28,"change":"Removed the marker and kept the Shape[] array initialiser.","why":"One-off local array of three class references created once in Initialize, outside any loop; a heap array is faithful and cheap."}

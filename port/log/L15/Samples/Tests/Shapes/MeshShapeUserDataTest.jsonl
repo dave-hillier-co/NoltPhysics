@@ -1,0 +1,6 @@
+{"category":"convention-violation","line":[40,41],"change":"push_back replaced by List.Add","why":"CS1061 List<Triangle> has no push_back; TriangleList is List<Triangle>"}
+{"category":"convention-violation","line":46,"change":"SetEmbedded call kept as a comment, as other units do","why":"CS1061; Ref<T> convention deletes SetEmbedded"}
+{"category":"convention-violation","line":50,"change":"Shuffle(t.begin(), t.end(), random) replaced by Shuffle(t, random)","why":"CS1061 begin/end; PortAlgorithms.Shuffle takes the List"}
+{"category":"call-site","line":[74,82],"change":"added ref to CastRay hit and out to GetLeafShape remainder","why":"CS1620"}
+{"category":"convention-violation","line":83,"change":"shape.GetType() replaced by shape.Type","why":"CS0019 Shape.Type property is the ShapeType; GetType is System.Object.GetType"}
+{"category":"convention-violation","line":90,"change":"removed StringFormat wrapper, keeping the interpolated string","why":"CS0103 StringFormat does not exist; the string.Create interpolation already formats"}

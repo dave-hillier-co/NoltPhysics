@@ -1,0 +1,1 @@
+{"category":"deviation","line":28,"change":"Removed const from the local cPenetrationSlop, keeping it an immutable-by-use float local.","why":"CS0133: a C# const must be a compile-time constant but the value comes from a runtime call; the C++ const float local has no C# equivalent."}

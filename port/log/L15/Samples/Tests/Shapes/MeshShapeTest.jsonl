@@ -1,0 +1,2 @@
+{"category":"type-map","line":[30,31,37],"change":"Replaced push_back with Add on the List-mapped TriangleList and PhysicsMaterialList.","why":"CS1061: List<T> has no push_back"}
+{"category":"cast","line":37,"change":"Cast the uint loop index to int for Color.GetDistinctColor.","why":"CS1503: cannot convert uint to int"}

@@ -1,0 +1,2 @@
+{"category":"call-site","line":[123,143],"change":"Passed lines with ref to StringToVector.","why":"CS1620: StringToVector declares its vector parameter as ref List<string>."}
+{"category":"type-map","line":169,"change":"Changed IndexOf(' ', pos, StringComparison.Ordinal) to IndexOf(\" \", pos, StringComparison.Ordinal).","why":"CS1503: no IndexOf(char, int, StringComparison) overload; the type map's find form takes a string."}

@@ -1,0 +1,3 @@
+{"category":"cast","line":55,"change":"Replaced size(sScenes) with (uint)sScenes.Length.","why":"CS0103: size does not exist; array length needs uint cast"}
+{"category":"convention-violation","line":[134,288,304,320,336],"change":"Commented SetEmbedded() calls with the Ref<T> convention note, as elsewhere in the port.","why":"CS1061: SetEmbedded is deleted under the Ref<T> convention"}
+{"category":"call-site","line":[150,361],"change":"Added ref to CastRay hit argument and out to sReadObject scene argument.","why":"CS1620 on both calls"}

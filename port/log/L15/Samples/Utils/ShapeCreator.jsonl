@@ -1,0 +1,3 @@
+{"category":"type-map","line":[24,25],"change":"Replaced reserve with EnsureCapacity and an int cast.","why":"CS1061: List<T> has no reserve"}
+{"category":"call-site","line":36,"change":"Passed v with out to StoreFloat3.","why":"CS1620: StoreFloat3 takes out Float3"}
+{"category":"type-map","line":[37,41,42],"change":"Replaced push_back and emplace_back with Add (new IndexedTriangle(...) for emplace_back).","why":"CS1061: List<T> has no push_back or emplace_back"}

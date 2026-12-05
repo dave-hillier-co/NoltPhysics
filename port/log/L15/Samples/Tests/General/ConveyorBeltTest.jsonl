@@ -1,0 +1,3 @@
+{"category":"marker","line":7,"change":"Dropped the ContactListener base and added a nested ContactListenerAdapter returned from GetContactListener that forwards to the test, as CharacterTest does; removed the marker.","why":"CS1721 multiple base classes and PORT-TODO(type)"}
+{"category":"deviation","line":[78,114],"change":"OnContactAdded and OnContactPersisted are now plain public methods on the test, called through the adapter, instead of overrides.","why":"CS0115 no suitable method found to override, since the test no longer derives from ContactListener"}
+{"category":"call-site","line":[30,50],"change":"Replaced List<BodyID>.push_back with Add.","why":"CS1061: List<BodyID> has no push_back; vector push_back maps to List.Add."}

@@ -1,0 +1,2 @@
+{"category":"convention-violation","line":93,"change":"Dropped ref from the DebugUI parameter of CreateSettingsMenu to match the base Test.CreateSettingsMenu(DebugUI, UIElement).","why":"CS0115: no suitable method found to override"}
+{"category":"call-site","line":93,"change":"Removed ref from the DebugUI parameter of CreateSettingsMenu to match the Test base signature.","why":"CS0115: no suitable method found to override; Test.CreateSettingsMenu takes DebugUI by value (pointer in C++)."}

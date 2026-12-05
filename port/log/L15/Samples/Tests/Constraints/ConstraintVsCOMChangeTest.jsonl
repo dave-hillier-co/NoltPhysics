@@ -1,0 +1,3 @@
+{"category":"cast","line":[30,108,109],"change":"Added (uint) cast for GroupFilterTable ctor and RemoveShape argument, (int) cast for NumSubShapes.","why":"CS1503/CS0266: int/uint implicit conversions"}
+{"category":"convention-violation","line":43,"change":"Replaced SetEmbedded call with a comment.","why":"CS1061: Ref<T> convention deletes SetEmbedded"}
+{"category":"call-site","line":85,"change":"Passed mTime with ref to StreamIn.Read.","why":"CS1620: Read fills its argument by ref"}

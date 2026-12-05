@@ -1,0 +1,2 @@
+{"category":"type-map","line":121,"change":"Replaced Shape::ShapeResult with Result<Shape> and IsValid() with the IsValid property.","why":"CS0426: ShapeSettings has no nested ShapeResult; Create returns Result<Shape>."}
+{"category":"call-site","line":136,"change":"Passed buffer with ref to GetSupportFunction.","why":"CS1620: argument 2 must be passed with ref."}

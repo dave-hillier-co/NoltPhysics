@@ -1,0 +1,1 @@
+{"category":"call-site","line":[241,242],"change":"Added ref to the StateRecorder.Read arguments.","why":"CS1620: Argument 1 must be passed with the ref keyword"}

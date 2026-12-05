@@ -1,0 +1,4 @@
+{"category":"marker","line":22,"change":"Removed the PORT-TODO; the existing StringBuilder overloads of ObjectStreamOut.sWriteObject and ObjectStreamIn.sReadObject cover the stringstream round trip.","why":"PORT-TODO(type) stringstream written then read back"}
+{"category":"call-site","line":33,"change":"Passed scene with out to ObjectStreamIn.sReadObject.","why":"CS1620 argument 2 must be passed with out; the StringBuilder overload resolves CS1503"}
+{"category":"call-site","line":117,"change":"Passed the header defaults (10, 20, BendType.None, VertexAttributes(1.0e-4f, 1.0e-4f, 1.0e-3f)) explicitly to SoftBodyCreator.CreateSphere.","why":"CS7036: the C# CreateSphere has no default parameters"}
+{"category":"cast","line":179,"change":"Cast i to int for Color.GetDistinctColor.","why":"CS1503 uint to int"}

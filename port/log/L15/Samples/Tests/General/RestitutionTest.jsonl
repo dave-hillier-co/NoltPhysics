@@ -1,0 +1,1 @@
+{"category":"convention-violation","line":[33,42],"change":"Removed the StringFormat wrapper around the already-formatted string.Create call.","why":"CS0103: StringFormat does not exist; the printf mapping rule already yields the formatted string, as in SoftBodyFrictionTest."}

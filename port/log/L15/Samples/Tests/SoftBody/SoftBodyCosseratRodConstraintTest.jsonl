@@ -1,0 +1,2 @@
+{"category":"call-site","line":[80,142],"change":"Added out to the StoreFloat3 argument.","why":"CS1620: Argument 1 must be passed with the out keyword"}
+{"category":"call-site","line":[80,142],"change":"Added out to the StoreFloat3 argument.","why":"CS1620: Argument 1 must be passed with the out keyword"}

@@ -1,0 +1,3 @@
+{"category":"call-site","line":64,"change":"Replaced new Vec3(c.GetPosition()) with an explicit (Vec3) cast of the RVec3.","why":"CS1503: Vec3 has no Vec3 copy constructor, only Vec4; the cast works for both RVec3 aliases."}
+{"category":"marker","line":9,"change":"Removed the marker; base Test has no Dispose, so the class implements IDisposable as in sibling tests.","why":"PORT-TODO(destructor) confirmed against Test.cs."}
+{"category":"marker","line":37,"change":"Removed the marker; the const int n converts implicitly to the uint sampleCount of HeightFieldShapeSettings.","why":"PORT-TODO(other) confirmed against the callee signature (ReadOnlySpan<float>, Vec3, Vec3, uint)."}

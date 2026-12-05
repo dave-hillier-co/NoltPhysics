@@ -1,0 +1,4 @@
+{"category":"call-site","line":[68,86,99,108],"change":"Passed outResult with ref to VKFailed and made the Initialize parameter 'ref ComputeQueueResult' (C++ reference to a struct Result).","why":"CS1620: VKFailed<T>(VkResult, ref Result<T>) requires ref for argument 2; a by-value struct parameter would lose the written error."}
+{"category":"call-site","line":334,"change":"Added ref at the FreeBuffer call.","why":"CS1620: ComputeSystemVK.FreeBuffer takes ref BufferVK."}
+{"category":"needs","line":52,"change":"Left caller unchanged.","why":"Initialize now takes ref ComputeQueueResult, so the caller must pass ref.","other":"Jolt/Compute/VK/ComputeSystemVK (CreateComputeQueue: q.Initialize(mComputeQueueIndex, ref result))"}
+{"category":"blocked","line":20,"change":"Left the PORT-TODO marker.","why":"The finalizer needs mRenderer.EnqueueRelease(this) but this unit holds no renderer reference and the source gives none to choose."}

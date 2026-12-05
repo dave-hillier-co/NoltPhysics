@@ -1,0 +1,5 @@
+{"category":"convention-violation","line":148,"change":"Removed ref from the DebugUI parameter of CreateSettingsMenu to match the base virtual.","why":"CS0115: Test.CreateSettingsMenu takes DebugUI by value, so the override found no method."}
+{"category":"marker","line":17,"change":"Removed the destructor PORT-TODO marker; the destructor body is already Dispose() with IDisposable declared.","why":"Marker listed for this file; the C++ destructor removes ragdolls from the physics system, which Dispose does."}
+{"category":"call-site","line":45,"change":"Added out to the animation argument of ObjectStreamIn.sReadObject.","why":"CS1620 argument 2 must be passed with out"}
+{"category":"call-site","line":49,"change":"Added ref to the pose argument of SkeletalAnimation.Sample.","why":"CS1620 argument 2 must be passed with ref"}
+{"category":"type-map","line":200,"change":"Removed the StringFormat wrapper; the string.Create interpolation already formats the value.","why":"CS0103 StringFormat does not exist; printf-style formatting is already translated to an interpolated string"}

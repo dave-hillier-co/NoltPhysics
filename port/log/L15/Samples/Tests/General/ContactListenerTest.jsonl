@@ -1,0 +1,2 @@
+{"category":"call-site","line":114,"change":"Passed result with ref to EstimateCollisionResponse.","why":"CS1620: Argument 4 must be passed with the 'ref' keyword"}
+{"category":"convention-violation","line":119,"change":"Removed the StringFormat wrapper around the already formatted string.Create result.","why":"CS0103: StringFormat does not exist; printf formatting is already done by the interpolation"}

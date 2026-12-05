@@ -1,0 +1,1 @@
+{"category":"needs","line":25,"change":"none; left the call SoftBodyCreator.CreateSphere() as is","why":"CS7036: C++ declares default arguments (inRadius=1.0f, inNumTheta=10, inNumPhi=20, inBendType=None, inVertexAttributes={1.0e-4f,1.0e-4f,1.0e-3f}) that the C# declaration dropped","other":"Samples/Utils/SoftBodyCreator (CreateSphere needs the C++ default parameter values)"}

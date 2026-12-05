@@ -1,0 +1,8 @@
+{"category":"convention-violation","line":250,"change":"Dropped ref from the DebugUI parameter of CreateSettingsMenu so it matches the VehicleTest override.","why":"CS0115: no suitable method found to override"}
+{"category":"marker","line":17,"change":"Removed the PORT-TODO; Dispose stays as the IDisposable implementation removing the step listener.","why":"VehicleTest and Test declare no Dispose, so there is no base Dispose to chain to; the body matches the C++ destructor."}
+{"category":"call-site","line":[19,124],"change":"Passed mVehicleConstraint.GetStepListener() to Add/RemoveStepListener.","why":"CS1503: VehicleConstraint is not a PhysicsStepListener; it exposes GetStepListener()."}
+{"category":"call-site","line":116,"change":"Renamed resize to Resize (PortExtensions List<T>.Resize).","why":"CS1061: List has no resize."}
+{"category":"call-site","line":[117,118,119],"change":"Index the Differentials list through CollectionsMarshal.AsSpan to modify the struct in place.","why":"CS1612: cannot modify struct returned from List indexer."}
+{"category":"cast","line":195,"change":"Passed 0.0f for the hand brake argument instead of false.","why":"CS1503: SetDriverInput takes float handBrake; C++ false converts to 0.0f."}
+{"category":"call-site","line":[231,232,233,234],"change":"Added ref to StateRecorder Read arguments.","why":"CS1620: Read takes ref."}
+{"category":"cast","line":242,"change":"Replaced new Vec3(RVec3) with an explicit (Vec3) cast.","why":"CS1503: no Vec3 constructor from Vec3/RVec3; the cast matches SamplesApp."}

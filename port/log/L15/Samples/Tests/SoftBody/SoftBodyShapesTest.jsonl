@@ -1,0 +1,3 @@
+{"category":"needs","line":35,"change":"Left the call SoftBodyCreator.CreateSphere() unchanged.","why":"CS7036: C++ CreateSphere has default arguments (1.0f, 10, 20, BendType.None, {1e-4,1e-4,1e-3}) that the C# declaration lacks.","other":"samples/Samples/Utils/SoftBodyCreator.cs"}
+{"category":"call-site","line":47,"change":"Passed an explicit Vec3[] instead of a collection expression to ConvexHullShapeSettings.","why":"CS0121: collection expression ambiguous between ReadOnlySpan<Vec3> and List<Vec3> overloads."}
+{"category":"marker","line":55,"change":"Removed the marker; a plain Shape[] array initialiser holds the shape references.","why":"PORT-TODO(memory) for RefConst<Shape> shapes[]; C# arrays of references need no InlineArray."}

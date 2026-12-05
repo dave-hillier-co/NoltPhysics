@@ -1,0 +1,3 @@
+{"category":"marker","line":49,"change":"Replaced push_back with List.Add and removed the PORT-TODO(type) marker.","why":"CS1061: List<T> has no push_back; marker for push_back on Array<T>."}
+{"category":"type-map","line":[35,53,57],"change":"Replaced the StringBuilder stand-in for stringstream with a MemoryStream, and reset Position to 0 before reading.","why":"CS1503: StreamOutWrapper/StreamInWrapper take a Stream; stringstream has separate read and write positions, a MemoryStream shares one."}
+{"category":"blocked","line":18,"change":"Left PORT-TODO(destructor) in place.","why":"Dispose is already written; whether the owner calls it is outside this file."}

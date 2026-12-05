@@ -1,0 +1,3 @@
+{"category":"convention-violation","line":36,"change":"Qualified StringBuilder as System.Text.StringBuilder.","why":"CS0246: StringBuilder not found; no using System.Text directive in the file."}
+{"category":"type-map","line":[36,40,49],"change":"Replaced StringBuilder with MemoryStream for the stringstream and rewound it before reading.","why":"CS1503: StreamOutWrapper/StreamInWrapper take a Stream; stringstream has separate get position so Position=0 is needed."}
+{"category":"type-map","line":[36,40,49],"change":"Replaced StringBuilder with MemoryStream for the stringstream and rewound it before reading.","why":"CS1503: StreamOutWrapper/StreamInWrapper take a Stream; stringstream has separate get position so Position=0 is needed."}

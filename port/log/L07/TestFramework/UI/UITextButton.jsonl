@@ -1,0 +1,1 @@
+{"category":"convention-violation","line":148,"change":"Replaced UIElementDraw() with DrawUIElement(), the protected non-virtual UIElement base body.","why":"CS0103: UIElementDraw does not exist; UIButton uses DrawUIElement for the same skip-base call."}

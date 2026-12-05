@@ -1,0 +1,5 @@
+{"category":"type-map","line":45,"change":"Replaced ShapeSettings.ShapeResult with Result<Shape>.","why":"CS0426: ShapeResult does not exist; Shape.ScaleShape returns Result<Shape>."}
+{"category":"call-site","line":63,"change":"Passed mTime by ref to StreamIn.Read.","why":"CS1620: Read takes ref."}
+{"category":"type-map","line":45,"change":"Replaced ShapeSettings.ShapeResult with Result<Shape>.","why":"CS0426: Shape::ShapeResult maps to Result<Shape>, which ScaleShape returns."}
+{"category":"call-site","line":63,"change":"Added ref to inStream.Read(ref mTime).","why":"CS1620: Read takes ref."}
+{"category":"call-site","line":46,"change":"Changed new_shape.IsValid() to the property new_shape.IsValid.","why":"CS1955: Result<Shape>.IsValid is a property, not a method."}

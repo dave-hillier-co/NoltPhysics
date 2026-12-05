@@ -1,0 +1,2 @@
+{"category":"call-site","line":24,"change":"Passed the C++ default arguments of SoftBodyCreator::CreateSphere explicitly.","why":"CS7036: C# has no default arguments on CreateSphere"}
+{"category":"convention-violation","line":[32,42],"change":"Removed the StringFormat wrapper around the string.Create interpolation, as other tests do.","why":"CS0103: StringFormat does not exist; the format is already done by string.Create"}

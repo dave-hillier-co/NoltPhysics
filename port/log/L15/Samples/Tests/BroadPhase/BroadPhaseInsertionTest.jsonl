@@ -1,0 +1,1 @@
+{"category":"cast","line":22,"change":"Cast GetMaxBodies() result to int for the inNumBodies argument.","why":"CS1503: cannot convert uint to int; C++ converts implicitly."}
